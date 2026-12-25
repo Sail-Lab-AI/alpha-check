@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-12), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-12), 20)",
+  "description": "Baseline test of the hypothesis. This is the 20-day rolling Pearson correlation, per instrument, between the daily close-to-close return and the daily relative volume. Relative volume is the day's volume divided by the stock's own 20-day mean volume. A high positive value means price moves have repeatedly come with abnormal volume, which suggests crowded, attention-driven trading that tends to revert. The factor is therefore expected to predict next 5-day returns negatively. Values are bounded in [-1, 1]. Hyperparameters: volume normalization window = 20 days, correlation window = 20 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close return ($return) and the daily relative volume change ($volume / mean of $volume over the prior 20 days) negatively predicts next 5-day returns, because price moves confirmed by abnormal volume tend to be crowded and partially revert, while price moves on low volume tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/5600e8eafe854953a48895393a433630",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_LogAbnVol_Corr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)), 20)",
+  "description": "A more robust variant of the price-volume confirmation signal. Abnormal volume is measured as the log of today's volume over the mean volume of the prior 20 days, excluding today (lagged 1 day). This reduces heavy tails and look-ahead contamination of the baseline. The factor is the 20-day rolling correlation of the daily return with this log abnormal volume. Higher values indicate volume-confirmed, crowded moves, so the factor is expected to predict next 5-day returns negatively. Hyperparameters: prior-volume window = 20 days (lag 1), correlation window = 20 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close return ($return) and the daily relative volume change ($volume / mean of $volume over the prior 20 days) negatively predicts next 5-day returns, because price moves confirmed by abnormal volume tend to be crowded and partially revert, while price moves on low volume tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/678681762b9043d4947b308fce3403cd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "AbnVol_Weighted_Return_Score_20D",
+  "expression": "TS_MEAN($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "A magnitude-aware version of the price-volume confirmation idea. It is the 20-day mean of the daily return multiplied by excess relative volume. Excess relative volume is the day's volume over its 20-day mean, minus 1, so it is positive on abnormally high-volume days. The result is scaled by the 20-day return standard deviation to make it comparable across stocks. Large positive values indicate up-moves concentrated on high-volume days, or down-moves on low-volume days. This score captures the direction of volume-confirmed drift, whereas the correlation factors measure only co-movement strength. Strongly volume-confirmed directional moves are expected to partially revert, implying a negative relation with next 5-day returns. Hyperparameters: volume normalization window = 20 days, averaging window = 20 days, volatility window = 20 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close return ($return) and the daily relative volume change ($volume / mean of $volume over the prior 20 days) negatively predicts next 5-day returns, because price moves confirmed by abnormal volume tend to be crowded and partially revert, while price moves on low volume tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/38f977be737c474e8883513e3fca9371",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "MedianAbnVol_HighRegime_RetSum_20D",
+  "expression": "TS_SUM(($volume > DELAY(TS_MEDIAN($volume, 20), 1)) ? ($return) : (0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(($volume > DELAY(TS_MEDIAN($volume, 20), 1)) ? ($return) : (0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor is the reversal (crowded) leg of the volume-regime return decomposition. It sums the daily returns earned over the past 20 days on days when volume was above the stock's own 1-day-lagged 20-day median volume, then scales the sum by the stock's 20-day return volatility. The lagged rolling median replaces the log-ratio-to-lagged-mean normalizer. It is more robust to single volume spikes, which would otherwise inflate the baseline. It also keeps today's volume out of its own reference level. Gains concentrated on above-normal-volume days are treated as attention-driven, liquidity-demanding overshoots, so the expected relation to 5-day forward returns is negative.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's recent returns by abnormal-volume regime separates two opposing effects that the return-volume correlation and the AVWR product blend together: returns earned on high-abnormal-volume days (attention-driven, crowded) reverse over the next 5 days, and returns earned on low-abnormal-volume days (quiet information diffusion) persist; therefore volatility-scaled 20-day regime-conditional return sums, and especially their high-minus-low spread, predict 5-day forward returns more strongly than PV_Corr_20D, with a stricter abnormality threshold isolating the reversal leg more cleanly.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/e5422cf22d3d4b16a910347287bd4fdf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "MedianAbnVol_Regime_RetSpread_20D",
+  "expression": "TS_SUM($return * SIGN($volume - DELAY(TS_MEDIAN($volume, 20), 1)), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($return * SIGN($volume - DELAY(TS_MEDIAN($volume, 20), 1)), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor is the volatility-scaled spread between returns earned on high-volume days and returns earned on low-volume days over the past 20 days. Each day's return is multiplied by the sign of that day's volume minus the 1-day-lagged 20-day median volume. A return therefore counts positively on above-median-volume (crowded) days and negatively on below-median-volume (quiet diffusion) days. The signed sum equals the high-regime return sum minus the low-regime return sum, divided by 20-day return volatility. Two stocks with identical momentum can have opposite values here, depending on which volume regime produced the move. The expected relation to 5-day forward returns is negative.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's recent returns by abnormal-volume regime separates two opposing effects that the return-volume correlation and the AVWR product blend together: returns earned on high-abnormal-volume days (attention-driven, crowded) reverse over the next 5 days, and returns earned on low-abnormal-volume days (quiet information diffusion) persist; therefore volatility-scaled 20-day regime-conditional return sums, and especially their high-minus-low spread, predict 5-day forward returns more strongly than PV_Corr_20D, with a stricter abnormality threshold isolating the reversal leg more cleanly.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/acc6fc2ba43e4c3f8fb05d3d4d5b316e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "StrictHighVol_1p5x_RetSum_20D",
+  "expression": "TS_SUM(($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor is a stricter version of the crowded-return leg. It sums the returns from the past 20 days only on days when volume was at least 1.5 times the stock's 1-day-lagged 20-day mean volume, scaled by 20-day return volatility. The multiplicative threshold is applied directly in level space, with no log transform. This isolates genuinely abnormal, attention-driven sessions. The reversal effect should be concentrated there, so the factor is expected to relate negatively to 5-day forward returns and more strongly than the median-threshold high-regime sum.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's recent returns by abnormal-volume regime separates two opposing effects that the return-volume correlation and the AVWR product blend together: returns earned on high-abnormal-volume days (attention-driven, crowded) reverse over the next 5 days, and returns earned on low-abnormal-volume days (quiet information diffusion) persist; therefore volatility-scaled 20-day regime-conditional return sums, and especially their high-minus-low spread, predict 5-day forward returns more strongly than PV_Corr_20D, with a stricter abnormality threshold isolating the reversal leg more cleanly.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/a02f5c57274843008b324bdee62431bf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVolWtd_Ret_5D",
+  "expression": "TS_SUM($return * MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 5) / (TS_SUM(MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 5) + 1) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($return * MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 5) / (TS_SUM(MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 5) + 1) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Short-horizon attention-reversal factor. Each day's return is weighted by a continuous, capped abnormal-volume weight W_t = min(max(V_t / lagged 20-day median volume - 1, 0), 3). The weighted returns are summed over 5 days and divided by (total weight + 1). The +1 shrinks the value toward zero when few abnormal-volume days occurred, so stocks without crowded sessions are not ranked on a single noisy day. The result is scaled by 20-day return volatility for cross-sectional comparability. High positive values mean recent gains came on crowded, high-attention sessions. These overshoots are expected to revert, so the expected single-factor IC against next 5-day returns is negative. Needs 21 days of history (20-day median lagged 1 day); NaN before that.",
+  "decision": true,
+  "hypothesis": "Attention-driven price overshoots on abnormal-volume days are short-lived and grow with the degree of volume abnormality. Therefore a 5-day or 10-day mean of returns, weighted by continuous capped abnormal volume (weight = min(max(V_t / lagged 20-day median volume - 1, 0), 3)), shrunk toward zero when total weight is small, and scaled by 20-day return volatility, negatively predicts next 5-day returns. Separately, the volatility-scaled 20-day mean return on strictly quiet days (V < 0.7x the lagged 20-day mean volume) positively predicts them, reflecting slow information diffusion. Adding these factors to the SOTA price-volume correlation set should raise IC above 0.0251 while keeping the lower drawdown seen with volume-regime factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/51e1c35c316b4ce4ba0a22012d8cf1d2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVolWtd_Ret_10D",
+  "expression": "TS_SUM($return * MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 10) / (TS_SUM(MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 10) + 1) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($return * MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 10) / (TS_SUM(MIN(MAX($volume / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8) - 1, 0), 3), 10) + 1) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Same construction as AbnVolWtd_Ret_5D but with a 10-day accumulation window. Each return is weighted by the capped continuous abnormal-volume weight min(max(V_t / lagged 20-day median volume - 1, 0), 3). The weighted sum is divided by (total weight + 1) for shrinkage and scaled by 20-day return volatility. It tests whether the attention-driven overshoot persists slightly longer than 5 days. Expected IC is negative but weaker than the 5-day version if the reversal is short-lived. Needs 21 days of history; NaN before that.",
+  "decision": true,
+  "hypothesis": "Attention-driven price overshoots on abnormal-volume days are short-lived and grow with the degree of volume abnormality. Therefore a 5-day or 10-day mean of returns, weighted by continuous capped abnormal volume (weight = min(max(V_t / lagged 20-day median volume - 1, 0), 3)), shrunk toward zero when total weight is small, and scaled by 20-day return volatility, negatively predicts next 5-day returns. Separately, the volatility-scaled 20-day mean return on strictly quiet days (V < 0.7x the lagged 20-day mean volume) positively predicts them, reflecting slow information diffusion. Adding these factors to the SOTA price-volume correlation set should raise IC above 0.0251 while keeping the lower drawdown seen with volume-regime factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/47ae870c8b93484097b065b74208007b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "QuietVol_0p7x_RetMean_20D",
+  "expression": "TS_SUM(($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0), 20) / (TS_SUM(($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? (1) : (0), 20) + 1) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0), 20) / (TS_SUM(($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? (1) : (0), 20) + 1) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Standalone quiet-day persistence factor. Over the past 20 days, it averages returns only on strictly quiet days, defined as volume below 0.7x the 1-day-lagged 20-day mean volume. The average uses shrinkage: the sum of quiet-day returns is divided by (number of quiet days + 1). It is then scaled by 20-day return volatility. Price drift on quiet sessions is taken to reflect slow information diffusion and underreaction, so the expected IC against next 5-day returns is positive. Needs 21 days of history; NaN before that.",
+  "decision": true,
+  "hypothesis": "Attention-driven price overshoots on abnormal-volume days are short-lived and grow with the degree of volume abnormality. Therefore a 5-day or 10-day mean of returns, weighted by continuous capped abnormal volume (weight = min(max(V_t / lagged 20-day median volume - 1, 0), 3)), shrunk toward zero when total weight is small, and scaled by 20-day return volatility, negatively predicts next 5-day returns. Separately, the volatility-scaled 20-day mean return on strictly quiet days (V < 0.7x the lagged 20-day mean volume) positively predicts them, reflecting slow information diffusion. Adding these factors to the SOTA price-volume correlation set should raise IC above 0.0251 while keeping the lower drawdown seen with volume-regime factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/6bc67d18c46c424ebc5cff87109d92ea",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVolSqrtWtd_MktAdjRet_3D",
+  "expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 3) / (TS_SUM(MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 3) + 0.5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 3) / (TS_SUM(MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 3) + 0.5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))))",
+  "description": "Rank of the 3-day mean of market-adjusted returns, weighted by abnormal volume. Market-adjusted return is the stock's return minus the cross-sectional mean return. The weight is the square root of volume relative to its 1-day-lagged 20-day mean, minus 1, floored at 0 and capped at 1. A weight of 1 means volume is about 4x normal. The square-root transform compresses spikes in a smooth way, which replaces the flagged linear capped-median weight. The weighted mean is shrunk toward zero with a constant of 0.5 in the denominator. It is then divided by 20-day return volatility, floored at the cross-sectional median volatility so low-volatility names cannot create heavy tails, and cross-sectionally ranked. Expected IC is negative, because stock-specific attention-driven overshoots reverse within about 5 days.",
+  "decision": true,
+  "hypothesis": "Attention-driven overshoots on abnormal-volume days and slow drift on quiet days are stock-specific effects that are best captured with market-adjusted returns, a short reversal window and robust, bounded scaling. Therefore: (1) a 3-day abnormal-volume-weighted mean of market-adjusted returns, divided by a volatility floored at its cross-sectional median and then cross-sectionally ranked, negatively predicts next 5-day returns; (2) the same signal built over 5 days from up-days only (ar>0) negatively predicts them, because attention-driven buying reverses most; (3) a winsorized 20-day contrast of quiet-day mean market-adjusted return minus abnormal-volume-weighted mean market-adjusted return positively predicts them. Adding these to the SOTA set should restore IC to at least 0.0251 and keep max drawdown near -4.4%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/abe1e470abbf4bbfb305d8dadbb53ded",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpDay_Q75AbnVolWtd_MktAdjRet_5D",
+  "expression": "RANK(TS_SUM(((($return - MEAN($return)) + ABS($return - MEAN($return))) / 2) * MIN(MAX($volume / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8) - 1, 0), 2), 5) / (TS_SUM(((SIGN($return - MEAN($return)) + ABS(SIGN($return - MEAN($return)))) / 2) * MIN(MAX($volume / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8) - 1, 0), 2), 5) + 0.5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($return - MEAN($return)) > 0 ? ($return - MEAN($return)) : 0) * MIN(MAX($volume / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8) - 1, 0), 2), 5) / (TS_SUM((($return - MEAN($return)) > 0 ? 1 : 0) * MIN(MAX($volume / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8) - 1, 0), 2), 5) + 0.5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))))",
+  "description": "Rank of the 5-day abnormal-volume-weighted mean of positive market-adjusted returns only, which isolates attention-driven buying. Abnormality is measured against the 1-day-lagged 20-day 75th-percentile volume rather than the median. The weight is volume divided by that quantile, minus 1, floored at 0 and capped at 2. Because of the higher quantile, only clearly crowded sessions receive weight. Only days where the market-adjusted return is above zero contribute to the numerator and the denominator. The denominator has a shrinkage constant of 0.5. The result is scaled by volatility floored at the cross-sectional median and then cross-sectionally ranked. Expected IC is negative, since retail attention-driven up-moves are the most overpriced leg under short-sale constraints.",
+  "decision": true,
+  "hypothesis": "Attention-driven overshoots on abnormal-volume days and slow drift on quiet days are stock-specific effects that are best captured with market-adjusted returns, a short reversal window and robust, bounded scaling. Therefore: (1) a 3-day abnormal-volume-weighted mean of market-adjusted returns, divided by a volatility floored at its cross-sectional median and then cross-sectionally ranked, negatively predicts next 5-day returns; (2) the same signal built over 5 days from up-days only (ar>0) negatively predicts them, because attention-driven buying reverses most; (3) a winsorized 20-day contrast of quiet-day mean market-adjusted return minus abnormal-volume-weighted mean market-adjusted return positively predicts them. Adding these to the SOTA set should restore IC to at least 0.0251 and keep max drawdown near -4.4%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/ed3a296e2ca343678f0c6274e62d327f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ContQuietMinusAbn_MktAdjRet_20D",
+  "expression": "MIN(MAX((TS_SUM(($return - MEAN($return)) * MAX(1 - $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 0), 20) / (TS_SUM(MAX(1 - $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 0), 20) + 0.5) - TS_SUM(($return - MEAN($return)) * MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 20) / (TS_SUM(MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 20) + 0.5)) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8), -3), 3)",
+  "proposed_expression": "MIN(MAX((TS_SUM(($return - MEAN($return)) * MAX(1 - $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 0), 20) / (TS_SUM(MAX(1 - $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 0), 20) + 0.5) - TS_SUM(($return - MEAN($return)) * MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 20) / (TS_SUM(MIN(MAX(SQRT($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - 1, 0), 1), 20) + 0.5)) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))), -3), 3)",
+  "description": "Winsorized 20-day contrast between the quiet-day mean market-adjusted return and the abnormal-volume mean market-adjusted return. The quiet leg uses a continuous weight instead of a binary 0.7x indicator. The quiet weight is max(1 - V_t / lagged 20-day mean volume, 0), so it grows as the day gets quieter. This makes the quiet sample denser and removes the sparse count denominator flagged as duplicated. The abnormal leg uses the capped square-root abnormal-volume weight. Both legs are weighted means with a shrinkage constant of 0.5. The difference is divided by volatility floored at the cross-sectional median and clipped to [-3, 3]. Expected IC is positive: stocks whose quiet-day drift exceeds their crowded-day moves should continue, and crowded overshoots should revert.",
+  "decision": true,
+  "hypothesis": "Attention-driven overshoots on abnormal-volume days and slow drift on quiet days are stock-specific effects that are best captured with market-adjusted returns, a short reversal window and robust, bounded scaling. Therefore: (1) a 3-day abnormal-volume-weighted mean of market-adjusted returns, divided by a volatility floored at its cross-sectional median and then cross-sectionally ranked, negatively predicts next 5-day returns; (2) the same signal built over 5 days from up-days only (ar>0) negatively predicts them, because attention-driven buying reverses most; (3) a winsorized 20-day contrast of quiet-day mean market-adjusted return minus abnormal-volume-weighted mean market-adjusted return positively predicts them. Adding these to the SOTA set should restore IC to at least 0.0251 and keep max drawdown near -4.4%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/860408fccb3949299dd6b53da8f8c976",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownDay_LogQ75AbnVolWtd_MktAdjRet_5D",
+  "expression": "RANK(TS_SUM(((($return - MEAN($return)) - ABS($return - MEAN($return))) / 2) * MIN(MAX(LOG(($volume + 1e-8) / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8)), 0), 1.1), 5) / (TS_SUM(((ABS(SIGN($return - MEAN($return))) - SIGN($return - MEAN($return))) / 2) * MIN(MAX(LOG(($volume + 1e-8) / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8)), 0), 1.1), 5) + 0.5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM(((($return - MEAN($return)) < 0) ? ($return - MEAN($return)) : 0) * MIN(MAX(LOG(($volume + 1e-8) / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8)), 0), 1.1), 5) / (TS_SUM(((($return - MEAN($return)) < 0) ? 1 : 0) * MIN(MAX(LOG(($volume + 1e-8) / (DELAY(TS_QUANTILE($volume, 20, 0.75), 1) + 1e-8)), 0), 1.1), 5) + 0.5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))))",
+  "description": "Down-day mirror of the up-day Q75 abnormal-volume-weighted reversal factor. It uses only negative market-adjusted returns (ar_t = $return - cross-sectional mean of $return). Each down day is weighted by its log volume excess over the 1-day-lagged 20-day 75th-percentile volume. The weight is floored at 0 and capped at 1.1 (about ln 3, so roughly equivalent to the original ratio cap of 2 on V/Q75 - 1). The factor is the shrunk weighted mean over 5 days (shrinkage 0.5), divided by 20-day return volatility floored at its cross-sectional median, then cross-sectionally ranked. The log-ratio form avoids the duplicated linear-ratio weight while keeping its monotone, bounded behaviour. Expected IC is negative, with a smaller absolute value than the up-day leg, because panic selling reverses less under short-sale constraints.",
+  "decision": false,
+  "hypothesis": "Attention-driven overshoot reversal is asymmetric and strongest for truly idiosyncratic volume shocks. Three refinements of the current market-adjusted, robustly scaled price-volume framework should each add signal and lower drawdown. (1) A down-day mirror of the up-day Q75 abnormal-volume-weighted factor, built from negative market-adjusted returns only, should predict next 5-day returns with a negative IC that is weaker than the up-day leg, so the model can learn the asymmetry directly. (2) A 3-day sqrt-weighted reversal factor whose abnormal volume is also cross-sectionally normalized should give weight only to stock-specific attention, not market-wide volume surges, and should therefore cut drawdown in stress periods. (3) A cross-sectionally ranked 10-day quiet-minus-abnormal contrast should capture fresher quiet-day drift and avoid the tail mass at the ±3 clip bounds, with a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/67843a9af257495c8818c9cf43dfa1cc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CSLogAbnVolSqrtWtd_MktAdjRet_3D",
+  "expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN(SQRT(((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1) - MEDIAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1))) + ABS(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1) - MEDIAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)))) / 2), 1), 3) / (TS_SUM(MIN(SQRT(((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1) - MEDIAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1))) + ABS(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1) - MEDIAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)))) / 2), 1), 3) + 0.5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN(SQRT(MAX((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) - MEDIAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)), 0)), 1), 3) / (TS_SUM(MIN(SQRT(MAX((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) - MEDIAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)), 0)), 1), 3) + 0.5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))))",
+  "description": "Reversal factor that gives weight only to stock-specific attention. Abnormal volume is measured in log space: the log of (volume + 1) minus its 1-day-lagged 20-day mean. This value is then cross-sectionally demeaned by subtracting the day's cross-sectional median, so a market-wide volume surge does not raise every stock's weight. The weight is the square root of the positive excess, capped at 1. The factor is the 3-day weighted mean of market-adjusted returns (shrinkage 0.5), divided by 20-day volatility floored at its cross-sectional median, then ranked. Expected IC is negative, and drawdown should be lower in market-wide stress periods.",
+  "decision": false,
+  "hypothesis": "Attention-driven overshoot reversal is asymmetric and strongest for truly idiosyncratic volume shocks. Three refinements of the current market-adjusted, robustly scaled price-volume framework should each add signal and lower drawdown. (1) A down-day mirror of the up-day Q75 abnormal-volume-weighted factor, built from negative market-adjusted returns only, should predict next 5-day returns with a negative IC that is weaker than the up-day leg, so the model can learn the asymmetry directly. (2) A 3-day sqrt-weighted reversal factor whose abnormal volume is also cross-sectionally normalized should give weight only to stock-specific attention, not market-wide volume surges, and should therefore cut drawdown in stress periods. (3) A cross-sectionally ranked 10-day quiet-minus-abnormal contrast should capture fresher quiet-day drift and avoid the tail mass at the ±3 clip bounds, with a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/2312ccf1e5ef42b3a99afd21c0be80e1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "QuietMinusAbn_LogVol_MktAdjRet_10D_Rank",
+  "expression": "RANK((TS_SUM(($return - MEAN($return)) * ((SIGN(-0.357 - (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1))) + ABS(SIGN(-0.357 - (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1))))) / 2), 10) / (TS_SUM((SIGN(-0.357 - (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1))) + ABS(SIGN(-0.357 - (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1))))) / 2, 10) + 0.5) - TS_SUM(($return - MEAN($return)) * MIN(SQRT(MAX(LOG(($volume + 1e-8) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8)), 0)), 1), 10) / (TS_SUM(MIN(SQRT(MAX(LOG(($volume + 1e-8) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8)), 0)), 1), 10) + 0.5)) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM(($return - MEAN($return)) * (((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) < -0.357) ? 1 : 0), 10) / (TS_SUM((((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) < -0.357) ? 1 : 0), 10) + 0.5) - TS_SUM(($return - MEAN($return)) * MIN(SQRT(MAX(LOG(($volume + 1e-8) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8)), 0)), 1), 10) / (TS_SUM(MIN(SQRT(MAX(LOG(($volume + 1e-8) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1e-8)), 0)), 1), 10) + 0.5)) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))))",
+  "description": "Cross-sectionally ranked 10-day contrast between quiet-day drift and abnormal-volume returns, using market-adjusted returns. A day is quiet when log(volume + 1) is more than 0.357 (about ln(1/0.7)) below its 1-day-lagged 20-day mean of log volume, which corresponds to roughly 0.7x the typical volume. The abnormal-volume weight is the square root of the positive log ratio of volume to its 1-day-lagged 20-day median, capped at 1. Each leg is a shrunk mean (shrinkage 0.5) over 10 days. The difference is divided by 20-day volatility floored at its cross-sectional median and then ranked rather than clipped, which removes mass at the clip bounds. Expected IC is positive.",
+  "decision": false,
+  "hypothesis": "Attention-driven overshoot reversal is asymmetric and strongest for truly idiosyncratic volume shocks. Three refinements of the current market-adjusted, robustly scaled price-volume framework should each add signal and lower drawdown. (1) A down-day mirror of the up-day Q75 abnormal-volume-weighted factor, built from negative market-adjusted returns only, should predict next 5-day returns with a negative IC that is weaker than the up-day leg, so the model can learn the asymmetry directly. (2) A 3-day sqrt-weighted reversal factor whose abnormal volume is also cross-sectionally normalized should give weight only to stock-specific attention, not market-wide volume surges, and should therefore cut drawdown in stress periods. (3) A cross-sectionally ranked 10-day quiet-minus-abnormal contrast should capture fresher quiet-day drift and avoid the tail mass at the ±3 clip bounds, with a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t5/workspace/bfbec9d619f849c29f88da292696096e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

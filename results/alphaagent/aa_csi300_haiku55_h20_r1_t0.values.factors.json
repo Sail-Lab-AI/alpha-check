@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Growth_Divergence_RankZ_10D",
+  "expression": "RANK((DELAY($volume, 10) > 0) ? (($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1)) : 0)",
+  "proposed_expression": "RANK((DELAY($volume, 10) > 0) ? (($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1)) : 0)",
+  "description": "Measures the 10-day gap between price growth and volume growth. A large positive value means the price rallied faster than trading activity, a rally not supported by participation, which the hypothesis predicts will reverse over the next 5 days. The factor is computed only when the volume 10 days ago is positive, and the cross-sectional rank is taken each day.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, stocks whose 10-day price return exceeds their 10-day volume growth rate (a price-volume divergence where the rally is not supported by rising trading activity) will have lower forward returns than stocks where volume growth matches or exceeds price growth.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/53194bcc359b45ca94b58b4f9ccf0e8e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Log_Growth_Divergence_10D",
+  "expression": "RANK((DELAY($volume, 10) > 0) ? (LOG(($close + 1e-8) / (DELAY($close, 10) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8))) : 0)",
+  "proposed_expression": "RANK((DELAY($volume, 10) > 0) ? (LOG(($close + 1e-8) / (DELAY($close, 10) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8))) : 0)",
+  "description": "A log-ratio version of the 10-day price-volume growth gap. Log growth reduces the influence of extreme price or volume jumps. A positive value indicates price growth outpacing volume growth over the past 10 days. The factor is restricted to instruments with positive volume 10 days ago and is cross-sectionally ranked each day.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, stocks whose 10-day price return exceeds their 10-day volume growth rate (a price-volume divergence where the rally is not supported by rising trading activity) will have lower forward returns than stocks where volume growth matches or exceeds price growth.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/7c547cc860dd49f48012377285e9cf95",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Normalized_Reversal_Gap_5D_60D",
+  "expression": "(DELAY($volume, 60) > 0) ? (RANK($close / DELAY($close, 5) - 1) - RANK(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)))) : 0",
+  "proposed_expression": "(DELAY($volume, 60) > 0) ? (RANK($close / DELAY($close, 5) - 1) - RANK(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)))) : 0",
+  "description": "This factor measures the cross-sectional gap between a stock's 5-day price return and its 5-day average volume relative to its own 60-day average volume (log-scaled). A high rank on the 5-day rally combined with a low rank on relative volume signals a rally on thin participation, which is expected to revert over the next 5 trading days. Observations without 60 days of volume history are set to 0.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, stocks whose 5-day price return ranks high cross-sectionally while their 5-day average volume ranks low against their own 60-day average volume will underperform, so the daily cross-sectional rank of (5-day return minus log volume ratio) has a negative Spearman IC with the forward 5-day return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/103f21db84ff4b43aa8e062b09d9e2fb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Thin_Participation_Rally_Quadrant_5D_60D",
+  "expression": "((DELAY($volume, 60) > 0) && ($close / DELAY($close, 5) - 1 > 0) && ((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8) < 1)) ? (RANK($close / DELAY($close, 5) - 1) - RANK(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)))) : 0",
+  "proposed_expression": "((DELAY($volume, 60) > 0) && ($close / DELAY($close, 5) - 1 > 0) && ((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8) < 1)) ? (RANK($close / DELAY($close, 5) - 1) - RANK(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)))) : 0",
+  "description": "This factor restricts the volume-normalized reversal gap to the quadrant where the 5-day price return is positive and the 5-day average volume is below its 60-day average volume. Within that quadrant it equals the cross-sectional rank difference between the 5-day return and the log relative volume; outside it, the factor is 0. This isolates rallies on below-normal participation, which the hypothesis predicts will reverse most strongly.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, stocks whose 5-day price return ranks high cross-sectionally while their 5-day average volume ranks low against their own 60-day average volume will underperform, so the daily cross-sectional rank of (5-day return minus log volume ratio) has a negative Spearman IC with the forward 5-day return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/ead73abc62d14d6baa3312cae83e57c5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "ZScore_Reversal_Gap_5D_60D",
+  "expression": "(DELAY($volume, 60) > 0) ? (ZSCORE($close / DELAY($close, 5) - 1) - ZSCORE(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)))) : 0",
+  "proposed_expression": "(DELAY($volume, 60) > 0) ? (ZSCORE($close / DELAY($close, 5) - 1) - ZSCORE(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)))) : 0",
+  "description": "This factor is a z-score variant of the volume-normalized reversal gap. It standardizes the 5-day price return and the log relative volume (5-day average volume over 60-day average volume) cross-sectionally each day, then takes their difference. Standardizing instead of ranking preserves the magnitude of extreme rallies and volume shifts, which tests whether large deviations drive the reversal.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, stocks whose 5-day price return ranks high cross-sectionally while their 5-day average volume ranks low against their own 60-day average volume will underperform, so the daily cross-sectional rank of (5-day return minus log volume ratio) has a negative Spearman IC with the forward 5-day return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/9fdfb43be77a4ea1a1144e3889d628a5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolumeConfirmed_Momentum_Rank_5D_60D",
+  "expression": "RANK(TS_PCTCHANGE($close, 5)) + RANK(LOG(TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8) + 1e-8))",
+  "proposed_expression": "RANK(TS_PCTCHANGE($close, 5)) + RANK(LOG(TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8) + 1e-8))",
+  "description": "Volume-confirmed 5-day momentum. For each stock, this factor adds the cross-sectional rank of the 5-day price return to the cross-sectional rank of the log ratio of 5-day average volume to 60-day average volume. A high score marks a stock with a strong recent rally and above-normal recent participation, which the hypothesis predicts will continue over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, the daily cross-sectional rank of (5-day return minus log of the 5-day-to-60-day volume ratio) has a positive Spearman IC with forward 5-day returns, because the return leg drives continuation while the volume leg contributes a negative (thin-participation) correction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/328701b8d74e42d7917a5d03bd7bdb56",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "StandaloneReturnRank_5D",
+  "expression": "RANK(TS_PCTCHANGE($close, 5))",
+  "proposed_expression": "RANK(TS_PCTCHANGE($close, 5))",
+  "description": "Standalone cross-sectional rank of the 5-day price return. This isolates the return leg of the composite so its IC can be measured separately. A positive IC is expected if return persistence over the 5-day holding horizon dominates.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, the daily cross-sectional rank of (5-day return minus log of the 5-day-to-60-day volume ratio) has a positive Spearman IC with forward 5-day returns, because the return leg drives continuation while the volume leg contributes a negative (thin-participation) correction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/c3217bcc6e3b42cbb3c93d330568d634",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "ThinParticipationRally_Quadrant_5D_60D",
+  "expression": "((TS_PCTCHANGE($close, 5) > 0) && (TS_MEAN($volume, 5) < TS_MEAN($volume, 60))) ? RANK(TS_PCTCHANGE($close, 5)) : 0",
+  "proposed_expression": "((TS_PCTCHANGE($close, 5) > 0) && (TS_MEAN($volume, 5) < TS_MEAN($volume, 60))) ? RANK(TS_PCTCHANGE($close, 5)) : 0",
+  "description": "Thin-participation rally quadrant. The factor keeps the cross-sectional rank of the 5-day return only when the 5-day return is positive and 5-day average volume is below its 60-day average. Otherwise it is set to zero. This tests whether rallies on below-normal participation show a distinct IC from the full cross-section.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, the daily cross-sectional rank of (5-day return minus log of the 5-day-to-60-day volume ratio) has a positive Spearman IC with forward 5-day returns, because the return leg drives continuation while the volume leg contributes a negative (thin-participation) correction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/3315fbb4c26c4467b1e5ebdc11be3f05",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolConfirmed_Momentum_Rank_5D_60D",
+  "expression": "RANK(TS_PCTCHANGE($close, 5)) + RANK(LOG((TS_SUM($volume, 5) + 1e-8) / (TS_SUM($volume, 60) + 1e-8)))",
+  "proposed_expression": "RANK(TS_PCTCHANGE($close, 5)) + RANK(LOG((TS_SUM($volume, 5) + 1e-8) / (TS_SUM($volume, 60) + 1e-8)))",
+  "description": "Primary composite for the volume-confirmed momentum hypothesis. It adds the cross-sectional rank of the 5-day price return to the cross-sectional rank of the log of the 5-day-to-60-day volume ratio. Rallies that occur on above-normal participation (vr > 1) receive a higher score. The volume ratio uses 5-day and 60-day rolling sums, which differ from the 5-day and 60-day rolling means only by a constant factor of 12, so the cross-sectional ranking of the log ratio is unchanged. A 1e-8 constant guards against division by zero.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, the daily cross-sectional rank of (5-day price return plus the rank of the log of the 5-day-to-60-day mean volume ratio) has a positive Spearman IC with forward 5-day returns that exceeds the IC of the standalone 5-day return rank, because volume-confirmed rallies persist while thin-participation rallies carry little or negative forward predictive power.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/f1d23d6998804422b0c5cf5c288731a9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolLeg_Inverted_Momentum_Rank_5D_60D",
+  "expression": "RANK(TS_PCTCHANGE($close, 5)) + RANK(LOG((TS_SUM($volume, 60) + 1e-8) / (TS_SUM($volume, 5) + 1e-8)))",
+  "proposed_expression": "RANK(TS_PCTCHANGE($close, 5)) + RANK(LOG((TS_SUM($volume, 60) + 1e-8) / (TS_SUM($volume, 5) + 1e-8)))",
+  "description": "Sign-ablation factor. It is built as the cross-sectional rank of the 5-day return plus the rank of the negative log volume ratio, which is algebraically equal to rank(r5) minus rank(log vr). Under the hypothesis, a high relative volume should lower the score, so this factor tests whether the volume leg acts as a thin-participation penalty. The log ratio is inverted by swapping numerator and denominator, and a 1e-8 constant guards against division by zero.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, the daily cross-sectional rank of (5-day price return plus the rank of the log of the 5-day-to-60-day mean volume ratio) has a positive Spearman IC with forward 5-day returns that exceeds the IC of the standalone 5-day return rank, because volume-confirmed rallies persist while thin-participation rallies carry little or negative forward predictive power.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/18c1ec0c8ba9429abd01378e18059365",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ThinParticipation_Gated_Rank_5D_60D",
+  "expression": "((TS_PCTCHANGE($close, 5) > 0) && (TS_SUM($volume, 5) < TS_SUM($volume, 60) / 12)) ? RANK(TS_PCTCHANGE($close, 5)) : 0",
+  "proposed_expression": "((TS_PCTCHANGE($close, 5) > 0) && (TS_SUM($volume, 5) < TS_SUM($volume, 60) / 12)) ? RANK(TS_PCTCHANGE($close, 5)) : 0",
+  "description": "Quadrant factor for the thin-participation rally hypothesis. It keeps the cross-sectional rank of the 5-day return only when the 5-day return is positive and the 5-day volume sum is below one twelfth of the 60-day volume sum. This is equivalent to r5 > 0 and vr < 1, because the mean-based ratio equals 12 times the sum-based ratio. Rows outside the gate are set to 0. The hypothesis notes that NaN would be preferable to 0, which cannot be expressed with the allowed operators, so the 0 fallback is used and the effect of the ties is noted for downstream handling.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, the daily cross-sectional rank of (5-day price return plus the rank of the log of the 5-day-to-60-day mean volume ratio) has a positive Spearman IC with forward 5-day returns that exceeds the IC of the standalone 5-day return rank, because volume-confirmed rallies persist while thin-participation rallies carry little or negative forward predictive power.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/c1dfed4e80ef44efa6d0c30e5884acd2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Volume_Confirmed_Composite_W075_10v60",
+  "expression": "RANK(RANK($close / DELAY($close, 5) - 1) + 0.75 * RANK(LOG((TS_MEAN($volume, 10) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8))))",
+  "proposed_expression": "RANK(RANK($close / DELAY($close, 5) - 1) + 0.75 * RANK(LOG((TS_MEAN($volume, 10) + 1e-8) / (TS_MEAN($volume, 60) + 1e-8))))",
+  "description": "Weighted cross-sectional composite of the 5-day price return rank and the log of the 10-day-to-60-day mean volume ratio. The volume leg enters with weight 0.75 so that a noisy volume ratio does not dominate the return ordering. The composite is re-ranked cross-sectionally each day to keep a percentile scale. Higher scores indicate stronger 5-day returns that are supported by above-normal recent trading activity.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, a composite score equal to the cross-sectional percentile rank of the 5-day return plus 0.5 times the cross-sectional percentile rank of the log of the 5-day-to-60-day mean volume ratio, re-ranked cross-sectionally each day, has a positive daily Spearman IC with forward 5-day returns that exceeds the IC of the standalone 5-day return rank.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/7a6b134425b04c23a04f6b77448de67a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Volume_Confirmed_Composite_W025_5v20",
+  "expression": "RANK(RANK($close / DELAY($close, 5) - 1) + 0.25 * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)))",
+  "proposed_expression": "RANK(RANK($close / DELAY($close, 5) - 1) + 0.25 * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)))",
+  "description": "Light-weight cross-sectional composite of the 5-day price return rank and the 5-day-to-20-day mean volume ratio in raw (unlogged) form. The volume leg carries weight 0.25, testing whether a small volume tilt preserves the return-driven ordering while adding a short-horizon participation signal. The result is re-ranked cross-sectionally each day.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, a composite score equal to the cross-sectional percentile rank of the 5-day return plus 0.5 times the cross-sectional percentile rank of the log of the 5-day-to-60-day mean volume ratio, re-ranked cross-sectionally each day, has a positive daily Spearman IC with forward 5-day returns that exceeds the IC of the standalone 5-day return rank.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/b07e4c73b97643ba92db5d6390f5c064",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Volume_Confirmed_Composite_W050_MedianVR_10v60",
+  "expression": "RANK(RANK($close / DELAY($close, 5) - 1) + 0.5 * RANK(LOG((TS_MEDIAN($volume, 10) + 1e-8) / (TS_MEDIAN($volume, 60) + 1e-8))))",
+  "proposed_expression": "RANK(RANK($close / DELAY($close, 5) - 1) + 0.5 * RANK(LOG((TS_MEDIAN($volume, 10) + 1e-8) / (TS_MEDIAN($volume, 60) + 1e-8))))",
+  "description": "Equal-moderation cross-sectional composite of the 5-day price return rank and the log of a robust 10-day-to-60-day volume ratio built from rolling medians rather than means. Using medians reduces the influence of volume spikes on the volume leg. The volume leg carries weight 0.5, and the composite is re-ranked cross-sectionally each day.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, a composite score equal to the cross-sectional percentile rank of the 5-day return plus 0.5 times the cross-sectional percentile rank of the log of the 5-day-to-60-day mean volume ratio, re-ranked cross-sectionally each day, has a positive daily Spearman IC with forward 5-day returns that exceeds the IC of the standalone 5-day return rank.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t0/workspace/a74ff9558af34ad9ab0618093e1121a7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

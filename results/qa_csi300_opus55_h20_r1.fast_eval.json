@@ -1,0 +1,232 @@
+{
+  "validation": {
+    "ic": -0.00762314535677433,
+    "ic_std": 0.13163378834724426,
+    "icir": -0.057911767582535884,
+    "ric": 0.0002494300133548677,
+    "ric_std": 0.140914648771286,
+    "ricir": 0.0017700786648498798,
+    "ret": -0.05938331130892038,
+    "ret_std": 0.0022176166530698538,
+    "retir": -0.22314989693520698,
+    "ret_sharpe": -3.5423948764801025,
+    "ret_mdd": 0.2714662253856659
+  },
+  "test": {
+    "ic": 0.06484196335077286,
+    "ic_std": 0.19277290999889374,
+    "icir": 0.33636449930202833,
+    "ric": 0.09576698392629623,
+    "ric_std": 0.17751021683216095,
+    "ricir": 0.5395012503243439,
+    "ret": 0.09213721507694572,
+    "ret_std": 0.002533165505155921,
+    "retir": 0.150299020309355,
+    "ret_sharpe": 2.385923147201538,
+    "ret_mdd": 0.1682470440864563
+  },
+  "n_fallback_days": 0,
+  "n_factors": 33,
+  "n_library": 33,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "GapFadeVolumeContinuation_5D",
+      "test_ric": -0.003721782239153981,
+      "test_ricir": -0.032627321779727936,
+      "mine_ric": -0.00870305672287941
+    },
+    {
+      "name": "GapChaseVolumeReversal_5D",
+      "test_ric": -0.0070676677860319614,
+      "test_ricir": -0.05306726321578026,
+      "mine_ric": 0.0018811754416674376
+    },
+    {
+      "name": "GapAsymmetryCLVComposite_5D",
+      "test_ric": -0.010452083311975002,
+      "test_ricir": -0.11428891867399216,
+      "mine_ric": -0.00181392056401819
+    },
+    {
+      "name": "PriceImpactSlopeChange_40D",
+      "test_ric": 0.0010649197502061725,
+      "test_ricir": 0.014205246232450008,
+      "mine_ric": 0.001581233344040811
+    },
+    {
+      "name": "RunupCorrDecay_60D_20D",
+      "test_ric": 0.009739306755363941,
+      "test_ricir": 0.14771629869937897,
+      "mine_ric": 0.004027687944471836
+    },
+    {
+      "name": "PV_RankCorr_20D",
+      "test_ric": 0.0024608082603663206,
+      "test_ricir": 0.036745913326740265,
+      "mine_ric": -0.011132312007248402
+    },
+    {
+      "name": "RangeVolTermStructure_5_60D",
+      "test_ric": -0.005279454868286848,
+      "test_ricir": -0.0339791402220726,
+      "mine_ric": -0.0012746022548526525
+    },
+    {
+      "name": "LotteryMAX_20D",
+      "test_ric": 0.06830164045095444,
+      "test_ricir": 0.5888938307762146,
+      "mine_ric": 0.003475520061329007
+    },
+    {
+      "name": "UpsideDownsideRangeAsymmetry_20D",
+      "test_ric": 0.04528500512242317,
+      "test_ricir": 0.24505829811096191,
+      "mine_ric": 0.03661163151264191
+    },
+    {
+      "name": "IntradayMinusOvernight_40D",
+      "test_ric": -0.05085570365190506,
+      "test_ricir": -0.35746729373931885,
+      "mine_ric": -0.03244296833872795
+    },
+    {
+      "name": "GapFadeRatio_20D",
+      "test_ric": 0.04479597881436348,
+      "test_ricir": 0.28807583451271057,
+      "mine_ric": 0.033111974596977234
+    },
+    {
+      "name": "CLV_Minus_RangeExpansion_20D",
+      "test_ric": 0.01299778837710619,
+      "test_ricir": 0.0660042017698288,
+      "mine_ric": 0.0100215720012784
+    },
+    {
+      "name": "RangeExpansion_ImpactDecline_Interaction_5D60D40D",
+      "test_ric": 0.007145090028643608,
+      "test_ricir": 0.10314151644706726,
+      "mine_ric": -0.0005143024027347565
+    },
+    {
+      "name": "VolScaledExtremeUp_RetVolDecoupling_Interaction_20D",
+      "test_ric": 0.001083080074749887,
+      "test_ricir": 0.012567604891955853,
+      "mine_ric": 0.014912016689777374
+    },
+    {
+      "name": "UpDownRangeAsym_RetVolDecoupling_Interaction_20D",
+      "test_ric": 0.01284319069236517,
+      "test_ricir": 0.19452346861362457,
+      "mine_ric": 0.002498219022527337
+    },
+    {
+      "name": "VolWeightedSessionDivergence_20D",
+      "test_ric": 0.056684792041778564,
+      "test_ricir": 0.3823155462741852,
+      "mine_ric": 0.04216457158327103
+    },
+    {
+      "name": "VolConfirmedGapExhaustion_10D",
+      "test_ric": 0.00921676866710186,
+      "test_ricir": 0.09480156749486923,
+      "mine_ric": 0.002156091621145606
+    },
+    {
+      "name": "CLVConvictionNeutral_20D",
+      "test_ric": -0.018203267827630043,
+      "test_ricir": -0.10351519286632538,
+      "mine_ric": -0.005376160144805908
+    },
+    {
+      "name": "SmoothMomentum_InfoDiscreteness_60D",
+      "test_ric": -0.04521632567048073,
+      "test_ricir": -0.43667736649513245,
+      "mine_ric": 0.016454646363854408
+    },
+    {
+      "name": "OvernightDriftPersistence_40D",
+      "test_ric": 0.02163172885775566,
+      "test_ricir": 0.18962696194648743,
+      "mine_ric": 0.01579018123447895
+    },
+    {
+      "name": "SignedPathEfficiency_60D",
+      "test_ric": -0.028022971004247665,
+      "test_ricir": -0.35187438130378723,
+      "mine_ric": 0.012190648354589939
+    },
+    {
+      "name": "ScaledMaxRet_60D",
+      "test_ric": -0.013121465221047401,
+      "test_ricir": -0.1748368889093399,
+      "mine_ric": 0.016484951600432396
+    },
+    {
+      "name": "UpsideVarShare_60D",
+      "test_ric": -0.027865862473845482,
+      "test_ricir": -0.34996774792671204,
+      "mine_ric": 0.012233440764248371
+    },
+    {
+      "name": "TailAsymmetry_120D",
+      "test_ric": -0.013144352473318577,
+      "test_ricir": -0.1676953285932541,
+      "mine_ric": 0.013432839885354042
+    },
+    {
+      "name": "SmoothIntradayDrift_40D",
+      "test_ric": 0.00406267074868083,
+      "test_ricir": 0.03791533038020134,
+      "mine_ric": -0.007668931502848864
+    },
+    {
+      "name": "JumpyOvernightReversal_40D",
+      "test_ric": 0.09027575701475143,
+      "test_ricir": 0.42016422748565674,
+      "mine_ric": 0.0382315032184124
+    },
+    {
+      "name": "SessionTugOfWar_20D",
+      "test_ric": -0.02009516768157482,
+      "test_ricir": -0.13947708904743195,
+      "mine_ric": -0.019884761422872543
+    },
+    {
+      "name": "LotteryXAttnVol_Neg_20_60_S5",
+      "test_ric": 0.045310113579034805,
+      "test_ricir": 0.4080362915992737,
+      "mine_ric": 0.003837392432615161
+    },
+    {
+      "name": "TailAsymXImpactRise_Neg_120_20_60_S5",
+      "test_ric": 0.005944333970546722,
+      "test_ricir": 0.05222392454743385,
+      "mine_ric": -0.022145846858620644
+    },
+    {
+      "name": "RangeExpXCoupling_Neg_5_60_20_S5",
+      "test_ric": -0.0008811404695734382,
+      "test_ricir": -0.00777560705319047,
+      "mine_ric": 0.0008153733215294778
+    },
+    {
+      "name": "RangeVolOfVol_20D",
+      "test_ric": -0.12873870134353638,
+      "test_ricir": -0.6090831160545349,
+      "mine_ric": -0.05490999296307564
+    },
+    {
+      "name": "RangeAmihud_20D",
+      "test_ric": 0.06130899116396904,
+      "test_ricir": 0.41563811898231506,
+      "mine_ric": 0.01565956510603428
+    },
+    {
+      "name": "VolumeRangeElasticity_40D",
+      "test_ric": -0.007354013156145811,
+      "test_ricir": -0.06725846230983734,
+      "mine_ric": -0.014005203731358051
+    }
+  ]
+}

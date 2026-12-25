@@ -1,0 +1,352 @@
+[
+ {
+  "expr": "Rank(Div(TsMax(Div(Sub($high,$low),$vwap),20),Add(TsMean(Div(Sub($high,$low),$vwap),20),0.0001)))",
+  "tr_ric": 0.010663973167538643,
+  "te_ric": -0.0030053702648729086,
+  "tr_ir": 0.147310271859169,
+  "te_ir": -0.03322916850447655
+ },
+ {
+  "expr": "Rank(TsCorr(Log(Div($close,$open)),Log(Div($vwap,$open)),20))",
+  "tr_ric": 0.01225341483950615,
+  "te_ric": 0.006245533935725689,
+  "tr_ir": 0.1361275315284729,
+  "te_ir": 0.07046286761760712
+ },
+ {
+  "expr": "Div(TsMad(Div(Sub($high,$open),Add(Sub($open,$low),0.0001)),30),Add(TsMed(Div(Sub($high,$open),Add(Sub($open,$low),0.0001)),30),0.0001))",
+  "tr_ric": -0.0011910406174138188,
+  "te_ric": 0.004634814336895943,
+  "tr_ir": -0.0176566019654274,
+  "te_ir": 0.06270885467529297
+ },
+ {
+  "expr": "TsSkew(Mul(Div(Sub($high,$low),Add($close,0.0001)),Div($volume,Add(TsMed($volume,30),0.0001))),30)",
+  "tr_ric": 0.009948325343430042,
+  "te_ric": -0.01876104064285755,
+  "tr_ir": 0.14675720036029816,
+  "te_ir": -0.27796614170074463
+ },
+ {
+  "expr": "Rank(Div(TsMean($vwap,10),$close))",
+  "tr_ric": 0.014301012270152569,
+  "te_ric": 0.0019395087147131562,
+  "tr_ir": 0.08736931532621384,
+  "te_ir": 0.012004820629954338
+ },
+ {
+  "expr": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+  "tr_ric": -0.009072140790522099,
+  "te_ric": 0.0009211128344759345,
+  "tr_ir": -0.06574015319347382,
+  "te_ir": 0.00661477679386735
+ },
+ {
+  "expr": "Rank(TsMad(Div(Sub(Sub($high,GetGreater($open,$close)),Sub(GetLess($open,$close),$low)),Add(Sub($high,$low),0.0001)),30))",
+  "tr_ric": -0.009581778198480606,
+  "te_ric": 0.0064178346656262875,
+  "tr_ir": -0.11307242512702942,
+  "te_ir": 0.08358420431613922
+ },
+ {
+  "expr": "Mul(Sign(TsDelta($vwap,10)),Div(TsMad(Div($vwap,Ref($vwap,1)),10),Add(TsMean(Abs(Sub(Div($vwap,Ref($vwap,1)),1.0)),10),0.0001)))",
+  "tr_ric": -0.00532852066680789,
+  "te_ric": 0.0038585432339459658,
+  "tr_ir": -0.056208536028862,
+  "te_ir": 0.03768499195575714
+ },
+ {
+  "expr": "TsCorr(Div(Sub($high,$low),$open),Abs(Div(Sub($close,$open),$open)),20)",
+  "tr_ric": 0.013408812694251537,
+  "te_ric": 0.01611417531967163,
+  "tr_ir": 0.17503386735916138,
+  "te_ir": 0.18372094631195068
+ },
+ {
+  "expr": "TsCorr(Log(Div($high,$low)),Abs(Log(Div($close,Ref($close,1)))),20)",
+  "tr_ric": 0.011602772399783134,
+  "te_ric": -0.023946424946188927,
+  "tr_ir": 0.1391487717628479,
+  "te_ir": -0.27468493580818176
+ },
+ {
+  "expr": "Div(TsMean(Log(Div($high,$low)),20),Add(TsStd(Log(Div($close,$open)),20),0.0001))",
+  "tr_ric": -0.013814784586429596,
+  "te_ric": -0.015148342587053776,
+  "tr_ir": -0.148453488945961,
+  "te_ir": -0.15874089300632477
+ },
+ {
+  "expr": "Sub(TsMean(Greater($close,Ref($close,1)),10),TsMean(Less($close,Ref($close,1)),10))",
+  "tr_ric": -0.014794781804084778,
+  "te_ric": 0.0007061808137223125,
+  "tr_ir": -0.12896353006362915,
+  "te_ir": 0.006017450243234634
+ },
+ {
+  "expr": "Div(TsMean($close,10),$close)",
+  "tr_ric": 0.014356533996760845,
+  "te_ric": 0.00267096608877182,
+  "tr_ir": 0.08753233402967453,
+  "te_ir": 0.016426678746938705
+ },
+ {
+  "expr": "Div(TsSum(Log(Div($close,Ref($close,1))),5),Add(TsSum(Abs(Log(Div($close,Ref($close,1)))),5),0.0001))",
+  "tr_ric": -0.010948269627988338,
+  "te_ric": -0.002949245274066925,
+  "tr_ir": -0.07547438889741898,
+  "te_ir": -0.02047421596944332
+ },
+ {
+  "expr": "TsRank($close,10)",
+  "tr_ric": 0.01380122173577547,
+  "te_ric": 0.004330022726207972,
+  "tr_ir": 0.09690763056278229,
+  "te_ir": 0.030967531725764275
+ },
+ {
+  "expr": "Div(Sub($close,TsMin($low,10)),Add(Sub(TsMax($high,10),TsMin($low,10)),1e-06))",
+  "tr_ric": -0.011282886378467083,
+  "te_ric": -0.0023100594989955425,
+  "tr_ir": -0.07694356888532639,
+  "te_ir": -0.016263607889413834
+ },
+ {
+  "expr": "Div(Sub(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10)),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+  "tr_ric": -0.011169626377522945,
+  "te_ric": 0.00012245737889315933,
+  "tr_ir": -0.07368018478155136,
+  "te_ir": 0.0008405896369367838
+ },
+ {
+  "expr": "Div(TsMax(Div(Sub($high,$low),Add($vwap,0.0001)),20),Add(TsEMA(Div(Sub($high,$low),Add($vwap,0.0001)),20),0.0001))",
+  "tr_ric": 0.011251998133957386,
+  "te_ric": -0.0041905734688043594,
+  "tr_ir": 0.15288348495960236,
+  "te_ir": -0.04472909867763519
+ },
+ {
+  "expr": "Div(TsMed(Div($high,$low),30),Add(TsMad(Div($high,$low),30),0.0001))",
+  "tr_ric": -0.004870295524597168,
+  "te_ric": -0.0128006711602211,
+  "tr_ir": -0.022551605477929115,
+  "te_ir": -0.06316091865301132
+ },
+ {
+  "expr": "Div(TsWMA(Sub($vwap,Ref($vwap,1)),10),Add(TsStd(Sub($vwap,Ref($vwap,1)),10),0.0001))",
+  "tr_ric": -0.011917982250452042,
+  "te_ric": -0.0005941714043729007,
+  "tr_ir": -0.07911071926355362,
+  "te_ir": -0.004117037635296583
+ },
+ {
+  "expr": "Rank(Div(TsMinDiff($close,10),Add(TsMinMaxDiff($close,10),0.0001)))",
+  "tr_ric": -0.01374648418277502,
+  "te_ric": -0.003751710755750537,
+  "tr_ir": -0.09797883033752441,
+  "te_ir": -0.027033137157559395
+ },
+ {
+  "expr": "Div(TsEMA(Div(Sub($high,$low),$vwap),20),Add(TsStd(Div(Sub($high,$low),$vwap),20),0.0001))",
+  "tr_ric": -0.009379755705595016,
+  "te_ric": 0.002248055301606655,
+  "tr_ir": -0.11711999773979187,
+  "te_ir": 0.023974431678652763
+ },
+ {
+  "expr": "Rank(TsSkew(Div(Sub($vwap,$open),Add(Sub($high,$low),0.0001)),20))",
+  "tr_ric": 0.011870933696627617,
+  "te_ric": -0.010414698161184788,
+  "tr_ir": 0.10914871841669083,
+  "te_ir": -0.11088977754116058
+ },
+ {
+  "expr": "SLog1p(Div(TsEMA(Log(Div(GetGreater($high,Ref($close,1)),GetLess($low,Ref($close,1)))),20),Add(TsMax(Log(Div(GetGreater($high,Ref($close,1)),GetLess($low,Ref($close,1)))),20),0.0001)))",
+  "tr_ric": -0.011504000052809715,
+  "te_ric": 0.00019895513833034784,
+  "tr_ir": -0.14231398701667786,
+  "te_ir": 0.002530478173866868
+ },
+ {
+  "expr": "Div(TsMinDiff(Ref($close,1),10),Add(TsMinMaxDiff($low,10),0.0001))",
+  "tr_ric": -0.009974796324968338,
+  "te_ric": -0.0012476061237975955,
+  "tr_ir": -0.07275177538394928,
+  "te_ir": -0.009401081129908562
+ },
+ {
+  "expr": "Div(TsEMA(Div(Abs(Sub($close,$open)),Add($open,0.0001)),20),Add(TsMed(Div(Sub($high,$low),Add($open,0.0001)),20),0.0001))",
+  "tr_ric": 0.00993671827018261,
+  "te_ric": 0.007693433202803135,
+  "tr_ir": 0.10532080382108688,
+  "te_ir": 0.08257516473531723
+ },
+ {
+  "expr": "Div(TsEMA(Div(Sub($vwap,Ref($vwap,1)),Ref($vwap,1)),5),Add(TsMad(Div(Sub($vwap,Ref($vwap,1)),Ref($vwap,1)),5),0.0001))",
+  "tr_ric": -0.011068093590438366,
+  "te_ric": -0.0015162535710260272,
+  "tr_ir": -0.07657428085803986,
+  "te_ir": -0.010453597642481327
+ },
+ {
+  "expr": "Sub(TsRank(Div($vwap,Ref($vwap,1)),10),Rank(TsPctChange($close,10)))",
+  "tr_ric": 0.011597543954849243,
+  "te_ric": 0.002966823522001505,
+  "tr_ir": 0.07619348168373108,
+  "te_ir": 0.01918947510421276
+ },
+ {
+  "expr": "TsIr(Log(Div(GetGreater($high,Ref($close,1)),Add(GetLess($low,Ref($close,1)),0.0001))),20)",
+  "tr_ric": -0.010025177150964737,
+  "te_ric": -0.003878004616126418,
+  "tr_ir": -0.1127384677529335,
+  "te_ir": -0.04471508786082268
+ },
+ {
+  "expr": "TsWMA(Div(Sub(GetLess($open,$close),$low),Add(Sub($high,GetGreater($open,$close)),0.0001)),30)",
+  "tr_ric": -0.00694950670003891,
+  "te_ric": -0.009132802486419678,
+  "tr_ir": -0.09677068889141083,
+  "te_ir": -0.13218295574188232
+ },
+ {
+  "expr": "Rank(Div(TsMean(Sub($close,Ref($close,1)),10),Add(TsMad($close,10),0.0001)))",
+  "tr_ric": -0.01132374070584774,
+  "te_ric": -0.0004374949785415083,
+  "tr_ir": -0.07691985368728638,
+  "te_ir": -0.003075136337429285
+ },
+ {
+  "expr": "Div(TsMinMaxDiff(Log($vwap),30),Add(TsSum(Abs(TsDelta(Log($vwap),1)),30),0.0001))",
+  "tr_ric": -0.016000786796212196,
+  "te_ric": -0.011095886118710041,
+  "tr_ir": -0.14067114889621735,
+  "te_ir": -0.10470333695411682
+ },
+ {
+  "expr": "TsCorr(Div($close,$open),Div($vwap,$open),20)",
+  "tr_ric": 0.01225665770471096,
+  "te_ric": 0.006442340090870857,
+  "tr_ir": 0.1362384557723999,
+  "te_ir": 0.07194402813911438
+ },
+ {
+  "expr": "Sub(TsEMA(Sign(Sub($close,Ref($close,1))),30),TsMean(Div(Sub($close,Ref($close,1)),Add(Abs(Sub($close,Ref($close,1))),0.0001)),30))",
+  "tr_ric": -0.011612746864557266,
+  "te_ric": 0.0027222251519560814,
+  "tr_ir": -0.10102009028196335,
+  "te_ir": 0.024053731933236122
+ },
+ {
+  "expr": "TsCorr(Abs(Div(Sub($close,Ref($close,1)),Ref($close,1))),Div($volume,Add(TsMean($volume,30),0.0001)),30)",
+  "tr_ric": 0.010209816507995129,
+  "te_ric": -6.778262468287721e-05,
+  "tr_ir": 0.1149718314409256,
+  "te_ir": -0.0008611771045252681
+ },
+ {
+  "expr": "TsCorr(Abs(Div(Sub($close,$open),Add(Sub($high,$low),0.0001))),Div(Sub($high,$low),$close),20)",
+  "tr_ric": 0.010731026530265808,
+  "te_ric": 0.015856120735406876,
+  "tr_ir": 0.15212661027908325,
+  "te_ir": 0.2128014862537384
+ },
+ {
+  "expr": "Div(TsMad(Log(Div($close,$open)),20),Add(TsMed(Log(Div($high,$low)),20),0.0001))",
+  "tr_ric": 0.013393647037446499,
+  "te_ric": 0.009833628311753273,
+  "tr_ir": 0.14329493045806885,
+  "te_ir": 0.10565058887004852
+ },
+ {
+  "expr": "Rank(TsWMA(Div(Sub(GetLess($open,$close),$low),Add(Sub($high,GetGreater($open,$close)),0.0001)),30))",
+  "tr_ric": -0.0070846909657120705,
+  "te_ric": -0.009457775391638279,
+  "tr_ir": -0.09895715117454529,
+  "te_ir": -0.1374063789844513
+ },
+ {
+  "expr": "Div(Sub(TsEMA($vwap,20),Ref($close,1)),Add(TsMad($close,20),0.0001))",
+  "tr_ric": 0.011257858946919441,
+  "te_ric": -0.00012307148426771164,
+  "tr_ir": 0.07774470001459122,
+  "te_ir": -0.0008534049848094583
+ },
+ {
+  "expr": "TsSkew(Div(Sub(Mul(2.0,$close),Add($high,$low)),Add(Sub($high,$low),0.0001)),10)",
+  "tr_ric": 0.012073288671672344,
+  "te_ric": -0.00028002605540677905,
+  "tr_ir": 0.11714150011539459,
+  "te_ir": -0.0029339748434722424
+ },
+ {
+  "expr": "Div(TsMinDiff($low,20),Add(TsMinMaxDiff($high,20),0.0001))",
+  "tr_ric": -0.011418590322136879,
+  "te_ric": -0.0028148440178483725,
+  "tr_ir": -0.07850183546543121,
+  "te_ir": -0.02029377408325672
+ },
+ {
+  "expr": "TsIr(Div(Sub($open,Ref($close,1)),Ref($close,1)),10)",
+  "tr_ric": -0.011964438483119011,
+  "te_ric": -0.0043226126581430435,
+  "tr_ir": -0.10527123510837555,
+  "te_ir": -0.030035169795155525
+ },
+ {
+  "expr": "Div(TsStd(Log(Div($high,$low)),20),Add(TsMean(Log(Div($high,$low)),20),0.0001))",
+  "tr_ric": 0.008662588894367218,
+  "te_ric": -0.0008023229311220348,
+  "tr_ir": 0.10795588791370392,
+  "te_ir": -0.008773231878876686
+ },
+ {
+  "expr": "TsSkew(Div(Sub($close,$open),Add(Sub($high,$low),0.0001)),20)",
+  "tr_ric": 0.014170224778354168,
+  "te_ric": -0.009524580091238022,
+  "tr_ir": 0.13070078194141388,
+  "te_ir": -0.10022827237844467
+ },
+ {
+  "expr": "Rank(Div(TsMean(Sub($high,$low),30),Add(TsMean(Abs(Sub($close,$open)),30),0.0001)))",
+  "tr_ric": -0.007663902826607227,
+  "te_ric": -0.014103737659752369,
+  "tr_ir": -0.07802723348140717,
+  "te_ir": -0.1476481705904007
+ },
+ {
+  "expr": "TsEMA(Div(Sub(Sub($close,$low),Sub($high,$close)),Add(Sub($high,$low),0.0001)),5)",
+  "tr_ric": -0.010433300398290157,
+  "te_ric": 0.00034318838152103126,
+  "tr_ir": -0.08645039796829224,
+  "te_ir": 0.0028113126754760742
+ },
+ {
+  "expr": "Div(TsEMA(Sub($close,Ref($close,1)),5),Add(TsMad(Sub($close,Ref($close,1)),5),0.0001))",
+  "tr_ric": -0.011258048005402088,
+  "te_ric": -0.0036301242653280497,
+  "tr_ir": -0.07901560515165329,
+  "te_ir": -0.025097975507378578
+ },
+ {
+  "expr": "Rank(TsSkew(Div(Sub($high,$low),Add($vwap,0.0001)),20))",
+  "tr_ric": 0.010100945830345154,
+  "te_ric": -0.0026859715580940247,
+  "tr_ir": 0.15090501308441162,
+  "te_ir": -0.03214743733406067
+ },
+ {
+  "expr": "Rank(Div(Sub($close,Ref($high,1)),Add(Ref($close,1),0.0001)))",
+  "tr_ric": -0.008795038796961308,
+  "te_ric": -0.007273497059941292,
+  "tr_ir": -0.05452249199151993,
+  "te_ir": -0.04704112187027931
+ },
+ {
+  "expr": "Div(Sub(TsMax($high,20),Ref($close,1)),Add(TsStd($close,20),0.0001))",
+  "tr_ric": 0.010986112989485264,
+  "te_ric": -0.0033681413624435663,
+  "tr_ir": 0.07979469001293182,
+  "te_ir": -0.02427801303565502
+ }
+]

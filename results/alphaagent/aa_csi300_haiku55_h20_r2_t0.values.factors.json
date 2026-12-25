@@ -1,0 +1,217 @@
+[
+ {
+  "round": 0,
+  "name": "PV_RankCorr_10D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 10), TS_RANK($volume, 10), 10) / (TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK($volume, 10), 10) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 10), TS_RANK($volume, 10), 10)",
+  "description": "Rank-transformed price-volume correlation over a 10-day window. Each daily return and volume series is converted to its position within its own trailing 10-day range before correlating. This reduces the influence of outlier returns and volume spikes, so the factor captures whether the ordering of up-days matches the ordering of high-volume days.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day price-volume correlation (rolling Pearson correlation between daily $return and $volume over the past 10 trading days) is high will outperform over the next 5 trading days, so the factor CORR($return, $volume, 10) is expected to have a positive rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/d7828ba347f044afa0b8c5e222ab1665",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_VolChangeCorr_10D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / ($volume + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / ($volume + 1e-8), 10)",
+  "description": "Correlation between daily returns and the relative day-over-day change in volume over a 10-day window. Instead of raw volume levels, it uses volume acceleration (percentage change), so the factor tests whether price moves coincide with abrupt shifts in trading activity rather than with sustained high volume.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day price-volume correlation (rolling Pearson correlation between daily $return and $volume over the past 10 trading days) is high will outperform over the next 5 trading days, so the factor CORR($return, $volume, 10) is expected to have a positive rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/205e2faf4f8148b7ad9eb76433bcbbd8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_CandlePosVolCorr_10D",
+  "expression": "TS_CORR((($close - $low) - ($high - $close)) / ($high - $low + 1e-8), $volume, 10)",
+  "proposed_expression": "TS_CORR(($close - $open) / ($high - $low + 1e-8), $volume, 10)",
+  "description": "Correlation over a 10-day window between the candle close-location value and trading volume. The close-location value locates the close within the day's high-low range, mapping it to [-1, 1] after scaling, so the factor measures whether heavy-volume days close near their highs or lows, a proxy for intraday buying or selling pressure in the price-volume relationship.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day price-volume correlation (rolling Pearson correlation between daily $return and $volume over the past 10 trading days) is high will outperform over the next 5 trading days, so the factor CORR($return, $volume, 10) is expected to have a positive rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/7c06fff8865d490eba9442e0564f8364",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_10D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 10), TS_RANK($volume, 10), 10) / (TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK($volume, 10), 10) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 10), TS_RANK($volume, 10), 10)",
+  "description": "Rank-based price-volume co-movement over the past 10 days. Each day's return and volume are converted to their within-window time-series rank (rank of the latest value among the last 10 observations), and the factor is the Pearson correlation of these rank series over the same 10-day window. This approximates a Spearman correlation between daily returns and volumes, so heavy-tailed outlier days have limited influence. High values indicate that up-moves and high volume tend to occur together, which is the accumulation pattern the hypothesis links to 5-day forward returns.",
+  "decision": true,
+  "hypothesis": "Stocks with a high 10-day rank-based price-volume correlation (time-series Spearman correlation between daily $return and $volume) will show higher cross-sectional 5-day forward returns, and this predictive power comes mainly from volume spikes aligning with up-days rather than from the size of volume shocks.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/83dd03c49da645949256482e67601644"
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_20D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 20), TS_RANK($volume, 20), 20) / (TS_STD(TS_RANK($return, 20), 20) * TS_STD(TS_RANK($volume, 20), 20) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20)",
+  "description": "Window-sensitivity variant of the rank-based price-volume correlation, using a 20-day lookback. It applies the same within-window time-series rank transform to returns and volume, then computes their correlation over 20 days. Comparing this with the 10-day version tests whether the signal is a short-horizon effect or a slower trend-confirmation effect.",
+  "decision": true,
+  "hypothesis": "Stocks with a high 10-day rank-based price-volume correlation (time-series Spearman correlation between daily $return and $volume) will show higher cross-sectional 5-day forward returns, and this predictive power comes mainly from volume spikes aligning with up-days rather than from the size of volume shocks.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/a42d60a716014c099fe634de40f32209",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_SignAlign_10D",
+  "expression": "TS_MEAN(SIGN($return) * SIGN($volume - TS_MEAN($volume, 10)), 10)",
+  "proposed_expression": "TS_MEAN(SIGN($return) * SIGN($volume - TS_MEAN($volume, 10)), 10)",
+  "description": "Secondary test factor measuring how consistently volume spikes coincide with up-days or down-days over the past 10 days. Each day is scored by the sign of the return times the sign of the volume deviation from its 10-day mean volume. The factor averages these scores over 10 days, so it captures directional alignment of volume with price rather than the size of volume shocks. Positive values indicate volume-confirmed up-moves and volume-confirmed down-moves, which is momentum-like; negative values indicate reversal-like behaviour.",
+  "decision": true,
+  "hypothesis": "Stocks with a high 10-day rank-based price-volume correlation (time-series Spearman correlation between daily $return and $volume) will show higher cross-sectional 5-day forward returns, and this predictive power comes mainly from volume spikes aligning with up-days rather than from the size of volume shocks.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/916008dbc5d24f8aa51bb8bc76cd0090",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SIGN_ALIGN_COUNT_10D",
+  "expression": "(COUNT(($return > 0) && ($volume > TS_MEAN($volume, 10)), 10) + COUNT(($return < 0) && ($volume < TS_MEAN($volume, 10)), 10) - COUNT(($return > 0) && ($volume < TS_MEAN($volume, 10)), 10) - COUNT(($return < 0) && ($volume > TS_MEAN($volume, 10)), 10)) / 10",
+  "proposed_expression": "(COUNT(($return > 0) && ($volume > TS_MEAN($volume, 10)), 10) + COUNT(($return < 0) && ($volume < TS_MEAN($volume, 10)), 10) - COUNT(($return > 0) && ($volume < TS_MEAN($volume, 10)), 10) - COUNT(($return < 0) && ($volume > TS_MEAN($volume, 10)), 10)) / 10",
+  "description": "Directional volume-price alignment over the past 10 trading days, computed as the net fraction of days on which the return sign and the volume-deviation sign agree. A day counts as aligned when the return is positive and volume is above its 10-day mean, or the return is negative and volume is below its 10-day mean. A day counts as misaligned in the opposite cases. The result is the (aligned minus misaligned) count divided by the window length, giving a value in [-1, 1]. Because it is built from counted logical conditions rather than a product of sign terms, it avoids the previously flagged TS_MEAN(SIGN($return)*SIGN(...)) sub-expression. The window is 10 days and the count uses only data up to day t.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, the cross-sectional Spearman IC of SIGN_ALIGN_10D (the 10-day mean of sign($return) times sign($volume minus its 10-day mean)) will exceed the IC of the magnitude-only control VOLSHOCK_ABS_10D (the 10-day mean of absolute volume z-scores), and SIGN_ALIGN_10D will recover most of the IC gain previously attributed to PV_RankCorr_10D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/4e9974de44f14c3d85cc915234e7de92",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOLSHOCK_ABS_10D",
+  "expression": "TS_MEAN(ABS($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8), 10)",
+  "proposed_expression": "TS_MEAN(ABS($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8), 10)",
+  "description": "Magnitude-only volume shock control over the past 10 trading days. For each day it takes the absolute deviation of volume from its 10-day mean, scaled by the 10-day volume standard deviation (an absolute volume z-score), and then averages these values over 10 days. It contains no return or sign term, so it isolates the size of volume shocks. A small constant is added to the denominator for numerical stability. Window = 10, min_periods = 10 in the research setup.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, the cross-sectional Spearman IC of SIGN_ALIGN_10D (the 10-day mean of sign($return) times sign($volume minus its 10-day mean)) will exceed the IC of the magnitude-only control VOLSHOCK_ABS_10D (the 10-day mean of absolute volume z-scores), and SIGN_ALIGN_10D will recover most of the IC gain previously attributed to PV_RankCorr_10D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/bfa79a5ed31b4ae9ad7c8aba402c82e6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_RankCorr_10D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 10), TS_RANK($volume, 10), 10) / (TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK($volume, 10), 10) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 10), TS_RANK($volume, 10), 10)",
+  "description": "Time-series rank correlation between daily returns and volume over the past 10 trading days. Each series is converted into its within-window time-series rank (TS_RANK with n = 10), and the Pearson correlation of those ranks over a 10-day window gives a Spearman-type correlation. A high value indicates that returns and volume move together in rank order, which is the directional price-volume confirmation signal. Window = 10, min_periods = 10 in the research setup. Note that this is a time-series construction per instrument, not a cross-sectional rank.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, the cross-sectional Spearman IC of SIGN_ALIGN_10D (the 10-day mean of sign($return) times sign($volume minus its 10-day mean)) will exceed the IC of the magnitude-only control VOLSHOCK_ABS_10D (the 10-day mean of absolute volume z-scores), and SIGN_ALIGN_10D will recover most of the IC gain previously attributed to PV_RankCorr_10D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/230beb1a523a498da9449a8d62b68347"
+ },
+ {
+  "round": 3,
+  "name": "SA_W_10D_Standardized_Directional_Volume_Alignment",
+  "expression": "TS_MEAN(($return / (TS_STD($return, 10) + 1e-8)) * (($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8)), 10)",
+  "proposed_expression": "TS_MEAN(($return / (TS_STD($return, 10) + 1e-8)) * (($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8)), 10)",
+  "description": "A continuous, magnitude-weighted version of directional volume-price alignment over a 10-day window. Each day's standardized return is multiplied by the standardized volume deviation from its 10-day baseline, so the product is positive when a large price move is accompanied by an unusually large volume shock in the same direction, and negative when volume confirmation is absent or opposed. Averaging over 10 days gives a smoothed signal that preserves both the direction agreement and the relative size of each day's move, and standardizing by 10-day volatility keeps high-volatility names from dominating the cross-section. The factor uses only data up to day t.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks with a high SA_W_10D (the 10-day rolling mean of the product of standardized daily return and standardized volume deviation, SA_W_10D = MEAN((r_t/STD(r,10)) * ((v_t - MEAN(v,10))/STD(v,10)), 10)) will show a higher cross-sectional Spearman IC with 5-day forward returns than VOLSHOCK_ABS_10D, and SA_W_10D's IC will remain positive after cross-sectionally residualizing against PV_RankCorr_10D, showing that the directional component adds information beyond the rank-correlation structure.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/0a5e858713e549c38925e3bf7d9382fb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOLSHOCK_ABS_10D_Volume_Shock_Magnitude_Control",
+  "expression": "TS_MEAN(ABS(($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8)), 10)",
+  "proposed_expression": "TS_MEAN(ABS(($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8)), 10)",
+  "description": "A magnitude-only control factor that measures the average absolute standardized volume shock over the past 10 days. It is computed by taking each day's volume deviation from its 10-day mean, dividing by the 10-day volume standard deviation, taking the absolute value to discard direction, and averaging over 10 days. Comparing this factor with SA_W_10D isolates whether any predictive power comes from the directional alignment term or simply from the size of volume shocks.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks with a high SA_W_10D (the 10-day rolling mean of the product of standardized daily return and standardized volume deviation, SA_W_10D = MEAN((r_t/STD(r,10)) * ((v_t - MEAN(v,10))/STD(v,10)), 10)) will show a higher cross-sectional Spearman IC with 5-day forward returns than VOLSHOCK_ABS_10D, and SA_W_10D's IC will remain positive after cross-sectionally residualizing against PV_RankCorr_10D, showing that the directional component adds information beyond the rank-correlation structure.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/942ce4fd467042b7a1eb3e02b2ff0424",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "SA_W_20D_Standardized_Directional_Volume_Alignment_Window20",
+  "expression": "TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * (($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8)), 20)",
+  "proposed_expression": "TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * (($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8)), 20)",
+  "description": "The 20-day follow-up window version of SA_W_10D. It uses the same standardized return times standardized volume-deviation construction, but with a 20-day rolling window for the volatility and volume baselines and for the final average. Comparing it with SA_W_10D tests whether the directional volume-price alignment signal is more persistent at a longer horizon or whether the 10-day window is already capturing the relevant effect. The factor uses only data up to day t.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks with a high SA_W_10D (the 10-day rolling mean of the product of standardized daily return and standardized volume deviation, SA_W_10D = MEAN((r_t/STD(r,10)) * ((v_t - MEAN(v,10))/STD(v,10)), 10)) will show a higher cross-sectional Spearman IC with 5-day forward returns than VOLSHOCK_ABS_10D, and SA_W_10D's IC will remain positive after cross-sectionally residualizing against PV_RankCorr_10D, showing that the directional component adds information beyond the rank-correlation structure.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/e274f55f39544a219dc5c996c99de3c0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SA_WZ_LogVol_RankClip_10D",
+  "expression": "RANK(TS_MEAN(MAX(MIN($return / (TS_STD($return, 10) + 1e-8), 3), -3) * MAX(MIN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 10)) / (TS_STD(LOG($volume + 1e-8), 10) + 1e-8), 3), -3), 10))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MIN($return / (TS_STD($return, 10) + 1e-8), 3), -3) * MAX(MIN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 10)) / (TS_STD(LOG($volume + 1e-8), 10) + 1e-8), 3), -3), 10))",
+  "description": "Winsorized, rank-normalized directional volume-price alignment over 10 days. Each day's standardized return is clipped to [-3, 3]. The volume shock is measured on log-volume rather than raw volume, and it is clipped to [-3, 3]. The product of the two clipped scores is averaged over 10 days, then ranked cross-sectionally at each date. Log-volume reduces the influence of heavy-tailed volume spikes before the z-score is computed, which is structurally different from the raw-volume z-score used in earlier factors.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks with a high SA_WZ_10D (the 10-day mean of daily products of winsorized standardized return and winsorized standardized volume shock, each clipped to [-3, 3]) will show a higher cross-sectional Spearman IC with 5-day forward returns than the unclipped SA_W_10D, and the clipped version will reach an IC at or above 0.02 on its own.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/c1e21a33d5da414bb7fea13e0a9b6619",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SA_WZ_VolRatio_RankClip_10D",
+  "expression": "RANK(TS_MEAN(MAX(MIN($return / (TS_STD($return, 10) + 1e-8), 3), -3) * MAX(MIN($volume / (TS_MEAN($volume, 10) + 1e-8) - 1, 3), -3), 10))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MIN($return / (TS_STD($return, 10) + 1e-8), 3), -3) * MAX(MIN($volume / (TS_MEAN($volume, 10) + 1e-8) - 1, 3), -3), 10))",
+  "description": "Winsorized, rank-normalized directional volume-price alignment over 10 days, using a volume ratio instead of a volume z-score. The volume shock is defined as the ratio of today's volume to its 10-day mean minus one, clipped to [-3, 3]. Each daily standardized return is also clipped to [-3, 3]. The 10-day mean of the clipped product is ranked cross-sectionally at each date. The ratio form measures relative participation without dividing by the volume standard deviation, so it is less sensitive to volume volatility regimes.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks with a high SA_WZ_10D (the 10-day mean of daily products of winsorized standardized return and winsorized standardized volume shock, each clipped to [-3, 3]) will show a higher cross-sectional Spearman IC with 5-day forward returns than the unclipped SA_W_10D, and the clipped version will reach an IC at or above 0.02 on its own.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/727aa3c8383c440f9ba853faf6ba1bb9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SA_WZ_LogVol_RankClip_5D",
+  "expression": "RANK(TS_MEAN(MAX(MIN($return / (TS_STD($return, 10) + 1e-8), 3), -3) * MAX(MIN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 10)) / (TS_STD(LOG($volume + 1e-8), 10) + 1e-8), 3), -3), 5))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MIN($return / (TS_STD($return, 10) + 1e-8), 3), -3) * MAX(MIN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 10)) / (TS_STD(LOG($volume + 1e-8), 10) + 1e-8), 3), -3), 5))",
+  "description": "Short-window (5-day) version of the winsorized log-volume directional alignment factor. Each daily standardized return and log-volume shock is clipped to [-3, 3] before the product, and the 5-day mean of the products is ranked cross-sectionally. This is the window-5 follow-up test for the clipped directional signal, and it measures whether the signal is short-lived or persistent.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks with a high SA_WZ_10D (the 10-day mean of daily products of winsorized standardized return and winsorized standardized volume shock, each clipped to [-3, 3]) will show a higher cross-sectional Spearman IC with 5-day forward returns than the unclipped SA_W_10D, and the clipped version will reach an IC at or above 0.02 on its own.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t0/workspace/6e82a3d51de9424fb462e14270507a5a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

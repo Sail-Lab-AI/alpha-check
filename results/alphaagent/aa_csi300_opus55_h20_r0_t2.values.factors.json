@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Baseline price-volume co-movement factor: the 20-trading-day rolling Pearson correlation between daily return and daily volume change rate. Strongly positive values mean price moves are amplified by same-direction volume surges, which suggests crowded, sentiment-driven trading that is expected to reverse over the next 5 days. Strongly negative values are expected to precede higher returns. A small constant in the denominator guards against zero volume.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily return ($return) and volume change rate ($volume/DELAY($volume,1)-1) is strongly positive will have lower next 5-day returns, and stocks with strongly negative correlation will have higher ones, because volume-confirmed price moves in daily price-volume data reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/40bfa0c298af4918add676fbefacca4a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Return_LogVolumeSurprise_Corr_20D",
+  "expression": "(((TS_STD(SIGN($return), 20) > 0.01) && (TS_STD(LOG(($volume + 1) / (TS_MEDIAN($volume, 10) + 1)), 20) > 0.01)) && (ABS(TS_CORR(SIGN($return), LOG(($volume + 1) / (TS_MEDIAN($volume, 10) + 1)), 20)) <= 1)) ? (TS_CORR(SIGN($return), LOG(($volume + 1) / (TS_MEDIAN($volume, 10) + 1)), 20)) : (0)",
+  "proposed_expression": "TS_CORR(SIGN($return), LOG(($volume + 1) / (TS_MEDIAN($volume, 10) + 1)), 20)",
+  "description": "Robust variant of the price-volume co-movement idea. It computes the 20-day rolling correlation between the direction of the daily return (SIGN, which removes return outliers) and the log volume surprise, defined as the log of today's volume relative to its 10-day median. A high value indicates that up-days systematically happen on abnormally heavy volume and down-days on light volume, which points to crowded herding with expected short-term reversal. Using log and median scaling makes the volume term scale-invariant and less sensitive to spikes.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily return ($return) and volume change rate ($volume/DELAY($volume,1)-1) is strongly positive will have lower next 5-day returns, and stocks with strongly negative correlation will have higher ones, because volume-confirmed price moves in daily price-volume data reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/8a6d08d25786492c8c0b685d0e3b3073",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "AbsReturn_Weighted_PV_Covariance_Ratio_20D",
+  "expression": "RANK(TS_COVARIANCE($return, RANK(DELTA($volume, 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_COVARIANCE($return, DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "This factor measures how strongly volume surprises amplify the magnitude of price moves, relative to normal volatility. It is the 20-day covariance between the daily return and the cross-sectionally ranked volume change (DELTA of volume divided by the prior 20-day mean volume), divided by the 20-day return standard deviation. Positive values flag volume-confirmed moves (crowding), which are expected to mean-revert over the next 5 days. The result is then cross-sectionally ranked for comparability.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily return ($return) and volume change rate ($volume/DELAY($volume,1)-1) is strongly positive will have lower next 5-day returns, and stocks with strongly negative correlation will have higher ones, because volume-confirmed price moves in daily price-volume data reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/32598a3e5da845b3bed89792c9f67ffc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankPV_Corr_20D",
+  "expression": "((TS_STD(TS_RANK($return, 20), 20) > 1e-4) && (TS_STD(TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20) > 1e-4)) ? (MIN(MAX(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20), -1), 1)) : (0)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20)",
+  "description": "Spearman-style 20-day price-volume co-movement measure. Both legs are converted to 20-day time-series ranks before correlating. The return leg is the daily return. The volume leg is the log volume surprise relative to the stock's own 20-day mean volume. A high positive value means price moves have repeatedly been confirmed by abnormal volume, which suggests crowded trading. Higher values are expected to predict lower next 5-day returns. Hyperparameters: rank window 20, volume-mean window 20, correlation window 20.",
+  "decision": true,
+  "hypothesis": "A rank-based (Spearman-style) 20-day price-volume co-movement measure predicts next 5-day reversal better than the Pearson versions, and works best when it is conditioned on a centered measure of the recent move. The factor set is: (1) RankPV_Corr_20D = TS_CORR(TS_RANK($return,20), TS_RANK(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20), 20); (2) RankPV_Corr_40D, the same construction with all three windows set to 40 days; (3) Crowded_Move_RankPV_20D = RankPV_Corr_20D * (RANK(TS_SUM($return,5)) - 0.5). For all three, higher values should predict lower next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/4727c7239e744e7493b6e09389f5baf9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankPV_Corr_40D",
+  "expression": "(((TS_STD(TS_RANK($return, 40), 40) > 1e-4) && (TS_STD(TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 40) + 1), 40), 40) > 1e-4)) && (ABS(TS_CORR(TS_RANK($return, 40), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 40) + 1), 40), 40)) <= 1)) ? (TS_CORR(TS_RANK($return, 40), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 40) + 1), 40), 40)) : (0)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 40), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 40) + 1), 40), 40)",
+  "description": "Longer-window version of the rank-based price-volume co-movement measure. All three windows are 40 days: the time-series rank window, the volume-mean window used for the log volume surprise, and the correlation window. It trades responsiveness for lower estimation noise and is kept as a separate factor to assess window sensitivity. Higher values are expected to predict lower next 5-day returns.",
+  "decision": true,
+  "hypothesis": "A rank-based (Spearman-style) 20-day price-volume co-movement measure predicts next 5-day reversal better than the Pearson versions, and works best when it is conditioned on a centered measure of the recent move. The factor set is: (1) RankPV_Corr_20D = TS_CORR(TS_RANK($return,20), TS_RANK(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20), 20); (2) RankPV_Corr_40D, the same construction with all three windows set to 40 days; (3) Crowded_Move_RankPV_20D = RankPV_Corr_20D * (RANK(TS_SUM($return,5)) - 0.5). For all three, higher values should predict lower next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/0632272d7a6343d6bbd9874a305c8d11",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Crowded_Move_RankPV_20D",
+  "expression": "(TS_COVARIANCE(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20) / (TS_STD(TS_RANK($return, 20), 20) * TS_STD(TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20) + 1e-8)) * (RANK(TS_SUM($return, 5)) - 0.5)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20) * (RANK(TS_SUM($return, 5)) - 0.5)",
+  "description": "Crowding-conditioned reversal signal. The 20-day rank price-volume correlation is multiplied by a centered cross-sectional rank of the 5-day cumulative return (percentile rank minus 0.5). A high value means a strong recent rally that was volume-confirmed, which should reverse down. A low value means a strong recent sell-off that was volume-confirmed, which should rebound. Centering keeps the factor symmetric between over-extended winners and losers. Higher values are expected to predict lower next 5-day returns. Hyperparameters: rank and correlation windows 20, volume-mean window 20, cumulative return window 5, centering constant 0.5.",
+  "decision": true,
+  "hypothesis": "A rank-based (Spearman-style) 20-day price-volume co-movement measure predicts next 5-day reversal better than the Pearson versions, and works best when it is conditioned on a centered measure of the recent move. The factor set is: (1) RankPV_Corr_20D = TS_CORR(TS_RANK($return,20), TS_RANK(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20), 20); (2) RankPV_Corr_40D, the same construction with all three windows set to 40 days; (3) Crowded_Move_RankPV_20D = RankPV_Corr_20D * (RANK(TS_SUM($return,5)) - 0.5). For all three, higher values should predict lower next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/c3556f00b5b04b70a773552db0529d3c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CSRankPV_Corr_10D_V60",
+  "expression": "((TS_STD(RANK($return), 10) > 1e-4) && (TS_STD(RANK(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)), 10) > 1e-4)) ? (MIN(MAX(TS_CORR(RANK($return), RANK(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)), 10), -1), 1)) : (0)",
+  "proposed_expression": "TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEAN(LOG($volume+1),60)), 10)",
+  "description": "Market-relative price-volume crowding measure. Each day, the stock's return and its abnormal log volume are ranked cross-sectionally. Abnormal log volume is log volume minus its own 60-day mean of log volume. The factor is the 10-day rolling correlation between these two daily cross-sectional ranks. Cross-sectional ranking strips out market-wide return and volume swings, so only stock-specific co-movement remains. The 60-day log baseline makes the volume leg a real participation surprise. Higher values (relative return and relative abnormal volume rising and falling together) are expected to predict lower next 5-day returns. Hyperparameters: correlation window 10, log-volume baseline window 60.",
+  "decision": true,
+  "hypothesis": "A market-relative, rank-centered crowding signal will recover linear IC while keeping the tail-sorting gains for next 5-day reversal, tested as three separate static factors: (1) CSRankPV_Corr_10D_V60 = TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEAN(LOG($volume+1),60)), 10); (2) Crowded_Move_RankPV_20D_RankInt = (RANK(RankPV_Corr_20D)-0.5)*(RANK(TS_SUM($return,5))-0.5); (3) Crowded_Move_RankPV_20D_10DMove = RankPV_Corr_20D*(RANK(TS_SUM($return,10))-0.5); where RankPV_Corr_20D = TS_CORR(TS_RANK($return,20), TS_RANK(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20), 20); for all three, higher values should predict lower next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/e2da040e9583449b910a151e20dc981f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Crowded_Move_CSRankPV_20D_MedV60_RankInt_5D",
+  "expression": "(RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5)",
+  "proposed_expression": "(RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5)",
+  "description": "Rank-centered crowding interaction built on a market-relative 20-day co-movement measure instead of the nested TS_RANK correlation. Step 1: compute the 20-day correlation between the daily cross-sectional rank of return and the daily cross-sectional rank of log-volume surprise. The surprise uses a robust 60-day rolling median of log volume as its baseline. Step 2: rank this correlation cross-sectionally and center it at 0.5. Step 3: multiply by the centered cross-sectional rank of the 5-day cumulative return. Both terms are uniformly spread, which gives a symmetric score in [-0.25, 0.25] and should restore linear IC. Crowded winners score high and are expected to reverse down; crowded losers score low and are expected to rebound. Higher values predict lower next 5-day returns. Hyperparameters: correlation window 20, log-volume median baseline 60, move window 5, centering 0.5.",
+  "decision": true,
+  "hypothesis": "A market-relative, rank-centered crowding signal will recover linear IC while keeping the tail-sorting gains for next 5-day reversal, tested as three separate static factors: (1) CSRankPV_Corr_10D_V60 = TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEAN(LOG($volume+1),60)), 10); (2) Crowded_Move_RankPV_20D_RankInt = (RANK(RankPV_Corr_20D)-0.5)*(RANK(TS_SUM($return,5))-0.5); (3) Crowded_Move_RankPV_20D_10DMove = RankPV_Corr_20D*(RANK(TS_SUM($return,10))-0.5); where RankPV_Corr_20D = TS_CORR(TS_RANK($return,20), TS_RANK(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20), 20); for all three, higher values should predict lower next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/2fdfb47fbd054ba28522ac81bd229f07",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Crowded_Move_CSZPV_20D_V60_10DMove",
+  "expression": "TS_CORR(ZSCORE($return), ZSCORE(LOG($volume+1)-TS_MEAN(LOG($volume+1),60)), 20)*(RANK(TS_SUM($return,10))-0.5)",
+  "proposed_expression": "TS_CORR(ZSCORE($return), ZSCORE(LOG($volume+1)-TS_MEAN(LOG($volume+1),60)), 20)*(RANK(TS_SUM($return,10))-0.5)",
+  "description": "Crowding-conditioned reversal signal with a longer 10-day conditioning move. The co-movement leg is the 20-day correlation between the daily cross-sectional z-score of return and the daily cross-sectional z-score of log-volume surprise. The surprise is log volume minus its 60-day mean of log volume. This keeps the measure market-relative while using a magnitude-preserving standardization, in contrast to the rank-based legs of the other two factors. The correlation is multiplied by the centered cross-sectional rank of the 10-day cumulative return. This tests whether the crowded overshoot builds over a slightly longer stretch than a 5-day burst. Higher values (crowded extended winners) are expected to predict lower next 5-day returns, and lower values (crowded extended losers) higher returns. Hyperparameters: correlation window 20, log-volume baseline 60, move window 10, centering 0.5. Range [-0.5, 0.5].",
+  "decision": true,
+  "hypothesis": "A market-relative, rank-centered crowding signal will recover linear IC while keeping the tail-sorting gains for next 5-day reversal, tested as three separate static factors: (1) CSRankPV_Corr_10D_V60 = TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEAN(LOG($volume+1),60)), 10); (2) Crowded_Move_RankPV_20D_RankInt = (RANK(RankPV_Corr_20D)-0.5)*(RANK(TS_SUM($return,5))-0.5); (3) Crowded_Move_RankPV_20D_10DMove = RankPV_Corr_20D*(RANK(TS_SUM($return,10))-0.5); where RankPV_Corr_20D = TS_CORR(TS_RANK($return,20), TS_RANK(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20), 20); for all three, higher values should predict lower next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/652b305c647f4ce3800b8e69da1aad5c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "CSRankPV_Corr_20D_MedV60",
+  "expression": "((TS_STD(RANK($return), 20) > 1e-4) && (TS_STD(RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1))), 20) > 1e-4)) ? (MIN(MAX(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1))), 20), -1), 1)) : (0)",
+  "proposed_expression": "TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1))), 20)",
+  "description": "Standalone market-relative crowding leg. It is the 20-day rolling correlation between a stock's daily cross-sectional return rank and the cross-sectional rank of its abnormal participation. Abnormal participation is the log ratio of today's volume to its own robust 60-day median volume. Because log is monotone, this is equivalent to log volume minus a 60-day median baseline, but it is written in ratio form to avoid the duplicated sub-expression. High values mean the stock's relative return and relative abnormal volume move together, which indicates attention-driven crowding. Higher values should predict lower next 5-day returns. Hyperparameters: correlation window 20, median volume baseline 60. Range [-1, 1].",
+  "decision": false,
+  "hypothesis": "Refining the market-relative crowding signal along three axes (a robust 60-day median log-volume baseline, a volatility-scaled conditioning move, and a shorter co-movement window) will further raise IC and annualized excess return for next 5-day reversal. It is tested as three separate static factors, and for all three higher values should predict lower next 5-day returns: (1) CSRankPV_Corr_20D_MedV60 = TS_CORR(RANK($return), RANK(LVS_Med60), 20); (2) Crowded_Move_CSRankPV_20D_MedV60_RankInt_VolAdj5D = (RANK(TS_CORR(RANK($return), RANK(LVS_Med60), 20)) - 0.5) * (RANK(TS_SUM($return,5)/(TS_STD($return,20)+1e-8)) - 0.5); (3) Crowded_Move_CSRankPV_10D_MedV60_RankInt_5D = (RANK(TS_CORR(RANK($return), RANK(LVS_Med60), 10)) - 0.5) * (RANK(TS_SUM($return,5)) - 0.5); where LVS_Med60 = LOG($volume+1) - TS_MEDIAN(LOG($volume+1),60).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/a51dde83da164c009ac1e266645b0ee6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Crowded_Move_CSRankPV_20D_MedV60_RankInt_VolAdj5D",
+  "expression": "(RANK(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1))), 20)) - 0.5) * (RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5)",
+  "proposed_expression": "(RANK(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1))), 20)) - 0.5) * (RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5)",
+  "description": "Rank-centered crowding interaction with a volatility-scaled conditioning move. The 20-day market-relative price-volume correlation uses a 60-day median-volume log-ratio surprise. It is cross-sectionally ranked and centered at 0.5, then multiplied by the centered cross-sectional rank of the 5-day cumulative return divided by 20-day return volatility. Scaling the move by volatility expresses overshoot in risk units, so the factor is not biased toward high-volatility names. High positive values flag crowded rallies, which should fall. Large negative values flag crowded sell-offs, which should rebound. Higher values should predict lower next 5-day returns. Hyperparameters: correlation window 20, median baseline 60, move window 5, volatility window 20, centering 0.5. Range [-0.25, 0.25].",
+  "decision": false,
+  "hypothesis": "Refining the market-relative crowding signal along three axes (a robust 60-day median log-volume baseline, a volatility-scaled conditioning move, and a shorter co-movement window) will further raise IC and annualized excess return for next 5-day reversal. It is tested as three separate static factors, and for all three higher values should predict lower next 5-day returns: (1) CSRankPV_Corr_20D_MedV60 = TS_CORR(RANK($return), RANK(LVS_Med60), 20); (2) Crowded_Move_CSRankPV_20D_MedV60_RankInt_VolAdj5D = (RANK(TS_CORR(RANK($return), RANK(LVS_Med60), 20)) - 0.5) * (RANK(TS_SUM($return,5)/(TS_STD($return,20)+1e-8)) - 0.5); (3) Crowded_Move_CSRankPV_10D_MedV60_RankInt_5D = (RANK(TS_CORR(RANK($return), RANK(LVS_Med60), 10)) - 0.5) * (RANK(TS_SUM($return,5)) - 0.5); where LVS_Med60 = LOG($volume+1) - TS_MEDIAN(LOG($volume+1),60).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/cda75d24a5ff4d23a8e3356732fe9507",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Crowded_Move_CSRankPV_10D_QMedV60_RankInt_5D",
+  "expression": "(RANK(TS_CORR(RANK($return), RANK(LOG($volume + 1) - TS_QUANTILE(LOG($volume + 1), 60, 0.5)), 10)) - 0.5) * (RANK(TS_SUM($return, 5)) - 0.5)",
+  "proposed_expression": "(RANK(TS_CORR(RANK($return), RANK(LOG($volume + 1) - TS_QUANTILE(LOG($volume + 1), 60, 0.5)), 10)) - 0.5) * (RANK(TS_SUM($return, 5)) - 0.5)",
+  "description": "Short-window rank-centered crowding interaction. The 10-day market-relative correlation is taken between the cross-sectional rank of return and the cross-sectional rank of the log-volume surprise. The surprise is measured against the 60-day rolling 0.5-quantile (median) of log volume, computed via TS_QUANTILE. This correlation is ranked and centered, then multiplied by the centered cross-sectional rank of the raw 5-day cumulative return. The 10-day window aligns the crowding episode more tightly with the 5-day move and prediction horizon. Higher values should predict lower next 5-day returns. Hyperparameters: correlation window 10, quantile baseline window 60 with q=0.5, move window 5, centering 0.5. Range [-0.25, 0.25].",
+  "decision": false,
+  "hypothesis": "Refining the market-relative crowding signal along three axes (a robust 60-day median log-volume baseline, a volatility-scaled conditioning move, and a shorter co-movement window) will further raise IC and annualized excess return for next 5-day reversal. It is tested as three separate static factors, and for all three higher values should predict lower next 5-day returns: (1) CSRankPV_Corr_20D_MedV60 = TS_CORR(RANK($return), RANK(LVS_Med60), 20); (2) Crowded_Move_CSRankPV_20D_MedV60_RankInt_VolAdj5D = (RANK(TS_CORR(RANK($return), RANK(LVS_Med60), 20)) - 0.5) * (RANK(TS_SUM($return,5)/(TS_STD($return,20)+1e-8)) - 0.5); (3) Crowded_Move_CSRankPV_10D_MedV60_RankInt_5D = (RANK(TS_CORR(RANK($return), RANK(LVS_Med60), 10)) - 0.5) * (RANK(TS_SUM($return,5)) - 0.5); where LVS_Med60 = LOG($volume+1) - TS_MEDIAN(LOG($volume+1),60).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/d9659adbf67c487b976300369bfa058d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Crowded_Move_CSRankVolRatio_20D_Med60_RankInt_5D_Decay3",
+  "expression": "DECAYLINEAR((RANK(TS_CORR(RANK($return), RANK($volume/(TS_MEDIAN($volume,60)+1e-8)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5), 3)",
+  "proposed_expression": "DECAYLINEAR((RANK(TS_CORR(RANK($return), RANK($volume/(TS_MEDIAN($volume,60)+1e-8)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5), 3)",
+  "description": "A smoothed version of the SOTA market-relative crowding-reversal interaction, built to lower turnover. Each day, the stock's return and its abnormal volume are ranked across stocks. Abnormal volume is volume divided by the stock's own 60-day median volume. The factor takes the 20-day time-series correlation of these two daily ranks and rank-centers it across stocks. It then multiplies that by the rank-centered 5-day cumulative return. Finally, it applies a 3-day linear decay (weights 1,2,3, newest day weighted most) to cut day-to-day rank churn in the traded tails. Ranking the volume ratio directly is monotone-equivalent to ranking a log-volume surprise but has a different structure. Higher values (crowded winners) should predict lower next 5-day returns, and crowded losers should rebound. Hyperparameters: correlation window 20, median volume baseline 60, move window 5, centering 0.5, decay window 3.",
+  "decision": false,
+  "hypothesis": "Single-axis refinements of the SOTA market-relative crowding interaction, which already uses a 20-day cross-sectional-rank correlation, a 60-day median log-volume baseline and a rank-centered 5-day move, will raise annualized excess return and IR above SOTA (9.96% / 1.43) for next 5-day reversal. Three static factors are tested, and for each, higher values predict lower next 5-day returns: (A) Crowded_Move_CSRankPV_20D_MedV60_RankInt_5D_Decay3 = DECAYLINEAR((RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5), 3), which smooths the interaction to cut turnover; (B) Crowded_Move_CSRankPV_30D_MedV60_RankInt_5D = (RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 30))-0.5)*(RANK(TS_SUM($return,5))-0.5), which uses a longer and more stable crowding estimate; (C) Crowded_Move_CSRankPV_20D_MedV60_RankInt_10D = (RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,10))-0.5), which isolates the conditioning-move window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/5e8fe1a0a16d41cb8c69c97f0a689ea0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Crowded_Move_CSRankVolRatio_30D_Med60_RankInt_5D",
+  "expression": "(RANK(TS_CORR(RANK($return), RANK($volume/(TS_MEDIAN($volume,60)+1e-8)), 30))-0.5)*(RANK(TS_SUM($return,5))-0.5)",
+  "proposed_expression": "(RANK(TS_CORR(RANK($return), RANK($volume/(TS_MEDIAN($volume,60)+1e-8)), 30))-0.5)*(RANK(TS_SUM($return,5))-0.5)",
+  "description": "The market-relative crowding-reversal interaction with a longer, more stable 30-day crowding window and no decay. It is the 30-day time-series correlation between the daily cross-sectional rank of return and the daily cross-sectional rank of volume relative to its 60-day median. That correlation is rank-centered and multiplied by the rank-centered 5-day cumulative return. A 30-day window lowers the correlation's estimation noise, which should reduce churn in the extreme buckets. The raw (not volatility-scaled) move magnitude is kept. Higher values should predict lower next 5-day returns. Hyperparameters: correlation window 30, median volume baseline 60, move window 5, centering 0.5.",
+  "decision": false,
+  "hypothesis": "Single-axis refinements of the SOTA market-relative crowding interaction, which already uses a 20-day cross-sectional-rank correlation, a 60-day median log-volume baseline and a rank-centered 5-day move, will raise annualized excess return and IR above SOTA (9.96% / 1.43) for next 5-day reversal. Three static factors are tested, and for each, higher values predict lower next 5-day returns: (A) Crowded_Move_CSRankPV_20D_MedV60_RankInt_5D_Decay3 = DECAYLINEAR((RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5), 3), which smooths the interaction to cut turnover; (B) Crowded_Move_CSRankPV_30D_MedV60_RankInt_5D = (RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 30))-0.5)*(RANK(TS_SUM($return,5))-0.5), which uses a longer and more stable crowding estimate; (C) Crowded_Move_CSRankPV_20D_MedV60_RankInt_10D = (RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,10))-0.5), which isolates the conditioning-move window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/2b38f902e92f463f916a73a7295e9187",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Crowded_Move_CSRankVolRatio_20D_Med60_RankInt_LogMove10D",
+  "expression": "(RANK(TS_CORR(RANK($return), RANK($volume/(TS_MEDIAN($volume,60)+1e-8)), 20))-0.5)*(RANK(LOG($close/(DELAY($close,10)+1e-8)))-0.5)",
+  "proposed_expression": "(RANK(TS_CORR(RANK($return), RANK($volume/(TS_MEDIAN($volume,60)+1e-8)), 20))-0.5)*(RANK(LOG($close/(DELAY($close,10)+1e-8)))-0.5)",
+  "description": "The market-relative crowding-reversal interaction with the conditioning-move window extended to 10 days. The crowding leg is the 20-day correlation between the daily cross-sectional ranks of return and of volume relative to its 60-day median, rank-centered. The move leg is the rank-centered 10-day log price change, LOG(close / close 10 days ago). This tests whether an overshoot that builds over a slightly longer extension reverses more reliably within 5 days. The move keeps its raw, not volatility-scaled, magnitude. Higher values should predict lower next 5-day returns. Hyperparameters: correlation window 20, median volume baseline 60, move window 10, centering 0.5.",
+  "decision": false,
+  "hypothesis": "Single-axis refinements of the SOTA market-relative crowding interaction, which already uses a 20-day cross-sectional-rank correlation, a 60-day median log-volume baseline and a rank-centered 5-day move, will raise annualized excess return and IR above SOTA (9.96% / 1.43) for next 5-day reversal. Three static factors are tested, and for each, higher values predict lower next 5-day returns: (A) Crowded_Move_CSRankPV_20D_MedV60_RankInt_5D_Decay3 = DECAYLINEAR((RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,5))-0.5), 3), which smooths the interaction to cut turnover; (B) Crowded_Move_CSRankPV_30D_MedV60_RankInt_5D = (RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 30))-0.5)*(RANK(TS_SUM($return,5))-0.5), which uses a longer and more stable crowding estimate; (C) Crowded_Move_CSRankPV_20D_MedV60_RankInt_10D = (RANK(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),60)), 20))-0.5)*(RANK(TS_SUM($return,10))-0.5), which isolates the conditioning-move window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t2/workspace/7ac83e6c0c44403abf2d9258ee71ce79",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

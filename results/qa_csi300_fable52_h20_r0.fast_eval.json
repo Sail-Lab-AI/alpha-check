@@ -1,0 +1,232 @@
+{
+  "validation": {
+    "ic": -0.002791238483041525,
+    "ic_std": 0.14723022282123566,
+    "icir": -0.018958325468478015,
+    "ric": -0.006579696666449308,
+    "ric_std": 0.16242198646068573,
+    "ricir": -0.040509889146331336,
+    "ret": -0.09000989142805338,
+    "ret_std": 0.00211142934858799,
+    "retir": -0.3552486513786153,
+    "ret_sharpe": -5.639397621154785,
+    "ret_mdd": 0.34957340359687805
+  },
+  "test": {
+    "ic": 0.06276094168424606,
+    "ic_std": 0.22678972780704498,
+    "icir": 0.276736262665493,
+    "ric": 0.08312759548425674,
+    "ric_std": 0.24163396656513214,
+    "ricir": 0.34402280716543965,
+    "ret": 0.07734658505069092,
+    "ret_std": 0.0018950834637507796,
+    "retir": 0.1686543067502617,
+    "ret_sharpe": 2.6773040294647217,
+    "ret_mdd": 0.09582957625389099
+  },
+  "n_fallback_days": 0,
+  "n_factors": 33,
+  "n_library": 33,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "VolShock_Intraday_Rev_3D",
+      "test_ric": 0.00661395862698555,
+      "test_ricir": 0.04591594636440277,
+      "mine_ric": 0.019553543999791145
+    },
+    {
+      "name": "VolShock_Overnight_Rev_3D",
+      "test_ric": 0.0009375904337503016,
+      "test_ricir": 0.008415660820901394,
+      "mine_ric": -0.004138621501624584
+    },
+    {
+      "name": "Illiq_VolShock_Intraday_Rev_3D",
+      "test_ric": 0.004957845434546471,
+      "test_ricir": 0.0373133160173893,
+      "mine_ric": 0.015007182955741882
+    },
+    {
+      "name": "UpDayVolumeShare_60D",
+      "test_ric": -0.028012186288833618,
+      "test_ricir": -0.35240164399147034,
+      "mine_ric": 0.011959794908761978
+    },
+    {
+      "name": "RetVolChgCorr_60D",
+      "test_ric": -0.009739294648170471,
+      "test_ricir": -0.10811100155115128,
+      "mine_ric": -0.012186606414616108
+    },
+    {
+      "name": "VWAPGap_60D",
+      "test_ric": -0.016986863687634468,
+      "test_ricir": -0.09045562148094177,
+      "mine_ric": -0.05737625062465668
+    },
+    {
+      "name": "Nearness_250D_High_Lag5",
+      "test_ric": 0.059186242520809174,
+      "test_ricir": 0.21323184669017792,
+      "mine_ric": 0.043921779841184616
+    },
+    {
+      "name": "SignBalance_100D_Skip20",
+      "test_ric": -0.02501184493303299,
+      "test_ricir": -0.3004862666130066,
+      "mine_ric": 0.017651334404945374
+    },
+    {
+      "name": "TrendEfficiency_100D_Skip20",
+      "test_ric": 0.010285800322890282,
+      "test_ricir": 0.05545458942651749,
+      "mine_ric": 0.02460031770169735
+    },
+    {
+      "name": "OvernightIntradayGap_20D",
+      "test_ric": 0.04530022293329239,
+      "test_ricir": 0.29196223616600037,
+      "mine_ric": 0.03529536724090576
+    },
+    {
+      "name": "OvernightMoveShare_20D",
+      "test_ric": 0.04527626186609268,
+      "test_ricir": 0.29184722900390625,
+      "mine_ric": 0.03538453206419945
+    },
+    {
+      "name": "ShadowImbalance_20D",
+      "test_ric": -0.00995977595448494,
+      "test_ricir": -0.06602910161018372,
+      "mine_ric": -0.0093443738296628
+    },
+    {
+      "name": "VolWeightedTrendEfficiency_60D",
+      "test_ric": -0.028035838156938553,
+      "test_ricir": -0.35217157006263733,
+      "mine_ric": 0.012096886523067951
+    },
+    {
+      "name": "VolumeTilt_60D",
+      "test_ric": -0.010212709195911884,
+      "test_ricir": -0.15486685931682587,
+      "mine_ric": -0.015499681234359741
+    },
+    {
+      "name": "ConfirmedNearHigh_250D_60D",
+      "test_ric": 0.021312374621629715,
+      "test_ricir": 0.22696535289287567,
+      "mine_ric": -0.02249307557940483
+    },
+    {
+      "name": "VolConfirmed_Intraday_20D",
+      "test_ric": -0.02658216841518879,
+      "test_ricir": -0.19672664999961853,
+      "mine_ric": -0.023866480216383934
+    },
+    {
+      "name": "Unconfirmed_Overnight_20D",
+      "test_ric": -0.02662821114063263,
+      "test_ricir": -0.1994507908821106,
+      "mine_ric": -0.027436481788754463
+    },
+    {
+      "name": "VolWeighted_ShadowImbalance_20D",
+      "test_ric": 0.017320876941084862,
+      "test_ricir": 0.12904176115989685,
+      "mine_ric": 0.011714387685060501
+    },
+    {
+      "name": "OvernightGapReversal_20D",
+      "test_ric": -0.015737473964691162,
+      "test_ricir": -0.1226714625954628,
+      "mine_ric": -0.004897686652839184
+    },
+    {
+      "name": "GapFadeFrequency_20D",
+      "test_ric": -0.008440962061285973,
+      "test_ricir": -0.09062168747186661,
+      "mine_ric": -0.007958270609378815
+    },
+    {
+      "name": "ShadowImbalance_20D",
+      "test_ric": 0.00995977595448494,
+      "test_ricir": 0.06602910161018372,
+      "mine_ric": 0.0093443738296628
+    },
+    {
+      "name": "LowVol_120D",
+      "test_ric": 0.13807587325572968,
+      "test_ricir": 0.5143175721168518,
+      "mine_ric": 0.05910472944378853
+    },
+    {
+      "name": "TailAsymmetry_60D",
+      "test_ric": 0.06468197703361511,
+      "test_ricir": 0.5204423069953918,
+      "mine_ric": 0.00944302137941122
+    },
+    {
+      "name": "Skew_120D",
+      "test_ric": 0.07162374258041382,
+      "test_ricir": 0.4169519543647766,
+      "mine_ric": 0.02524452842772007
+    },
+    {
+      "name": "FadedGapPressure_20D",
+      "test_ric": -0.08760606497526169,
+      "test_ricir": -0.5522677302360535,
+      "mine_ric": -0.028503326699137688
+    },
+    {
+      "name": "HeldGapConfirmed_20D",
+      "test_ric": 0.014866551384329796,
+      "test_ricir": 0.11166641861200333,
+      "mine_ric": -0.0015125691425055265
+    },
+    {
+      "name": "VolConfirmed_Intraday_20D",
+      "test_ric": 0.039006803184747696,
+      "test_ricir": 0.22544331848621368,
+      "mine_ric": -0.0026218085549771786
+    },
+    {
+      "name": "TrimmedRiskAdjTrend_60D",
+      "test_ric": -0.010935247875750065,
+      "test_ricir": -0.1418413370847702,
+      "mine_ric": 0.017348745837807655
+    },
+    {
+      "name": "QuietVolumeEfficiency_60D",
+      "test_ric": -0.02390184812247753,
+      "test_ricir": -0.3488960266113281,
+      "mine_ric": -0.013759667985141277
+    },
+    {
+      "name": "RankedVolumeTilt_60D",
+      "test_ric": 0.018786627799272537,
+      "test_ricir": 0.1964709311723709,
+      "mine_ric": -0.021986544132232666
+    },
+    {
+      "name": "Illiq_Amihud_60D",
+      "test_ric": -0.0060086315497756,
+      "test_ricir": -0.04811474680900574,
+      "mine_ric": -0.009929702617228031
+    },
+    {
+      "name": "VolumeStability_60D",
+      "test_ric": 0.016322650015354156,
+      "test_ricir": 0.10222850739955902,
+      "mine_ric": 0.04693072289228439
+    },
+    {
+      "name": "TurnoverCooling_20_120",
+      "test_ric": 0.04729155823588371,
+      "test_ricir": 0.3288320302963257,
+      "mine_ric": 0.032287269830703735
+    }
+  ]
+}

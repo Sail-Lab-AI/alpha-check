@@ -1,0 +1,207 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Momentum_Product_10D",
+  "expression": null,
+  "proposed_expression": "($close / (DELAY($close, 10) + 1e-8) - 1) * ($volume / (DELAY($volume, 10) + 1e-8))",
+  "description": "Volume-confirmed 10-day price momentum. The factor multiplies the 10-day price return by the 10-day volume ratio, so it is positive when price and volume move in the same direction and negative when they diverge. The lookback window is fixed at 10 trading days, and a small constant is added to denominators to avoid division by zero. Target horizon: 5 trading days forward.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 10-day price-volume factor, defined as (close_t / close_{t-10} - 1) multiplied by (volume_t / volume_{t-10}), is positively associated with the cumulative 5-day forward return (close_{t+5} / close_t - 1), so instruments whose 10-day price gains are accompanied by rising volume will continue to outperform over the next 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/ee83c47b88444f008f916f9b5aacb7bd"
+ },
+ {
+  "round": 0,
+  "name": "PV_Momentum_VolumeChange_10D",
+  "expression": "($close / (DELAY($close, 10) + 1e-8) - 1) * (DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8))",
+  "proposed_expression": "($close / (DELAY($close, 10) + 1e-8) - 1) * (DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8))",
+  "description": "Variant of the 10-day price-volume momentum that uses the relative volume change (DELTA over 10 days scaled by the lagged volume) instead of the raw volume ratio. The sign and magnitude relationship with price momentum is preserved, but the volume component is centered around zero. Lookback window is 10 trading days, with a small constant for numerical stability.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 10-day price-volume factor, defined as (close_t / close_{t-10} - 1) multiplied by (volume_t / volume_{t-10}), is positively associated with the cumulative 5-day forward return (close_{t+5} / close_t - 1), so instruments whose 10-day price gains are accompanied by rising volume will continue to outperform over the next 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/7c1df176303d4334bcf9a92f3a493589",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Momentum_CrossRank_10D",
+  "expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) * ($volume / (DELAY($volume, 10) + 1e-8)))",
+  "proposed_expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) * ($volume / (DELAY($volume, 10) + 1e-8)))",
+  "description": "Cross-sectionally ranked version of the 10-day price-volume momentum product. Ranking across instruments on each day maps the raw product into a bounded [0, 1] scale, which reduces the influence of extreme values and makes the signal comparable across instruments with different volatility and volume levels. Lookback window is 10 trading days.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 10-day price-volume factor, defined as (close_t / close_{t-10} - 1) multiplied by (volume_t / volume_{t-10}), is positively associated with the cumulative 5-day forward return (close_{t+5} / close_t - 1), so instruments whose 10-day price gains are accompanied by rising volume will continue to outperform over the next 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/1970edfbce5d45c7a188bc3e58cb241d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Clipped_PV_Product_10D",
+  "expression": "($close / DELAY($close, 10) - 1) * MAX(MIN($volume / (DELAY($volume, 10) + 1e-8), 3), 1/3)",
+  "proposed_expression": "($close / DELAY($close, 10) - 1) * MAX(MIN($volume / (DELAY($volume, 10) + 1e-8), 3), 1/3)",
+  "description": "A 10-day price-volume interaction factor. It multiplies the 10-day price return by the 10-day volume ratio, with the volume ratio clipped to [1/3, 3] so that a single abnormal-volume day cannot dominate the cross-sectional ranking. The lookback is 10 trading days, the clipping bounds are 1/3 and 3, and the target horizon is 5 trading days with rebalancing every 5 days.",
+  "decision": false,
+  "hypothesis": "Clipping the 10-day volume ratio to the range [1/3, 3] before multiplying it by the 10-day price return produces a product factor whose top-quintile instruments outperform the bottom quintile in 5-day forward returns, with a positive IC and positive long-short return when rebalanced every 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/fc9aaa1187054d9bb1873d04053be229",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Signed_Log_Clipped_Volume_Momentum_10D",
+  "expression": "SIGN($close / DELAY($close, 10) - 1) * LOG(MAX(MIN($volume / (DELAY($volume, 10) + 1e-8), 3), 1/3))",
+  "proposed_expression": "SIGN($close / DELAY($close, 10) - 1) * LOG(MAX(MIN($volume / (DELAY($volume, 10) + 1e-8), 3), 1/3))",
+  "description": "A 10-day signed price-volume factor. The sign of the 10-day price return sets the direction of momentum, and the natural log of the clipped 10-day volume ratio sets the magnitude. The volume ratio is clipped to [1/3, 3] before taking the log, so the magnitude is bounded to [-LOG(3), LOG(3)] and extreme volume spikes have limited influence. The lookback is 10 trading days, the clipping bounds are 1/3 and 3, and the target horizon is 5 trading days with rebalancing every 5 days.",
+  "decision": false,
+  "hypothesis": "Clipping the 10-day volume ratio to the range [1/3, 3] before multiplying it by the 10-day price return produces a product factor whose top-quintile instruments outperform the bottom quintile in 5-day forward returns, with a positive IC and positive long-short return when rebalanced every 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/e6def3a5bdf54d8fa43e3095a455a954",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Signed_Clipped_VolumeMomentum_Mean5D_10D",
+  "expression": "TS_MEAN(SIGN($close / DELAY($close, 10) - 1) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.3333), 3), 5)",
+  "proposed_expression": "TS_MEAN(SIGN($close / DELAY($close, 10) - 1) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.3333), 3), 5)",
+  "description": "A 10-day signed volume-momentum factor. The daily value is the sign of the 10-day price return multiplied by the 10-day volume ratio clipped to [1/3, 3]. The clipped daily value is then averaged over the last 5 trading days to smooth the signal and reduce turnover while keeping the 10-day price-volume direction. Zero volume in the lookback is handled by adding a small constant to the denominator.",
+  "decision": true,
+  "hypothesis": "A 10-day signed, clipped volume-momentum factor, sign(close_t/close_{t-10}-1) times the volume ratio clipped to [1/3, 3] and then averaged over the last 5 days, has a positive IC with 1-day excess returns and a positive top-k portfolio excess return under daily rebalancing, because the 5-day averaging cuts turnover without removing the 10-day signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/e024b9cc49774f739adb2b2f76cdc303",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Signed_Clipped_VolumeMomentum_Median5D_10D",
+  "expression": "TS_MEDIAN(SIGN($close / DELAY($close, 10) - 1) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.3333), 3), 5)",
+  "proposed_expression": "TS_MEDIAN(SIGN($close / DELAY($close, 10) - 1) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.3333), 3), 5)",
+  "description": "A robust variant of the 10-day signed clipped volume-momentum factor. The daily value is the sign of the 10-day price return times the 10-day volume ratio clipped to [1/3, 3]. A 5-day rolling median replaces the mean to further reduce the influence of single-day outliers and lower turnover in the ranking.",
+  "decision": true,
+  "hypothesis": "A 10-day signed, clipped volume-momentum factor, sign(close_t/close_{t-10}-1) times the volume ratio clipped to [1/3, 3] and then averaged over the last 5 days, has a positive IC with 1-day excess returns and a positive top-k portfolio excess return under daily rebalancing, because the 5-day averaging cuts turnover without removing the 10-day signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/0beb9f43dbb243159e72874a607acc39",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Signed_LogClipped_VolumeMomentum_Mean5D_10D",
+  "expression": "TS_MEAN(SIGN($close / DELAY($close, 10) - 1) * LOG(MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.3333), 3)), 5)",
+  "proposed_expression": "TS_MEAN(SIGN($close / DELAY($close, 10) - 1) * LOG(MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.3333), 3)), 5)",
+  "description": "A 10-day signed log-volume momentum factor. The daily value is the sign of the 10-day price return multiplied by the natural log of the 10-day volume ratio clipped to [1/3, 3], so the magnitude lies in [-ln 3, ln 3] and is symmetric in volume increases and decreases. The clipped log values are averaged over the last 5 trading days to smooth the ranking signal.",
+  "decision": true,
+  "hypothesis": "A 10-day signed, clipped volume-momentum factor, sign(close_t/close_{t-10}-1) times the volume ratio clipped to [1/3, 3] and then averaged over the last 5 days, has a positive IC with 1-day excess returns and a positive top-k portfolio excess return under daily rebalancing, because the 5-day averaging cuts turnover without removing the 10-day signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/cb04658f9fc74737abf39a68461754af",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Signed_LogVolume_Momentum_Smooth5_VolScaled20",
+  "expression": "TS_MEAN(((($close > DELAY($close, 10)) ? 1 : -1) * MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 10), 1.0986), -1.0986)), 5) / (TS_MEAN(($high - $low) / ($close + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN(((($close > DELAY($close, 10)) ? 1 : -1) * MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 10), 1.0986), -1.0986)), 5) / (TS_MEAN(($high - $low) / ($close + 1e-8), 20) + 1e-8)",
+  "description": "A 10-day signed volume-momentum signal. The direction is the sign of the 10-day price change, and the magnitude is the 10-day change in log volume, clipped to [ln(1/3), ln(3)] (about [-1.0986, 1.0986]). The signal is averaged over 5 days to reduce turnover, then divided by the 20-day mean intraday range normalized by close, which scales down names with high recent volatility.",
+  "decision": true,
+  "hypothesis": "Dividing the 5-day average of a 10-day signed, clipped volume-momentum factor by its 20-day average high-low range (a volatility proxy) produces a higher information ratio and a smaller max drawdown than SOTA under daily top-50 rebalancing, while keeping a positive IC with 1-day excess returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/92f24fa59c804c44995211d5fdadba3c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Signed_LogVolume_Momentum_Median5_ReturnVolScaled20",
+  "expression": "TS_MEDIAN(((($close > DELAY($close, 10)) ? 1 : -1) * MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 10), 1.0986), -1.0986)), 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_MEDIAN(((($close > DELAY($close, 10)) ? 1 : -1) * MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 10), 1.0986), -1.0986)), 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "A median-smoothed version of the 10-day signed log-volume momentum, clipped to [ln(1/3), ln(3)]. The 5-day median reduces the influence of single-day outliers. The result is scaled by the 20-day standard deviation of daily returns, which is a close-to-close volatility measure that differs from the intraday range.",
+  "decision": true,
+  "hypothesis": "Dividing the 5-day average of a 10-day signed, clipped volume-momentum factor by its 20-day average high-low range (a volatility proxy) produces a higher information ratio and a smaller max drawdown than SOTA under daily top-50 rebalancing, while keeping a positive IC with 1-day excess returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/af378fc83ab449159488853851ee623c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Signed_LogVolume_Momentum_5D_Smooth3_RangeScaled20",
+  "expression": "TS_MEAN(((($close > DELAY($close, 5)) ? 1 : -1) * MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 5), 0.6931), -0.6931)), 3) / ((TS_MAX($high, 20) - TS_MIN($low, 20)) / ($close + 1e-8) + 1e-8)",
+  "proposed_expression": "TS_MEAN(((($close > DELAY($close, 5)) ? 1 : -1) * MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 5), 0.6931), -0.6931)), 3) / ((TS_MAX($high, 20) - TS_MIN($low, 20)) / ($close + 1e-8) + 1e-8)",
+  "description": "A shorter-horizon variant of the signed volume-momentum signal. It uses a 5-day price and volume lookback, with volume change clipped to [ln(1/2), ln(2)] (about [-0.6931, 0.6931]). The signal is smoothed over 3 days and scaled by the 20-day high-low range, measured as the rolling max high minus rolling min low divided by the current close.",
+  "decision": true,
+  "hypothesis": "Dividing the 5-day average of a 10-day signed, clipped volume-momentum factor by its 20-day average high-low range (a volatility proxy) produces a higher information ratio and a smaller max drawdown than SOTA under daily top-50 rebalancing, while keeping a positive IC with 1-day excess returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/807ea5b2c41145dfb4a4a34ee6b6d0f8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Signed_Clip05_VolMom_Mean5_AbsRetScaled20D",
+  "expression": "TS_MEAN(SIGN($close - DELAY($close, 10)) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.5), 2), 5) / (TS_MEAN(ABS($close - DELAY($close, 1)) / (DELAY($close, 1) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN(SIGN($close - DELAY($close, 10)) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.5), 2), 5) / (TS_MEAN(ABS($close - DELAY($close, 1)) / (DELAY($close, 1) + 1e-8), 20) + 1e-8)",
+  "description": "Scales the 5-day mean of a 10-day signed, volume-clipped momentum signal by the 20-day mean absolute close-to-close return. The clipping range is [0.5, 2], narrower than the [1/3, 3] range used in earlier rounds, to limit extreme volume ratios. The sign of the 10-day price change sets the direction, the clipped volume ratio sets the strength, and the volatility scaler equalizes risk across stocks, which tests whether the gain comes from generic volatility normalization rather than the intraday high-low range.",
+  "decision": false,
+  "hypothesis": "Replacing the 20-day high-low range scaler with a 20-day mean absolute close-to-close return scaler, applied to the 5-day smoothed signed clipped volume-momentum factor, keeps the information ratio above SOTA (0.303) and the max drawdown smaller in magnitude than SOTA (-0.098) under daily top-50 rebalancing, while the 1-day excess return IC stays positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/40abcc8129a94961b5ce3a490394afd1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Signed_Clip05_VolMom_Median5_AbsRetScaled20D",
+  "expression": "TS_MEDIAN(SIGN($close - DELAY($close, 10)) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.5), 2), 5) / (TS_MEAN(ABS($close - DELAY($close, 1)) / (DELAY($close, 1) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_MEDIAN(SIGN($close - DELAY($close, 10)) * MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.5), 2), 5) / (TS_MEAN(ABS($close - DELAY($close, 1)) / (DELAY($close, 1) + 1e-8), 20) + 1e-8)",
+  "description": "Uses the same signed, clipped volume-momentum signal and the same 20-day mean absolute return scaler as the mean-smoothed variant, but replaces the 5-day mean with a 5-day median. The median reduces the influence of single-day outliers in the smoothed signal and tests whether the portfolio gain depends on the smoothing statistic.",
+  "decision": false,
+  "hypothesis": "Replacing the 20-day high-low range scaler with a 20-day mean absolute close-to-close return scaler, applied to the 5-day smoothed signed clipped volume-momentum factor, keeps the information ratio above SOTA (0.303) and the max drawdown smaller in magnitude than SOTA (-0.098) under daily top-50 rebalancing, while the 1-day excess return IC stays positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/fc006897162c4601b60b59a42db7ccd0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SignedLog_Clip05_VolMom_Mean10_AbsRetScaled20D",
+  "expression": "TS_MEAN(SIGN($close - DELAY($close, 10)) * LOG(MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.5), 2)), 10) / (TS_MEAN(ABS($close - DELAY($close, 1)) / (DELAY($close, 1) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN(SIGN($close - DELAY($close, 10)) * LOG(MIN(MAX($volume / (DELAY($volume, 10) + 1e-8), 0.5), 2)), 10) / (TS_MEAN(ABS($close - DELAY($close, 1)) / (DELAY($close, 1) + 1e-8), 20) + 1e-8)",
+  "description": "Uses a log-transformed, clipped volume ratio signed by the 10-day price direction, averaged over a 10-day window to test the longer smoothing horizon. The log compresses the volume ratio symmetrically around 1, and the 20-day mean absolute return scaler equalizes risk across stocks. This variant checks whether a longer smoothing window, with the log transform, keeps the IC while reducing turnover and drawdown.",
+  "decision": false,
+  "hypothesis": "Replacing the 20-day high-low range scaler with a 20-day mean absolute close-to-close return scaler, applied to the 5-day smoothed signed clipped volume-momentum factor, keeps the information ratio above SOTA (0.303) and the max drawdown smaller in magnitude than SOTA (-0.098) under daily top-50 rebalancing, while the 1-day excess return IC stays positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t2/workspace/9cebf919cc334ee7bcb17ad0ba47365f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

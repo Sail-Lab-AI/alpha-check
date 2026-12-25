@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_10D",
+  "expression": "TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)",
+  "proposed_expression": "TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)",
+  "description": "Rolling 10-day correlation between daily return and daily volume change. Volume change is measured as the first difference of log volume, a robust stand-in for the daily percentage change of volume that avoids blow-ups on near-zero volume days. A strongly positive value means up-moves came with expanding volume and down-moves with contracting volume, which the hypothesis treats as attention- or liquidity-driven overreaction, so higher values are expected to predict lower next-several-day returns (negative IC).",
+  "decision": false,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns better than price alone: stocks whose recent returns over the past 5 to 20 trading days came with abnormally high volume relative to their 20-day average volume (and with a strongly positive rolling 10-day correlation between daily return and daily volume change) will show short-term reversal, while stocks whose price moves came on shrinking volume will show continuation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/b75ed5a0bf0c4e63bcfc757e1bf2d94c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Scaled_Return_5D",
+  "expression": "TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "5-day cumulative return multiplied by relative volume, defined as the ratio of 5-day mean volume to 20-day mean volume. This amplifies recent price moves made on abnormally high volume and dampens moves made on shrinking volume. High positive values are high-volume-confirmed rallies expected to reverse, so the expected IC is negative.",
+  "decision": false,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns better than price alone: stocks whose recent returns over the past 5 to 20 trading days came with abnormally high volume relative to their 20-day average volume (and with a strongly positive rolling 10-day correlation between daily return and daily volume change) will show short-term reversal, while stocks whose price moves came on shrinking volume will show continuation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/a9edc868036b4c7397b518e583b7f589",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VolWeighted_Minus_EqualWeighted_Return_20D",
+  "expression": "TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)",
+  "proposed_expression": "TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)",
+  "description": "20-day volume-weighted average daily return minus 20-day equal-weighted average daily return. A positive value means the stock's gains were concentrated on high-volume days (or its losses on low-volume days), which the hypothesis reads as volume-driven price pressure that tends to reverse. A negative value means price gains came on shrinking volume, which is expected to continue. Expected IC is negative.",
+  "decision": false,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns better than price alone: stocks whose recent returns over the past 5 to 20 trading days came with abnormally high volume relative to their 20-day average volume (and with a strongly positive rolling 10-day correlation between daily return and daily volume change) will show short-term reversal, while stocks whose price moves came on shrinking volume will show continuation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/146d3cd4a0f44eafafba392544174e27",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolState_Signed_Return_5D",
+  "expression": "TS_SUM($return, 5) * LOG((TS_MEAN($volume, 5) + 1e-8) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "proposed_expression": "TS_SUM($return, 5) * LOG((TS_MEAN($volume, 5) + 1e-8) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "description": "Sign-flipping interaction between the 5-day cumulative return and the centered volume state. The volume state is the log of 5-day mean volume (days t-4..t) over the 20-day mean volume lagged 5 days (days t-24..t-5), so the two windows do not overlap and the term is centered at zero. The factor is positive for high-volume rallies and low-volume selloffs, and negative for low-volume rallies and high-volume selloffs. Expected (not yet tested) direction: higher values predict lower next-several-day returns. Caveat: the factor is not cross-sectionally normalized and the log term becomes extreme when 5-day volume is near zero (e.g. suspensions), so it may be heavy-tailed; the rank version is the robust counterpart.",
+  "decision": false,
+  "hypothesis": "The direction of short-term return predictability depends on the volume state: a 5-day return made on abnormally high volume (5-day mean volume above its own 20-day mean, lagged 5 days so the windows do not overlap) tends to reverse over the next several days, while a 5-day return made on abnormally low volume tends to continue. A sign-flipping interaction between 5-day return and centered relative volume (log ratio, or cross-sectional rank minus 0.5) should therefore predict next-several-day cross-sectional returns with one consistent direction and add information beyond 5-day return alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/0dc3f8ee60c14e51a6041a8c2db7ec76",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Rank_VolState_Signed_Return_5D",
+  "expression": "(RANK(TS_SUM($return, 5)) - 0.5) * (RANK(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8)) - 0.5)",
+  "proposed_expression": "(RANK(TS_SUM($return, 5)) - 0.5) * (RANK(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8)) - 0.5)",
+  "description": "Outlier-robust rank version of the volume-state interaction. It multiplies the centered cross-sectional rank of the 5-day cumulative return by the centered cross-sectional rank of relative volume (5-day mean volume over the 20-day mean volume lagged 5 days, non-overlapping windows). It assumes RANK returns a percentile rank in [0, 1], so subtracting 0.5 centers each term and bounds the factor within about [-0.25, 0.25]. It is positive when return and relative volume are both above or both below the cross-sectional median, and negative otherwise. Expected (not yet tested) direction: higher values predict lower next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The direction of short-term return predictability depends on the volume state: a 5-day return made on abnormally high volume (5-day mean volume above its own 20-day mean, lagged 5 days so the windows do not overlap) tends to reverse over the next several days, while a 5-day return made on abnormally low volume tends to continue. A sign-flipping interaction between 5-day return and centered relative volume (log ratio, or cross-sectional rank minus 0.5) should therefore predict next-several-day cross-sectional returns with one consistent direction and add information beyond 5-day return alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/57e6f7b6d3d54e9aa0fdbfe95b5c0a21",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_Sum_5D",
+  "expression": "TS_SUM($return, 5)",
+  "proposed_expression": "TS_SUM($return, 5)",
+  "description": "Price-only control: the plain 5-day cumulative return, using the same return window as the two interaction factors and no volume information. It is the baseline for the claim that volume conditioning adds information beyond 5-day return alone. A single combined run cannot attribute performance to individual factors, so the claim is only tested by comparing a run with this control alone against a run that adds the interaction factors. Because of the 3-factor limit, the hypothesis's fourth factor, Return_RelVolume_Corr_20D = TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20), is left for the next generation.",
+  "decision": false,
+  "hypothesis": "The direction of short-term return predictability depends on the volume state: a 5-day return made on abnormally high volume (5-day mean volume above its own 20-day mean, lagged 5 days so the windows do not overlap) tends to reverse over the next several days, while a 5-day return made on abnormally low volume tends to continue. A sign-flipping interaction between 5-day return and centered relative volume (log ratio, or cross-sectional rank minus 0.5) should therefore predict next-several-day cross-sectional returns with one consistent direction and add information beyond 5-day return alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/64f555a66931492582b8c39cb2bf559d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVol_RankReturn_5D",
+  "expression": "(RANK(TS_SUM($volume, 5) / (DELAY(TS_SUM($volume, 20), 5) + 1e-8)) > 0.5) ? (RANK(TS_SUM($return, 5)) - 0.5) : (0)",
+  "proposed_expression": "(RANK(TS_SUM($volume, 5) / (DELAY(TS_SUM($volume, 20), 5) + 1e-8)) > 0.5) ? (RANK(TS_SUM($return, 5)) - 0.5) : (0)",
+  "description": "High-volume leg of the regime-split 5-day return. For stocks whose relative volume (5-day volume sum over the 20-day volume sum lagged 5 days, so the windows do not overlap) is in the upper cross-sectional half, the factor equals the centered cross-sectional rank of the 5-day cumulative return; otherwise it is 0. The ratio of sums equals RelVol/4, so its rank and the 0.5 split are identical to the mean-based RelVol in the hypothesis. Expected relationship: higher values predict lower next-several-day returns (reversal after high-volume moves). Fixed hyperparameters: return window 5, volume window 5, baseline window 20, baseline lag 5, rank threshold 0.5.",
+  "decision": true,
+  "hypothesis": "Volume state changes the strength of 5-day return predictability asymmetrically rather than flipping its sign symmetrically: 5-day returns made on abnormally high relative volume (5-day mean volume over a 20-day mean lagged 5 days) should reverse over the next several days more strongly than returns made on low relative volume, which may show weak continuation or nothing. Regime-split 5-day return factors (high-volume half and low-volume half kept separate) and a daily relative-volume-weighted 5-day return should therefore predict next-several-day cross-sectional returns better than the 5-day return alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/a5440a8b7422486397620aee247a9db0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LowVol_RankReturn_5D",
+  "expression": "(RANK(TS_SUM($volume, 5) / (DELAY(TS_SUM($volume, 20), 5) + 1e-8)) <= 0.5) ? (RANK(TS_SUM($return, 5)) - 0.5) : (0)",
+  "proposed_expression": "(RANK(TS_SUM($volume, 5) / (DELAY(TS_SUM($volume, 20), 5) + 1e-8)) <= 0.5) ? (RANK(TS_SUM($return, 5)) - 0.5) : (0)",
+  "description": "Low-volume leg of the regime-split 5-day return. For stocks whose relative volume (5-day volume sum over the 20-day volume sum lagged 5 days) is in the lower cross-sectional half, the factor equals the centered cross-sectional rank of the 5-day cumulative return; otherwise it is 0. Keeping this leg separate from the high-volume leg lets the model fit its own slope and sign. Expected relationship: weak continuation or no relation, in contrast to the reversal expected for the high-volume leg. Fixed hyperparameters: return window 5, volume window 5, baseline window 20, baseline lag 5, rank threshold 0.5.",
+  "decision": true,
+  "hypothesis": "Volume state changes the strength of 5-day return predictability asymmetrically rather than flipping its sign symmetrically: 5-day returns made on abnormally high relative volume (5-day mean volume over a 20-day mean lagged 5 days) should reverse over the next several days more strongly than returns made on low relative volume, which may show weak continuation or nothing. Regime-split 5-day return factors (high-volume half and low-volume half kept separate) and a daily relative-volume-weighted 5-day return should therefore predict next-several-day cross-sectional returns better than the 5-day return alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/a5eedb6b5dcb4a9f8c6394269da14c03",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rank_VolWeighted_Return_5D",
+  "expression": "RANK(TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5))",
+  "description": "Daily relative-volume-weighted 5-day return, cross-sectionally ranked. Each day's return is weighted by that day's volume divided by the stock's own 20-day mean volume lagged 5 days (a non-overlapping baseline), and the weighted returns are summed over 5 days. This applies the volume conditioning at daily granularity, so a single high-volume day inside the window is not smoothed away by window averages. The rank limits heavy tails from near-zero baseline volume around suspensions. Expected relationship: higher values predict lower next-several-day returns. Fixed hyperparameters: sum window 5, baseline window 20, baseline lag 5.",
+  "decision": true,
+  "hypothesis": "Volume state changes the strength of 5-day return predictability asymmetrically rather than flipping its sign symmetrically: 5-day returns made on abnormally high relative volume (5-day mean volume over a 20-day mean lagged 5 days) should reverse over the next several days more strongly than returns made on low relative volume, which may show weak continuation or nothing. Regime-split 5-day return factors (high-volume half and low-volume half kept separate) and a daily relative-volume-weighted 5-day return should therefore predict next-several-day cross-sectional returns better than the 5-day return alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/df359c320e874b339156a1ee25f73cf9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "HighVolTail_RankVolAdjReturn_5D",
+  "expression": "(RANK(LOG(TS_MEAN($volume, 5) + 1e-8) - LOG(TS_MEAN(DELAY($volume, 5), 20) + 1e-8)) > 0.7)?(RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5):(0)",
+  "proposed_expression": "(RANK(LOG(TS_MEAN($volume, 5) + 1e-8) - LOG(TS_MEAN(DELAY($volume, 5), 20) + 1e-8)) > 0.7)?(RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5):(0)",
+  "description": "High-relative-volume tail leg of the volume-conditioned 5-day reversal. Relative volume is the log of the 5-day mean volume minus the log of a non-overlapping 20-day mean volume baseline (volume lagged 5 days, then averaged over 20 days). This is a monotone transform of the ratio 5-day mean volume / lagged 20-day mean volume, so its cross-sectional rank is equivalent. For stocks whose relative-volume rank is above 0.7, the factor equals the centered cross-sectional rank of the 5-day cumulative return standardized by the stock's own 20-day daily-return volatility; otherwise it is 0. Higher values (strong, unusual-for-the-stock rallies on abnormally high volume) are expected to predict lower next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned 5-day reversal is concentrated in the tails of relative volume (5-day mean volume over a 20-day mean lagged 5 days) rather than at a median split, and it is stronger in the high-relative-volume tail (cross-sectional rank above 0.7) than in the low tail (rank below 0.3). Standardizing the 5-day return by the stock's own 20-day daily-return volatility before ranking should keep the ranking-quality gain of the median-split version while reducing its drawdown and raising its information ratio.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/5bf5e86b3fa94d3ebca655aa6121a6a2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVolTail_RankVolAdjReturn_5D",
+  "expression": "(RANK(LOG(TS_MEAN($volume, 5) + 1e-8) - LOG(TS_MEAN(DELAY($volume, 5), 20) + 1e-8)) < 0.3)?(RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5):(0)",
+  "proposed_expression": "(RANK(LOG(TS_MEAN($volume, 5) + 1e-8) - LOG(TS_MEAN(DELAY($volume, 5), 20) + 1e-8)) < 0.3)?(RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5):(0)",
+  "description": "Low-relative-volume tail leg of the volume-conditioned 5-day return. Relative volume is the log of the 5-day mean volume minus the log of a non-overlapping 20-day mean volume baseline (volume lagged 5 days, then averaged over 20 days). For stocks whose relative-volume rank is below 0.3, the factor equals the centered cross-sectional rank of the 5-day cumulative return standardized by the stock's own 20-day daily-return volatility; otherwise it is 0. The hypothesis expects a weaker or opposite (continuation) relation to next-several-day returns than in the high-volume tail, so this leg is the contrast needed to test the asymmetry.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned 5-day reversal is concentrated in the tails of relative volume (5-day mean volume over a 20-day mean lagged 5 days) rather than at a median split, and it is stronger in the high-relative-volume tail (cross-sectional rank above 0.7) than in the low tail (rank below 0.3). Standardizing the 5-day return by the stock's own 20-day daily-return volatility before ranking should keep the ranking-quality gain of the median-split version while reducing its drawdown and raising its information ratio.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/020c76a0245d444eaf5d091230c38a27",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RelVol_Interaction_VolAdjReturn_5D",
+  "expression": "(RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (RANK(LOG(TS_MEAN($volume, 5) + 1e-8) - LOG(TS_MEAN(DELAY($volume, 5), 20) + 1e-8)) - 0.5)",
+  "proposed_expression": "(RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (RANK(LOG(TS_MEAN($volume, 5) + 1e-8) - LOG(TS_MEAN(DELAY($volume, 5), 20) + 1e-8)) - 0.5)",
+  "description": "Continuous, threshold-free interaction between the volatility-standardized 5-day return and relative volume. It multiplies the centered cross-sectional rank of the 5-day cumulative return (divided by the stock's own 20-day daily-return volatility) by the centered cross-sectional rank of log relative volume (log 5-day mean volume minus log of the 20-day mean volume lagged 5 days). It serves as a diagnostic contrast to the tail legs, testing whether the reversal scales monotonically with relative volume. The factor is positive for high-volume rallies and low-volume selloffs, and negative for low-volume rallies and high-volume selloffs; higher values are expected to predict lower next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned 5-day reversal is concentrated in the tails of relative volume (5-day mean volume over a 20-day mean lagged 5 days) rather than at a median split, and it is stronger in the high-relative-volume tail (cross-sectional rank above 0.7) than in the low tail (rank below 0.3). Standardizing the 5-day return by the stock's own 20-day daily-return volatility before ranking should keep the ranking-quality gain of the median-split version while reducing its drawdown and raising its information ratio.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/1cb8d419a68a4e228753067ee119b1d4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "MedianSplit_HighVol_RankVolAdjReturn_5D",
+  "expression": "(RANK(TS_SUM($volume, 5) / (TS_SUM($volume, 25) + 1e-8)) > 0.5) ? (RANK(TS_SUM($return, 5) / SQRT(TS_VAR($return, 20) + 1e-12)) - 0.5) : 0",
+  "proposed_expression": "(RANK(TS_SUM($volume, 5) / (TS_SUM($volume, 25) + 1e-8)) > 0.5) ? (RANK(TS_SUM($return, 5) / SQRT(TS_VAR($return, 20) + 1e-12)) - 0.5) : 0",
+  "description": "Standardization-only diagnostic. It keeps the median split on relative volume and changes only the return term: the 5-day cumulative return is divided by the stock's own 20-day daily-return volatility before cross-sectional ranking. Relative volume is written as the share of the last 5 days' volume in the last 25 days' volume, A/(A+B), which is a strictly monotone transform of A/B (5-day volume over the 20-day baseline lagged 5 days), so its cross-sectional rank matches the reference definition. Stocks in the upper half of relative volume receive the centered rank of the volatility-adjusted 5-day return; all others receive 0. Higher values are expected to predict lower next-several-day returns, and the factor should be roughly IC-neutral against the median-split raw-return reference if standardization is not the cause of the IC loss.",
+  "decision": true,
+  "hypothesis": "The fall in prediction IC from 0.0113 (median-split volume-conditioned 5-day return ranks) to 0.0036 (tail-split, volatility-standardized version) was caused mainly by lost cross-sectional coverage, since each tail leg was zero for 70% of stocks, and not by dividing the 5-day return by 20-day return volatility. A full-coverage 5-day reversal score, in which relative volume (5-day mean volume over a 20-day mean lagged 5 days) acts as a continuous positive amplifier from 0.5x to 1.5x instead of a hard gate, should therefore recover IC to roughly 0.011 while keeping part of the drawdown reduction. Volatility standardization alone under the unchanged median split should be roughly IC-neutral, and moving the threshold from 0.5 to 0.7 alone on raw return ranks should lower IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/a0b31d55dbdb4e23a3168fe0b978a846",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "TailSplit_HighVol_RankReturn_5D",
+  "expression": "(RANK(TS_MEAN(DELAY($volume, 5), 20) / (TS_MEAN($volume, 5) + 1e-8)) < 0.3) ? (RANK(TS_MEAN($return, 5)) - 0.5) : 0",
+  "proposed_expression": "(RANK(TS_MEAN(DELAY($volume, 5), 20) / (TS_MEAN($volume, 5) + 1e-8)) < 0.3) ? (RANK(TS_MEAN($return, 5)) - 0.5) : 0",
+  "description": "Threshold-only diagnostic. It keeps the raw (unstandardized) 5-day return rank and changes only the relative-volume gate from the median to the top 30%. The gate is written in inverse form: the 20-day mean volume lagged 5 days divided by the 5-day mean volume, ranked cross-sectionally and required to be below 0.3, which selects the same stocks as a relative-volume rank above 0.7. Stocks in the high-relative-volume tail receive the centered rank of the 5-day mean return (rank-identical to the 5-day cumulative return); all others receive 0. Higher values are expected to predict lower next-several-day returns. If lost cross-sectional coverage is the cause of the IC drop, this factor should show lower IC than the median-split reference.",
+  "decision": true,
+  "hypothesis": "The fall in prediction IC from 0.0113 (median-split volume-conditioned 5-day return ranks) to 0.0036 (tail-split, volatility-standardized version) was caused mainly by lost cross-sectional coverage, since each tail leg was zero for 70% of stocks, and not by dividing the 5-day return by 20-day return volatility. A full-coverage 5-day reversal score, in which relative volume (5-day mean volume over a 20-day mean lagged 5 days) acts as a continuous positive amplifier from 0.5x to 1.5x instead of a hard gate, should therefore recover IC to roughly 0.011 while keeping part of the drawdown reduction. Volatility standardization alone under the unchanged median split should be roughly IC-neutral, and moving the threshold from 0.5 to 0.7 alone on raw return ranks should lower IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/e13a435d2f1f41d3bb4219cb4aebcf6b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RelVolAmplified_RankVolAdjReturn_5D",
+  "expression": "(RANK(TS_MEAN($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (0.5 + RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 25) + 1e-8)))",
+  "proposed_expression": "(RANK(TS_MEAN($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (0.5 + RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 25) + 1e-8)))",
+  "description": "Full-coverage amplifier factor. Every stock keeps a non-zero reversal score: the centered cross-sectional rank of the volatility-adjusted 5-day return (5-day mean return over 20-day return volatility, rank-identical to the 5-day sum version) is multiplied by a strictly positive weight of 0.5 plus the cross-sectional rank of relative volume, so the weight runs from about 0.5x at the lowest relative volume to 1.5x at the highest. Relative volume is written as the 5-day mean volume over the 25-day mean volume, a monotone transform of 5-day volume over the 20-day baseline lagged 5 days, so the rank is unchanged. Volume acts as a continuous amplifier, not a hard gate, and low-volume names are not forced to show continuation. Higher values are expected to predict lower next-several-day returns. The factor should recover IC to roughly 0.011 if lost coverage caused the earlier IC drop.",
+  "decision": true,
+  "hypothesis": "The fall in prediction IC from 0.0113 (median-split volume-conditioned 5-day return ranks) to 0.0036 (tail-split, volatility-standardized version) was caused mainly by lost cross-sectional coverage, since each tail leg was zero for 70% of stocks, and not by dividing the 5-day return by 20-day return volatility. A full-coverage 5-day reversal score, in which relative volume (5-day mean volume over a 20-day mean lagged 5 days) acts as a continuous positive amplifier from 0.5x to 1.5x instead of a hard gate, should therefore recover IC to roughly 0.011 while keeping part of the drawdown reduction. Volatility standardization alone under the unchanged median split should be roughly IC-neutral, and moving the threshold from 0.5 to 0.7 alone on raw return ranks should lower IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t2/workspace/a1a3616b4bf8414d8cb2b04c7a153b8f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

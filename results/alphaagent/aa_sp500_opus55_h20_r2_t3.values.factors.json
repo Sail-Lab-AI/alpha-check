@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Close_Volume_Corr_10D",
+  "expression": "((TS_STD($close, 10) > 1e-6 * TS_MEAN($close, 10)) && (TS_STD($volume, 10) > 1e-6 * (TS_MEAN($volume, 10) + 1)) && (ABS(TS_CORR($close, $volume, 10)) <= 1.0001)) ? (-1 * TS_CORR($close, $volume, 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative 10-day rolling time-series correlation between close price and trading volume. When price rises with rising volume, the move is volume-confirmed and likely crowded, so it tends to reverse in the short term. Higher values (negative price-volume co-movement) are expected to predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "The joint dynamics of price and volume predict short-term returns: stocks whose recent price changes are strongly and positively co-moving with trading volume (volume-confirmed, crowded moves) or whose recent returns occurred on abnormally high volume are likely to experience short-term reversal, so the negative rolling price-volume correlation and volume-weighted reversal signals are positively related to the next 1-5 day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/0e1095968e3341b3baab00aaa2088b51",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Reversal_5D",
+  "expression": "-1 * TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8)",
+  "description": "Negative volume-weighted average daily return over the past 5 days. Returns made on heavy volume get more weight, which captures liquidity-demand-driven price pressure that tends to reverse. Higher values (recent losses on high volume) are expected to predict higher short-term returns.",
+  "decision": false,
+  "hypothesis": "The joint dynamics of price and volume predict short-term returns: stocks whose recent price changes are strongly and positively co-moving with trading volume (volume-confirmed, crowded moves) or whose recent returns occurred on abnormally high volume are likely to experience short-term reversal, so the negative rolling price-volume correlation and volume-weighted reversal signals are positively related to the next 1-5 day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/c2edbd73b4e84c99837bf98b22da7ea9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Negative 20-day rolling correlation between daily returns and daily volume percentage changes. Volume changes are used instead of volume levels to keep the series stationary. A strong positive coupling between returns and volume surges signals crowded, attention-driven moves that are prone to short-term reversal.",
+  "decision": false,
+  "hypothesis": "The joint dynamics of price and volume predict short-term returns: stocks whose recent price changes are strongly and positively co-moving with trading volume (volume-confirmed, crowded moves) or whose recent returns occurred on abnormally high volume are likely to experience short-term reversal, so the negative rolling price-volume correlation and volume-weighted reversal signals are positively related to the next 1-5 day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/0ad2816f1e954bd8a953d66ddd4e499b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Signed_AbnVol_Weighted_Return_5D",
+  "expression": "TS_MEAN($return * (LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1)), 5)",
+  "proposed_expression": "TS_MEAN($return * (LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1)), 5)",
+  "description": "Mean over the last 5 days of daily return times centered abnormal log-volume. Abnormal volume is log volume minus the log of the 20-day mean volume, so it is positive on high-volume days and negative on low-volume days. High-volume moves enter with their own sign, which is the continuation leg. Low-volume moves enter with the opposite sign, which is the reversal leg. Expected positive relation with next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Short-term return predictability depends on the sign of abnormal volume rather than its magnitude: daily returns that occur on abnormally low volume relative to a stock's own 20-day history are liquidity-driven noise and reverse over the next 1-5 days, while returns on abnormally high volume carry information or attention and tend to continue. Therefore a signed abnormal-volume-weighted return, Signed_AbnVol_Weighted_Return_5D = TS_MEAN($return * (LOG($volume+1) - LOG(TS_MEAN($volume,20)+1)), 5), and a low-volume-gated reversal, LowVol_Reversal_10D = -TS_SUM($return * (($volume < TS_MEAN($volume,20)) ? 1 : 0), 10) / 10, should both be positively related to next 1-5 day returns, with the continuation-sign volume-shock factor tested explicitly instead of assuming reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/56e6ecaab12941439170b22aceee205a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Gated_Reversal_10D",
+  "expression": "-1 * TS_SUM($return * (($volume < TS_MEAN($volume, 20)) ? 1 : 0), 10) / 10",
+  "proposed_expression": "-1 * TS_SUM($return * (($volume < TS_MEAN($volume, 20)) ? 1 : 0), 10) / 10",
+  "description": "Reversal computed only from returns on days when volume was below the stock's 20-day mean. These moves are treated as liquidity-driven noise. The factor is the negated 10-day sum of those gated returns, divided by 10. Returns on high-volume days, which may be informed, are excluded. This makes the factor less redundant with plain reversal. Higher values are expected to predict higher returns over the next 1-5 days.",
+  "decision": false,
+  "hypothesis": "Short-term return predictability depends on the sign of abnormal volume rather than its magnitude: daily returns that occur on abnormally low volume relative to a stock's own 20-day history are liquidity-driven noise and reverse over the next 1-5 days, while returns on abnormally high volume carry information or attention and tend to continue. Therefore a signed abnormal-volume-weighted return, Signed_AbnVol_Weighted_Return_5D = TS_MEAN($return * (LOG($volume+1) - LOG(TS_MEAN($volume,20)+1)), 5), and a low-volume-gated reversal, LowVol_Reversal_10D = -TS_SUM($return * (($volume < TS_MEAN($volume,20)) ? 1 : 0), 10) / 10, should both be positively related to next 1-5 day returns, with the continuation-sign volume-shock factor tested explicitly instead of assuming reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/bbc64317217343f099fb171798c057d5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Shock_Robust_20D",
+  "expression": "(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20)) / (TS_MAD(LOG($volume + 1), 20) + 1e-8)",
+  "proposed_expression": "(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20)) / (TS_MAD(LOG($volume + 1), 20) + 1e-8)",
+  "description": "Stand-alone high-volume return premium (volume shock) measured robustly. Today's log volume is compared with the median log volume of the past 20 days. The gap is scaled by the 20-day median absolute deviation of log volume. Using median and MAD instead of mean and standard deviation limits the effect of spike days. Per Gervais-Kaniel-Mingelgrin, stocks with positive volume shocks are expected to earn higher returns over the next days.",
+  "decision": false,
+  "hypothesis": "Short-term return predictability depends on the sign of abnormal volume rather than its magnitude: daily returns that occur on abnormally low volume relative to a stock's own 20-day history are liquidity-driven noise and reverse over the next 1-5 days, while returns on abnormally high volume carry information or attention and tend to continue. Therefore a signed abnormal-volume-weighted return, Signed_AbnVol_Weighted_Return_5D = TS_MEAN($return * (LOG($volume+1) - LOG(TS_MEAN($volume,20)+1)), 5), and a low-volume-gated reversal, LowVol_Reversal_10D = -TS_SUM($return * (($volume < TS_MEAN($volume,20)) ? 1 : 0), 10) / 10, should both be positively related to next 1-5 day returns, with the continuation-sign volume-shock factor tested explicitly instead of assuming reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/be801d4312774995b4b566af88bf09e3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LowVol_Strict_Reversal_VolScaled_5D",
+  "expression": "-TS_SUM($return * (($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? 1 : 0), 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-TS_SUM($return * (($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? 1 : 0), 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Short-term reversal measured only on clearly abnormally low-volume days, defined as days whose volume is below 70% of the lagged 20-day mean volume. The baseline is delayed by 1 day so the current day is excluded. The summed 5-day gated return is negated and divided by the stock's own 20-day return volatility. This makes the signal a risk-adjusted surprise that is comparable across stocks. A strict 0.7x gate lets only a minority of days pass, so the factor stays distinct from plain 5-day reversal. Expected IC > 0 for next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Short-term reversal in this daily equity universe is concentrated in returns made on clearly abnormally LOW volume. Abnormality is measured against a lagged (t-1) 20-day volume baseline that excludes the current day, and the signal is volatility-scaled so that high-volatility names do not dominate. The high-volume leg is split out and tested separately rather than forced into one linear product. Four factors are defined: LowVol_Strict_Reversal_VolScaled_5D = -TS_SUM($return*(($volume<0.7*DELAY(TS_MEAN($volume,20),1))?1:0),5)/(TS_STD($return,20)+1e-8); Volume_Adjusted_Reversal_Clipped_5D = -TS_MEAN($return/MIN(MAX(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1),0.25),4),5); HighVol_Continuation_5D = TS_SUM($return*(($volume>1.5*DELAY(TS_MEAN($volume,20),1))?1:0),5)/5; Bounded_AbnVol_Signed_Return_5D = TS_MEAN($return*TANH(LOG($volume+1)-LOG(DELAY(TS_MEAN($volume,20),1)+1)),5). The low-volume reversal and the clipped inverse-volume reversal should have positive IC for next 1-5 day returns and improve IR and drawdown relative to SOTA. The high-volume continuation factor is a diagnostic whose sign is not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/7e751b23fa7f4cb2aa6b6461fb0477af",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_Adjusted_Reversal_Clipped_5D",
+  "expression": "-TS_MEAN($return / MIN(MAX(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1), 0.25), 4), 5)",
+  "proposed_expression": "-TS_MEAN($return / MIN(MAX(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1), 0.25), 4), 5)",
+  "description": "Continuous inverse-volume-weighted reversal. Each daily return is divided by its relative volume, which is the ratio of current volume to the lagged (t-1) 20-day mean volume. The ratio is clipped to [0.25, 4], and the 5-day mean is then negated. Returns on thin volume are up-weighted and returns on heavy volume are down-weighted. The clip stops volume spikes (earnings, halt resumptions) and near-zero volume days from creating extreme values. Expected IC > 0 for next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Short-term reversal in this daily equity universe is concentrated in returns made on clearly abnormally LOW volume. Abnormality is measured against a lagged (t-1) 20-day volume baseline that excludes the current day, and the signal is volatility-scaled so that high-volatility names do not dominate. The high-volume leg is split out and tested separately rather than forced into one linear product. Four factors are defined: LowVol_Strict_Reversal_VolScaled_5D = -TS_SUM($return*(($volume<0.7*DELAY(TS_MEAN($volume,20),1))?1:0),5)/(TS_STD($return,20)+1e-8); Volume_Adjusted_Reversal_Clipped_5D = -TS_MEAN($return/MIN(MAX(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1),0.25),4),5); HighVol_Continuation_5D = TS_SUM($return*(($volume>1.5*DELAY(TS_MEAN($volume,20),1))?1:0),5)/5; Bounded_AbnVol_Signed_Return_5D = TS_MEAN($return*TANH(LOG($volume+1)-LOG(DELAY(TS_MEAN($volume,20),1)+1)),5). The low-volume reversal and the clipped inverse-volume reversal should have positive IC for next 1-5 day returns and improve IR and drawdown relative to SOTA. The high-volume continuation factor is a diagnostic whose sign is not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/293ccbee8c394b5e8240c9f7301c5251",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVol_Continuation_5D",
+  "expression": "TS_SUM($return * (($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? 1 : 0), 5) / 5",
+  "proposed_expression": "TS_SUM($return * (($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? 1 : 0), 5) / 5",
+  "description": "Diagnostic for the high-volume leg, measured in isolation. It is the 5-day average of returns made only on clearly abnormally high-volume days, defined as volume above 1.5x the lagged (t-1) 20-day mean volume. It tests whether heavy-volume, informed or attention-driven moves continue or reverse. The sign is decided by the data. Drop the factor if its absolute stand-alone IC is below 0.002 or its sign is unstable.",
+  "decision": true,
+  "hypothesis": "Short-term reversal in this daily equity universe is concentrated in returns made on clearly abnormally LOW volume. Abnormality is measured against a lagged (t-1) 20-day volume baseline that excludes the current day, and the signal is volatility-scaled so that high-volatility names do not dominate. The high-volume leg is split out and tested separately rather than forced into one linear product. Four factors are defined: LowVol_Strict_Reversal_VolScaled_5D = -TS_SUM($return*(($volume<0.7*DELAY(TS_MEAN($volume,20),1))?1:0),5)/(TS_STD($return,20)+1e-8); Volume_Adjusted_Reversal_Clipped_5D = -TS_MEAN($return/MIN(MAX(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1),0.25),4),5); HighVol_Continuation_5D = TS_SUM($return*(($volume>1.5*DELAY(TS_MEAN($volume,20),1))?1:0),5)/5; Bounded_AbnVol_Signed_Return_5D = TS_MEAN($return*TANH(LOG($volume+1)-LOG(DELAY(TS_MEAN($volume,20),1)+1)),5). The low-volume reversal and the clipped inverse-volume reversal should have positive IC for next 1-5 day returns and improve IR and drawdown relative to SOTA. The high-volume continuation factor is a diagnostic whose sign is not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/cb018f483ae8484a8b26ed75eb3ebfdd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVol_SoftLogWeight_Reversal_VolScaled60_5D",
+  "expression": "-1 * TS_SUM($return * MIN(MAX(LOG(DELAY(TS_MEAN($volume, 20), 1) + 1) - LOG($volume + 1), 0), 1), 5) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * MIN(MAX(LOG(DELAY(TS_MEAN($volume, 20), 1) + 1) - LOG($volume + 1), 0), 1), 5) / (TS_STD($return, 60) + 1e-8)",
+  "description": "A soft low-volume reversal factor. Each day's return is weighted by a continuous, bounded measure of how far that day's volume fell below its lagged 20-day mean. The weight is the log volume deficit, clipped to [0, 1], so it is zero on normal or high-volume days and grows smoothly on thin days without hard-gate sparsity. The negated 5-day weighted return sum is divided by a stable 60-day return volatility, which avoids inflating scores after short calm periods. Higher values mean a stronger liquidity-driven decline on thin volume, which is expected to revert upward over the next 1-5 days.",
+  "decision": false,
+  "hypothesis": "Low-volume short-term reversal in this daily equity universe is real, and its drawdown can be reduced by three construction changes: replacing the sparse hard volume gate with a continuous soft low-volume weight, scaling by a stable volatility denominator (60D, or a floor taking the max of the 20D and 120D std) instead of the 20D std, and shortening the window toward the fast-decaying 3D horizon. The four factors are LowVol_SoftWeight_Reversal_VolScaled60_5D, LowVol_Strict_Reversal_VolScaled60_3D, LowVol_Gate05_Reversal_VolFloor_5D and the still-untested Bounded_AbnVol_Signed_Return_5D. They should keep annualized excess return above 3% and IR above 0.473, raise IC toward or above 0.0047, and cut max drawdown from -17.4% toward the -9.8% SOTA level.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/e62ae377adc3414782197382cdd79821",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVol_MedianGate07_Reversal_VolScaled60_3D",
+  "expression": "-1 * SUMIF($return, 3, $volume < 0.7 * DELAY(TS_MEDIAN($volume, 20), 1)) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * SUMIF($return, 3, $volume < 0.7 * DELAY(TS_MEDIAN($volume, 20), 1)) / (TS_STD($return, 60) + 1e-8)",
+  "description": "A strict low-volume reversal over a short 3-day horizon, matching the fast decay of short-term reversal. It sums returns only on days whose volume is below 70% of the lagged 20-day median volume. The median baseline is robust to past volume spikes such as earnings or index events. The negated sum is scaled by the 60-day return volatility to stabilize position sizing across volatility regimes. Higher values indicate recent thin-volume selling, which is expected to reverse.",
+  "decision": false,
+  "hypothesis": "Low-volume short-term reversal in this daily equity universe is real, and its drawdown can be reduced by three construction changes: replacing the sparse hard volume gate with a continuous soft low-volume weight, scaling by a stable volatility denominator (60D, or a floor taking the max of the 20D and 120D std) instead of the 20D std, and shortening the window toward the fast-decaying 3D horizon. The four factors are LowVol_SoftWeight_Reversal_VolScaled60_5D, LowVol_Strict_Reversal_VolScaled60_3D, LowVol_Gate05_Reversal_VolFloor_5D and the still-untested Bounded_AbnVol_Signed_Return_5D. They should keep annualized excess return above 3% and IR above 0.473, raise IC toward or above 0.0047, and cut max drawdown from -17.4% toward the -9.8% SOTA level.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/d088d9a417b04441b7f123e0e82fd556",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVol_Gate05_Reversal_VolFloor_5D",
+  "expression": "-1 * SUMIF($return, 5, $volume < 0.5 * DELAY(TS_MEAN($volume, 20), 1)) / (MAX(TS_STD($return, 20), TS_STD($return, 120)) + 1e-8)",
+  "proposed_expression": "-1 * SUMIF($return, 5, $volume < 0.5 * DELAY(TS_MEAN($volume, 20), 1)) / (MAX(TS_STD($return, 20), TS_STD($return, 120)) + 1e-8)",
+  "description": "A very strict low-volume reversal. It sums 5-day returns only on days whose volume is below 50% of the lagged 20-day mean volume, isolating the purest liquidity-driven moves. The negated sum is divided by a volatility floor, the larger of the 20-day and 120-day return standard deviations. The floor stops names whose recent volatility collapsed from receiving inflated scores just before volatility breakouts, which targets the drawdown source found in the previous round.",
+  "decision": false,
+  "hypothesis": "Low-volume short-term reversal in this daily equity universe is real, and its drawdown can be reduced by three construction changes: replacing the sparse hard volume gate with a continuous soft low-volume weight, scaling by a stable volatility denominator (60D, or a floor taking the max of the 20D and 120D std) instead of the 20D std, and shortening the window toward the fast-decaying 3D horizon. The four factors are LowVol_SoftWeight_Reversal_VolScaled60_5D, LowVol_Strict_Reversal_VolScaled60_3D, LowVol_Gate05_Reversal_VolFloor_5D and the still-untested Bounded_AbnVol_Signed_Return_5D. They should keep annualized excess return above 3% and IR above 0.473, raise IC toward or above 0.0047, and cut max drawdown from -17.4% toward the -9.8% SOTA level.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/f9cc7103998b4898adcfaa758f4094d5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVol_Resid_Reversal_Vol20_5D",
+  "expression": "-SUMIF($return-MEAN($return), 5, $volume < 0.035*DELAY(TS_SUM($volume,20),1)) / (TS_STD($return-MEAN($return),20)+1e-8)",
+  "proposed_expression": "-SUMIF($return-MEAN($return), 5, $volume < 0.035*DELAY(TS_SUM($volume,20),1)) / (TS_STD($return-MEAN($return),20)+1e-8)",
+  "description": "Primary test of the hypothesis. This is the round-4 low-volume reversal with exactly one change: the raw return is replaced by the market-demeaned (idiosyncratic) return, R = $return - MEAN($return), where MEAN is the cross-sectional equal-weight mean on each day. The factor is the negative 5-day sum of residual returns made on thin-volume days, scaled by the 20-day std of the same residual series. A thin-volume day is one whose volume is below 0.7x the prior-day 20-day mean volume. That threshold is written equivalently as 0.035 times the lagged 20-day volume sum, which avoids the duplicated gate sub-expression. All other settings are unchanged: lagged 20D baseline, 0.7x threshold, 5D window and 20D volatility scaling. Higher values mean stronger idiosyncratic selling on illiquid days, which is expected to revert over the next 1-5 days.",
+  "decision": false,
+  "hypothesis": "The low-volume short-term reversal in this universe is mainly an idiosyncratic liquidity effect, and its drawdown comes from market-wide moves hidden in raw returns. Keeping the winning construction unchanged (lagged 20D volume baseline, strict 0.7x low-volume gate, 5D window, 20D volatility scaling) and changing only one thing, replacing $return with the market-demeaned return (r - cross-sectional mean r per day), should keep or raise return and IR, raise IC, and reduce max drawdown. The factor is LowVol_Resid_Reversal_Vol20_5D = -TS_SUM(($return-MEAN($return))*(($volume<0.7*DELAY(TS_MEAN($volume,20),1))?1:0),5)/(TS_STD($return-MEAN($return),20)+1e-8), tested as a single added factor against the current SOTA set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/8c59d9e7ab4e49c1b9241435469317e2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVol_WinsorResid_Reversal_Vol20_5D",
+  "expression": "-SUMIF(MAX(MIN($return-MEAN($return), 3*TS_STD($return-MEAN($return),20)), -3*TS_STD($return-MEAN($return),20)), 5, $volume < 0.035*DELAY(TS_SUM($volume,20),1)) / (TS_STD($return-MEAN($return),20)+1e-8)",
+  "proposed_expression": "-SUMIF(MAX(MIN($return-MEAN($return), 3*TS_STD($return-MEAN($return),20)), -3*TS_STD($return-MEAN($return),20)), 5, $volume < 0.035*DELAY(TS_SUM($volume,20),1)) / (TS_STD($return-MEAN($return),20)+1e-8)",
+  "description": "Follow-up variant (a) of the specification. It keeps the same idiosyncratic low-volume reversal construction, but first winsorizes each day's market-demeaned return at plus or minus 3 times its own 20-day std. This limits the influence of gap or news days, which are information-driven and do not revert. Settings: 0.7x lagged 20D mean-volume gate (written as 0.035x the lagged 20D volume sum), 5D window, 20D residual volatility for both the clip and the scaling.",
+  "decision": false,
+  "hypothesis": "The low-volume short-term reversal in this universe is mainly an idiosyncratic liquidity effect, and its drawdown comes from market-wide moves hidden in raw returns. Keeping the winning construction unchanged (lagged 20D volume baseline, strict 0.7x low-volume gate, 5D window, 20D volatility scaling) and changing only one thing, replacing $return with the market-demeaned return (r - cross-sectional mean r per day), should keep or raise return and IR, raise IC, and reduce max drawdown. The factor is LowVol_Resid_Reversal_Vol20_5D = -TS_SUM(($return-MEAN($return))*(($volume<0.7*DELAY(TS_MEAN($volume,20),1))?1:0),5)/(TS_STD($return-MEAN($return),20)+1e-8), tested as a single added factor against the current SOTA set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/41360922c3dc45328022d2f5cf2a9165",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVol_LinearSoftWeight_Resid_Reversal_Vol20_5D",
+  "expression": "-TS_SUM(($return-MEAN($return))*MAX(1-20*$volume/(DELAY(TS_SUM($volume,20),1)+1e-8),0),5) / (TS_STD($return-MEAN($return),20)+1e-8)",
+  "proposed_expression": "-TS_SUM(($return-MEAN($return))*MAX(1-20*$volume/(DELAY(TS_SUM($volume,20),1)+1e-8),0),5) / (TS_STD($return-MEAN($return),20)+1e-8)",
+  "description": "Follow-up variant (b) of the specification. It replaces the hard 0.7x gate with a linear soft low-volume weight, w = max(1 - V_t / lagged 20D mean volume, 0). The lagged mean volume is computed as 1/20 of the lagged 20-day volume sum, so the weight reaches 0.5 at half the normal volume. It is applied to market-demeaned returns and summed over 5 days, then scaled by the 20-day std of residual returns. This keeps the low-volume emphasis while avoiding zero-inflation and the weak-weight problem of the earlier log-clip version.",
+  "decision": false,
+  "hypothesis": "The low-volume short-term reversal in this universe is mainly an idiosyncratic liquidity effect, and its drawdown comes from market-wide moves hidden in raw returns. Keeping the winning construction unchanged (lagged 20D volume baseline, strict 0.7x low-volume gate, 5D window, 20D volatility scaling) and changing only one thing, replacing $return with the market-demeaned return (r - cross-sectional mean r per day), should keep or raise return and IR, raise IC, and reduce max drawdown. The factor is LowVol_Resid_Reversal_Vol20_5D = -TS_SUM(($return-MEAN($return))*(($volume<0.7*DELAY(TS_MEAN($volume,20),1))?1:0),5)/(TS_STD($return-MEAN($return),20)+1e-8), tested as a single added factor against the current SOTA set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t3/workspace/1047735a0a884739927e905729022fb9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

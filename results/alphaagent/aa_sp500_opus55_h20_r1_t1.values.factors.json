@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "20-day rolling Pearson correlation between daily close-to-close returns and relative volume (volume divided by its 20-day mean). A high positive value means price moves are confirmed by rising relative volume, which the hypothesis links to crowded short-term buying that tends to reverse. The expected relationship with next-5-day returns is negative. Window = 20 days for both the volume normalization and the correlation.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (volume divided by its 20-day mean) predicts next-5-day returns negatively, because rallies confirmed by rising volume reflect crowded short-term buying that tends to partially reverse, while price moves on fading volume are more persistent.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/c28164c9d5c542828d28b012954a3580",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Abnormal_Volume_Return_Rank_20D",
+  "expression": "RANK(TS_MEAN($return * (LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20)), 20))",
+  "proposed_expression": "RANK(TS_MEAN($return * (LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20)), 20))",
+  "description": "A robust variant of price-volume co-movement. Each day's return is multiplied by its abnormal log-volume, defined as log volume minus its 20-day median log volume. This product is averaged over 20 days and then ranked cross-sectionally. Large positive values indicate that up-moves came on abnormally high volume (or down-moves on low volume), which signals crowded buying that is prone to reversal. The expected relationship with forward 5-day returns is negative. Window = 20 days.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (volume divided by its 20-day mean) predicts next-5-day returns negatively, because rallies confirmed by rising volume reflect crowded short-term buying that tends to partially reverse, while price moves on fading volume are more persistent.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/2df841ec496848838c3c4d0d5e0bbe9e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Up_Down_Relative_Volume_Imbalance_20D",
+  "expression": "(SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return > 0) - SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return < 0)) / (TS_SUM($volume / (TS_MEAN($volume, 20) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "(SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return > 0) - SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return < 0)) / (TS_SUM($volume / (TS_MEAN($volume, 20) + 1e-8), 20) + 1e-8)",
+  "description": "Measures whether rallies are volume-confirmed. The factor is the 20-day sum of relative volume on up days minus the 20-day sum of relative volume on down days, divided by the 20-day total relative volume. Relative volume is volume over its 20-day mean. Values lie in [-1, 1]. High values indicate that buying pressure was concentrated on high-volume up days, consistent with crowded buying that tends to partially reverse. The expected relationship with next-5-day returns is negative. Window = 20 days.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (volume divided by its 20-day mean) predicts next-5-day returns negatively, because rallies confirmed by rising volume reflect crowded short-term buying that tends to partially reverse, while price moves on fading volume are more persistent.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/1f5ad77f965d455d83b66ec6dce404be",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Downside_Capitulation_Volume_10D",
+  "expression": "RANK(TS_MEAN(MAX(-$return, 0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1), 60), 0), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(-$return, 0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1), 60), 0), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Downside-only capitulation intensity. Each day, the size of the negative return is multiplied by the positive excess of log volume over its 60-day median. Days that are not down days, and days without abnormally high volume, contribute zero. The 10-day mean of this quantity is divided by 20-day return volatility so that high-volatility names do not dominate. The result is then ranked cross-sectionally. A higher value means recent heavy-volume selling, which is likely non-informational liquidity pressure, so the expected next-5-day return is positive. Hyperparameters: event window = 10 days, log-volume baseline = 60-day median, volatility window = 20 days.",
+  "decision": true,
+  "hypothesis": "A 10-day mean of downside-only capitulation intensity predicts next-5-day returns positively and adds information that is largely orthogonal to the successful upside-crowding factor. Capitulation intensity is the negative-return magnitude multiplied by the positive excess of log volume over its 60-day median; the 10-day mean is scaled by 20-day return volatility and ranked cross-sectionally. The factor is Downside_Capitulation_Volume_10D = RANK(TS_MEAN(MAX(-$return,0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1),60), 0), 10) / (TS_STD($return,20)+1e-8)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/0ab07e78aa464ac1a3030150cf01dd50",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Capitulation_Absorption_ZVol_10D",
+  "expression": "RANK(TS_MEAN(($return < 0) ? (MAX((LOG($volume+1) - TS_MEAN(LOG($volume+1), 60)) / (TS_STD(LOG($volume+1), 60) + 1e-8), 0) * ($close - $low) / ($high - $low + 1e-8)) : (0), 10))",
+  "proposed_expression": "RANK(TS_MEAN(($return < 0) ? (MAX((LOG($volume+1) - TS_MEAN(LOG($volume+1), 60)) / (TS_STD(LOG($volume+1), 60) + 1e-8), 0) * ($close - $low) / ($high - $low + 1e-8)) : (0), 10))",
+  "description": "Measures whether liquidity providers absorbed heavy-volume selling within the day. Only down days count (return < 0). On those days, the positive part of the 60-day time-series z-score of log volume is multiplied by the close location within the day's range, (close-low)/(high-low). A high value means heavy selling that was bought back toward the close. This is the absorption signature that precedes a rebound, so the expected relation with next-5-day returns is positive. The abnormal-volume baseline uses a 60-day mean/std z-score rather than a median difference, which keeps the factor structurally distinct from the main factor. Hyperparameters: event window = 10 days, volume z-score window = 60 days.",
+  "decision": true,
+  "hypothesis": "A 10-day mean of downside-only capitulation intensity predicts next-5-day returns positively and adds information that is largely orthogonal to the successful upside-crowding factor. Capitulation intensity is the negative-return magnitude multiplied by the positive excess of log volume over its 60-day median; the 10-day mean is scaled by 20-day return volatility and ranked cross-sectionally. The factor is Downside_Capitulation_Volume_10D = RANK(TS_MEAN(MAX(-$return,0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1),60), 0), 10) / (TS_STD($return,20)+1e-8)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/52e0f41b5184475db844b90a967259a3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Capitulation_Event_Frequency_10D",
+  "expression": "RANK(COUNT(($return < -1 * TS_STD($return, 20)) && ($volume > TS_QUANTILE($volume, 60, 0.8)), 10) / 10)",
+  "proposed_expression": "RANK(COUNT(($return < -1 * TS_STD($return, 20)) && ($volume > TS_QUANTILE($volume, 60, 0.8)), 10) / 10)",
+  "description": "An event-count version of downside capitulation that is robust to outliers. It counts, over the past 10 days, how many days had both a large decline (return below minus one 20-day standard deviation) and volume above the 80th percentile of its own 60-day distribution. The count is divided by 10 and ranked cross-sectionally. Using thresholds instead of products limits the effect of single extreme days. Repeated capitulation episodes are expected to predict a positive next-5-day rebound. Hyperparameters: event window = 10 days, return threshold = 1.0 x 20-day return std, volume threshold = 0.8 quantile over 60 days.",
+  "decision": true,
+  "hypothesis": "A 10-day mean of downside-only capitulation intensity predicts next-5-day returns positively and adds information that is largely orthogonal to the successful upside-crowding factor. Capitulation intensity is the negative-return magnitude multiplied by the positive excess of log volume over its 60-day median; the 10-day mean is scaled by 20-day return volatility and ranked cross-sectionally. The factor is Downside_Capitulation_Volume_10D = RANK(TS_MEAN(MAX(-$return,0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1),60), 0), 10) / (TS_STD($return,20)+1e-8)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/ab71f84385654cf6ba29a92a0ce2206d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Idio_Absorbed_Capitulation_LogRatioVol_10D",
+  "expression": "RANK(TS_MEAN(MAX(-($return - MEAN($return)), 0) * MAX(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1)), 0) * ((($high - $low) > 1e-8) ? (($close - $low) / ($high - $low + 1e-8)) : (0.5)), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(-($return - MEAN($return)), 0) * MAX(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1)), 0) * ((($high - $low) > 1e-8) ? (($close - $low) / ($high - $low + 1e-8)) : (0.5)), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8))",
+  "description": "Measures idiosyncratic downside capitulation that was absorbed intraday. Each day's event intensity has three parts. The first is the stock's below-market return magnitude, MAX(-(return - cross-sectional mean return), 0). The second is abnormal volume, measured as the positive log ratio of volume to its 60-day median volume. The third is the close location value (CLV) within the daily high-low range, which defaults to 0.5 when high equals low. The 10-day mean of this intensity is divided by the 60-day idiosyncratic return volatility and ranked cross-sectionally. Higher values indicate heavy stock-specific selling that liquidity providers absorbed, which should predict a positive next-5-day return. Hyperparameters: event window = 10 days, volume baseline = 60-day median of raw volume in log-ratio form, idiosyncratic volatility window = 60 days, market proxy = equal-weighted cross-sectional mean of $return.",
+  "decision": false,
+  "hypothesis": "Idiosyncratic downside capitulation that is absorbed intraday predicts next-5-day returns positively, with higher RankIC and smaller drawdown than unconditioned idiosyncratic capitulation. Absorption means the stock closes in the upper part of its daily high-low range despite a below-market return on abnormally high volume. Factor: Idio_Absorbed_Capitulation_10D = RANK(TS_MEAN(MAX(-($return - MEAN_CS($return)), 0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1), 60), 0) * (($close - $low) / ($high - $low + 1e-8)), 10) / (TS_STD($return - MEAN_CS($return), 60) + 1e-8)), with event window = 10 days, log-volume baseline = 60-day median, close-location weight = (close-low)/(high-low) in [0,1], idiosyncratic volatility window = 60 days, and market proxy = equal-weighted cross-sectional mean of $return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/123b633f8875426cad5427a599bfa052",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Idio_LowerWick_Absorption_ZVol_Decay10D",
+  "expression": "RANK(DECAYLINEAR(MAX(-($return - MEAN($return)), 0) * MAX(TS_ZSCORE(LOG($volume + 1), 60), 0) * ((MIN($open, $close) - $low) / ($high - $low + 1e-8)), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8))",
+  "proposed_expression": "RANK(DECAYLINEAR(MAX(-($return - MEAN($return)), 0) * MAX(TS_ZSCORE(LOG($volume + 1), 60), 0) * ((MIN($open, $close) - $low) / ($high - $low + 1e-8)), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8))",
+  "description": "A variant of absorbed idiosyncratic capitulation that measures absorption with the lower-shadow ratio, (min(open, close) - low) / (high - low). This ratio captures buyers stepping in below the body of the candle. Abnormal volume is the positive part of the 60-day time-series z-score of log volume. The daily event intensity is weighted with linear decay over 10 days, so the most recent capitulation counts more for a 5-day horizon. The result is scaled by 60-day idiosyncratic volatility and ranked cross-sectionally. The expected relationship with next-5-day returns is positive. Hyperparameters: decay window = 10 days, volume z-score window = 60 days, idiosyncratic volatility window = 60 days, market proxy = equal-weighted cross-sectional mean of $return.",
+  "decision": false,
+  "hypothesis": "Idiosyncratic downside capitulation that is absorbed intraday predicts next-5-day returns positively, with higher RankIC and smaller drawdown than unconditioned idiosyncratic capitulation. Absorption means the stock closes in the upper part of its daily high-low range despite a below-market return on abnormally high volume. Factor: Idio_Absorbed_Capitulation_10D = RANK(TS_MEAN(MAX(-($return - MEAN_CS($return)), 0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1), 60), 0) * (($close - $low) / ($high - $low + 1e-8)), 10) / (TS_STD($return - MEAN_CS($return), 60) + 1e-8)), with event window = 10 days, log-volume baseline = 60-day median, close-location weight = (close-low)/(high-low) in [0,1], idiosyncratic volatility window = 60 days, and market proxy = equal-weighted cross-sectional mean of $return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/30b6e95024e548478a6d0329d2f5def7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Idio_Absorbed_Capitulation_CappedVolRatio_10D",
+  "expression": "RANK(TS_MEAN(MAX(-($return - MEAN($return)), 0) * MIN(MAX($volume / (TS_MEAN($volume, 60) + 1e-8) - 1, 0), 5) * MAX(2 * ($close - $low) / ($high - $low + 1e-8) - 1, 0), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(-($return - MEAN($return)), 0) * MIN(MAX($volume / (TS_MEAN($volume, 60) + 1e-8) - 1, 0), 5) * MAX(2 * ($close - $low) / ($high - $low + 1e-8) - 1, 0), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8))",
+  "description": "Counts only idiosyncratic high-volume selloffs that closed in the upper half of the daily range, weighted by how far above the range midpoint the close landed, measured as MAX(2*CLV - 1, 0). Abnormal volume is the excess of the volume to 60-day-mean-volume ratio above 1, capped at 5 so single extreme days cannot dominate. The 10-day mean of this intensity is scaled by 60-day idiosyncratic volatility and ranked cross-sectionally. Closes in the lower half get zero weight, which removes unabsorbed, falling-knife selling. Hyperparameters: event window = 10 days, volume baseline = 60-day mean, volume ratio cap = 5, idiosyncratic volatility window = 60 days.",
+  "decision": false,
+  "hypothesis": "Idiosyncratic downside capitulation that is absorbed intraday predicts next-5-day returns positively, with higher RankIC and smaller drawdown than unconditioned idiosyncratic capitulation. Absorption means the stock closes in the upper part of its daily high-low range despite a below-market return on abnormally high volume. Factor: Idio_Absorbed_Capitulation_10D = RANK(TS_MEAN(MAX(-($return - MEAN_CS($return)), 0) * MAX(LOG($volume+1) - TS_MEDIAN(LOG($volume+1), 60), 0) * (($close - $low) / ($high - $low + 1e-8)), 10) / (TS_STD($return - MEAN_CS($return), 60) + 1e-8)), with event window = 10 days, log-volume baseline = 60-day median, close-location weight = (close-low)/(high-low) in [0,1], idiosyncratic volatility window = 60 days, and market proxy = equal-weighted cross-sectional mean of $return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/49f0011b23f541be881c98c129fe83f9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Idio_Capitulation_AbsorptionTilt_10D",
+  "expression": "RANK(TS_MEAN(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8)) * ((TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) > 1e-8) ? (0.5 + RANK(TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), 10) / (TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) + 1e-8))) : 1)",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8)) * ((TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) > 1e-8) ? (0.5 + RANK(TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), 10) / (TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) + 1e-8))) : 1)",
+  "description": "Unconditioned idiosyncratic capitulation with a soft absorption tilt. The base signal is the 10-day mean of (below-market return magnitude × positive excess of log volume over the log of its 60-day median volume), scaled by 60-day idiosyncratic volatility and ranked cross-sectionally. A bounded multiplier between 0.5 and 1.5 then reweights this base rank. The multiplier comes from the event-weighted average centered close location, (close - midrange)/range, on capitulation days over the last 10 days. Stocks with no capitulation events in the window get a neutral multiplier of 1. Abnormal volume is written as a difference of logs rather than a log of a ratio. The centered close location is taken from the midrange, so it is 0 automatically when high equals low. Expected sign: positive for next-5-day returns.",
+  "decision": true,
+  "hypothesis": "A soft absorption tilt on unconditioned idiosyncratic capitulation predicts next-5-day returns positively and better than the base signal alone. The tilt reweights the base cross-sectional rank by a bounded multiplier in [0.5, 1.5], driven by the event-weighted average close location on capitulation days, and stocks with no events get a neutral tilt. Factor: Idio_Capitulation_AbsorptionTilt_10D = RANK(B) * (0.5 + RANK(T)), where B = TS_MEAN(D*A,10)/(TS_STD(e,60)+1e-8) and T = TS_SUM(D*A*(CLV-0.5),10)/(TS_SUM(D*A,10)+1e-8), with T set to 0 when TS_SUM(D*A,10) equals 0.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/a25e3e992f3f4470aed03d0092ffbcbd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Idio_Capitulation_OverreactionTilt_10D",
+  "expression": "RANK(TS_MEAN(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8)) * ((TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) > 1e-8) ? (1.5 - RANK(TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), 10) / (TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) + 1e-8))) : 1)",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) / (TS_STD($return - MEAN($return), 60) + 1e-8)) * ((TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) > 1e-8) ? (1.5 - RANK(TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), 10) / (TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 10) + 1e-8))) : 1)",
+  "description": "Sign-flipped sibling of the absorption tilt, used to test the competing overreaction explanation. It has the same 10-day idiosyncratic-capitulation base rank, scaled by 60-day idiosyncratic volatility. The multiplier is 1.5 - RANK(T), where T is the event-weighted average centered close location on capitulation days. This gives more weight to stocks whose capitulation days closed near the daily low (unabsorbed selling, a classic overreaction) and less to those that closed near the high. Stocks without events get a neutral multiplier of 1. Hyperparameters: event window 10, volume baseline 60-day median (log difference), idiosyncratic volatility window 60, and an equal-weighted market proxy.",
+  "decision": true,
+  "hypothesis": "A soft absorption tilt on unconditioned idiosyncratic capitulation predicts next-5-day returns positively and better than the base signal alone. The tilt reweights the base cross-sectional rank by a bounded multiplier in [0.5, 1.5], driven by the event-weighted average close location on capitulation days, and stocks with no events get a neutral tilt. Factor: Idio_Capitulation_AbsorptionTilt_10D = RANK(B) * (0.5 + RANK(T)), where B = TS_MEAN(D*A,10)/(TS_STD(e,60)+1e-8) and T = TS_SUM(D*A*(CLV-0.5),10)/(TS_SUM(D*A,10)+1e-8), with T set to 0 when TS_SUM(D*A,10) equals 0.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/dd60c275f3f74985b5039a5e0b3d35b4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Idio_Capitulation_AbsorptionTilt_5D",
+  "expression": "RANK(TS_MEAN(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 5) / (TS_STD($return - MEAN($return), 60) + 1e-8)) * ((TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 5) > 1e-8) ? (0.5 + RANK(TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), 5) / (TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 5) + 1e-8))) : 1)",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 5) / (TS_STD($return - MEAN($return), 60) + 1e-8)) * ((TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 5) > 1e-8) ? (0.5 + RANK(TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), 5) / (TS_SUM(MAX(MEAN($return) - $return, 0) * MAX(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 60) + 1), 0), 5) + 1e-8))) : 1)",
+  "description": "Short-window sibling of the absorption tilt. The event window is 5 days, which matches the 5-day prediction horizon, so only the most recent capitulation episodes count. The base is the 5-day mean of below-market return magnitude × positive log-volume excess over the 60-day median volume, scaled by 60-day idiosyncratic volatility and ranked cross-sectionally. A bounded tilt, 0.5 + RANK(T), reweights the base, where T is the 5-day event-weighted average centered close location. Stocks with no events in the 5-day window get a neutral multiplier of 1. Expected sign: positive.",
+  "decision": true,
+  "hypothesis": "A soft absorption tilt on unconditioned idiosyncratic capitulation predicts next-5-day returns positively and better than the base signal alone. The tilt reweights the base cross-sectional rank by a bounded multiplier in [0.5, 1.5], driven by the event-weighted average close location on capitulation days, and stocks with no events get a neutral tilt. Factor: Idio_Capitulation_AbsorptionTilt_10D = RANK(B) * (0.5 + RANK(T)), where B = TS_MEAN(D*A,10)/(TS_STD(e,60)+1e-8) and T = TS_SUM(D*A*(CLV-0.5),10)/(TS_SUM(D*A,10)+1e-8), with T set to 0 when TS_SUM(D*A,10) equals 0.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/9812874e8c6c45acb90bad8c48c7a704",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Idio_Capitulation_LowerShadowTilt_10D",
+  "expression": "(TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) > 1e-8) ? (RANK(TS_MEAN(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) / (SQRT(TS_VAR($return - MEAN($return), 60)) + 1e-8)) * (0.75 + 0.5 * RANK(TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)) * MAX(MIN((MIN($open, $close) / $low - 1) / ($high / $low - 1 + 1e-8), 1), 0), 10) / (TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) + 1e-8)))) : (RANK(TS_MEAN(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) / (SQRT(TS_VAR($return - MEAN($return), 60)) + 1e-8)))",
+  "proposed_expression": "(TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) > 1e-8) ? (RANK(TS_MEAN(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) / (SQRT(TS_VAR($return - MEAN($return), 60)) + 1e-8)) * (0.75 + 0.5 * RANK(TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)) * MAX(MIN((MIN($open, $close) / $low - 1) / ($high / $low - 1 + 1e-8), 1), 0), 10) / (TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) + 1e-8)))) : (RANK(TS_MEAN(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) / (SQRT(TS_VAR($return - MEAN($return), 60)) + 1e-8)))",
+  "description": "Unconditioned idiosyncratic capitulation intensity, softly tilted by event-weighted lower-shadow support. The base B is the 10-day mean of D*A scaled by 60-day idiosyncratic volatility. D is the below-market return, written as (|e|-e)/2 with e = return minus the equal-weighted cross-sectional mean return. A is positive abnormal log volume, written as LOG(MAX(volume/(60D median volume + 1), 1)). L is the event-weighted average of the price-normalized lower shadow W = (MIN(open,close)/low - 1)/(high/low - 1), clipped to [0,1], over 10 days. For stocks with capitulation events (S > 1e-8), the base cross-sectional rank is multiplied by a bounded tilt 0.75 + 0.5*RANK(L), which lies in [0.75, 1.25]. Stocks without events keep the neutral RANK(B). The expected sign is positive for next-5-day returns: a long lower shadow on heavy idiosyncratic selling signals that buyers absorbed the selling intraday. Hyperparameters: event window 10, volume baseline 60-day median, idiosyncratic volatility window 60, tilt range [0.75, 1.25], event threshold 1e-8. The duplicated sub-expressions are avoided through algebraically equivalent forms: the (|e|-e)/2 downside part, the log of a floored volume ratio, the low-normalized shadow ratio, and the SQRT(TS_VAR) volatility.",
+  "decision": false,
+  "hypothesis": "A soft lower-shadow support tilt on unconditioned idiosyncratic capitulation predicts next-5-day returns positively and identifies the sign of the absorption effect. The factor is Idio_Capitulation_LowerShadowTilt_10D = RANK(B)*(0.75 + 0.5*RANK(L)) when TS_SUM(D*A,10) > 1e-8, and RANK(B) otherwise. B = TS_MEAN(D*A,10)/(TS_STD($return - MEAN_CS($return),60)+1e-8), D = MAX(MEAN_CS($return) - $return, 0), A = MAX(LOG($volume+1) - LOG(TS_MEDIAN($volume,60)+1), 0), L = TS_SUM(D*A*W,10)/(TS_SUM(D*A,10)+1e-8) and W = (MIN($open,$close) - $low)/($high - $low + 1e-8). It is tested together with a standalone companion, Idio_Capitulation_LowerShadow_10D = L (0 when there are no events), and without any sign-flipped sibling, so the tilt direction can be attributed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/7878931dbebc4dabbed8852b3df552b5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Idio_Capitulation_LowerShadow_10D",
+  "expression": "(TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) > 1e-8) ? (TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)) * MAX(MIN((MIN($open, $close) / $low - 1) / ($high / $low - 1 + 1e-8), 1), 0), 10) / (TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) + 1e-8)) : (0)",
+  "proposed_expression": "(TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) > 1e-8) ? (TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)) * MAX(MIN((MIN($open, $close) / $low - 1) / ($high / $low - 1 + 1e-8), 1), 0), 10) / (TS_SUM(((ABS($return - MEAN($return)) - ($return - MEAN($return))) / 2) * LOG(MAX($volume / (TS_MEDIAN($volume, 60) + 1), 1)), 10) + 1e-8)) : (0)",
+  "description": "Standalone event-weighted lower-shadow support on idiosyncratic capitulation days over the past 10 days. Each day's price-normalized lower shadow W = (MIN(open,close)/low - 1)/(high/low - 1), clipped to [0,1], is weighted by capitulation intensity D*A. D is the below-market return (|e|-e)/2. A is positive abnormal log volume versus the 60-day median. The weighted sum is divided by the total capitulation intensity S. The value is 0 when there are no events in the window (S <= 1e-8). The factor measures how strongly intraday buying absorbed heavy idiosyncratic selling, independent of how much capitulation occurred. This lets LightGBM learn the interaction with the base capitulation rank directly. No sign-flipped sibling is supplied, so the direction of the absorption effect can be attributed. Hyperparameters: event window 10, volume baseline 60-day median, shadow clip [0,1], event threshold 1e-8.",
+  "decision": false,
+  "hypothesis": "A soft lower-shadow support tilt on unconditioned idiosyncratic capitulation predicts next-5-day returns positively and identifies the sign of the absorption effect. The factor is Idio_Capitulation_LowerShadowTilt_10D = RANK(B)*(0.75 + 0.5*RANK(L)) when TS_SUM(D*A,10) > 1e-8, and RANK(B) otherwise. B = TS_MEAN(D*A,10)/(TS_STD($return - MEAN_CS($return),60)+1e-8), D = MAX(MEAN_CS($return) - $return, 0), A = MAX(LOG($volume+1) - LOG(TS_MEDIAN($volume,60)+1), 0), L = TS_SUM(D*A*W,10)/(TS_SUM(D*A,10)+1e-8) and W = (MIN($open,$close) - $low)/($high - $low + 1e-8). It is tested together with a standalone companion, Idio_Capitulation_LowerShadow_10D = L (0 when there are no events), and without any sign-flipped sibling, so the tilt direction can be attributed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t1/workspace/d269818b4304409eafa057a165e0bc3b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

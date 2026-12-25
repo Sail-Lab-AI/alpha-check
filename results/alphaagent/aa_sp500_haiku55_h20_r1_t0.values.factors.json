@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "Price_Rally_Low_Volume_Divergence_10D",
+  "expression": "(($close / (DELAY($close, 10) + 1e-8) - 1) > 0 && ($volume / (DELAY($volume, 10) + 1e-8) - 1) < 0) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0",
+  "proposed_expression": "(($close / (DELAY($close, 10) + 1e-8) - 1) > 0 && ($volume / (DELAY($volume, 10) + 1e-8) - 1) < 0) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0",
+  "description": "Measures the size of a 10-day price rally that occurs while 10-day volume contracts. The factor equals the 10-day close-to-close return when the stock's close is above its level 10 days ago and its volume is below its level 10 days ago. Otherwise it is 0. Divergent rallies are hypothesized to lack broad participation and to underperform over the next 5 trading days. The hypothesis expects a negative rank correlation with 5-day forward returns.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks whose 10-day price rally occurs on declining 10-day volume (close/DELAY(close,10)-1 > 0 while volume/DELAY(volume,10)-1 < 0) will underperform, so the factor value (the 10-day rally size when the divergence holds, else 0) will have a negative rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/6138b58cadb34466b89fdda51e0c76e9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Contraction_Weighted_Rally_Divergence_10D",
+  "expression": "(($close / (DELAY($close, 10) + 1e-8) - 1) > 0 && ($volume / (DELAY($volume, 10) + 1e-8) - 1) < 0) ? ($close / (DELAY($close, 10) + 1e-8) - 1) * (1 - $volume / (DELAY($volume, 10) + 1e-8)) : 0",
+  "proposed_expression": "(($close / (DELAY($close, 10) + 1e-8) - 1) > 0 && ($volume / (DELAY($volume, 10) + 1e-8) - 1) < 0) ? ($close / (DELAY($close, 10) + 1e-8) - 1) * (1 - $volume / (DELAY($volume, 10) + 1e-8)) : 0",
+  "description": "Extends the 10-day price-volume divergence signal by scaling the rally size with the degree of volume contraction. When the stock's 10-day close return is positive and its 10-day volume change is negative, the factor equals the 10-day rally multiplied by (1 minus the 10-day volume ratio). Larger volume contraction during a rally gives a larger weight. Otherwise the factor is 0. The hypothesis expects a negative rank correlation with 5-day forward returns.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks whose 10-day price rally occurs on declining 10-day volume (close/DELAY(close,10)-1 > 0 while volume/DELAY(volume,10)-1 < 0) will underperform, so the factor value (the 10-day rally size when the divergence holds, else 0) will have a negative rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/b549de40b19a4680be39812ecc705bbb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Smoothed_Rally_Divergence_TS_MEDIAN_5D",
+  "expression": "TS_MEDIAN((($close / (DELAY($close, 10) + 1e-8) - 1) > 0 && ($volume / (DELAY($volume, 10) + 1e-8) - 1) < 0) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0, 5)",
+  "proposed_expression": "TS_MEDIAN((($close / (DELAY($close, 10) + 1e-8) - 1) > 0 && ($volume / (DELAY($volume, 10) + 1e-8) - 1) < 0) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0, 5)",
+  "description": "A robustified version of the 10-day price-volume divergence signal. It computes the same divergent-rally indicator on a 10-day lag and then takes the 5-day rolling median of the result. The median reduces the impact of isolated outlier rallies and smooths day-to-day noise. The hypothesis expects a negative rank correlation with 5-day forward returns.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, stocks whose 10-day price rally occurs on declining 10-day volume (close/DELAY(close,10)-1 > 0 while volume/DELAY(volume,10)-1 < 0) will underperform, so the factor value (the 10-day rally size when the divergence holds, else 0) will have a negative rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/723e021a1769410a8fc78d951ca42516",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Rally_Volume_Rank_Gap_10D",
+  "expression": "RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8))",
+  "proposed_expression": "RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8))",
+  "description": "Cross-sectional gap between the 10-day price rally rank and the 10-day volume change rank. Stocks whose price has rallied strongly relative to their volume change receive high scores, which the hypothesis predicts will underperform over the next 5 days, so the factor is expected to have a negative rank IC with 5-day forward returns. The ranking keeps the score continuous and tie-free across stocks, and the difference treats all four price-volume quadrants consistently.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, instruments with a larger 10-day price rally relative to their 10-day volume change (F = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) will underperform, so F will have a negative cross-sectional rank IC with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/cae53b4da84c411cbb698ac138e4068a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Log_Rally_Volume_Zscore_Gap_10D",
+  "expression": "ZSCORE(LOG($close / DELAY($close, 10))) - ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)))",
+  "proposed_expression": "ZSCORE(LOG($close / DELAY($close, 10))) - ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)))",
+  "description": "Cross-sectionally standardized difference between the log 10-day price return and the log 10-day volume change. Using logarithms makes the two legs additive and reduces the influence of extreme ratios, while the cross-sectional z-scores put both legs on a common scale. A high score means the rally is large relative to participation, which is expected to predict underperformance and therefore a negative rank IC with 5-day forward returns.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, instruments with a larger 10-day price rally relative to their 10-day volume change (F = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) will underperform, so F will have a negative cross-sectional rank IC with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/b6483e41d11b4ea2a9001fcc8f58a2e4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Raw_Rally_Volume_Gap_Zclip_10D",
+  "expression": "MAX(MIN(ZSCORE(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0), 2.326), -2.326)",
+  "proposed_expression": "MAX(MIN(ZSCORE(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0), 2.326), -2.326)",
+  "description": "Tests the raw continuation hypothesis for the 10-day price-minus-volume change gap. The factor measures the 10-day percentage change in close minus the 10-day percentage change in volume, keeps only rows with positive volume (zero-volume days are set to 0), and winsorizes the cross-sectional values at about the 1st and 99th percentiles by clipping the z-score at ±2.326. Higher values indicate price-led rallies, which the hypothesis expects to persist over the next 5 trading days. No smoothing is applied.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, instruments with a larger 10-day price return than their 10-day volume change (F = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) will continue to outperform, so the raw cross-sectional Spearman rank IC of F against 5-day forward returns will be positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/76f79c89f47e4a399e987cfc192f4920",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rank_Rally_Volume_Gap_10D",
+  "expression": "RANK(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0)",
+  "proposed_expression": "RANK(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0)",
+  "description": "Rank-based version of the raw 10-day price-minus-volume change gap. Cross-sectional ranking replaces the raw values, which removes heavy-tailed outliers while keeping the ordering that a rank IC measures. Rows with zero volume are set to 0 before ranking. A higher rank means the price move exceeds the volume move, so the factor tests a continuation sign.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, instruments with a larger 10-day price return than their 10-day volume change (F = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) will continue to outperform, so the raw cross-sectional Spearman rank IC of F against 5-day forward returns will be positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/1a0b6ff5e88145308c19515840b3219c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Signed_Sqrt_Rally_Volume_Gap_10D",
+  "expression": "SIGN(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0) * SQRT(ABS(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0))",
+  "proposed_expression": "SIGN(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0) * SQRT(ABS(($volume > 0) ? (TS_PCTCHANGE($close, 10) - TS_PCTCHANGE($volume, 10)) : 0))",
+  "description": "Signed square-root compression of the raw 10-day price-minus-volume change gap. The transform keeps the sign of the raw gap, so the continuation direction is preserved, while the square root shrinks the influence of extreme values in both tails. Zero-volume days are set to 0 before the transform.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, instruments with a larger 10-day price return than their 10-day volume change (F = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) will continue to outperform, so the raw cross-sectional Spearman rank IC of F against 5-day forward returns will be positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/a17061e98e5744699c02d2cf73a01472",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_Gap_Price_Volume_10D",
+  "expression": "RANK(FILTER($close / DELAY($close, 10) - 1, ($volume > 0) && (DELAY($volume, 10) > 0))) - RANK(FILTER($volume / DELAY($volume, 10) - 1, ($volume > 0) && (DELAY($volume, 10) > 0)))",
+  "proposed_expression": "FILTER(RANK($close / DELAY($close, 10) - 1) - RANK($volume / DELAY($volume, 10) - 1), ($volume > 0) && (DELAY($volume, 10) > 0))",
+  "description": "Continuation factor for the price-led versus participation-led hypothesis. For each stock-day, it cross-sectionally ranks the 10-day price return and the 10-day volume change separately, then takes the difference of the two ranks. Stocks whose price return ranks above their volume-change rank score high and are expected to keep outperforming over the next 5 days. Rows where the current volume or the 10-day lagged volume is zero or non-positive are set to NaN through FILTER, so they do not enter the ranking as mid-distribution values. The window is 10 trading days for both legs.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, instruments whose 10-day price return ranks higher cross-sectionally than their 10-day volume change ranks (F = CSRank(close/DELAY(close,10)-1) - CSRank(volume/DELAY(volume,10)-1), with zero or undefined volume denominators set to NaN) will continue to outperform, so the per-day cross-sectional Spearman rank IC of F against 5-day forward returns will be positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/20e1c49ad32945e0ac77c55f6b58c7d6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Clipped_Volume_Rank_Gap_10D",
+  "expression": "RANK(FILTER($close / DELAY($close, 10) - 1, ($volume > 0) && (DELAY($volume, 10) > 0))) - RANK(FILTER(MAX(MIN($volume / DELAY($volume, 10) - 1, 3), -3), ($volume > 0) && (DELAY($volume, 10) > 0)))",
+  "proposed_expression": "FILTER(RANK($close / DELAY($close, 10) - 1) - RANK(MAX(MIN($volume / DELAY($volume, 10) - 1, 3), -3)), ($volume > 0) && (DELAY($volume, 10) > 0))",
+  "description": "Robustness variant of the rank-gap continuation factor. The volume-change leg is winsorized to the range [-3, 3] before it is cross-sectionally ranked, which limits the effect of extreme volume spikes on the ordering. The price leg is ranked unchanged. Zero or non-positive volume rows are set to NaN through FILTER. The window is 10 trading days for both legs, and a positive score is expected to predict continuation of the price-led move over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Over the next 5 trading days, instruments whose 10-day price return ranks higher cross-sectionally than their 10-day volume change ranks (F = CSRank(close/DELAY(close,10)-1) - CSRank(volume/DELAY(volume,10)-1), with zero or undefined volume denominators set to NaN) will continue to outperform, so the per-day cross-sectional Spearman rank IC of F against 5-day forward returns will be positive.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/8b7270c7375842f08a93c3938182b5c5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Rank_Gap_Raw_10D",
+  "expression": "RANK($close/DELAY($close, 10) - 1) - RANK($volume/MAX(DELAY($volume, 10), 1e-8) - 1)",
+  "proposed_expression": "RANK($close/DELAY($close, 10) - 1) - RANK($volume/MAX(DELAY($volume, 10), 1e-8) - 1)",
+  "description": "Unsmoothed control factor for the rally-versus-participation rank gap. Each day, the 10-day price return and the 10-day volume change are ranked cross-sectionally, and the volume-change rank is subtracted from the price-return rank. Positive values mark price-led rallies relative to the rest of the universe. The volume denominator is floored at 1e-8 to avoid division by zero, and no smoothing is applied (smoothing window = 1).",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, the 3-day moving average of the daily cross-sectional rank gap F_t = CSRank_t(close/DELAY(close,10)-1) - CSRank_t(volume/DELAY(volume,10)-1) will have a positive per-day Spearman rank IC against 5-day forward returns, and smoothing will lower day-to-day rank turnover and max drawdown relative to the unsmoothed gap while keeping IC within 20% of the unsmoothed value.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/c2a31db6c7f44376b28c242f31b92b7b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Rank_Gap_Smoothed_3D",
+  "expression": "TS_MEAN(RANK($close/DELAY($close, 10) - 1) - RANK($volume/MAX(DELAY($volume, 10), 1e-8) - 1), 3)",
+  "proposed_expression": "TS_MEAN(RANK($close/DELAY($close, 10) - 1) - RANK($volume/MAX(DELAY($volume, 10), 1e-8) - 1), 3)",
+  "description": "Primary smoothed version of the rally-versus-participation rank gap. The daily cross-sectional rank gap (10-day price-return rank minus 10-day volume-change rank) is averaged over the past 3 trading days per instrument. The goal is to reduce day-to-day rank reordering and turnover while keeping most of the 5-day continuation information. Volume denominators are floored at 1e-8.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, the 3-day moving average of the daily cross-sectional rank gap F_t = CSRank_t(close/DELAY(close,10)-1) - CSRank_t(volume/DELAY(volume,10)-1) will have a positive per-day Spearman rank IC against 5-day forward returns, and smoothing will lower day-to-day rank turnover and max drawdown relative to the unsmoothed gap while keeping IC within 20% of the unsmoothed value.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/ab83ddd3dd1247daa0b69199e14af42d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Rank_Gap_Smoothed_5D",
+  "expression": "TS_MEAN(RANK($close/DELAY($close, 10) - 1) - RANK($volume/MAX(DELAY($volume, 10), 1e-8) - 1), 5)",
+  "proposed_expression": "TS_MEAN(RANK($close/DELAY($close, 10) - 1) - RANK($volume/MAX(DELAY($volume, 10), 1e-8) - 1), 5)",
+  "description": "Wider smoothed version of the rally-versus-participation rank gap for the smoothing sweep. The daily cross-sectional rank gap (10-day price-return rank minus 10-day volume-change rank) is averaged over the past 5 trading days per instrument. This tests whether stronger smoothing lowers turnover and drawdown further, at the cost of slower signal response. Volume denominators are floored at 1e-8.",
+  "decision": true,
+  "hypothesis": "Over the next 5 trading days, the 3-day moving average of the daily cross-sectional rank gap F_t = CSRank_t(close/DELAY(close,10)-1) - CSRank_t(volume/DELAY(volume,10)-1) will have a positive per-day Spearman rank IC against 5-day forward returns, and smoothing will lower day-to-day rank turnover and max drawdown relative to the unsmoothed gap while keeping IC within 20% of the unsmoothed value.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t0/workspace/ec9c4ab66c0f4379affa8d003d4eece6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

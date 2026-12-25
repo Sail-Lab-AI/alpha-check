@@ -1,0 +1,187 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Return_Volume_Corr_10D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "description": "Measures price-volume confirmation over the past 10 trading days. For each instrument, it computes the rolling 10-day Pearson correlation between the daily return and the daily relative volume change. A high positive value means price moves coincide with volume expansion (confirmed moves), while a negative value means price rises occur on shrinking volume (unconfirmed moves). The hypothesis predicts that higher values lead to higher forward 5-day returns. The specified min_periods=8 requirement is applied at evaluation time, and zero or near-zero denominators are stabilized with 1e-8.",
+  "decision": true,
+  "hypothesis": "Price-volume confirmation over the past 10 trading days predicts the next 5-day return: instruments whose daily $return moves together with daily volume change (high 10-day rolling correlation) will outperform, while instruments whose price rises on shrinking volume (negative correlation) will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/e598102df53943beaa6867b328f9b619",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Return_Volume_Corr_5D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 5)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 5)",
+  "description": "Short-window version of the price-volume confirmation factor. It computes the rolling 5-day Pearson correlation between the daily return and the daily relative volume change, capturing very recent confirmation or divergence between price moves and volume changes. Higher values indicate that recent price moves are accompanied by expanding volume, which the hypothesis associates with higher forward 5-day returns. The specified min_periods=8 requirement is applied at evaluation time, and zero denominators are stabilized with 1e-8.",
+  "decision": true,
+  "hypothesis": "Price-volume confirmation over the past 10 trading days predicts the next 5-day return: instruments whose daily $return moves together with daily volume change (high 10-day rolling correlation) will outperform, while instruments whose price rises on shrinking volume (negative correlation) will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/013dd38061534052a9c1b5f2d04aea67",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Return_Volume_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Long-window version of the price-volume confirmation factor. It computes the rolling 20-day Pearson correlation between the daily return and the daily relative volume change, capturing more persistent price-volume alignment. Higher values indicate that price moves have consistently been accompanied by volume expansion, suggesting broad participation that is expected to persist. The specified min_periods=8 requirement is applied at evaluation time, and zero denominators are stabilized with 1e-8.",
+  "decision": true,
+  "hypothesis": "Price-volume confirmation over the past 10 trading days predicts the next 5-day return: instruments whose daily $return moves together with daily volume change (high 10-day rolling correlation) will outperform, while instruments whose price rises on shrinking volume (negative correlation) will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/4ce783d725a24003bb83e2c3fda8a870",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PV_Rank_Confirmation_10D",
+  "expression": null,
+  "proposed_expression": "TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 3), -3), 10), TS_RANK(MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 3), -3), 10), 10)",
+  "description": "Approximates a 10-day rolling Spearman rank correlation between volatility-scaled daily returns and log volume changes. Returns are scaled by their 20-day rolling standard deviation and clipped to [-3, 3] as a proxy for winsorization. Log volume change is clipped to [-3, 3] in the same way. Each series is converted to its within-window time-series rank over 10 days, and the 10-day rolling Pearson correlation of those ranks is taken, which equals the rolling Spearman correlation. Positive values indicate confirmed price-volume moves, which are expected to predict higher forward 5-day returns.",
+  "decision": true,
+  "hypothesis": "Rank-based price-volume confirmation, measured as the 10-day rolling Spearman correlation between winsorized, volatility-scaled $return and winsorized log volume change, predicts the next 5-day return: instruments in the top decile of this factor outperform the bottom decile, and the top-minus-bottom spread is positive and larger than the Pearson baseline's spread, while max drawdown falls from -0.214 toward the SOTA range of -0.10 to -0.15.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/83babc91850248e4b742ee836f1e7c51"
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PV_Rank_Confirmation_5D",
+  "expression": "MAX(MIN(TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 3), -3), 5), TS_RANK(MAX(MIN(LOG(MAX(MIN(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8), 1e6), 1e-6)), 3), -3), 5), 5), 1), -1)",
+  "proposed_expression": "TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 3), -3), 5), TS_RANK(MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 3), -3), 5), 5)",
+  "description": "Short-window version of the rank-based price-volume confirmation factor. It uses the same volatility-scaled, clipped return and log volume change inputs, but the rank transform and rolling correlation use a 5-day window, so it tests whether the short-horizon co-movement carries the signal for the 5-day forward return.",
+  "decision": true,
+  "hypothesis": "Rank-based price-volume confirmation, measured as the 10-day rolling Spearman correlation between winsorized, volatility-scaled $return and winsorized log volume change, predicts the next 5-day return: instruments in the top decile of this factor outperform the bottom decile, and the top-minus-bottom spread is positive and larger than the Pearson baseline's spread, while max drawdown falls from -0.214 toward the SOTA range of -0.10 to -0.15.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/baba71c41f014687a1f1af718041583c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PV_Rank_Confirmation_20D",
+  "expression": "MAX(MIN(TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 3), -3), 20), TS_RANK(MAX(MIN(LOG(MAX(MIN(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8), 1e6), 1e-6)), 3), -3), 20), 20), 1), -1)",
+  "proposed_expression": "TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 3), -3), 20), TS_RANK(MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 3), -3), 20), 20)",
+  "description": "Long-window version of the rank-based price-volume confirmation factor. It uses the same volatility-scaled, clipped return and log volume change inputs, with a 20-day window for both the rank transform and the rolling correlation. It tests whether a slower price-volume co-movement signal persists into the 5-day forward return and reduces the drawdown-driving tail observed with Pearson correlation.",
+  "decision": true,
+  "hypothesis": "Rank-based price-volume confirmation, measured as the 10-day rolling Spearman correlation between winsorized, volatility-scaled $return and winsorized log volume change, predicts the next 5-day return: instruments in the top decile of this factor outperform the bottom decile, and the top-minus-bottom spread is positive and larger than the Pearson baseline's spread, while max drawdown falls from -0.214 toward the SOTA range of -0.10 to -0.15.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/a819637a72364a83a3098d250a461bb1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PV_Clipped_Vol_Relative_Change_10D",
+  "expression": "MAX(MIN(TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 2), -2), 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 1), -1)",
+  "proposed_expression": "TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 2), -2), 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10)",
+  "description": "A 10-day rank-based price-volume confirmation factor. It standardizes each day's $return by its 20-day return standard deviation and clips it to [-2, 2]. It uses the simple relative volume change (DELTA($volume, 1) / DELAY($volume, 1)) instead of a log ratio, avoiding the duplicated log sub-expression. Both series are converted to within-window time-series ranks over 10 days, and their correlation over the same 10 days is taken, approximating a 10-day rolling Spearman correlation. The factor is positive when clipped, volatility-scaled returns and volume changes rise together in rank order (confirmed moves) and negative when rises occur on shrinking volume.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Spearman correlation between 20-day volatility-scaled daily $return (clipped to ±2) and 10-day z-scored log volume change predicts the next 5-day return: the top-minus-bottom decile spread is positive, the bottom decile (rises on shrinking volume) underperforms, and max drawdown improves from the Pearson 10D run's -0.214 toward -0.15 or better.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/5bd9e25aa5994e1d8f7cd83c25e003b2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PV_Clipped_Volume_Level_Ratio_10D",
+  "expression": "MAX(MIN(TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 2), -2), 10), TS_RANK(SQRT(MAX(MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 1e6), 0)), 10), 10), 1), -1)",
+  "proposed_expression": "TS_CORR(TS_RANK(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 2), -2), 10), TS_RANK(SQRT($volume / (TS_MEAN($volume, 20) + 1e-8)), 10), 10)",
+  "description": "A 10-day rank-based price-volume confirmation factor that replaces the volume-change input with a square-root-compressed ratio of current volume to its 20-day average. The return leg uses the same 20-day volatility scaling and [-2, 2] clipping. Square-root compression reduces the leverage of volume spikes such as earnings days, while the 20-day normalization makes the volume input comparable across instruments. The factor is the 10-day correlation of the within-window ranks of the two series, so it is positive when high-volume-relative days coincide with strong scaled returns.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Spearman correlation between 20-day volatility-scaled daily $return (clipped to ±2) and 10-day z-scored log volume change predicts the next 5-day return: the top-minus-bottom decile spread is positive, the bottom decile (rises on shrinking volume) underperforms, and max drawdown improves from the Pearson 10D run's -0.214 toward -0.15 or better.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/616bd5709b5b49fd8721bc57e8dbd5b6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Smoothed_Spearman_PV_Zscore_Volume_10D",
+  "expression": "MAX(MIN(TS_CORR(TS_RANK(DECAYLINEAR(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 2), -2), 3), 10), TS_RANK(MAX(MIN(($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8), 1e6), -1e6), 10), 10), 1), -1)",
+  "proposed_expression": "TS_CORR(TS_RANK(DECAYLINEAR(MAX(MIN($return / (TS_STD($return, 20) + 1e-8), 2), -2), 3), 10), TS_RANK(($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8), 10), 10)",
+  "description": "A 10-day rank-based price-volume confirmation factor that smooths the clipped, volatility-scaled return with a 3-day linearly decaying weighted average before ranking, reducing day-to-day noise from single extreme returns. The volume leg is a 20-day z-score of the level of $volume, which contrasts with the change-based inputs of the other factors. The factor is the 10-day correlation of within-window ranks, positive when smoothed scaled returns and abnormal volume rise together.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Spearman correlation between 20-day volatility-scaled daily $return (clipped to ±2) and 10-day z-scored log volume change predicts the next 5-day return: the top-minus-bottom decile spread is positive, the bottom decile (rises on shrinking volume) underperforms, and max drawdown improves from the Pearson 10D run's -0.214 toward -0.15 or better.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/f960fdde63ea43d4b383f6c46c94c166",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Confirmation_MAD_Decay_Volume_Surprise_10D",
+  "expression": "MAX(MIN(TS_CORR(DECAYLINEAR(MAX(MIN($return / (TS_MAD($return, 20) + 1e-8), 2), -2), 3), MAX(MIN(($volume - DELAY($volume, 1)) / (TS_STD($volume, 20) + 1e-8), 2), -2), 10), 1), -1)",
+  "proposed_expression": "TS_CORR(DECAYLINEAR(MAX(MIN($return / (TS_MAD($return, 20) + 1e-8), 2), -2), 3), MAX(MIN(($volume - DELAY($volume, 1)) / (TS_STD($volume, 20) + 1e-8), 2), -2), 10)",
+  "description": "Measures 10-day price-volume co-movement using a robust, volatility-scaled return leg and a standardized volume-level change. Returns are divided by their 20-day median absolute deviation, clipped to ±2, and smoothed with a 3-day linear decay that weights recent days most. Volume is measured as the one-day change in volume divided by its 20-day standard deviation, clipped to ±2. The factor is the 10-day rolling Pearson correlation between the two legs, a linear-decay-smoothed approximation of the confirmation signal that avoids the log-volume and standard-deviation return sub-expressions already flagged as duplicates.",
+  "decision": false,
+  "hypothesis": "A true within-window 10-day Spearman correlation between 20-day volatility-scaled daily $return (clipped to ±2) and 20-day z-scored log volume change, with the return leg smoothed by a 3-day linear decay, predicts the next 5-day return: the top-minus-bottom decile spread is positive, the bottom decile underperforms, and max drawdown reaches -0.15 or better while annualized return stays at or above 0.067 (the Hypothesis 3 level).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/ad83339ee9d549258a70c853558314f3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_ZScore_Return_Median_Volume_Ratio_10D",
+  "expression": "MAX(MIN(TS_CORR(MAX(MIN(TS_ZSCORE($return, 20), 2), -2), MAX(MIN($volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1, 3), -3), 10), 1), -1)",
+  "proposed_expression": "TS_CORR(MAX(MIN(TS_ZSCORE($return, 20), 2), -2), MAX(MIN($volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1, 3), -3), 10)",
+  "description": "Measures 10-day price-volume co-movement using a z-scored return leg and a volume-relative-to-median leg. Returns are standardized by their 20-day rolling z-score and clipped to ±2. Volume is expressed as its ratio to the 20-day rolling median, minus one, and clipped to ±3 to limit spike influence. The factor is the 10-day rolling Pearson correlation between the two legs, which captures whether unusually large price moves coincide with unusually high volume relative to a robust volume baseline.",
+  "decision": false,
+  "hypothesis": "A true within-window 10-day Spearman correlation between 20-day volatility-scaled daily $return (clipped to ±2) and 20-day z-scored log volume change, with the return leg smoothed by a 3-day linear decay, predicts the next 5-day return: the top-minus-bottom decile spread is positive, the bottom decile underperforms, and max drawdown reaches -0.15 or better while annualized return stays at or above 0.067 (the Hypothesis 3 level).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/4c78c6f1e9e4462c9da8c24d48c9e760",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Rank_Confirm_MAD_Median3_Vol1DZ20_10D",
+  "expression": "MAX(MIN(TS_CORR(RANK(TS_MEDIAN(MAX(MIN($return / (TS_MAD($return, 20) + 1e-8), 2), -2), 3)), RANK(MAX(MIN((DELTA(LOG($volume + 1e-8), 1) - TS_MEAN(DELTA(LOG($volume + 1e-8), 1), 20)) / (TS_STD(DELTA(LOG($volume + 1e-8), 1), 20) + 1e-8), 2), -2)), 10), 1), -1)",
+  "proposed_expression": "TS_CORR(RANK(TS_MEDIAN(MIN(MAX($return / (TS_MAD($return, 20) + 1e-8), -2), 2), 3)), RANK(TS_ZSCORE(DELTA(LOG($volume + 1e-8), 1), 20)), 10)",
+  "description": "Cross-sectional price-volume confirmation factor with a 10-day rolling rank correlation. The return leg is scaled by a 20-day rolling MAD, clipped to [-2, 2], and smoothed with a 3-day rolling median. The volume leg is the 20-day z-score of the one-day log-volume change, clipped to [-2, 2]. Both legs are converted to cross-sectional percentile ranks before a 10-day rolling correlation. A positive value means today's smoothed, volatility-scaled return and the volume-change surprise move together in relative terms, which is the confirmed-move signal. The sign is pre-specified as positive.",
+  "decision": false,
+  "hypothesis": "A cross-sectionally ranked price-volume confirmation factor, built from 3-day decay-smoothed, 20-day volatility-scaled clipped returns and 20-day z-scored log volume changes, predicts the next 5-day return: the pre-specified positive-sign factor produces a positive top-minus-bottom decile spread with a bottom decile return below zero, and the rank-and-clip construction improves the Hypothesis 4 result (annualized return -0.023, IC 0.0126) to annualized return of at least 0.067 and max drawdown of -0.15 or better.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/763bc75ea7524773b10ddd5348fae13b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Rank_Reversal_MeanAbs_WMA3_RelVolZ20_10D",
+  "expression": null,
+  "proposed_expression": "-TS_CORR(RANK(WMA(MIN(MAX($return / (TS_MEAN(ABS($return), 20) + 1e-8), -2), 2), 3)), RANK(TS_ZSCORE(DELTA($volume, 1) / ($volume + 1e-8), 20)), 10)",
+  "description": "Pre-registered negative-sign test of the price-volume rank correlation. The return leg is scaled by the 20-day mean absolute return, clipped to [-2, 2], and smoothed with a 3-day weighted moving average. The volume leg is the 20-day z-score of the one-day relative volume change, DELTA($volume,1)/$volume, clipped implicitly through the rank step. The factor is the negative of the 10-day rolling rank correlation. A positive value means the move is unconfirmed (price rises while relative volume falls). This tests whether the sample is reversal-driven.",
+  "decision": false,
+  "hypothesis": "A cross-sectionally ranked price-volume confirmation factor, built from 3-day decay-smoothed, 20-day volatility-scaled clipped returns and 20-day z-scored log volume changes, predicts the next 5-day return: the pre-specified positive-sign factor produces a positive top-minus-bottom decile spread with a bottom decile return below zero, and the rank-and-clip construction improves the Hypothesis 4 result (annualized return -0.023, IC 0.0126) to annualized return of at least 0.067 and max drawdown of -0.15 or better.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t3/workspace/9e0f442652bd4afcbd2fcb188b078528"
+ }
+]

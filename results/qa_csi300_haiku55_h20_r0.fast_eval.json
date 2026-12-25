@@ -1,0 +1,184 @@
+{
+  "validation": {
+    "ic": -0.015269314870238304,
+    "ic_std": 0.12609882652759552,
+    "icir": -0.1210900631727668,
+    "ric": -0.02520485781133175,
+    "ric_std": 0.14314022660255432,
+    "ricir": -0.17608507691772768,
+    "ret": -0.08772972039878368,
+    "ret_std": 0.0020845099352300167,
+    "retir": -0.3507208053880183,
+    "ret_sharpe": -5.5675201416015625,
+    "ret_mdd": 0.3323604464530945
+  },
+  "test": {
+    "ic": 0.04098363220691681,
+    "ic_std": 0.19157494604587555,
+    "icir": 0.21393002087602128,
+    "ric": 0.04571050405502319,
+    "ric_std": 0.1958591341972351,
+    "ricir": 0.23338459164733955,
+    "ret": 0.026340794807765633,
+    "ret_std": 0.002381020225584507,
+    "retir": 0.045714126392816086,
+    "ret_sharpe": 0.7256892323493958,
+    "ret_mdd": 0.2360372245311737
+  },
+  "n_fallback_days": 1086,
+  "n_factors": 25,
+  "n_library": 25,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Abnormal_Volume_Signed_CLV_Return_20D",
+      "test_ric": -0.0017514468636363745,
+      "test_ricir": -0.023555293679237366,
+      "mine_ric": -0.003262079320847988
+    },
+    {
+      "name": "Dollar_Volume_Scaled_Abnormal_CLV_Return_20D",
+      "test_ric": -0.0016740553546696901,
+      "test_ricir": -0.022702716290950775,
+      "mine_ric": -0.003166126785799861
+    },
+    {
+      "name": "Volume_Adjusted_Momentum_20D",
+      "test_ric": -0.048404157161712646,
+      "test_ricir": -0.4809909462928772,
+      "mine_ric": 0.01003927830606699
+    },
+    {
+      "name": "Regime_Conditioned_Volume_Adjusted_Momentum_20D",
+      "test_ric": -0.02107461355626583,
+      "test_ricir": -0.19233174622058868,
+      "mine_ric": -0.002114640548825264
+    },
+    {
+      "name": "Overnight_Intraday_Drift_Parkinson_10D",
+      "test_ric": 0.025446640327572823,
+      "test_ricir": 0.15135328471660614,
+      "mine_ric": 0.027459679171442986
+    },
+    {
+      "name": "Overnight_Intraday_Drift_Share_10D",
+      "test_ric": 0.025564387440681458,
+      "test_ricir": 0.1519809067249298,
+      "mine_ric": 0.02763897366821766
+    },
+    {
+      "name": "Overnight_Intraday_Gap_Signal_5D_20D",
+      "test_ric": -0.0056940289214253426,
+      "test_ricir": -0.035086050629615784,
+      "mine_ric": -0.015041198581457138
+    },
+    {
+      "name": "Close_Location_Value_Deviation_5D_60D",
+      "test_ric": 0.0036969638895243406,
+      "test_ricir": 0.022665316238999367,
+      "mine_ric": -0.018132098019123077
+    },
+    {
+      "name": "Volume_Gated_Pressure_Reversal_20D",
+      "test_ric": -0.007528803776949644,
+      "test_ricir": -0.05411934107542038,
+      "mine_ric": -0.01418300997465849
+    },
+    {
+      "name": "Closing_Location_Shift_5D_vs_60D",
+      "test_ric": 0.003631170140579343,
+      "test_ricir": 0.022250982001423836,
+      "mine_ric": -0.017739402130246162
+    },
+    {
+      "name": "Overnight_Intraday_Imbalance_Parkinson_10D",
+      "test_ric": -0.025446640327572823,
+      "test_ricir": -0.15135328471660614,
+      "mine_ric": -0.027459697797894478
+    },
+    {
+      "name": "Volume_Conviction_Overnight_Intraday_Imbalance_10D",
+      "test_ric": -0.02425481751561165,
+      "test_ricir": -0.14585593342781067,
+      "mine_ric": -0.030212149024009705
+    },
+    {
+      "name": "Log_Impact_Ratio_Rank_20v120D",
+      "test_ric": 0.02616051584482193,
+      "test_ricir": 0.2513726055622101,
+      "mine_ric": 0.019946200773119926
+    },
+    {
+      "name": "Dollar_Volume_Controlled_Log_Impact_Rank_20v120D",
+      "test_ric": 0.04908372461795807,
+      "test_ricir": 0.291397362947464,
+      "mine_ric": 0.03122200071811676
+    },
+    {
+      "name": "High252_Proximity_CSZScore",
+      "test_ric": 0.05353614315390587,
+      "test_ricir": 0.18772724270820618,
+      "mine_ric": 0.03803784400224686
+    },
+    {
+      "name": "High252_Proximity_Winsorized_CSZScore",
+      "test_ric": 0.053594861179590225,
+      "test_ricir": 0.18797984719276428,
+      "mine_ric": 0.038033876568078995
+    },
+    {
+      "name": "Proximity_To_252D_High_Anchor",
+      "test_ric": 0.053594861179590225,
+      "test_ricir": 0.18797984719276428,
+      "mine_ric": 0.038033876568078995
+    },
+    {
+      "name": "Overnight_Intraday_Volume_Gated_Pressure_5D",
+      "test_ric": 0.007642325479537249,
+      "test_ricir": 0.0531068779528141,
+      "mine_ric": 0.012330691330134869
+    },
+    {
+      "name": "Close_Location_Value_Momentum_Diff_5D_60D",
+      "test_ric": 0.003631170140579343,
+      "test_ricir": 0.022250982001423836,
+      "mine_ric": -0.017739402130246162
+    },
+    {
+      "name": "Liquidity_Impact_Shock_Regime_120D",
+      "test_ric": 0.02616051584482193,
+      "test_ricir": 0.2513726055622101,
+      "mine_ric": 0.019946200773119926
+    },
+    {
+      "name": "Parkinson_Scaled_Overnight_Intraday_Imbalance_10D",
+      "test_ric": 0.025576604530215263,
+      "test_ricir": 0.15215125679969788,
+      "mine_ric": 0.024661773815751076
+    },
+    {
+      "name": "Liquidity_Regime_Conditioned_Gap_Imbalance_10D",
+      "test_ric": 0.016899870708584785,
+      "test_ricir": 0.11640835553407669,
+      "mine_ric": 0.018207037821412086
+    },
+    {
+      "name": "Path_Efficiency_Illiquidity_20D",
+      "test_ric": 0.00012681884982157499,
+      "test_ricir": 0.0012088494841009378,
+      "mine_ric": 0.017332453280687332
+    },
+    {
+      "name": "Path_Efficiency_Ratio_20D",
+      "test_ric": 0.02012685313820839,
+      "test_ricir": 0.17020617425441742,
+      "mine_ric": 0.00302062532864511
+    },
+    {
+      "name": "Amihud_Illiquidity_20D",
+      "test_ric": -0.01519639790058136,
+      "test_ricir": -0.15077437460422516,
+      "mine_ric": 0.023071475327014923
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Core hypothesis factor: 20-day rolling Pearson correlation between the daily close-to-close return and the daily percentage change in volume. Positive values mean price moves are confirmed by volume, which is expected to predict continuation and higher next 1-5 day returns. Negative values mean price moves diverge from volume, which is expected to predict reversal and lower returns. Window: 20 trading days. Volume change lag: 1 day. A 1e-8 constant guards against zero volume.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are accompanied by divergent volume behavior, measured as the 20-day rolling correlation between daily close-to-close return and daily volume change, will show predictable next-day to next-5-day returns: a strongly negative price-volume correlation (price rising on shrinking volume, or falling on rising volume) predicts lower future returns, and a positive correlation predicts continuation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/98b98d3f97104fb4a45690beba2c44c7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abs_Return_LogVolume_Ratio_Corr_15D",
+  "expression": "RANK(TS_CORR(ABS($return), LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 15))",
+  "proposed_expression": "RANK(TS_CORR(ABS($return), LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 15))",
+  "description": "Robust variant of the price-volume interaction. It computes the 15-day rolling correlation between the absolute daily return and the log volume ratio, LOG((V_t+1)/(V_{t-1}+1)). The log transform dampens extreme volume spikes. A high value means large price moves of either direction come with volume surges, signaling informed trading. A low or negative value means big moves happen on thin volume, suggesting liquidity-driven moves likely to reverse. Window: 15 trading days. Log volume ratio lag: 1 day. The result is cross-sectionally ranked for comparability.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are accompanied by divergent volume behavior, measured as the 20-day rolling correlation between daily close-to-close return and daily volume change, will show predictable next-day to next-5-day returns: a strongly negative price-volume correlation (price rising on shrinking volume, or falling on rising volume) predicts lower future returns, and a positive correlation predicts continuation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/27dfd1c6542e44e3a6854c9e3fcaf1f2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Volume_Confirmation_Momentum_20D",
+  "expression": "MAX(MIN(TS_SUM($return, 20) * TS_CORR(SIGN($return), $volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1, 20), 0.5), -0.5)",
+  "proposed_expression": "MAX(MIN(TS_SUM($return, 20) * TS_CORR(SIGN($return), $volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1, 20), 0.5), -0.5)",
+  "description": "Volume-confirmed momentum. The 20-day sum of daily returns is multiplied by the 20-day correlation between the sign of the return and the volume deviation from its own 20-day median. When the correlation is positive, momentum is kept with the same sign, implying continuation. When it is negative, the momentum sign is flipped, implying expected reversal. The product is clipped to the range [-0.5, 0.5] to limit outliers. All windows: 20 trading days.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are accompanied by divergent volume behavior, measured as the 20-day rolling correlation between daily close-to-close return and daily volume change, will show predictable next-day to next-5-day returns: a strongly negative price-volume correlation (price rising on shrinking volume, or falling on rising volume) predicts lower future returns, and a positive correlation predicts continuation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/a4c5acc26fe14b9e8be01bebdcc922d6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AVWRet_5D_B60",
+  "expression": "TS_SUM($return * LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 5)",
+  "proposed_expression": "TS_SUM($return * LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 5)",
+  "description": "Abnormal-volume-weighted return over 5 days. Each daily return is weighted by the log ratio of that day's volume to its 60-day mean volume, and the weighted returns are summed over the last 5 trading days. Returns on unusually heavy volume (informed flow) push the factor toward their sign. Returns on unusually light volume (liquidity-driven moves) get negative weight, which flips them toward reversal. The +1 offsets handle zero volume. Hyperparameters: aggregation window 5 days, volume baseline 60 days. Expected IC on next 1-5 day returns: positive.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed directional pressure carries the most short-horizon information when it is measured with a longer, more stable volume baseline and a short aggregation window that matches the 1-5 day prediction horizon. Three factors test this: abnormal-volume-weighted return (AVWRet_5D_B60), a bounded up/down volume imbalance (UDVI_10D), and rank-based price-volume level correlation against a 60-day baseline (PV_RankCorr_10D_B60). Each should show positive IC on next 1-5 day returns and should beat the 10D/20D-baseline price-volume correlation factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/ca3283b16f1b4ed9960d78b6627b72c9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UDVI_10D",
+  "expression": "(SUMIF($volume, 10, $return > 0) - SUMIF($volume, 10, $return < 0)) / (TS_SUM($volume, 10) + 1)",
+  "proposed_expression": "(SUMIF($volume, 10, $return > 0) - SUMIF($volume, 10, $return < 0)) / (TS_SUM($volume, 10) + 1)",
+  "description": "Bounded up/down volume imbalance over 10 days. It is the volume traded on up days minus the volume traded on down days, divided by total volume in the window, so the value lies in [-1, 1]. This bounded form replaces the earlier unbounded log ratio, which could be dominated by tails for illiquid stocks. It separates 'rally on heavy volume' from 'selloff on heavy volume' and is comparable across stocks with very different liquidity. Hyperparameter: window 10 days. Expected IC: positive.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed directional pressure carries the most short-horizon information when it is measured with a longer, more stable volume baseline and a short aggregation window that matches the 1-5 day prediction horizon. Three factors test this: abnormal-volume-weighted return (AVWRet_5D_B60), a bounded up/down volume imbalance (UDVI_10D), and rank-based price-volume level correlation against a 60-day baseline (PV_RankCorr_10D_B60). Each should show positive IC on next 1-5 day returns and should beat the 10D/20D-baseline price-volume correlation factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/d168928610e846ea89e3bbe904b1bf78",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_10D_B60",
+  "expression": "((TS_STD(RANK($return), 10) > 0.001) && (TS_STD(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1))), 10) > 0.001)) ? ((ABS(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1))), 10)) <= 1) ? (TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1))), 10)) : (0)) : (0)",
+  "proposed_expression": "TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1))), 10)",
+  "description": "Rank-based price-volume confirmation. It is the 10-day time-series correlation between the cross-sectional rank of daily return and the cross-sectional rank of abnormal volume. Abnormal volume is the log of volume over its 60-day mean, with +1 offsets for zero volume. The longer 60-day baseline measures abnormal participation against a stable norm, and ranking reduces sensitivity to volume spikes and fat-tailed returns. Positive values mean the stock's relatively strong days coincide with relatively abnormal volume, i.e. volume confirms price direction. Hyperparameters: correlation window 10 days, volume baseline 60 days. Expected IC: positive.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed directional pressure carries the most short-horizon information when it is measured with a longer, more stable volume baseline and a short aggregation window that matches the 1-5 day prediction horizon. Three factors test this: abnormal-volume-weighted return (AVWRet_5D_B60), a bounded up/down volume imbalance (UDVI_10D), and rank-based price-volume level correlation against a 60-day baseline (PV_RankCorr_10D_B60). Each should show positive IC on next 1-5 day returns and should beat the 10D/20D-baseline price-volume correlation factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/d476fc2ad09c48f7ac5149a98191ab20",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HVRet_Rev_5D_B20",
+  "expression": "-1 * TS_SUM($return * MIN(MAX(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 0), 2), 5)",
+  "proposed_expression": "-1 * TS_SUM($return * MIN(MAX(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 0), 2), 5)",
+  "description": "Reversal factor for high-abnormal-volume price moves. Each daily return over the past 5 days is weighted by its positive abnormal volume. Abnormal volume is the log ratio of (volume+1) to (20-day mean volume+1), floored at 0 so normal and low-volume days get zero weight, and capped at 2 so one extreme-volume day cannot dominate. The weighted sum is negated because attention-driven overreactions on heavy volume are expected to reverse over the next 1-5 days. Expected IC is positive. Hyperparameters: aggregation window 5 days, volume baseline 20 days, floor 0, cap 2.",
+  "decision": false,
+  "hypothesis": "Short-horizon price moves made on abnormally high volume, measured against a 20-day volume baseline, are attention-driven overreactions that reverse over the next 1-5 days, while moves made on normal or below-normal volume do not reverse in the same way. Separating returns into a capped high-abnormal-volume component and a low-volume component, plus a relative-volume-weighted directional imbalance, should give sign-stable factors, and the sign-flipped high-volume component should show positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/c4d8d8eb5d114c37bf092fb021b29f00",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LVRet_5D_B20",
+  "expression": "TS_SUM((($volume + 1) < (TS_MEAN($volume, 20) + 1)) ? $return : 0, 5)",
+  "proposed_expression": "TS_SUM((($volume + 1) < (TS_MEAN($volume, 20) + 1)) ? $return : 0, 5)",
+  "description": "Cumulative 5-day return earned only on below-normal-volume days, defined as days where volume is below its 20-day mean (equivalent to a log abnormal-volume ratio below 0). It isolates quiet, low-attention price drift, which is expected to persist rather than reverse. This makes it the complementary component to the high-volume reversal factor. Expected IC is near zero to positive. Hyperparameters: aggregation window 5 days, volume baseline 20 days, threshold log ratio 0.",
+  "decision": false,
+  "hypothesis": "Short-horizon price moves made on abnormally high volume, measured against a 20-day volume baseline, are attention-driven overreactions that reverse over the next 1-5 days, while moves made on normal or below-normal volume do not reverse in the same way. Separating returns into a capped high-abnormal-volume component and a low-volume component, plus a relative-volume-weighted directional imbalance, should give sign-stable factors, and the sign-flipped high-volume component should show positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/67713592d6d44ed784be0ad8a367a21a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UDVI_Wtd_10D_B20",
+  "expression": "TS_SUM($return * ($volume + 1) / (TS_MEAN($volume, 20) + 1), 10) / (TS_SUM(ABS($return) * ($volume + 1) / (TS_MEAN($volume, 20) + 1), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM($return * ($volume + 1) / (TS_MEAN($volume, 20) + 1), 10) / (TS_SUM(ABS($return) * ($volume + 1) / (TS_MEAN($volume, 20) + 1), 10) + 1e-8)",
+  "description": "Directional imbalance weighted by relative volume and return magnitude, bounded in [-1, 1]. Each day's return over 10 days is weighted by relative volume, defined as (volume+1) divided by (20-day mean volume+1). The weighted sum is then normalized by the relative-volume-weighted sum of absolute returns. Using relative volume instead of raw volume prevents a single spike day from dominating. Weighting by return size keeps tiny-move days from counting as full directional votes. Expected IC is near zero to mildly negative in the observed reversal regime. Hyperparameters: aggregation window 10 days, volume baseline 20 days, denominator stabilizer 1e-8.",
+  "decision": false,
+  "hypothesis": "Short-horizon price moves made on abnormally high volume, measured against a 20-day volume baseline, are attention-driven overreactions that reverse over the next 1-5 days, while moves made on normal or below-normal volume do not reverse in the same way. Separating returns into a capped high-abnormal-volume component and a low-volume component, plus a relative-volume-weighted directional imbalance, should give sign-stable factors, and the sign-flipped high-volume component should show positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/92c141c75af544e79dcbf4d6fe25e474",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VWDiff_MedRV_20D_B20",
+  "expression": "TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * MIN($volume / (TS_MEDIAN($volume, 20) + 1e-8), 3), 20) / (TS_SUM(MIN($volume / (TS_MEDIAN($volume, 20) + 1e-8), 3), 20) + 1e-8) - TS_MEAN($return / (TS_STD($return, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * MIN($volume / (TS_MEDIAN($volume, 20) + 1e-8), 3), 20) / (TS_SUM(MIN($volume / (TS_MEDIAN($volume, 20) + 1e-8), 3), 20) + 1e-8) - TS_MEAN($return / (TS_STD($return, 20) + 1e-8), 20)",
+  "description": "Return-neutral volume-weighting gap. It is the relative-volume-weighted mean of volatility-scaled daily returns minus their equal-weighted mean over 20 days. Algebraically this equals Cov(z, RV)/mean(RV), so the common return level cancels and only the return-volume co-movement remains. To avoid the flagged sub-expression, relative volume uses the 20-day median volume as its baseline, which is also more robust to spikes. Relative volume is capped at 3. Window 20, volatility window 20, volume baseline 20 (median), cap 3. Expected IC: positive (volume-confirmed continuation), with sign stability as the main test.",
+  "decision": true,
+  "hypothesis": "The predictive content of price-volume interaction in this daily equity universe lies in the return-neutral co-movement of volatility-scaled returns with relative volume, not in volume-weighted return levels. Two factors test this. VWDiff_20D_B20 is the gap between the relative-volume-weighted mean and the equal-weighted mean of volatility-scaled returns, which is a covariance-type term. VolCondSpread_20D_B20 is the difference between the average volatility-scaled return on above-normal-volume days and on below-normal-volume days. Both are computed over 20 days, the window of the only successful round. Both should carry low exposure to raw short-term return and therefore give a sign-stable IC above the SOTA value of 0.0081.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/0b208879001243a48377dd0b4e9c3934",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolCondSpread_LogDev_20D_B20",
+  "expression": "TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * (((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) > 0) ? 1 : 0), 20) / (TS_SUM(((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) > 0) ? 1 : 0, 20) + 1) - TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * (((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) <= 0) ? 1 : 0), 20) / (TS_SUM(((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) <= 0) ? 1 : 0, 20) + 1)",
+  "proposed_expression": "TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * (((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) > 0) ? 1 : 0), 20) / (TS_SUM(((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) > 0) ? 1 : 0, 20) + 1) - TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * (((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) <= 0) ? 1 : 0), 20) / (TS_SUM(((LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) <= 0) ? 1 : 0, 20) + 1)",
+  "description": "Average volatility-scaled return on above-normal-volume days minus the average on below-normal-volume days, over 20 days. Abnormal volume is defined in log space as log(volume+1) minus its 20-day mean, i.e. volume relative to its 20-day geometric mean, with threshold 0. Using per-day means (counts plus 1 in the denominators) keeps the feature from counting heavy-volume days, and the shared return level cancels in the difference. Window 20, volatility window 20, log-volume baseline 20, threshold 0. Expected IC: positive, sign-stable.",
+  "decision": true,
+  "hypothesis": "The predictive content of price-volume interaction in this daily equity universe lies in the return-neutral co-movement of volatility-scaled returns with relative volume, not in volume-weighted return levels. Two factors test this. VWDiff_20D_B20 is the gap between the relative-volume-weighted mean and the equal-weighted mean of volatility-scaled returns, which is a covariance-type term. VolCondSpread_20D_B20 is the difference between the average volatility-scaled return on above-normal-volume days and on below-normal-volume days. Both are computed over 20 days, the window of the only successful round. Both should carry low exposure to raw short-term return and therefore give a sign-stable IC above the SOTA value of 0.0081.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/ca7259b342924b7caf442ca027cc97f5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVCov_ClipLogMed_20D_B20",
+  "expression": "TS_COVARIANCE($return / (TS_STD($return, 20) + 1e-8), MAX(MIN(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 1), -1), 20)",
+  "proposed_expression": "TS_COVARIANCE($return / (TS_STD($return, 20) + 1e-8), MAX(MIN(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 1), -1), 20)",
+  "description": "Direct covariance-type estimate of return-volume co-movement. It is the 20-day covariance between volatility-scaled returns and the clipped log deviation of volume from its 20-day median log volume. The deviation is clipped to [-1, 1] so single attention spikes cannot dominate. As a centered covariance, it has near-zero loading on cumulative return level. It differs from the SOTA correlation in two ways: it uses volume level rather than volume change, and it keeps magnitude information instead of normalizing by both standard deviations. Window 20, volatility window 20, log-volume median baseline 20, clip bounds -1 and 1. Expected IC: positive, sign-stable.",
+  "decision": true,
+  "hypothesis": "The predictive content of price-volume interaction in this daily equity universe lies in the return-neutral co-movement of volatility-scaled returns with relative volume, not in volume-weighted return levels. Two factors test this. VWDiff_20D_B20 is the gap between the relative-volume-weighted mean and the equal-weighted mean of volatility-scaled returns, which is a covariance-type term. VolCondSpread_20D_B20 is the difference between the average volatility-scaled return on above-normal-volume days and on below-normal-volume days. Both are computed over 20 days, the window of the only successful round. Both should carry low exposure to raw short-term return and therefore give a sign-stable IC above the SOTA value of 0.0081.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/83330303654641f8b593172da7dcdd8e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVRankCov_MedRatio_20D",
+  "expression": "TS_COVARIANCE(TS_RANK($return / (TS_STD($return, 20) + 1e-8), 20), TS_RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 20), 20)",
+  "proposed_expression": "TS_COVARIANCE(TS_RANK($return / (TS_STD($return, 20) + 1e-8), 20), TS_RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 20), 20)",
+  "description": "Rank-based (Spearman-like) return-neutral price-volume co-movement factor. Each day's volatility-scaled return z = $return / (20-day std of $return) is converted to its 20-day time-series rank. Each day's volume surprise, the log ratio of volume to its 20-day rolling median of raw volume, is also converted to its 20-day time-series rank. The factor is the 20-day covariance between the two ranked series. Ranking both legs before taking the covariance removes the heavy-tail dominance of the raw covariance, so the signal spreads into the middle of the cross-section and linear IC should rise. The volume surprise is the log of a ratio to the raw-volume median, not a difference of log volume and its median, to avoid the flagged duplicated sub-expression. Hyperparameters: volatility window 20, volume median baseline 20, rank window 20 for both legs, covariance window 20, stabilizer 1e-8, volume offset +1. Expected IC sign: positive, meaning volume-confirmed moves continue.",
+  "decision": true,
+  "hypothesis": "Within the return-neutral price-volume co-movement framework, which gave the current best result (excess return +3.40%, IR 0.544, max drawdown -4.63%, IC 0.0020), three changes should raise whole-cross-section IC above 0.0081 while keeping portfolio gains: rank-transforming both legs of the co-movement measure, splitting volume confirmation into up-move and down-move parts, and mapping window sensitivity. Two of the factors are directional components that likely carry different signs: volume-confirmed advances continue, while volume-confirmed declines (capitulation) partly reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/3bdc60a27c0b487791a8ad42c3690ac4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "UpVolConfirm_MedSplit_20D",
+  "expression": "TS_SUM((($return > 0) && ($volume > TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return > 0) && ($volume > TS_MEDIAN($volume, 20)), 20) + 2) - TS_SUM((($return > 0) && ($volume <= TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return > 0) && ($volume <= TS_MEDIAN($volume, 20)), 20) + 2)",
+  "proposed_expression": "TS_SUM((($return > 0) && ($volume > TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return > 0) && ($volume > TS_MEDIAN($volume, 20)), 20) + 2) - TS_SUM((($return > 0) && ($volume <= TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return > 0) && ($volume <= TS_MEDIAN($volume, 20)), 20) + 2)",
+  "description": "Up-move volume confirmation spread over 20 days. On up days ($return > 0), it compares the shrunk mean of volatility-scaled return on days when volume is above its 20-day median with the shrunk mean on up days when volume is at or below that median. Because both legs are means of z over up days only, the raw return level largely cancels and the feature isolates whether advances made on heavier-than-normal volume are larger than advances made on light volume. A count shrinkage of +2 in each denominator stabilizes the conditional means, which rest on only about 5 observations per cell. Hyperparameters: window 20, volatility window 20, volume median baseline 20, return threshold 0, volume threshold equal to the 20-day median, shrinkage +2, stabilizer 1e-8. Expected IC sign: positive, meaning volume-backed rallies continue.",
+  "decision": true,
+  "hypothesis": "Within the return-neutral price-volume co-movement framework, which gave the current best result (excess return +3.40%, IR 0.544, max drawdown -4.63%, IC 0.0020), three changes should raise whole-cross-section IC above 0.0081 while keeping portfolio gains: rank-transforming both legs of the co-movement measure, splitting volume confirmation into up-move and down-move parts, and mapping window sensitivity. Two of the factors are directional components that likely carry different signs: volume-confirmed advances continue, while volume-confirmed declines (capitulation) partly reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/2192c15e83834785a5be556b96d06a83",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownVolConfirm_MedSplit_20D",
+  "expression": "TS_SUM((($return < 0) && ($volume > TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return < 0) && ($volume > TS_MEDIAN($volume, 20)), 20) + 2) - TS_SUM((($return < 0) && ($volume <= TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return < 0) && ($volume <= TS_MEDIAN($volume, 20)), 20) + 2)",
+  "proposed_expression": "TS_SUM((($return < 0) && ($volume > TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return < 0) && ($volume > TS_MEDIAN($volume, 20)), 20) + 2) - TS_SUM((($return < 0) && ($volume <= TS_MEDIAN($volume, 20))) ? ($return / (TS_STD($return, 20) + 1e-8)) : 0, 20) / (COUNT(($return < 0) && ($volume <= TS_MEDIAN($volume, 20)), 20) + 2)",
+  "description": "Down-move volume confirmation spread over 20 days. On down days ($return < 0), it compares the shrunk mean of volatility-scaled return on days when volume is above its 20-day median with the shrunk mean on down days when volume is at or below that median. Strongly negative values mean declines were deeper on heavy volume, which is capitulation or liquidity-driven selling. Kept separate from the up-move component so that the continuation effect after volume-backed rallies and the possible reversal after volume-backed selloffs do not cancel. Hyperparameters: window 20, volatility window 20, volume median baseline 20, return threshold 0, volume threshold equal to the 20-day median, shrinkage +2, stabilizer 1e-8. Expected IC sign: ambiguous. Capitulation implies partial reversal, so the IC may be negative.",
+  "decision": true,
+  "hypothesis": "Within the return-neutral price-volume co-movement framework, which gave the current best result (excess return +3.40%, IR 0.544, max drawdown -4.63%, IC 0.0020), three changes should raise whole-cross-section IC above 0.0081 while keeping portfolio gains: rank-transforming both legs of the co-movement measure, splitting volume confirmation into up-move and down-move parts, and mapping window sensitivity. Two of the factors are directional components that likely carry different signs: volume-confirmed advances continue, while volume-confirmed declines (capitulation) partly reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t4/workspace/ad0e9d61144d42ff96e127a161a7a957",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

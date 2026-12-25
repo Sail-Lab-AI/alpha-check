@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Comove_Raw_5D",
+  "expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ($volume / (DELAY($volume, 5) + 1e-8) - 1)",
+  "proposed_expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ($volume / (DELAY($volume, 5) + 1e-8) - 1)",
+  "description": "Measures whether the 5-day price change and the 5-day volume change move together, using the product of the two relative changes over a 5-day lag. Positive values indicate price and volume rising together (or both falling), while negative values indicate divergence. A small constant guards against division by zero.",
+  "decision": true,
+  "hypothesis": "Over a 5-day lookback, a stock whose price rise is accompanied by a rise in trading volume (positive 5-day price change combined with a positive 5-day volume change, both relative to their values 5 days earlier) will outperform stocks with the opposite price-volume pattern over the next 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/722f1c69cdd84b969a32c7ef9ab2a1e6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Comove_Median_5D",
+  "expression": "TS_MEDIAN(($close / (DELAY($close, 5) + 1e-8) - 1) * ($volume / (DELAY($volume, 5) + 1e-8) - 1), 5)",
+  "proposed_expression": "TS_MEDIAN(($close / (DELAY($close, 5) + 1e-8) - 1) * ($volume / (DELAY($volume, 5) + 1e-8) - 1), 5)",
+  "description": "A smoothed version of the 5-day price-volume co-movement signal. The per-day product of the 5-day price change and 5-day volume change is aggregated with a 5-day rolling median to reduce the impact of outlier volume spikes while keeping the attention-driven co-movement interpretation.",
+  "decision": true,
+  "hypothesis": "Over a 5-day lookback, a stock whose price rise is accompanied by a rise in trading volume (positive 5-day price change combined with a positive 5-day volume change, both relative to their values 5 days earlier) will outperform stocks with the opposite price-volume pattern over the next 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/f4653ef96c804edaa032610f6faf1ed1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "CS_Rank_PV_Interaction_5D",
+  "expression": "RANK($close / (DELAY($close, 5) + 1e-8) - 1) * RANK($volume / (DELAY($volume, 5) + 1e-8) - 1)",
+  "proposed_expression": "RANK($close / (DELAY($close, 5) + 1e-8) - 1) * RANK($volume / (DELAY($volume, 5) + 1e-8) - 1)",
+  "description": "A cross-sectionally standardized price-volume interaction. Each stock's 5-day price change and 5-day volume change are ranked across the universe on the same day, and their rank product is taken. High values flag stocks that rank highly on both price momentum and volume expansion relative to peers, making the signal comparable across the cross-section.",
+  "decision": true,
+  "hypothesis": "Over a 5-day lookback, a stock whose price rise is accompanied by a rise in trading volume (positive 5-day price change combined with a positive 5-day volume change, both relative to their values 5 days earlier) will outperform stocks with the opposite price-volume pattern over the next 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/5afa3bf3c3514bc2af8ce1b0e90a42d4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Sign_Comove_Delta_5D",
+  "expression": "(SIGN(DELTA($close, 5)) + SIGN(DELTA($volume, 5))) / 2",
+  "proposed_expression": "(SIGN(DELTA($close, 5)) + SIGN(DELTA($volume, 5))) / 2",
+  "description": "A sign-aware price-volume co-movement indicator over a 5-day lookback. It equals +1 when the 5-day close change and the 5-day volume change are both positive, -1 when both are negative, and 0 when they diverge. Positive values should predict outperformance over the next 5 days. The factor uses raw 5-day differences, so it does not form a ratio against the lagged level.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a sign-aware price-volume co-movement indicator, equal to +1 when the 5-day price change and the 5-day volume change are both positive, -1 when both are negative, and 0 when they diverge, will positively predict the next 5-day forward return, so up-up stocks outperform down-down stocks and divergent stocks in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/a34fa6e89935409f9d64ef51306a037c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Weighted_Comove_PctChg_5D",
+  "expression": "((SIGN(TS_PCTCHANGE($close, 5)) + SIGN(TS_PCTCHANGE($volume, 5))) / 2) * MIN(ABS(TS_PCTCHANGE($close, 5)), ABS(TS_PCTCHANGE($volume, 5)))",
+  "proposed_expression": "((SIGN(TS_PCTCHANGE($close, 5)) + SIGN(TS_PCTCHANGE($volume, 5))) / 2) * MIN(ABS(TS_PCTCHANGE($close, 5)), ABS(TS_PCTCHANGE($volume, 5)))",
+  "description": "A magnitude-weighted version of the 5-day sign-aware price-volume co-movement. The direction term is the average of the signs of the 5-day percentage changes in price and volume, and it is scaled by the smaller of the two absolute percentage changes. This keeps only moves where both price and volume shift materially, and it gives zero weight to divergent or weak moves.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a sign-aware price-volume co-movement indicator, equal to +1 when the 5-day price change and the 5-day volume change are both positive, -1 when both are negative, and 0 when they diverge, will positively predict the next 5-day forward return, so up-up stocks outperform down-down stocks and divergent stocks in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/9267eb4580104ddab1ef7dc41f8f811e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Smoothed_Comove_Delta_10D",
+  "expression": "TS_MEAN((SIGN(DELTA($close, 5)) + SIGN(DELTA($volume, 5))) / 2, 10)",
+  "proposed_expression": "TS_MEAN((SIGN(DELTA($close, 5)) + SIGN(DELTA($volume, 5))) / 2, 10)",
+  "description": "A 10-day smoothed version of the 5-day sign-aware price-volume co-movement. Each day's indicator uses 5-day differences of close and volume, and the mean over the past 10 days reduces day-to-day noise. Values lie in [-1, 1], with higher values indicating a more persistent up-up pattern.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a sign-aware price-volume co-movement indicator, equal to +1 when the 5-day price change and the 5-day volume change are both positive, -1 when both are negative, and 0 when they diverge, will positively predict the next 5-day forward return, so up-up stocks outperform down-down stocks and divergent stocks in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/a4b1dcbdf544469092dcf7e976b45a5d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Tanh_Comove_5D",
+  "expression": "((EXP(40*(DELTA($close, 5)/DELAY($close, 5))) - 1) / (EXP(40*(DELTA($close, 5)/DELAY($close, 5))) + 1)) * ((EXP(2*(DELTA($volume, 5)/DELAY($volume, 5))) - 1) / (EXP(2*(DELTA($volume, 5)/DELAY($volume, 5))) + 1))",
+  "proposed_expression": "((EXP(40*(DELTA($close, 5)/DELAY($close, 5))) - 1) / (EXP(40*(DELTA($close, 5)/DELAY($close, 5))) + 1)) * ((EXP(2*(DELTA($volume, 5)/DELAY($volume, 5))) - 1) / (EXP(2*(DELTA($volume, 5)/DELAY($volume, 5))) + 1))",
+  "description": "A bounded, continuous price-volume co-movement factor over a 5-day lookback. The 5-day price change is passed through a tanh-equivalent transform, (exp(x)-1)/(exp(x)+1) with scale 40, and the 5-day volume change through the same transform with scale 2. The product lies in (-1, 1). Volume-confirmed price rises score positive, while price moves on contracting volume shrink toward zero or flip sign.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a continuous, bounded price-volume co-movement factor, defined as tanh(20 × 5-day price change) × tanh(5-day volume change), will positively predict the next 5-day cross-sectional return rank, with volume-confirmed 5-day rises outperforming price-only rises and price moves on contracting volume reverting.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/0f48ca2193c946e6990c1f4cbd46fed4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Tanh_Comove_Median_10D",
+  "expression": "TS_MEDIAN(((EXP(80*(DELTA($close, 5)/DELAY($close, 5))) - 1) / (EXP(80*(DELTA($close, 5)/DELAY($close, 5))) + 1)) * ((EXP(4*(DELTA($volume, 5)/DELAY($volume, 5))) - 1) / (EXP(4*(DELTA($volume, 5)/DELAY($volume, 5))) + 1)), 10)",
+  "proposed_expression": "TS_MEDIAN(((EXP(40*(DELTA($close, 5)/DELAY($close, 5))) - 1) / (EXP(40*(DELTA($close, 5)/DELAY($close, 5))) + 1)) * ((EXP(2*(DELTA($volume, 5)/DELAY($volume, 5))) - 1) / (EXP(2*(DELTA($volume, 5)/DELAY($volume, 5))) + 1)), 10)",
+  "description": "A 10-day median-smoothed version of the bounded 5-day price-volume co-movement score. Each day's score is computed from 5-day price and volume changes with the same bounded transform, then the 10-day time-series median is taken to reduce day-to-day noise and volume-spike outliers while keeping the continuous resolution.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a continuous, bounded price-volume co-movement factor, defined as tanh(20 × 5-day price change) × tanh(5-day volume change), will positively predict the next 5-day cross-sectional return rank, with volume-confirmed 5-day rises outperforming price-only rises and price moves on contracting volume reverting.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/7da5e022fcbf404e8f31e8e45090c97a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Rank_Signed_Comove_5D",
+  "expression": "(2*RANK(DELTA($close, 5)/DELAY($close, 5)) - 1) * (2*RANK(DELTA($volume, 5)/DELAY($volume, 5)) - 1)",
+  "proposed_expression": "(2*RANK(DELTA($close, 5)/DELAY($close, 5)) - 1) * (2*RANK(DELTA($volume, 5)/DELAY($volume, 5)) - 1)",
+  "description": "A cross-sectionally rank-normalized price-volume co-movement factor over a 5-day lookback. Each stock's 5-day price change and 5-day volume change are mapped to a centered rank in [-1, 1] using 2*RANK-1, and the two centered ranks are multiplied. Stocks where both price and volume rank high or both rank low score positively, and mixed-direction stocks score negatively. Ties are avoided because the output is continuous.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a continuous, bounded price-volume co-movement factor, defined as tanh(20 × 5-day price change) × tanh(5-day volume change), will positively predict the next 5-day cross-sectional return rank, with volume-confirmed 5-day rises outperforming price-only rises and price moves on contracting volume reverting.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/523124227aea4683b3e6ac27360d1772",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Rank_Comove_Median_10D_5D",
+  "expression": "TS_MEDIAN((2*RANK(TS_PCTCHANGE($close, 5)) - 1) * (2*RANK(TS_PCTCHANGE($volume, 5)) - 1), 10)",
+  "proposed_expression": "TS_MEDIAN((2*RANK(TS_PCTCHANGE($close, 5)) - 1) * (2*RANK(TS_PCTCHANGE($volume, 5)) - 1), 10)",
+  "description": "A 10-day median-smoothed cross-sectional rank co-movement score built from 5-day price and volume percentage changes. Each day, the 5-day price change and 5-day volume change are ranked across instruments and mapped to [-1, 1]. Their product is positive when price and volume rank in the same direction (both high or both low) and negative when they diverge. The 10-day median reduces day-to-day turnover and dampens volume-spike outliers. Hyperparameters: price and volume lookback 5 days, median smoothing window 10 days.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a bounded price-volume co-movement score S = tanh(10*P) * tanh(2*V), where P is the 5-day price change and V is the ratio of the 5-day average volume to the prior 5-day average volume minus 1, will positively predict the next 5-day cross-sectional return rank, and this predictive power will be higher and the top-quantile portfolio more stable than with the single-day volume change used in Hypothesis 3.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/0454a59f3ec84eb7ade018fb92a232cc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Soft_Tanh_Comove_5D",
+  "expression": "((EXP(20*TS_PCTCHANGE($close, 5)) - 1) / (EXP(20*TS_PCTCHANGE($close, 5)) + 1)) * ((EXP(2*TS_PCTCHANGE($volume, 5)) - 1) / (EXP(2*TS_PCTCHANGE($volume, 5)) + 1))",
+  "proposed_expression": "((EXP(20*TS_PCTCHANGE($close, 5)) - 1) / (EXP(20*TS_PCTCHANGE($close, 5)) + 1)) * ((EXP(2*TS_PCTCHANGE($volume, 5)) - 1) / (EXP(2*TS_PCTCHANGE($volume, 5)) + 1))",
+  "description": "A bounded continuous price-volume co-movement score with a softer tanh scale than the saturated version. The 5-day price change is passed through tanh(10x) and the 5-day volume change through tanh(1x), both written in exponential form. The product keeps magnitude information so that high-conviction moves are weighted more than marginal ones, and it avoids the near-sign behavior of the k=40 version. Hyperparameters: 5-day lookback, k_p = 10, k_v = 1.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a bounded price-volume co-movement score S = tanh(10*P) * tanh(2*V), where P is the 5-day price change and V is the ratio of the 5-day average volume to the prior 5-day average volume minus 1, will positively predict the next 5-day cross-sectional return rank, and this predictive power will be higher and the top-quantile portfolio more stable than with the single-day volume change used in Hypothesis 3.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/ac30d36e653e475c8e7dbd42eff6ac38",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Soft_Tanh_Comove_Median_10D",
+  "expression": "TS_MEDIAN(((EXP(20*TS_PCTCHANGE($close, 5)) - 1) / (EXP(20*TS_PCTCHANGE($close, 5)) + 1)) * ((EXP(2*TS_PCTCHANGE($volume, 5)) - 1) / (EXP(2*TS_PCTCHANGE($volume, 5)) + 1)), 10)",
+  "proposed_expression": "TS_MEDIAN(((EXP(20*TS_PCTCHANGE($close, 5)) - 1) / (EXP(20*TS_PCTCHANGE($close, 5)) + 1)) * ((EXP(2*TS_PCTCHANGE($volume, 5)) - 1) / (EXP(2*TS_PCTCHANGE($volume, 5)) + 1)), 10)",
+  "description": "The softer tanh price-volume co-movement score from PV_Soft_Tanh_Comove_5D, smoothed with a 10-day rolling median to reduce day-to-day turnover and the influence of single-day volume spikes. Hyperparameters: 5-day price and volume lookback, k_p = 10, k_v = 1, median smoothing window 10 days.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, a bounded price-volume co-movement score S = tanh(10*P) * tanh(2*V), where P is the 5-day price change and V is the ratio of the 5-day average volume to the prior 5-day average volume minus 1, will positively predict the next 5-day cross-sectional return rank, and this predictive power will be higher and the top-quantile portfolio more stable than with the single-day volume change used in Hypothesis 3.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/52292d4bd07d4d48bdde0943fe21cd6d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Winsorized_AvgVolume_Tanh_Comove_5D",
+  "expression": "((EXP(20*($close/DELAY($close, 5)-1))-1)/(EXP(20*($close/DELAY($close, 5)-1))+1)) * ((EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))-1)/(EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))+1))",
+  "proposed_expression": "((EXP(20*($close/DELAY($close, 5)-1))-1)/(EXP(20*($close/DELAY($close, 5)-1))+1)) * ((EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))-1)/(EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))+1))",
+  "description": "Bounded 5-day price-volume co-movement score. The price leg is tanh(10 x 5-day close return), and the volume leg is tanh(2 x winsorized ratio of the 5-day average volume to the prior 5-day average volume, minus 1). The volume ratio is clipped to [-2, 2] before the tanh transform. Averaging volume over 5 days suppresses single-day spikes, and winsorizing caps their leverage on the product. The factor is positive when a 5-day price move is confirmed by a same-direction change in average volume. Hyperparameters: price window 5, price lag 5, price scale k_p = 10, volume window 5, volume lag 5, volume scale k_v = 2, winsorization bounds -2 and 2.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, the bounded score S = tanh(10*P5) * tanh(2*Vw), where P5 = $close/DELAY($close,5)-1 and Vw = winsorize(MEAN($volume,5)/MEAN(DELAY($volume,5),5)-1, -2, 2), will have a higher next-5-day rank IC and a higher top-quantile annualized return than the point-to-point volume-change version, with lower max drawdown, when both are evaluated as single-factor runs under identical Qlib model and strategy settings.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/23087c0d3a9842b3a0312d3151d680a8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Winsorized_AvgVolume_Tanh_Comove_Median10D",
+  "expression": "TS_MEDIAN(((EXP(20*($close/DELAY($close, 5)-1))-1)/(EXP(20*($close/DELAY($close, 5)-1))+1)) * ((EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))-1)/(EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))+1)), 10)",
+  "proposed_expression": "TS_MEDIAN(((EXP(20*($close/DELAY($close, 5)-1))-1)/(EXP(20*($close/DELAY($close, 5)-1))+1)) * ((EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))-1)/(EXP(4*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))+1)), 10)",
+  "description": "10-day rolling median of the winsorized 5-day average-volume tanh co-movement score (Winsorized_AvgVolume_Tanh_Comove_5D). The median smooths day-to-day turnover and removes residual outlier days, which is expected to reduce max drawdown without changing the directional sign of the score. Hyperparameters: price window 5, price lag 5, price scale k_p = 10, volume window 5, volume lag 5, volume scale k_v = 2, winsorization bounds -2 and 2, median smoothing window 10.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, the bounded score S = tanh(10*P5) * tanh(2*Vw), where P5 = $close/DELAY($close,5)-1 and Vw = winsorize(MEAN($volume,5)/MEAN(DELAY($volume,5),5)-1, -2, 2), will have a higher next-5-day rank IC and a higher top-quantile annualized return than the point-to-point volume-change version, with lower max drawdown, when both are evaluated as single-factor runs under identical Qlib model and strategy settings.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/e191e82306284accbcd245196c354df7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Soft_Winsorized_AvgVolume_Tanh_Comove_5D",
+  "expression": "((EXP(10*($close/DELAY($close, 5)-1))-1)/(EXP(10*($close/DELAY($close, 5)-1))+1)) * ((EXP(2*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))-1)/(EXP(2*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))+1))",
+  "proposed_expression": "((EXP(10*($close/DELAY($close, 5)-1))-1)/(EXP(10*($close/DELAY($close, 5)-1))+1)) * ((EXP(2*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))-1)/(EXP(2*MAX(MIN(TS_MEAN($volume, 5)/(TS_MEAN(DELAY($volume, 5), 5)+1e-8)-1, 2), -2))+1))",
+  "description": "Softer-scale variant of the winsorized 5-day average-volume tanh co-movement score. Lowering the price scale to k_p = 5 and the volume scale to k_v = 1 keeps magnitude information that the saturated k_p = 40 version discarded, so high-conviction names receive larger weights. The volume ratio is still averaged over 5 days and winsorized at ±2. Hyperparameters: price window 5, price lag 5, price scale k_p = 5, volume window 5, volume lag 5, volume scale k_v = 1, winsorization bounds -2 and 2.",
+  "decision": false,
+  "hypothesis": "Over a 5-day lookback, the bounded score S = tanh(10*P5) * tanh(2*Vw), where P5 = $close/DELAY($close,5)-1 and Vw = winsorize(MEAN($volume,5)/MEAN(DELAY($volume,5),5)-1, -2, 2), will have a higher next-5-day rank IC and a higher top-quantile annualized return than the point-to-point volume-change version, with lower max drawdown, when both are evaluated as single-factor runs under identical Qlib model and strategy settings.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t5/workspace/df959d51334347de89318990979492e8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

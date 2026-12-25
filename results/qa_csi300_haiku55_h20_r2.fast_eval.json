@@ -1,0 +1,214 @@
+{
+  "validation": {
+    "ic": 0.011030171066522598,
+    "ic_std": 0.10721158236265182,
+    "icir": 0.102882270958488,
+    "ric": 0.024884194135665894,
+    "ric_std": 0.11512615531682968,
+    "ricir": 0.2161471827768768,
+    "ret": -0.020807255641557276,
+    "ret_std": 0.0023863771930336952,
+    "retir": -0.07265984502330475,
+    "ret_sharpe": -1.1534392833709717,
+    "ret_mdd": 0.22538483142852783
+  },
+  "test": {
+    "ic": 0.02203204855322838,
+    "ic_std": 0.11110537499189377,
+    "icir": 0.19829867416257616,
+    "ric": 0.0336897112429142,
+    "ric_std": 0.11859254539012909,
+    "ricir": 0.2840795020638652,
+    "ret": 0.0632685786113143,
+    "ret_std": 0.0031758230179548264,
+    "retir": 0.08232209603831539,
+    "ret_sharpe": 1.3068227767944336,
+    "ret_mdd": 0.19128410518169403
+  },
+  "n_fallback_days": 0,
+  "n_factors": 30,
+  "n_library": 30,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "VW_CLV_Ratio_10D",
+      "test_ric": 0.0010300831636413932,
+      "test_ricir": 0.005652087274938822,
+      "mine_ric": -0.004976323805749416
+    },
+    {
+      "name": "VW_CLV_Parkinson_Ratio_10D",
+      "test_ric": 0.0009444876341149211,
+      "test_ricir": 0.005187971983104944,
+      "mine_ric": -0.004761866759508848
+    },
+    {
+      "name": "PV_Divergence_Regime_Signed_20D",
+      "test_ric": 0.015721917152404785,
+      "test_ricir": 0.10144200921058655,
+      "mine_ric": 0.01193967368453741
+    },
+    {
+      "name": "PV_Divergence_Raw_20D",
+      "test_ric": 0.003132314421236515,
+      "test_ricir": 0.02009763941168785,
+      "mine_ric": -0.007037080824375153
+    },
+    {
+      "name": "PV_Divergence_HighVol_Regime_20D",
+      "test_ric": -0.006196510512381792,
+      "test_ricir": -0.05953085422515869,
+      "mine_ric": -0.010412530973553658
+    },
+    {
+      "name": "Gap_Volume_Interaction_20D_60D",
+      "test_ric": -0.002166846999898553,
+      "test_ricir": -0.021994253620505333,
+      "mine_ric": 0.008468802087008953
+    },
+    {
+      "name": "Gap_Volume_Interaction_Clipped_20D_60D",
+      "test_ric": -0.002450130181387067,
+      "test_ricir": -0.024908656254410744,
+      "mine_ric": 0.008485870435833931
+    },
+    {
+      "name": "OHLC_Composite_Rank_Factor_5D_60D",
+      "test_ric": 0.00954692717641592,
+      "test_ricir": 0.059524551033973694,
+      "mine_ric": -0.013970212079584599
+    },
+    {
+      "name": "Close_Location_Value_Mean_5D",
+      "test_ric": 0.009663612581789494,
+      "test_ricir": 0.05561221390962601,
+      "mine_ric": -0.007967463694512844
+    },
+    {
+      "name": "Intraday_Overnight_Gap_Imbalance_5D",
+      "test_ric": -0.012420576997101307,
+      "test_ricir": -0.07080457359552383,
+      "mine_ric": -0.021783363074064255
+    },
+    {
+      "name": "Volume_Weighted_CLV_Residual_Reversal_10D",
+      "test_ric": 0.011692693457007408,
+      "test_ricir": 0.07582682371139526,
+      "mine_ric": -0.006707794964313507
+    },
+    {
+      "name": "Range_Compression_Rank_5D_60D",
+      "test_ric": 0.0234486386179924,
+      "test_ricir": 0.1634501814842224,
+      "mine_ric": 0.0037326219025999308
+    },
+    {
+      "name": "Overnight_Intraday_Imbalance_Rank_5D",
+      "test_ric": 0.012420576997101307,
+      "test_ricir": 0.07080457359552383,
+      "mine_ric": 0.021783363074064255
+    },
+    {
+      "name": "PV_Divergence_Rank_20D",
+      "test_ric": -0.003132314421236515,
+      "test_ricir": -0.02009763941168785,
+      "mine_ric": 0.007037080824375153
+    },
+    {
+      "name": "Gap_Volume_Shock_Clipped_20D",
+      "test_ric": -0.005167149938642979,
+      "test_ricir": -0.05605252832174301,
+      "mine_ric": 0.004693381953984499
+    },
+    {
+      "name": "Overnight_Gap_ZScore_Reversal_20D",
+      "test_ric": -0.0057783350348472595,
+      "test_ricir": -0.05055977776646614,
+      "mine_ric": -0.008284814655780792
+    },
+    {
+      "name": "Abnormal_Volume_Drift_Illiquidity_Composite_5D_60D",
+      "test_ric": -0.019599884748458862,
+      "test_ricir": -0.1301208883523941,
+      "mine_ric": -0.020723342895507812
+    },
+    {
+      "name": "Abnormal_Volume_Signed_Drift_5D_60D",
+      "test_ric": 0.00018811546033248305,
+      "test_ricir": 0.0012361983535811305,
+      "mine_ric": -0.009901916608214378
+    },
+    {
+      "name": "Relative_Illiquidity_Decline_5D_60D",
+      "test_ric": -0.033763159066438675,
+      "test_ricir": -0.28502312302589417,
+      "mine_ric": -0.026876484975218773
+    },
+    {
+      "name": "CLV_ER_Combined_Rank_10D",
+      "test_ric": 0.016184784471988678,
+      "test_ricir": 0.10926492512226105,
+      "mine_ric": -0.0004255726234987378
+    },
+    {
+      "name": "CLV_Mean_Rank_20D",
+      "test_ric": 0.0008215272100642323,
+      "test_ricir": 0.0040857670828700066,
+      "mine_ric": -0.003518810961395502
+    },
+    {
+      "name": "Path_Efficiency_Rank_10D",
+      "test_ric": 0.012919297441840172,
+      "test_ricir": 0.1060108095407486,
+      "mine_ric": 0.0033367795404046774
+    },
+    {
+      "name": "Volume_Confirmed_Gap_Regime_Score_20D_5D",
+      "test_ric": -0.002805450465530157,
+      "test_ricir": -0.026407891884446144,
+      "mine_ric": 0.007529885973781347
+    },
+    {
+      "name": "Amihud_Gated_Unconfirmed_Gap_Reversal_20D",
+      "test_ric": -0.001944367541000247,
+      "test_ricir": -0.024339349940419197,
+      "mine_ric": 0.0015188014367595315
+    },
+    {
+      "name": "VW_CLV_Residual_Cross_Z_10D",
+      "test_ric": 0.0007706140168011189,
+      "test_ricir": 0.004929510876536369,
+      "mine_ric": -0.008003750815987587
+    },
+    {
+      "name": "Overnight_Intraday_Imbalance_Z_5D",
+      "test_ric": 0.01249206718057394,
+      "test_ricir": 0.07120241969823837,
+      "mine_ric": 0.021931283175945282
+    },
+    {
+      "name": "Efficiency_Modulated_CLV_Z_10D",
+      "test_ric": 0.014110686257481575,
+      "test_ricir": 0.08122902363538742,
+      "mine_ric": 0.0008604242466390133
+    },
+    {
+      "name": "CLV_MA5_Range_Expansion_Gated_Rank_5D",
+      "test_ric": 0.006903439294546843,
+      "test_ricir": 0.04185759648680687,
+      "mine_ric": -0.008556479588150978
+    },
+    {
+      "name": "CLV_Consistency_5D_Rank",
+      "test_ric": 0.00788409449160099,
+      "test_ricir": 0.049228258430957794,
+      "mine_ric": -0.006544523406773806
+    },
+    {
+      "name": "CLV_MA10_Rank_10D",
+      "test_ric": 0.008129699155688286,
+      "test_ricir": 0.042553894221782684,
+      "mine_ric": -0.004174714908003807
+    }
+  ]
+}

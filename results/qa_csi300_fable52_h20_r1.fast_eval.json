@@ -1,0 +1,232 @@
+{
+  "validation": {
+    "ic": -0.022309008985757828,
+    "ic_std": 0.14942380785942078,
+    "icir": -0.1493002307018326,
+    "ric": -0.02198891155421734,
+    "ric_std": 0.16025352478027344,
+    "ricir": -0.1372132786743177,
+    "ret": -0.08819323964416981,
+    "ret_std": 0.0021086090710014105,
+    "retir": -0.3485442957676262,
+    "ret_sharpe": -5.5329694747924805,
+    "ret_mdd": 0.34103822708129883
+  },
+  "test": {
+    "ic": 0.04561040177941322,
+    "ic_std": 0.1993253082036972,
+    "icir": 0.2288239370627358,
+    "ric": 0.06159298121929169,
+    "ric_std": 0.1938708871603012,
+    "ricir": 0.3177010335149693,
+    "ret": 0.04624191776383668,
+    "ret_std": 0.0022799235302954912,
+    "retir": 0.08381083938568638,
+    "ret_sharpe": 1.3304557800292969,
+    "ret_mdd": 0.20674268901348114
+  },
+  "n_fallback_days": 0,
+  "n_factors": 33,
+  "n_library": 33,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "VolSurpriseWeightedReversal_3D",
+      "test_ric": 0.047413744032382965,
+      "test_ricir": 0.4655134677886963,
+      "mine_ric": -0.010670817457139492
+    },
+    {
+      "name": "SignedAmihudSpike_60D",
+      "test_ric": 0.013004841282963753,
+      "test_ricir": 0.15288211405277252,
+      "mine_ric": -0.0072925942949950695
+    },
+    {
+      "name": "CloseToVWAPProxyDev_1D",
+      "test_ric": -0.006638499442487955,
+      "test_ricir": -0.0364253856241703,
+      "mine_ric": 0.008354414254426956
+    },
+    {
+      "name": "CGO_EMA_Turnover_Decayed_250",
+      "test_ric": -0.01282929815351963,
+      "test_ricir": -0.04693212732672691,
+      "mine_ric": 0.004491980187594891
+    },
+    {
+      "name": "PV_CORR_60",
+      "test_ric": -0.009739144705235958,
+      "test_ricir": -0.1081095039844513,
+      "mine_ric": -0.012186608277261257
+    },
+    {
+      "name": "HIVOL_RET_SHARE_60",
+      "test_ric": -0.0303022600710392,
+      "test_ricir": -0.3134367763996124,
+      "mine_ric": -0.002045170869678259
+    },
+    {
+      "name": "RangeVol_60D_skip5",
+      "test_ric": 0.150828018784523,
+      "test_ricir": 0.6040406227111816,
+      "mine_ric": 0.04382095858454704
+    },
+    {
+      "name": "SemivarAsym_60D_skip5",
+      "test_ric": 0.027665745466947556,
+      "test_ricir": 0.3464435040950775,
+      "mine_ric": -0.012847847305238247
+    },
+    {
+      "name": "StdMax_60D_skip5",
+      "test_ric": 0.010426055639982224,
+      "test_ricir": 0.13789516687393188,
+      "mine_ric": -0.016504257917404175
+    },
+    {
+      "name": "OVN_INTRA_GAP_20",
+      "test_ric": 0.04530022293329239,
+      "test_ricir": 0.29196223616600037,
+      "mine_ric": 0.03522316738963127
+    },
+    {
+      "name": "MAX_Z_20",
+      "test_ric": -0.020821938291192055,
+      "test_ricir": -0.25481194257736206,
+      "mine_ric": -0.01354009099304676
+    },
+    {
+      "name": "SHADOW_ASYM_20",
+      "test_ric": -0.00995977595448494,
+      "test_ricir": -0.06602910161018372,
+      "mine_ric": -0.009344360791146755
+    },
+    {
+      "name": "CGO_Anchor_250D",
+      "test_ric": -0.008338479325175285,
+      "test_ricir": -0.02976459451019764,
+      "mine_ric": 0.0082302400842309
+    },
+    {
+      "name": "LossGatedLottery_60D_Lag5",
+      "test_ric": 0.019016698002815247,
+      "test_ricir": 0.12630437314510345,
+      "mine_ric": 0.006609661504626274
+    },
+    {
+      "name": "GainGatedVolConfirm_60D",
+      "test_ric": -0.011426794342696667,
+      "test_ricir": -0.04767428711056709,
+      "mine_ric": 0.010383052751421928
+    },
+    {
+      "name": "GatedShockReversal_3_20",
+      "test_ric": 0.039121177047491074,
+      "test_ricir": 0.36576035618782043,
+      "mine_ric": -0.0114503288641572
+    },
+    {
+      "name": "CalmShockContinuation_3_20",
+      "test_ric": -0.041614700108766556,
+      "test_ricir": -0.4440770745277405,
+      "mine_ric": 0.007597272749990225
+    },
+    {
+      "name": "SpecStateMain_20",
+      "test_ric": -0.006855719722807407,
+      "test_ricir": -0.05331739783287048,
+      "mine_ric": -0.00648317439481616
+    },
+    {
+      "name": "IntradayReversal_20D",
+      "test_ric": 0.04730784147977829,
+      "test_ricir": 0.25223100185394287,
+      "mine_ric": 0.037877943366765976
+    },
+    {
+      "name": "OvernightDrift_20D",
+      "test_ric": 0.01573660410940647,
+      "test_ricir": 0.1226649060845375,
+      "mine_ric": 0.0048930156044662
+    },
+    {
+      "name": "AbnNegDayReversal_20D",
+      "test_ric": 0.0041138166561722755,
+      "test_ricir": 0.04287971183657646,
+      "mine_ric": -0.01078728772699833
+    },
+    {
+      "name": "HighAnchor_250",
+      "test_ric": 0.05363863706588745,
+      "test_ricir": 0.18810293078422546,
+      "mine_ric": 0.038017965853214264
+    },
+    {
+      "name": "PathEfficiency_120",
+      "test_ric": -0.025956271216273308,
+      "test_ricir": -0.3151487112045288,
+      "mine_ric": 0.012786894105374813
+    },
+    {
+      "name": "SmoothTrend_120",
+      "test_ric": -0.045722439885139465,
+      "test_ricir": -0.43100789189338684,
+      "mine_ric": 0.014745479449629784
+    },
+    {
+      "name": "DualAnchor_250",
+      "test_ric": 0.02247464284300804,
+      "test_ricir": 0.07794322073459625,
+      "mine_ric": 0.024601951241493225
+    },
+    {
+      "name": "GainGatedSmoothTrend_120",
+      "test_ric": 0.013020681217312813,
+      "test_ricir": 0.053533412516117096,
+      "mine_ric": 0.02776206098496914
+    },
+    {
+      "name": "LossGatedJumpyLottery_60_Lag5",
+      "test_ric": 0.025011487305164337,
+      "test_ricir": 0.10568384826183319,
+      "mine_ric": 0.01469260361045599
+    },
+    {
+      "name": "IntraVolShock_3D",
+      "test_ric": -0.003248610533773899,
+      "test_ricir": -0.017642291262745857,
+      "mine_ric": -0.018309669569134712
+    },
+    {
+      "name": "GatedIntraShockReversal_3D_20D",
+      "test_ric": -0.0004650822374969721,
+      "test_ricir": -0.002791681094095111,
+      "mine_ric": 0.01583798974752426
+    },
+    {
+      "name": "GapFadeFreq_20D",
+      "test_ric": 0.022118905559182167,
+      "test_ricir": 0.2199859321117401,
+      "mine_ric": 0.010323755443096161
+    },
+    {
+      "name": "OvernightPremium_20",
+      "test_ric": -0.015790073201060295,
+      "test_ricir": -0.12333695590496063,
+      "mine_ric": -0.00573622016236186
+    },
+    {
+      "name": "VolPressureReversal_5",
+      "test_ric": 0.04683556407690048,
+      "test_ricir": 0.45841091871261597,
+      "mine_ric": -0.010925078764557838
+    },
+    {
+      "name": "RetVolCorr_20",
+      "test_ric": 0.0337219201028347,
+      "test_ricir": 0.28109583258628845,
+      "mine_ric": 0.05119185149669647
+    }
+  ]
+}

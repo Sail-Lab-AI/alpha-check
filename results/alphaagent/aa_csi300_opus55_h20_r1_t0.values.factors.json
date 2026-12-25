@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Reversal_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Negative of the 20-day rolling correlation between daily returns and daily volume percentage changes. A high value means recent price moves diverged from volume (price fell on rising volume or rose on shrinking volume), which signals liquidity-driven moves that tend to reverse. A low value means volume-confirmed trends that tend to continue. The factor is expected to relate positively to next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close-price changes and daily volume changes is strongly negative (price falls on rising volume, or price rises on shrinking volume) will show short-term reversal with higher next-5-day returns, while a strongly positive price-volume correlation (volume-confirmed trends) predicts continuation; a factor defined as the negative of CORR($return, $volume/DELAY($volume,1)-1, 20) will be positively related to forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/73c8f36046cc41be88f1662eed16ca12",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_Reversal_10D",
+  "expression": "RANK(-1 * TS_CORR(LOG($close / (DELAY($close, 1) + 1e-8)), LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR(LOG($close / (DELAY($close, 1) + 1e-8)), LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10))",
+  "description": "Short-window, rank-transformed version of the price-volume divergence signal. It computes the 10-day rolling correlation between daily log close-price changes and daily log volume changes, negates it, and ranks it cross-sectionally. Log changes reduce the influence of extreme volume spikes, and the cross-sectional rank makes the signal comparable across stocks. Higher values indicate stronger price-volume divergence and an expected short-term reversal.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close-price changes and daily volume changes is strongly negative (price falls on rising volume, or price rises on shrinking volume) will show short-term reversal with higher next-5-day returns, while a strongly positive price-volume correlation (volume-confirmed trends) predicts continuation; a factor defined as the negative of CORR($return, $volume/DELAY($volume,1)-1, 20) will be positively related to forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/f03e7ff28ba8477dbc74f238feb1428c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Return_Volume_Surprise_Divergence_20D",
+  "expression": "-1 * TS_MEAN(SIGN($return) * ($volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1), 20)",
+  "proposed_expression": "-1 * TS_MEAN(SIGN($return) * ($volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1), 20)",
+  "description": "Robust price-volume divergence measure over 20 days. It averages the product of return direction and abnormal volume, where abnormal volume is today's volume relative to its 20-day median minus 1, and then negates the result. A positive value means down days carried above-normal volume or up days carried below-normal volume. This is a divergence pattern that the hypothesis links to short-term reversal. Using SIGN on returns and the median on volume reduces sensitivity to outliers compared with a plain correlation.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close-price changes and daily volume changes is strongly negative (price falls on rising volume, or price rises on shrinking volume) will show short-term reversal with higher next-5-day returns, while a strongly positive price-volume correlation (volume-confirmed trends) predicts continuation; a factor defined as the negative of CORR($return, $volume/DELAY($volume,1)-1, 20) will be positively related to forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/d716f2e9d5c3403ca81eb247cfac39d0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AbsorbedCapit_LogVol_20D",
+  "expression": "TS_MEAN((($return<0)?1:0) * MAX(LOG($volume+1) - LOG(TS_MEDIAN($volume,20)+1), 0) * ABS($return) * (($close-$low)/($high-$low+1e-8)), 20)",
+  "proposed_expression": "TS_MEAN((($return<0)?1:0) * MAX(LOG($volume+1) - LOG(TS_MEDIAN($volume,20)+1), 0) * ABS($return) * (($close-$low)/($high-$low+1e-8)), 20)",
+  "description": "Absorbed capitulation score over 20 days. On each down day, the log excess of volume over its 20-day median (floored at 0) is multiplied by |return| and by the close location value ($close-$low)/($high-$low). The close location value measures how far the close recovered from the intraday low, which is evidence that the selling was absorbed. The 20-day mean of this product should be positively related to next 1-5 day returns, because absorbed, liquidity-driven selling tends to rebound. Using a log difference for abnormal volume avoids the flagged ratio-minus-one construction and compresses heavy-tailed volume spikes.",
+  "decision": false,
+  "hypothesis": "Within the validated capitulation signal (down days on volume above the 20-day median, weighted by |return|), the forward rebound is concentrated in absorbed capitulation days where the close recovers toward the intraday high, measured by the close location value ($close-$low)/($high-$low); a 20-day absorbed-capitulation score will give higher IC and annualized excess return than the plain capitulation score, while unabsorbed capitulation (close pinned near the low) will show weaker or continuation-like behavior.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/f9eb05307d9446e0a8646d4022e6e07b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "CapitAbsorptionTilt_Quantile_20D",
+  "expression": "TS_MEAN((($return<0)?1:0) * MAX(LOG(($volume+1)/(TS_QUANTILE($volume,20,0.5)+1)), 0) * ABS($return) * ((2*$close-$high-$low)/($high-$low+1e-8)), 20)",
+  "proposed_expression": "TS_MEAN((($return<0)?1:0) * MAX(LOG(($volume+1)/(TS_QUANTILE($volume,20,0.5)+1)), 0) * ABS($return) * ((2*$close-$high-$low)/($high-$low+1e-8)), 20)",
+  "description": "Signed absorption tilt of capitulation over 20 days. On each down day with volume above its 20-day median (median taken via the 0.5 rolling quantile), the log volume excess is weighted by |return| and by the signed close location value (2*$close-$high-$low)/($high-$low). This value is +1 when the close is at the high (fully absorbed) and -1 when the close is pinned at the low (unabsorbed). The factor therefore contrasts absorbed and unabsorbed capitulation directly within one score. Higher values should predict stronger rebounds, and negative values may indicate continuation.",
+  "decision": false,
+  "hypothesis": "Within the validated capitulation signal (down days on volume above the 20-day median, weighted by |return|), the forward rebound is concentrated in absorbed capitulation days where the close recovers toward the intraday high, measured by the close location value ($close-$low)/($high-$low); a 20-day absorbed-capitulation score will give higher IC and annualized excess return than the plain capitulation score, while unabsorbed capitulation (close pinned near the low) will show weaker or continuation-like behavior.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/a7aa191e2176400290fa515995ec7899",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolScaledAbsorbedCapit_20D",
+  "expression": "TS_MEAN(MAX(-1*$return, 0)/(TS_STD($return,20)+1e-8) * MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 0) * (($close-$low)/($high-$low+1e-8)), 20)",
+  "proposed_expression": "TS_MEAN(MAX(-1*$return, 0)/(TS_STD($return,20)+1e-8) * MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 0) * (($close-$low)/($high-$low+1e-8)), 20)",
+  "description": "Volatility-scaled absorbed capitulation over 20 days. On each day, the downside return magnitude max(-return, 0) is divided by the stock's 20-day return standard deviation, so capitulation intensity is comparable across risk levels. It is then multiplied by the log excess of volume over the 20-day median (floored at 0) and by the close location value ($close-$low)/($high-$low). Averaging over 20 days gives an abnormal, absorbed capitulation score that is not mechanically dominated by high-volatility stocks. Expected positive IC with next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Within the validated capitulation signal (down days on volume above the 20-day median, weighted by |return|), the forward rebound is concentrated in absorbed capitulation days where the close recovers toward the intraday high, measured by the close location value ($close-$low)/($high-$low); a 20-day absorbed-capitulation score will give higher IC and annualized excess return than the plain capitulation score, while unabsorbed capitulation (close pinned near the low) will show weaker or continuation-like behavior.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/2b0e5c712ef146bdb733df32feb9940b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CapitLogMedDecay_10D",
+  "expression": "DECAYLINEAR(((ABS($return) - $return) / 2) * MAX(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 0), 10)",
+  "proposed_expression": "DECAYLINEAR(((ABS($return) - $return) / 2) * MAX(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 0), 10)",
+  "description": "A recency-weighted capitulation score. On each day the downside return magnitude, max(-r,0), is multiplied by the positive part of the log-volume excess. That excess is today's log volume minus the 20-day rolling median of log volume, which is a scale-free, tail-compressed measure of abnormal liquidity demand. The daily term is averaged over 10 days with linearly increasing weights (1 to 10), so the most recent day weighs most. This matches the 1-5 day rebound horizon of forced-selling reversal. A higher value means more recent, intense high-volume selling, and the expected sign with next 1-5 day returns is positive.",
+  "decision": false,
+  "hypothesis": "The predictive power of the capitulation signal (down days on volume above the 20-day median, weighted by |return|) is a short-horizon effect, so a recency-weighted version with a log-scaled volume excess will beat the 20-day equal-weight score. Any close-location information is useful only as a sparse hard gate that keeps close-near-low capitulation days (CLV<0.3), not as a continuous multiplier. A 10-day linearly decay-weighted log-volume capitulation score should give higher IC and annualized excess return than the current SOTA divergence/capitulation set, and the gated unabsorbed variant should add incremental IC without raising drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/882eb8776fe842f6b1bb583bcabf7a0a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CapitLogMedMean_5D",
+  "expression": "TS_MEAN((0 - MIN($return, 0)) * MAX(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 0), 5)",
+  "proposed_expression": "TS_MEAN((0 - MIN($return, 0)) * MAX(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 0), 5)",
+  "description": "A short-window equal-weight capitulation score. The daily term is the downside return magnitude, -min(r,0), multiplied by the positive part of log volume minus its 20-day rolling median. This term is averaged over 5 days. It tests whether simply shortening the aggregation window from 20 to 5 days, without decay weighting, captures the short-lived rebound after forced selling. The expected sign with next 1-5 day returns is positive.",
+  "decision": false,
+  "hypothesis": "The predictive power of the capitulation signal (down days on volume above the 20-day median, weighted by |return|) is a short-horizon effect, so a recency-weighted version with a log-scaled volume excess will beat the 20-day equal-weight score. Any close-location information is useful only as a sparse hard gate that keeps close-near-low capitulation days (CLV<0.3), not as a continuous multiplier. A 10-day linearly decay-weighted log-volume capitulation score should give higher IC and annualized excess return than the current SOTA divergence/capitulation set, and the gated unabsorbed variant should add incremental IC without raising drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/3924b6cb148c4e8e912acbe708ec4046",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UnabsorbedCapitGateDecay_10D",
+  "expression": "DECAYLINEAR((($close - $low) < 0.3 * ($high - $low) ? 1 : 0) * ((ABS($return) - $return) / 2) * MAX(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 0), 10)",
+  "proposed_expression": "DECAYLINEAR((($close - $low) < 0.3 * ($high - $low) ? 1 : 0) * ((ABS($return) - $return) / 2) * MAX(LOG($volume + 1) - TS_MEDIAN(LOG($volume + 1), 20), 0), 10)",
+  "description": "A gated, recency-weighted capitulation score that keeps only unabsorbed capitulation days, where the close sits in the bottom 30% of the intraday range. The gate is written without division as (close-low) < 0.3*(high-low), which avoids narrow-range CLV instability. Days with a zero range are excluded automatically. Each kept day contributes its downside return magnitude times the positive part of the log-volume excess over the 20-day median of log volume. The score is linearly decay-weighted over 10 days. The binary gate isolates closing-pressure capitulation without the continuous CLV multiplier fighting the |return| weight. The expected sign with next 1-5 day returns is positive.",
+  "decision": false,
+  "hypothesis": "The predictive power of the capitulation signal (down days on volume above the 20-day median, weighted by |return|) is a short-horizon effect, so a recency-weighted version with a log-scaled volume excess will beat the 20-day equal-weight score. Any close-location information is useful only as a sparse hard gate that keeps close-near-low capitulation days (CLV<0.3), not as a continuous multiplier. A 10-day linearly decay-weighted log-volume capitulation score should give higher IC and annualized excess return than the current SOTA divergence/capitulation set, and the gated unabsorbed variant should add incremental IC without raising drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/06f2b5b91f3e4b16b7b6455ea616df42",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVCorrLevel_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "Negated 20-day rolling Pearson correlation between daily returns and the log of volume relative to its own 20-day mean volume. Volume is measured as a level against a rolling baseline rather than as a day-over-day change, so abnormal liquidity demand is captured with less heavy-tailed noise. Strongly negative return-volume co-movement means the stock fell on abnormally high volume or rose on abnormally low volume. These are liquidity-driven moves that tend to reverse, so this case produces high factor values. The factor is dense, bounded in [-1,1] and scale-free across stocks. It is expected to relate positively to next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "The price-volume divergence alpha (current SOTA: IC 0.0447, IR 1.19, +8.90% annualized excess return) is a dense, medium-horizon effect that is better captured by the negated correlation between daily returns and the volume level relative to its own rolling baseline than by day-over-day volume changes or sparse, gated capitulation scores; 20-day and 40-day level-based and time-series-rank versions of -CORR(return, relative volume), plus a dense bounded downside-volume-share ratio, will exceed the SOTA IC and IR without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/3600ee25e2684172ae402bd4fa965564",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVCorrLevel_40D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40)",
+  "description": "Negated 40-day rolling Pearson correlation between daily returns and the log of volume relative to its 20-day mean volume. The 20-day volume baseline is kept fixed, so only the aggregation horizon changes. This tests whether the price-volume divergence premium builds up over a longer medium-horizon window, where noise averages out more fully. The output is dense and bounded in [-1,1]. It is expected to relate positively to next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "The price-volume divergence alpha (current SOTA: IC 0.0447, IR 1.19, +8.90% annualized excess return) is a dense, medium-horizon effect that is better captured by the negated correlation between daily returns and the volume level relative to its own rolling baseline than by day-over-day volume changes or sparse, gated capitulation scores; 20-day and 40-day level-based and time-series-rank versions of -CORR(return, relative volume), plus a dense bounded downside-volume-share ratio, will exceed the SOTA IC and IR without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/2e825218133144fe9a50a23ccbbd5a6b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVRankCorr_20D",
+  "expression": "(ABS(TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20)) < 1.0000001) ? (-1 * TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20)",
+  "description": "A time-series Spearman-style version of the negated price-volume divergence. Both the daily return and the relative volume level (volume divided by its 20-day mean) are first converted into 20-day time-series ranks. The factor is the negated 20-day correlation between these two rank series. Ranking removes the influence of heavy-tailed returns and volume spikes while keeping a dense, bounded signal. High values indicate rank-level divergence, where the stock falls on relatively heavy volume or rises on relatively light volume, which is expected to predict short-term reversal.",
+  "decision": false,
+  "hypothesis": "The price-volume divergence alpha (current SOTA: IC 0.0447, IR 1.19, +8.90% annualized excess return) is a dense, medium-horizon effect that is better captured by the negated correlation between daily returns and the volume level relative to its own rolling baseline than by day-over-day volume changes or sparse, gated capitulation scores; 20-day and 40-day level-based and time-series-rank versions of -CORR(return, relative volume), plus a dense bounded downside-volume-share ratio, will exceed the SOTA IC and IR without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/eb566709f8044d6694ddff53c7782d8b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RetVolZ_10D",
+  "expression": "-1 * TS_MEAN($return * (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8), 10)",
+  "proposed_expression": "-1 * TS_MEAN($return * (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8), 10)",
+  "description": "Negated 10-day equal-weight mean of the daily return multiplied by the 20-day time-series z-score of log volume. Each day's term keeps both the sign and size of the return and the abnormal-volume shock, and the term is non-zero on almost every day. Under Campbell-Grossman-Wang liquidity-provision theory, the reversal premium rises with both the size of the price move and how abnormal the volume behind it is. Large declines on abnormally high volume, or rallies on abnormally low volume, make the factor large and positive, which signals expected short-term reversal upward. The 20-day log-volume baseline matches the successful SOTA volume baseline. The 10-day aggregation window sits inside the validated 10-20 day range. There is no rank, correlation normalization, clipping, gating, decay weighting or volatility scaling of returns. Expected to be positively related to next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Within the validated price-volume divergence framework, the reversal alpha is carried by dense, signed, magnitude-preserving interactions between daily returns and abnormal volume, aggregated over 10 to 20 days. Two non-redundant constructions should add information beyond the current SOTA set (IC 0.0447, IR 1.19, +8.90% annualized excess return, max drawdown -4.73%): (1) the negated 10-day mean of return times the 20-day z-score of log volume, and (2) a 20-day downside-volume share ratio. Both should raise IC and IR without worsening drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/8ecb549375754de384128a1d7bd6e812",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownVolShare_20D",
+  "expression": "TS_SUM(MAX(-1 * $return, 0) * $volume / (TS_MEAN($volume, 20) + 1e-8), 20) / (TS_SUM(ABS($return) * $volume / (TS_MEAN($volume, 20) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(MAX(-1 * $return, 0) * $volume / (TS_MEAN($volume, 20) + 1e-8), 20) / (TS_SUM(ABS($return) * $volume / (TS_MEAN($volume, 20) + 1e-8), 20) + 1e-8)",
+  "description": "20-day downside-volume share. It is the sum of downside return magnitudes, each weighted by that day's volume relative to its 20-day mean volume, divided by the same sum taken over absolute returns. The result is a dense ratio bounded in [0,1]. It is non-zero whenever there is at least one down day in the window, so it avoids the zero-inflation of positive-part capitulation means. A high value means recent price movement has been dominated by heavy-volume selling, which is the accumulated, asymmetric capitulation pressure that liquidity-provision theory links to subsequent reversal. Because it is a share ratio, not a symmetric correlation or a signed mean, it should be largely orthogonal to the three SOTA divergence factors. It uses a 20-day volume baseline and a 20-day aggregation window, with no gates, rank transforms, decay weighting or volatility scaling. Expected to be positively related to next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Within the validated price-volume divergence framework, the reversal alpha is carried by dense, signed, magnitude-preserving interactions between daily returns and abnormal volume, aggregated over 10 to 20 days. Two non-redundant constructions should add information beyond the current SOTA set (IC 0.0447, IR 1.19, +8.90% annualized excess return, max drawdown -4.73%): (1) the negated 10-day mean of return times the 20-day z-score of log volume, and (2) a 20-day downside-volume share ratio. Both should raise IC and IR without worsening drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t0/workspace/bdf74c4b137444c59c61151b503bb435",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

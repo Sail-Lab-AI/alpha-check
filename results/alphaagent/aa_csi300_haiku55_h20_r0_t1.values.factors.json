@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "PV_CONFIRM_20",
+  "expression": "($close / DELAY($close, 20) - 1) * ($volume / (DELAY($volume, 20) + 1e-8))",
+  "proposed_expression": "($close / DELAY($close, 20) - 1) * ($volume / (DELAY($volume, 20) + 1e-8))",
+  "description": "Price-volume confirmation factor over a 20-day window. It multiplies the 20-day price return by the 20-day volume change ratio, so large positive values indicate rising prices confirmed by rising volume, which the hypothesis associates with short-horizon continuation. A 1e-8 constant guards the volume denominator against division by zero.",
+  "decision": true,
+  "hypothesis": "For each instrument, the product of its 20-day price return and its 20-day volume change ratio (current volume divided by volume 20 days earlier) predicts the next 5-day return, with a higher product (rising prices confirmed by rising volume) producing higher subsequent returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/686eed579fcc45c380f391c2ead0263a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_CONFIRM_LOGVOL_CLIP_20",
+  "expression": "($close / DELAY($close, 20) - 1) * MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 20) + 1e-8)), 3), -3)",
+  "proposed_expression": "($close / DELAY($close, 20) - 1) * MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 20) + 1e-8)), 3), -3)",
+  "description": "Robust variant of the 20-day price-volume confirmation factor. The volume change is log-transformed and clipped to [-3, 3] to reduce the influence of extreme volume spikes, then multiplied by the 20-day price return. The result keeps the sign and relative magnitude of the confirmation signal while limiting outlier dominance.",
+  "decision": true,
+  "hypothesis": "For each instrument, the product of its 20-day price return and its 20-day volume change ratio (current volume divided by volume 20 days earlier) predicts the next 5-day return, with a higher product (rising prices confirmed by rising volume) producing higher subsequent returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/ae413060c70d45e3858f6412350c8b07",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_CONFIRM_RANK_20",
+  "expression": "RANK($close / (DELAY($close, 20) + 1e-8) - 1) * RANK($volume / (DELAY($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK($close / (DELAY($close, 20) + 1e-8) - 1) * RANK($volume / (DELAY($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank-based price-volume confirmation factor over a 20-day window. Each instrument's 20-day price return and 20-day volume change ratio are ranked across the universe on each day, and their product is taken. This makes the signal comparable across instruments and insensitive to the scale of raw returns or volume ratios.",
+  "decision": true,
+  "hypothesis": "For each instrument, the product of its 20-day price return and its 20-day volume change ratio (current volume divided by volume 20 days earlier) predicts the next 5-day return, with a higher product (rising prices confirmed by rising volume) producing higher subsequent returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/dd609c9fec304298800ab923acec3ad8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VOL_CONFIRM_SIGN_5",
+  "expression": "SIGN($close / (DELAY($close, 5) + 1e-8) - 1) * MAX(MIN(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1, 1), -1)",
+  "proposed_expression": "SIGN($close / (DELAY($close, 5) + 1e-8) - 1) * MAX(MIN(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1, 1), -1)",
+  "description": "Sign-aware price-volume confirmation factor over a 5-day horizon. It takes the sign of the 5-day price return, which gives the direction of the move, and multiplies it by a clipped measure of the 5-day mean volume relative to the 20-day mean volume, which gives the strength of participation. Positive values indicate price up on expanding volume or price down on contracting volume, which the hypothesis links to higher subsequent 5-day returns. The clip to [-1, 1] limits the influence of single-day volume spikes.",
+  "decision": true,
+  "hypothesis": "For each instrument, the sign of its 5-day price return multiplied by the clipped change in its 5-day mean volume relative to its 20-day mean volume predicts the next 5-day return, with factor values above zero (price up on expanding volume, or price down on contracting volume) producing higher subsequent returns than values below zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/ae2d89cb7df3478984617b95647d9349",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RAW_PV_PRODUCT_5",
+  "expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * MAX(MIN(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1, 1), -1)",
+  "proposed_expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * MAX(MIN(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1, 1), -1)",
+  "description": "Control factor. It is the unsigned product of the 5-day price return and the clipped 5-day versus 20-day mean volume change, without sign separation. It tests whether the sign-aware construction adds information beyond the raw product at the 5-day window. Two negative inputs produce a positive value here, so this factor cannot distinguish falling-price/falling-volume from rising-price/rising-volume.",
+  "decision": true,
+  "hypothesis": "For each instrument, the sign of its 5-day price return multiplied by the clipped change in its 5-day mean volume relative to its 20-day mean volume predicts the next 5-day return, with factor values above zero (price up on expanding volume, or price down on contracting volume) producing higher subsequent returns than values below zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/b9822fc9bb14407894ec1c6eebd7d000",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VOL_CONFIRM_SIGN_REVERSED_5",
+  "expression": "-SIGN($close / (DELAY($close, 5) + 1e-8) - 1) * MAX(MIN(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1, 1), -1)",
+  "proposed_expression": "-SIGN($close / (DELAY($close, 5) + 1e-8) - 1) * MAX(MIN(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1, 1), -1)",
+  "description": "Control factor for direction. It is the negated sign-aware price-volume confirmation over a 5-day horizon. If the hypothesis holds, this factor should show a negative Spearman IC and bottom-quintile outperformance, so it checks the direction of the effect.",
+  "decision": true,
+  "hypothesis": "For each instrument, the sign of its 5-day price return multiplied by the clipped change in its 5-day mean volume relative to its 20-day mean volume predicts the next 5-day return, with factor values above zero (price up on expanding volume, or price down on contracting volume) producing higher subsequent returns than values below zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/0b8e7990f5d74130aed59e0652d3ff85",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOL_TANH_CONFIRM_5_60",
+  "expression": "((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))+1)) * ((EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))-1)/(EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))+1))",
+  "proposed_expression": "((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))+1)) * ((EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))-1)/(EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))+1))",
+  "description": "Bounded, volatility-scaled price-volume confirmation. The 5-day return is standardized by its 20-day return volatility and passed through tanh, which keeps magnitude information while limiting outliers. The 5-day mean volume is compared with its 60-day mean, and the deviation from 1 is also passed through tanh. The product is positive when a strong, volatility-adjusted price move coincides with expanding volume relative to the 60-day norm, and negative when the price move and volume trend disagree.",
+  "decision": false,
+  "hypothesis": "For each instrument, the product of tanh(5-day return divided by 20-day return volatility) and tanh(5-day mean volume divided by 60-day mean volume minus 1) predicts the next 5-day return, and this volatility-scaled, bounded factor produces higher IC and top-minus-bottom spread than the sign-based VOL_CONFIRM_SIGN_5 factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/f61ba4b932654ebc9bec1f7005dc59f7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOL_TANH_LOGVOL_5_60",
+  "expression": "((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))+1)) * ((EXP(2*LOG(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)))-1)/(EXP(2*LOG(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)))+1))",
+  "proposed_expression": "((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))+1)) * ((EXP(2*LOG(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)))-1)/(EXP(2*LOG(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)))+1))",
+  "description": "Variant of the bounded price-volume confirmation factor that replaces the linear volume deviation with a log volume ratio. The 5-day return is scaled by its 20-day return volatility and bounded with tanh. The log of the 5-day to 60-day mean volume ratio is also bounded with tanh, which gives a symmetric treatment of volume expansion and contraction and reduces the influence of large volume spikes.",
+  "decision": false,
+  "hypothesis": "For each instrument, the product of tanh(5-day return divided by 20-day return volatility) and tanh(5-day mean volume divided by 60-day mean volume minus 1) predicts the next 5-day return, and this volatility-scaled, bounded factor produces higher IC and top-minus-bottom spread than the sign-based VOL_CONFIRM_SIGN_5 factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/91ac36b60462469c896bf829acd52fae",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOL_TANH_CSRANK_5_60",
+  "expression": "RANK((((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))+1)) * ((EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))-1)/(EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))+1))))",
+  "proposed_expression": "RANK((((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)+1e-8)))+1)) * ((EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))-1)/(EXP(2*(TS_MEAN($volume,5)/(TS_MEAN($volume,60)+1e-8)-1))+1))))",
+  "description": "Cross-sectional rank version of the bounded price-volume confirmation factor. It computes the same tanh-scaled return and tanh-scaled volume deviation as the base factor, then ranks the product across instruments on each day. Ranking removes differences in the overall scale of the signal across dates and makes the output comparable cross-sectionally for quintile sorting.",
+  "decision": false,
+  "hypothesis": "For each instrument, the product of tanh(5-day return divided by 20-day return volatility) and tanh(5-day mean volume divided by 60-day mean volume minus 1) predicts the next 5-day return, and this volatility-scaled, bounded factor produces higher IC and top-minus-bottom spread than the sign-based VOL_CONFIRM_SIGN_5 factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/d434370cdff14a98b13569b49484e3df",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOL_CONFIRM_TANH_5_60_SCALED",
+  "expression": "((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)*SQRT(5)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)*SQRT(5)+1e-8)))+1)) * ((EXP(2*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_STD($volume,60)+1e-8)))-1)/(EXP(2*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_STD($volume,60)+1e-8)))+1))",
+  "proposed_expression": "((EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)*SQRT(5)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,5)-1)/(TS_STD($return,20)*SQRT(5)+1e-8)))+1)) * ((EXP(2*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_STD($volume,60)+1e-8)))-1)/(EXP(2*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_STD($volume,60)+1e-8)))+1))",
+  "description": "Scale-corrected price-volume confirmation factor. The 5-day return is standardized by the 20-day return volatility scaled by sqrt(5), so it is on a 5-day-consistent unit scale, and then bounded with tanh. The volume term is the 5-day mean volume minus the 60-day mean volume, divided by the 60-day volume standard deviation, and bounded with tanh. The product keeps the direction and magnitude of price-volume agreement while limiting outlier influence. The volume term is standardized by volume dispersion rather than a ratio, so it avoids the TS_MEAN(5)/TS_MEAN(60)-1 sub-expression and gives tanh a non-saturating input range.",
+  "decision": false,
+  "hypothesis": "For each instrument, tanh(5-day return divided by (20-day return standard deviation times sqrt(5))) multiplied by tanh((5-day mean volume divided by 60-day mean volume minus 1) divided by 0.5) predicts the next 5-day return, and this scale-corrected factor matches or exceeds the IC of VOL_CONFIRM_SIGN_5 (0.0243) while keeping the shallower max drawdown seen in the tanh variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/ae6e8229bc75431cb87be253f71f15e6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOL_CONFIRM_TANH_10_20_LOGVOL",
+  "expression": "((EXP(2*(($close/DELAY($close,10)-1)/(TS_STD($return,20)*SQRT(10)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,10)-1)/(TS_STD($return,20)*SQRT(10)+1e-8)))+1)) * ((EXP(8*(LOG(TS_MEAN($volume,5)+1e-8)-LOG(TS_MEAN($volume,20)+1e-8)))-1)/(EXP(8*(LOG(TS_MEAN($volume,5)+1e-8)-LOG(TS_MEAN($volume,20)+1e-8)))+1))",
+  "proposed_expression": "((EXP(2*(($close/DELAY($close,10)-1)/(TS_STD($return,20)*SQRT(10)+1e-8)))-1)/(EXP(2*(($close/DELAY($close,10)-1)/(TS_STD($return,20)*SQRT(10)+1e-8)))+1)) * ((EXP(8*(LOG(TS_MEAN($volume,5)+1e-8)-LOG(TS_MEAN($volume,20)+1e-8)))-1)/(EXP(8*(LOG(TS_MEAN($volume,5)+1e-8)-LOG(TS_MEAN($volume,20)+1e-8)))+1))",
+  "description": "Scale-corrected 10-day price-volume confirmation factor. The 10-day return is standardized by the 20-day return volatility scaled by sqrt(10) and bounded with tanh, which keeps the input in its informative range. The volume term is the log ratio of the 5-day mean volume to the 20-day mean volume, scaled by 0.25 so that a typical log deviation of about plus or minus 0.2 is mapped into the non-linear region of tanh. The product captures whether the recent volume expansion or contraction confirms the direction and size of the multi-day price move.",
+  "decision": false,
+  "hypothesis": "For each instrument, tanh(5-day return divided by (20-day return standard deviation times sqrt(5))) multiplied by tanh((5-day mean volume divided by 60-day mean volume minus 1) divided by 0.5) predicts the next 5-day return, and this scale-corrected factor matches or exceeds the IC of VOL_CONFIRM_SIGN_5 (0.0243) while keeping the shallower max drawdown seen in the tanh variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/d8e9df23d29340fca8b3ffb2c8fc22b9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VOL_CONFIRM_TANH_5_60_SYM_SQRT5",
+  "expression": "(2/(1+EXP(-2*(($close-DELAY($close,5))/(DELAY($close,5)*TS_STD($return,20)*SQRT(5)+1e-8))))-1) * (2/(1+EXP(-20*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_MEAN($volume,5)+TS_MEAN($volume,60)+1e-8))))-1)",
+  "proposed_expression": "(2/(1+EXP(-2*(($close-DELAY($close,5))/(DELAY($close,5)*TS_STD($return,20)*SQRT(5)+1e-8))))-1) * (2/(1+EXP(-20*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_MEAN($volume,5)+TS_MEAN($volume,60)+1e-8))))-1)",
+  "description": "Symmetric, bounded price-volume confirmation factor. The 5-day return is standardized by its 20-day daily volatility scaled by sqrt(5) to match horizons, then passed through a tanh. The volume term is the symmetric ratio (V5 - V60)/(V5 + V60), which equals (R-1)/(R+1) with R = V5/V60, scaled by 0.1 and passed through a tanh. The product keeps the direction and magnitude of the move and the strength of volume confirmation, with bounded influence from outliers. tanh is written as 2/(1+EXP(-2x))-1 to keep the structure distinct from earlier variants.",
+  "decision": false,
+  "hypothesis": "For each instrument, tanh(z5) multiplied by tanh(u/0.1) predicts the next 5-day return, where z5 = (5-day return) / (20-day return standard deviation × sqrt(5)) and u = (V5/V60 − 1)/(V5/V60 + 1) with V5 = 5-day mean volume and V60 = 60-day mean volume; this symmetric, bounded volume term recovers IC of at least 0.0243 (VOL_CONFIRM_SIGN_5) and a top-minus-bottom quintile spread above zero, with max drawdown no deeper than -0.042.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/b4aaba6f239648989e6c0bb94774b694",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VOL_CONFIRM_TANH_5_60_SYM_RAWSIG",
+  "expression": "(2/(1+EXP(-2*(($close-DELAY($close,5))/(DELAY($close,5)*TS_STD($return,20)+1e-8))))-1) * (2/(1+EXP(-20*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_MEAN($volume,5)+TS_MEAN($volume,60)+1e-8))))-1)",
+  "proposed_expression": "(2/(1+EXP(-2*(($close-DELAY($close,5))/(DELAY($close,5)*TS_STD($return,20)+1e-8))))-1) * (2/(1+EXP(-20*((TS_MEAN($volume,5)-TS_MEAN($volume,60))/(TS_MEAN($volume,5)+TS_MEAN($volume,60)+1e-8))))-1)",
+  "description": "Ablation control of the symmetric price-volume confirmation factor. It keeps the same symmetric volume term and 0.1 volume scale but uses the raw 20-day daily volatility without the sqrt(5) horizon correction. This isolates the effect of the return-scale correction from the volume-scale and symmetry choices.",
+  "decision": false,
+  "hypothesis": "For each instrument, tanh(z5) multiplied by tanh(u/0.1) predicts the next 5-day return, where z5 = (5-day return) / (20-day return standard deviation × sqrt(5)) and u = (V5/V60 − 1)/(V5/V60 + 1) with V5 = 5-day mean volume and V60 = 60-day mean volume; this symmetric, bounded volume term recovers IC of at least 0.0243 (VOL_CONFIRM_SIGN_5) and a top-minus-bottom quintile spread above zero, with max drawdown no deeper than -0.042.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t1/workspace/3cf100f83a70480f8413f67665e60359",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

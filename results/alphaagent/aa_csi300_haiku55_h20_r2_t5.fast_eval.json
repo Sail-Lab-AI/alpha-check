@@ -1,0 +1,124 @@
+{
+  "validation": {
+    "ic": 0.02662179432809353,
+    "ic_std": 0.11445292085409164,
+    "icir": 0.2326003926280909,
+    "ric": 0.037353187799453735,
+    "ric_std": 0.11529738456010818,
+    "ricir": 0.32397255099902406,
+    "ret": -0.01699198968708515,
+    "ret_std": 0.0023889215663075447,
+    "retir": -0.05927357183095297,
+    "ret_sharpe": -0.9409387707710266,
+    "ret_mdd": 0.20690298080444336
+  },
+  "test": {
+    "ic": 0.030991490930318832,
+    "ic_std": 0.1317480355501175,
+    "icir": 0.23523304010502336,
+    "ric": 0.03875564783811569,
+    "ric_std": 0.1302182674407959,
+    "ricir": 0.2976206687417037,
+    "ret": 0.026525435663643293,
+    "ret_std": 0.002744897035881877,
+    "retir": 0.039932003585811233,
+    "ret_sharpe": 0.6339009404182434,
+    "ret_mdd": 0.27684295177459717
+  },
+  "n_fallback_days": 0,
+  "n_factors": 15,
+  "n_library": 15,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "PV_Comove_Raw_5D",
+      "test_ric": -0.022968290373682976,
+      "test_ricir": -0.1789432168006897,
+      "mine_ric": -0.025255851447582245
+    },
+    {
+      "name": "PV_Comove_Median_5D",
+      "test_ric": -0.03289485722780228,
+      "test_ricir": -0.234905406832695,
+      "mine_ric": -0.041373711079359055
+    },
+    {
+      "name": "CS_Rank_PV_Interaction_5D",
+      "test_ric": 0.006107402499765158,
+      "test_ricir": 0.03523758426308632,
+      "mine_ric": -0.013753583654761314
+    },
+    {
+      "name": "Sign_Comove_Delta_5D",
+      "test_ric": 0.0005949353217147291,
+      "test_ricir": 0.00408321525901556,
+      "mine_ric": -0.008361509069800377
+    },
+    {
+      "name": "Weighted_Comove_PctChg_5D",
+      "test_ric": -0.0010390764800831676,
+      "test_ricir": -0.006417409982532263,
+      "mine_ric": -0.009458321146667004
+    },
+    {
+      "name": "Smoothed_Comove_Delta_10D",
+      "test_ric": -0.01529787015169859,
+      "test_ricir": -0.08914924412965775,
+      "mine_ric": -0.0065901088528335094
+    },
+    {
+      "name": "PV_Tanh_Comove_5D",
+      "test_ric": -0.02305779606103897,
+      "test_ricir": -0.18228641152381897,
+      "mine_ric": -0.024922894313931465
+    },
+    {
+      "name": "PV_Tanh_Comove_Median_10D",
+      "test_ric": -0.04001979902386665,
+      "test_ricir": -0.2684418261051178,
+      "mine_ric": -0.0520438551902771
+    },
+    {
+      "name": "PV_Rank_Signed_Comove_5D",
+      "test_ric": -0.012959621846675873,
+      "test_ricir": -0.11767462641000748,
+      "mine_ric": -0.029570775106549263
+    },
+    {
+      "name": "PV_Rank_Comove_Median_10D_5D",
+      "test_ric": -0.03460882976651192,
+      "test_ricir": -0.29204797744750977,
+      "mine_ric": -0.055429860949516296
+    },
+    {
+      "name": "PV_Soft_Tanh_Comove_5D",
+      "test_ric": -0.023501593619585037,
+      "test_ricir": -0.18362310528755188,
+      "mine_ric": -0.025759560987353325
+    },
+    {
+      "name": "PV_Soft_Tanh_Comove_Median_10D",
+      "test_ric": -0.04146285355091095,
+      "test_ricir": -0.2728137671947479,
+      "mine_ric": -0.051869992166757584
+    },
+    {
+      "name": "Winsorized_AvgVolume_Tanh_Comove_5D",
+      "test_ric": -0.022681063041090965,
+      "test_ricir": -0.1846114844083786,
+      "mine_ric": -0.018026908859610558
+    },
+    {
+      "name": "Winsorized_AvgVolume_Tanh_Comove_Median10D",
+      "test_ric": -0.04660167545080185,
+      "test_ricir": -0.3340490162372589,
+      "mine_ric": -0.03784283995628357
+    },
+    {
+      "name": "Soft_Winsorized_AvgVolume_Tanh_Comove_5D",
+      "test_ric": -0.022427137941122055,
+      "test_ricir": -0.18219807744026184,
+      "mine_ric": -0.01825602725148201
+    }
+  ]
+}

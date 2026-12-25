@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_RelVol_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Negative 20-day rolling Pearson correlation between daily return and relative volume. Relative volume is daily volume divided by its 20-day mean. Higher values mean price fell on high relative volume and rose on low relative volume, which points to capitulation selling and exhausted supply and is expected to precede higher 5-day returns. Hyperparameters: volume normalization window = 20 days, correlation window = 20 days.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close-price change ($return) and the relative volume ratio ($volume divided by its 20-day mean) is strongly negative will earn higher returns over the next 5 days than stocks with a strongly positive price-volume correlation, because negative price-volume co-movement signals capitulation selling and exhausted supply, while positive co-movement signals crowded trend-chasing that tends to mean-revert.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/98398e4957b7453187f1366ccb14be92",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_RankCorr_LogVolChg_10D",
+  "expression": "((TS_STD(TS_RANK($return, 10), 10) > 0.001) && (TS_STD(TS_RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 10) > 0.001)) ? (MIN(MAX(-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 10), -1), 1)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 10)",
+  "description": "Short-window, outlier-robust variant of the hypothesis. Takes the negative 10-day rolling correlation between the time-series rank of daily return and the time-series rank of the log change in volume, both ranked over 10 days. Ranking both series reduces the influence of extreme volume spikes and return jumps. Higher values mean volume surges came with price declines, signalling short-term selling exhaustion. Hyperparameters: rank window = 10 days, correlation window = 10 days, volume change lag = 1 day.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close-price change ($return) and the relative volume ratio ($volume divided by its 20-day mean) is strongly negative will earn higher returns over the next 5 days than stocks with a strongly positive price-volume correlation, because negative price-volume co-movement signals capitulation selling and exhausted supply, while positive co-movement signals crowded trend-chasing that tends to mean-revert.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/dcb8bd23662c4833aa95c9f7ef807d63",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Cov_Signed_Capitulation_60D",
+  "expression": "-1 * TS_COVARIANCE(SIGN($return), $volume / (TS_MEDIAN($volume, 60) + 1e-8), 60) / (TS_STD($volume / (TS_MEDIAN($volume, 60) + 1e-8), 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_COVARIANCE(SIGN($return), $volume / (TS_MEDIAN($volume, 60) + 1e-8), 60) / (TS_STD($volume / (TS_MEDIAN($volume, 60) + 1e-8), 60) + 1e-8)",
+  "description": "Long-window covariance variant. Takes the negative 60-day rolling covariance between the sign of the daily return and relative volume (volume divided by its 60-day median), then scales it by the 60-day standard deviation of relative volume. The result is a direction-based price-volume co-movement measure that is comparable across stocks with different liquidity. Higher values mean down days systematically carry heavier relative volume than up days over roughly three months, which points to persistent supply exhaustion. Hyperparameters: volume normalization window = 60 days (median), covariance window = 60 days, scaling std window = 60 days.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close-price change ($return) and the relative volume ratio ($volume divided by its 20-day mean) is strongly negative will earn higher returns over the next 5 days than stocks with a strongly positive price-volume correlation, because negative price-volume co-movement signals capitulation selling and exhausted supply, while positive co-movement signals crowded trend-chasing that tends to mean-revert.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/2c649b82d9b548458728d1e18eca9e49",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DownUpVolAsym_DD_10D",
+  "expression": "LOG((TS_SUM(($return<0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+1)/(TS_SUM(($return>0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+1))*(1-$close/(TS_MAX($close,20)+1e-8))",
+  "proposed_expression": "LOG((TS_SUM(($return<0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+1)/(TS_SUM(($return>0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+1))*(1-$close/(TS_MAX($close,20)+1e-8))",
+  "description": "Supply-exhaustion factor. Each day's volume is measured relative to its 60-day average (RV). Over the past 10 days, RV is summed separately on down days (return < 0) and up days (return > 0). The log of the smoothed ratio (DownRV + 1) / (UpRV + 1) measures the 'heavy selling, light buying' asymmetry, and the +1 smoothing (about one day of average relative volume) keeps the ratio from exploding when there are no up days. The asymmetry is multiplied by the 20-day drawdown (1 - close / 20-day max close), so the signal is concentrated in oversold names where a liquidity-provision rebound is plausible. Higher values are expected to predict higher returns over the next 5 days. Hyperparameters: volume baseline = 60 days, asymmetry window = 10 days, drawdown window = 20 days, smoothing constant = 1.",
+  "decision": false,
+  "hypothesis": "Stocks with heavy selling and light buying over the past 10 days (high down-day relative volume vs. up-day relative volume, each measured against a 60-day volume baseline) that also sit well below their 20-day high are in supply exhaustion, and will earn higher returns over the next 5 days than stocks with balanced or buy-dominated volume or with no recent drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/783ff901b68c41cc935ef2356f58a3f9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DownUpVolAsym_DD_5D",
+  "expression": "LOG((TS_SUM(($return<0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),5)+1)/(TS_SUM(($return>0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),5)+1))*(1-$close/(TS_MAX($close,20)+1e-8))",
+  "proposed_expression": "LOG((TS_SUM(($return<0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),5)+1)/(TS_SUM(($return>0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),5)+1))*(1-$close/(TS_MAX($close,20)+1e-8))",
+  "description": "Short-window companion to DownUpVolAsym_DD_10D. The down-day and up-day relative-volume sums (volume relative to its 60-day mean) cover only the last 5 days, so the factor reacts faster to fresh capitulation events and matches the 5-day prediction horizon. It uses the same +1 smoothing and log transform, multiplied by the 20-day drawdown. Hyperparameters: volume baseline = 60 days, asymmetry window = 5 days, drawdown window = 20 days, smoothing constant = 1.",
+  "decision": false,
+  "hypothesis": "Stocks with heavy selling and light buying over the past 10 days (high down-day relative volume vs. up-day relative volume, each measured against a 60-day volume baseline) that also sit well below their 20-day high are in supply exhaustion, and will earn higher returns over the next 5 days than stocks with balanced or buy-dominated volume or with no recent drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/d91e174c415943c682815437a9ff1b06",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DownUpVolAsymDecay_DD_10D",
+  "expression": "LOG((DECAYLINEAR(($return<0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+0.1)/(DECAYLINEAR(($return>0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+0.1))*(1-$close/(TS_MAX($close,20)+1e-8))",
+  "proposed_expression": "LOG((DECAYLINEAR(($return<0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+0.1)/(DECAYLINEAR(($return>0)?($volume/(TS_MEAN($volume,60)+1e-8)):(0),10)+0.1))*(1-$close/(TS_MAX($close,20)+1e-8))",
+  "description": "Decay-weighted companion. Down-day and up-day relative volume (volume relative to its 60-day mean) are aggregated with a 10-day linearly increasing weighting (DECAYLINEAR) instead of a plain sum, so the most recent capitulation days carry the most weight. DECAYLINEAR returns a weighted average rather than a sum, so the smoothing constant is scaled to 0.1, which keeps it at about one day of average relative volume per 10-day window. The log of the smoothed ratio is multiplied by the 20-day drawdown. Hyperparameters: volume baseline = 60 days, decay window = 10 days, drawdown window = 20 days, smoothing constant = 0.1.",
+  "decision": false,
+  "hypothesis": "Stocks with heavy selling and light buying over the past 10 days (high down-day relative volume vs. up-day relative volume, each measured against a 60-day volume baseline) that also sit well below their 20-day high are in supply exhaustion, and will earn higher returns over the next 5 days than stocks with balanced or buy-dominated volume or with no recent drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/cb7d5fc43f874583adf5c6c4b93afc3e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SellingDryUp_VolAdjDD_20D",
+  "expression": "LOG((TS_SUM(DELAY($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5),5)+1)/(TS_SUM($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5)+1))*RANK((TS_MAX($close,20)-$close)/(TS_STD($close,20)+1e-8))",
+  "proposed_expression": "LOG((TS_SUM(DELAY($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5),5)+1)/(TS_SUM($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5)+1))*RANK((TS_MAX($close,20)-$close)/(TS_STD($close,20)+1e-8))",
+  "description": "Selling-exhaustion factor. It measures whether down-day relative volume was heavy in the earlier sub-window (days t-9 to t-5) and has dried up in the recent sub-window (days t-4 to t). Relative volume is daily volume divided by its 60-day mean, and it counts only on days with a negative return. The dry-up term is the log of the +1-smoothed ratio of early to recent down-day relative volume. This term is multiplied by the cross-sectional percentile rank of a volatility-adjusted 20-day drawdown, (20-day max close - close) / 20-day std of close. Ranking the drawdown scales the signal toward oversold names without letting drawdown depth dominate, and it removes the zero-mass problem of the raw drawdown multiplier. Higher values mean finished capitulation in an oversold stock, which is expected to predict higher returns over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Supply exhaustion is marked by selling pressure that dries up after a capitulation episode, not by cumulative selling. Stocks will earn higher returns over the next 5 days if three conditions hold: (a) down-day relative volume (volume / 60-day mean) was heavy in the earlier sub-window (days t-9 to t-5); (b) it has dried up in the most recent sub-window (days t-4 to t); (c) the stock sits in a meaningful volatility-adjusted drawdown, (TS_MAX(close,20) - close) / TS_STD(close,20), entered as a cross-sectional rank so that drawdown depth scales but does not dominate the signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/0cb0b89ca34c408ca93ed15b6cc59235",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SellingClimaxDryUp_VolAdjDD_20D",
+  "expression": "LOG((TS_MAX(DELAY($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5),5)+1)/(TS_SUM($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5)+1))*RANK((TS_MAX($close,20)-$close)/(TS_STD($close,20)+1e-8))",
+  "proposed_expression": "LOG((TS_MAX(DELAY($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5),5)+1)/(TS_SUM($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5)+1))*RANK((TS_MAX($close,20)-$close)/(TS_STD($close,20)+1e-8))",
+  "description": "Selling-climax variant of the exhaustion factor. The early-window measure is the single largest down-day relative volume during days t-9 to t-5, rather than the sum, to capture a one-day capitulation spike. The denominator is the summed down-day relative volume over the most recent 5 days (t-4 to t). The log ratio uses +1 smoothing. It is multiplied by the cross-sectional rank of the 20-day volatility-adjusted drawdown. High values mean a distinct selling climax that has been followed by quiet selling in an oversold stock, which is expected to rebound over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Supply exhaustion is marked by selling pressure that dries up after a capitulation episode, not by cumulative selling. Stocks will earn higher returns over the next 5 days if three conditions hold: (a) down-day relative volume (volume / 60-day mean) was heavy in the earlier sub-window (days t-9 to t-5); (b) it has dried up in the most recent sub-window (days t-4 to t); (c) the stock sits in a meaningful volatility-adjusted drawdown, (TS_MAX(close,20) - close) / TS_STD(close,20), entered as a cross-sectional rank so that drawdown depth scales but does not dominate the signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/22561f8376c849b19001dc0929ab23d3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SellingDryUp_Raw_10D",
+  "expression": "LOG((TS_SUM(DELAY($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5),5)+1)/(TS_SUM($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5)+1))",
+  "proposed_expression": "LOG((TS_SUM(DELAY($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5),5)+1)/(TS_SUM($volume/(TS_MEAN($volume,60)+1e-8)*(($return<0)?1:0),5)+1))",
+  "description": "Standalone selling dry-up timing term with no drawdown conditioning. It is the log ratio of summed down-day relative volume (volume / 60-day mean) in the early sub-window (days t-9 to t-5) to that in the recent sub-window (days t-4 to t), with +1 smoothing. It is a low-collinearity input that lets the model learn the interaction between dry-up timing and drawdown itself. Positive values mean selling pressure has faded. Negative values mean selling is accelerating, as in ongoing distribution.",
+  "decision": true,
+  "hypothesis": "Supply exhaustion is marked by selling pressure that dries up after a capitulation episode, not by cumulative selling. Stocks will earn higher returns over the next 5 days if three conditions hold: (a) down-day relative volume (volume / 60-day mean) was heavy in the earlier sub-window (days t-9 to t-5); (b) it has dried up in the most recent sub-window (days t-4 to t); (c) the stock sits in a meaningful volatility-adjusted drawdown, (TS_MAX(close,20) - close) / TS_STD(close,20), entered as a cross-sectional rank so that drawdown depth scales but does not dominate the signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/4d3e4e76aaa54f57981e42d0f913d1b6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PriceConfirmedDryUp_RetVolDD_5D",
+  "expression": "LOG((TS_SUM(DELAY($volume/TS_MEAN($volume,60)*($return<0),5),5)+1)/(TS_SUM($volume/TS_MEAN($volume,60)*($return<0),5)+1))*(1-RANK(TS_MEAN(($high-$low)/$close,5)/(TS_MEAN(DELAY(($high-$low)/$close,5),5)+1e-8)))*RANK(LOG(TS_MAX($high,20)/$close)/(TS_STD($return,20)+1e-8))",
+  "proposed_expression": "LOG((TS_SUM(DELAY($volume/TS_MEAN($volume,60)*($return<0),5),5)+1)/(TS_SUM($volume/TS_MEAN($volume,60)*($return<0),5)+1))*(1-RANK(TS_MEAN(($high-$low)/$close,5)/(TS_MEAN(DELAY(($high-$low)/$close,5),5)+1e-8)))*RANK(LOG(TS_MAX($high,20)/$close)/(TS_STD($return,20)+1e-8))",
+  "description": "Selling dry-up confirmed by price stabilization inside a volatility-adjusted drawdown. The first term is a signed log ratio of down-day relative volume. Relative volume is volume divided by its 60-day mean. The ratio compares the early sub-window (t-9..t-5) with the recent sub-window (t-4..t), so a positive value means selling has dried up. The second term is an inverted cross-sectional rank of range contraction: the mean (high-low)/close over t-4..t divided by its mean over t-9..t-5. More contraction gives a higher score. The third term is a cross-sectional rank of a return-volatility-adjusted log drawdown: log of the 20-day max high over close, divided by the 20-day std of daily returns. This replaces the duplicated close-std drawdown with an intraday-high, return-volatility based oversold measure. Higher values should indicate absorbed supply and a higher expected 5-day return.",
+  "decision": false,
+  "hypothesis": "Supply exhaustion after capitulation is more reliably identified when the dry-up of selling volume is confirmed by price stabilization (a contracting daily range) and, optionally, by returning buyers (rising up-day relative volume). Stocks in a meaningful volatility-adjusted 20-day drawdown whose down-day relative volume was heavy in days t-9..t-5, has dried up in days t-4..t, and whose recent daily range has contracted versus the earlier sub-window will earn higher returns over the next 5 days than stocks whose volume dried up without price stabilization (apathy) or whose selling continues.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/265aedc7a52c416e8fdbcfe8dc35aa16",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "DryUpDemandReturn_ATRDD_5D",
+  "expression": "(LOG((TS_SUM(DELAY($volume/TS_MEAN($volume,60)*($return<0),5),5)+1)/(TS_SUM($volume/TS_MEAN($volume,60)*($return<0),5)+1))+LOG((TS_SUM($volume/TS_MEAN($volume,60)*($return>0),5)+1)/(TS_SUM(DELAY($volume/TS_MEAN($volume,60)*($return>0),5),5)+1)))*RANK((TS_MAX($high,20)-$close)/(TS_MEAN($high-$low,20)+1e-8))",
+  "proposed_expression": "(LOG((TS_SUM(DELAY($volume/TS_MEAN($volume,60)*($return<0),5),5)+1)/(TS_SUM($volume/TS_MEAN($volume,60)*($return<0),5)+1))+LOG((TS_SUM($volume/TS_MEAN($volume,60)*($return>0),5)+1)/(TS_SUM(DELAY($volume/TS_MEAN($volume,60)*($return>0),5),5)+1)))*RANK((TS_MAX($high,20)-$close)/(TS_MEAN($high-$low,20)+1e-8))",
+  "description": "A supply-dry-up plus demand-return signal inside a range-normalized drawdown. The first term is the log ratio of early (t-9..t-5) to recent (t-4..t) down-day relative volume, measuring sellers exiting. The second term is the log ratio of recent to early up-day relative volume, measuring buyers returning. Both terms use +1 smoothing so their scales match. The sum is multiplied by the cross-sectional rank of an ATR-style drawdown: the 20-day max high minus close, divided by the 20-day mean daily range (high-low). Higher values indicate sellers exhausted, buyers returning, and a meaningfully oversold stock, which should predict a higher 5-day return.",
+  "decision": false,
+  "hypothesis": "Supply exhaustion after capitulation is more reliably identified when the dry-up of selling volume is confirmed by price stabilization (a contracting daily range) and, optionally, by returning buyers (rising up-day relative volume). Stocks in a meaningful volatility-adjusted 20-day drawdown whose down-day relative volume was heavy in days t-9..t-5, has dried up in days t-4..t, and whose recent daily range has contracted versus the earlier sub-window will earn higher returns over the next 5 days than stocks whose volume dried up without price stabilization (apathy) or whose selling continues.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/e22ab47bb7d245c2b8b691652513b568",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetVolAdjLogDD_Rank_20D",
+  "expression": "RANK(LOG(TS_MAX($high,20)/$close)/(TS_STD($return,20)+1e-8))",
+  "proposed_expression": "RANK(LOG(TS_MAX($high,20)/$close)/(TS_STD($return,20)+1e-8))",
+  "description": "Ablation baseline with no volume or range information. It is the cross-sectional rank of the 20-day log drawdown from the max high, normalized by the 20-day std of daily returns. It measures generic oversold short-term reversal, so the dry-up factors can be attributed to exhaustion timing rather than plain reversal. It should show clearly lower IC and IR than the dry-up factors if the exhaustion hypothesis holds.",
+  "decision": false,
+  "hypothesis": "Supply exhaustion after capitulation is more reliably identified when the dry-up of selling volume is confirmed by price stabilization (a contracting daily range) and, optionally, by returning buyers (rising up-day relative volume). Stocks in a meaningful volatility-adjusted 20-day drawdown whose down-day relative volume was heavy in days t-9..t-5, has dried up in days t-4..t, and whose recent daily range has contracted versus the earlier sub-window will earn higher returns over the next 5 days than stocks whose volume dried up without price stabilization (apathy) or whose selling continues.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/f807a73ac4f24a8fb6e672845252b3dc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "TypPriceGated30_DownDayDryUpRank_5D",
+  "expression": "(RANK((TS_MAX(($high+$low+$close)/3,20)-($high+$low+$close)/3)/($close*TS_MEAN(ABS($return),20)+1e-8))>=0.7)?(RANK(LOG((DELAY(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0),5)+1)/(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0)+1)))):(0)",
+  "proposed_expression": "(RANK((TS_MAX(($high+$low+$close)/3,20)-($high+$low+$close)/3)/($close*TS_MEAN(ABS($return),20)+1e-8))>=0.7)?(RANK(LOG((DELAY(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0),5)+1)/(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0)+1)))):(0)",
+  "description": "Gated supply-exhaustion factor that keeps the validated down-day relative-volume dry-up signal. Relative volume is daily volume over its 60-day mean. Down-day relative volume is summed with SUMIF over the early sub-window (t-9..t-5, taken as the 5-day SUMIF delayed by 5 days) and over the recent sub-window (t-4..t). The +1-smoothed log ratio of early to recent is then converted to a bounded cross-sectional percentile rank. The factor is non-zero only inside an oversold gate: the top 30% of the cross-sectional rank of the 20-day drawdown of the typical price (high+low+close)/3, measured in units of average daily price move (close times the 20-day mean absolute return). All other stocks are set to 0. A higher value means selling has dried up more in an already-oversold stock.",
+  "decision": true,
+  "hypothesis": "Supply exhaustion after capitulation is best captured by keeping the validated down-day relative-volume dry-up signal (early t-9..t-5 vs recent t-4..t), converting it to a bounded cross-sectional rank, and applying it only inside an oversold gate (top 30% of the volatility-adjusted 20-day drawdown rank, set to 0 elsewhere). Inside that gated subset, stocks with a higher dry-up rank, optionally confirmed by an equal-weighted rank of range contraction measured against a stable 20-day range baseline, will earn higher returns over the next 5 days. This should be tested against a total-volume dry-up version to check whether the down-day split is what carries the alpha.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/f9ff35068830432a9307bd4fafaedd94",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "TypPriceGated30_DryUpRangeConfirm_5D20D",
+  "expression": "(RANK((TS_MAX(($high+$low+$close)/3,20)-($high+$low+$close)/3)/($close*TS_MEAN(ABS($return),20)+1e-8))>=0.7)?((RANK(LOG((DELAY(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0),5)+1)/(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0)+1)))+RANK(LOG((TS_MEAN(($high-$low)/($open+$close),20)+1e-8)/(TS_MEAN(($high-$low)/($open+$close),5)+1e-8))))/2):(0)",
+  "proposed_expression": "(RANK((TS_MAX(($high+$low+$close)/3,20)-($high+$low+$close)/3)/($close*TS_MEAN(ABS($return),20)+1e-8))>=0.7)?((RANK(LOG((DELAY(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0),5)+1)/(SUMIF($volume/(TS_MEAN($volume,60)+1e-8),5,$return<0)+1)))+RANK(LOG((TS_MEAN(($high-$low)/($open+$close),20)+1e-8)/(TS_MEAN(($high-$low)/($open+$close),5)+1e-8))))/2):(0)",
+  "description": "Gated, equal-weight rank composite of the down-day relative-volume dry-up and range contraction. The dry-up term is the +1-smoothed log ratio of down-day relative volume (volume over its 60-day mean) in t-9..t-5 versus t-4..t. The range-contraction term is the log ratio of the 20-day mean normalized range to its 5-day mean. The normalized range is (high-low)/(open+close), which is half of the range relative to the mid price. Using a stable 20-day baseline makes this less noisy than comparing two adjacent 5-day windows. Both terms are cross-sectional ranks in [0,1] and are averaged. The score applies only inside the same oversold gate, the top 30% of the typical-price drawdown measured in units of average daily move, and is 0 elsewhere. It tests whether price stabilization adds to the dry-up signal.",
+  "decision": true,
+  "hypothesis": "Supply exhaustion after capitulation is best captured by keeping the validated down-day relative-volume dry-up signal (early t-9..t-5 vs recent t-4..t), converting it to a bounded cross-sectional rank, and applying it only inside an oversold gate (top 30% of the volatility-adjusted 20-day drawdown rank, set to 0 elsewhere). Inside that gated subset, stocks with a higher dry-up rank, optionally confirmed by an equal-weighted rank of range contraction measured against a stable 20-day range baseline, will earn higher returns over the next 5 days. This should be tested against a total-volume dry-up version to check whether the down-day split is what carries the alpha.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/54361717533a4b978da636b522c282ae",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "TypPriceGated30_TotalVolDryUpRank_10D",
+  "expression": "(RANK((TS_MAX(($high+$low+$close)/3,20)-($high+$low+$close)/3)/($close*TS_MEAN(ABS($return),20)+1e-8))>=0.7)?(RANK(LOG((DELAY(TS_MEAN($volume,10),10)+1e-8)/(TS_MEAN($volume,10)+1e-8)))):(0)",
+  "proposed_expression": "(RANK((TS_MAX(($high+$low+$close)/3,20)-($high+$low+$close)/3)/($close*TS_MEAN(ABS($return),20)+1e-8))>=0.7)?(RANK(LOG((DELAY(TS_MEAN($volume,10),10)+1e-8)/(TS_MEAN($volume,10)+1e-8)))):(0)",
+  "description": "Contrast test of down-day masking. This factor uses the same oversold gate (top 30% of the typical-price 20-day drawdown, measured in units of average daily move) but replaces the down-day relative-volume dry-up with a total-volume dry-up. The total-volume dry-up is the log ratio of mean volume over t-19..t-10 (the 10-day mean delayed by 10 days) to mean volume over t-9..t. It is ranked cross-sectionally inside the gate and set to 0 elsewhere. If the first two factors beat this one, the alpha comes from the down-day split rather than from generic volume decline.",
+  "decision": true,
+  "hypothesis": "Supply exhaustion after capitulation is best captured by keeping the validated down-day relative-volume dry-up signal (early t-9..t-5 vs recent t-4..t), converting it to a bounded cross-sectional rank, and applying it only inside an oversold gate (top 30% of the volatility-adjusted 20-day drawdown rank, set to 0 elsewhere). Inside that gated subset, stocks with a higher dry-up rank, optionally confirmed by an equal-weighted rank of range contraction measured against a stable 20-day range baseline, will earn higher returns over the next 5 days. This should be tested against a total-volume dry-up version to check whether the down-day split is what carries the alpha.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t5/workspace/8ab4a98045c447f5be2fa6d0e51d3d0e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

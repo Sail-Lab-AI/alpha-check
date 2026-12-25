@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Neg_10D",
+  "expression": "((TS_STD($close, 10) / (TS_MEAN($close, 10) + 1e-8) > 1e-6) && (TS_STD($volume, 10) > 1e-4)) ? (-1 * TS_CORR($close, $volume, 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative 10-day rolling Pearson correlation between close price and trading volume. A high value means price and volume have been moving in opposite directions (price moves not confirmed by volume), which the hypothesis links to reversal-prone moves and higher subsequent returns. Window fixed at 10 trading days.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence over short horizons predicts next-day to next-5-day returns: stocks whose recent price moves are not confirmed by volume (low or negative rolling correlation between price changes and volume changes, or large price moves on below-average volume) tend to reverse, while price moves accompanied by abnormally high volume tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/0e708fe90b194fa68cb1fff2565befa5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "RetAbnVol_Corr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20)",
+  "description": "20-day rolling correlation between daily return and log abnormal volume, where abnormal volume is the day's volume divided by its 20-day average. Positive values mean up days come with unusually high volume and down days with light volume, indicating volume-confirmed buying. Negative values mean selling pressure is volume-confirmed. Windows fixed at 20 trading days for both the volume baseline and the correlation.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence over short horizons predicts next-day to next-5-day returns: stocks whose recent price moves are not confirmed by volume (low or negative rolling correlation between price changes and volume changes, or large price moves on below-average volume) tend to reverse, while price moves accompanied by abnormally high volume tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/e9af6a5e294c4ffb8b249693a9178f96",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VolConfirmed_Ret_5D",
+  "expression": "TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)",
+  "description": "Cumulative 5-day return scaled by the ratio of 5-day average volume to 20-day average volume. Large moves on above-average recent volume get amplified, which the hypothesis links to continuation. Moves on shrinking volume get damped, since they are more likely to reverse. Windows fixed at 5 and 20 trading days.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence over short horizons predicts next-day to next-5-day returns: stocks whose recent price moves are not confirmed by volume (low or negative rolling correlation between price changes and volume changes, or large price moves on below-average volume) tend to reverse, while price moves accompanied by abnormally high volume tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/de775ff28c2c4966926048ff596fabda",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolAmp_Reversal_10D_60",
+  "expression": "-1 * TS_SUM($return, 10) * TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return, 10) * TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8)",
+  "description": "Volume-amplified 10-day reversal. It takes the negative of the 10-day cumulative return and scales it by the ratio of the 10-day to the 60-day average volume. Stocks that rallied on surging volume relative to their own longer baseline get a low value; stocks that sold off on surging volume get a high value. The single direction is that a higher value means a higher expected 1-5 day return, reflecting attention-driven overreaction that subsequently reverses. Inputs are returns and a volume ratio, so the factor is stationary and not based on price levels.",
+  "decision": false,
+  "hypothesis": "Short-horizon (5 to 10 day) return reversal in this daily equity universe is amplified when the move occurred on abnormally high volume relative to the stock's own baseline. Price changes on surge volume reflect attention-driven overreaction and liquidity demand, so they reverse over the next 1 to 5 days. All factors should therefore be built with a single, uniform reversal direction (higher factor value means expected higher future return) on stationary inputs (returns and log volume changes), not on price levels.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/640862ac07944c04a9f0c06885190b8b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "HighVolDay_Reversal_10D",
+  "expression": "-1 * SUMIF($return, 10, $volume > TS_MEAN($volume, 20))",
+  "proposed_expression": "-1 * SUMIF($return, 10, $volume > TS_MEAN($volume, 20))",
+  "description": "Reversal of returns earned only on high-volume days. It sums daily returns over the past 10 days, counting only days on which volume exceeded its own 20-day average, and then negates the sum. This isolates the price moves made under abnormal attention and liquidity demand, which the hypothesis expects to reverse. A higher value means expected higher future return.",
+  "decision": false,
+  "hypothesis": "Short-horizon (5 to 10 day) return reversal in this daily equity universe is amplified when the move occurred on abnormally high volume relative to the stock's own baseline. Price changes on surge volume reflect attention-driven overreaction and liquidity demand, so they reverse over the next 1 to 5 days. All factors should therefore be built with a single, uniform reversal direction (higher factor value means expected higher future return) on stationary inputs (returns and log volume changes), not on price levels.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/d00666d3f81b4ed593e36bc4ed892708",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Ret_DLogVol_Corr_40D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 40)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 40)",
+  "description": "Negative 40-day rolling correlation between daily returns and daily log volume changes. A strongly positive return-volume-change correlation means up moves come with volume jumps and down moves with volume drops, which indicates attention-chasing and overreaction prone to reversal. The factor is negated so that a higher value means expected higher future return. It uses stationary inputs and a longer 40-day window to reduce the estimation noise seen in the earlier 10-day level-based correlation. The +1 offsets keep the log ratio well defined on zero-volume days.",
+  "decision": false,
+  "hypothesis": "Short-horizon (5 to 10 day) return reversal in this daily equity universe is amplified when the move occurred on abnormally high volume relative to the stock's own baseline. Price changes on surge volume reflect attention-driven overreaction and liquidity demand, so they reverse over the next 1 to 5 days. All factors should therefore be built with a single, uniform reversal direction (higher factor value means expected higher future return) on stationary inputs (returns and log volume changes), not on price levels.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/83c886267ccc4dea9b0ea5c57de8865f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LowVolWeighted_Reversal_10D_20",
+  "expression": "RANK(-1 * TS_SUM($return / (1 + $volume / (TS_MEAN($volume, 20) + 1e-8)), 10))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return / (1 + $volume / (TS_MEAN($volume, 20) + 1e-8)), 10))",
+  "description": "Soft low-volume-weighted 10-day reversal. Each daily return is multiplied by a bounded weight 1/(1+V/MA20(V)), which lies in (0,1). Returns earned on below-normal volume (liquidity- or noise-driven moves) therefore count more than returns earned on surge volume (information-driven moves). The weighted 10-day sum is negated so that a higher value means expected rebound. It is then cross-sectionally ranked each day to bound the distribution and remove tail-driven split instability.",
+  "decision": true,
+  "hypothesis": "In this daily equity universe, short-horizon (5 to 10 day) reversal sits in price moves made on normal or below-normal volume, and abnormal volume on its own predicts lower 1 to 5 day returns. Factors that keep these two effects separate (low-volume-weighted reversal and a negative abnormal-volume level) and are built as bounded, cross-sectionally ranked features will give a positive, sign-stable IC, where the earlier unbounded volume-multiplied reversal factors did not.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/f6da5652fe4d4fa9b0f8baae0128e86c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LowVolDay_Reversal_10D_20",
+  "expression": "RANK(-1 * TS_SUM(($volume < TS_MEAN($volume, 20)) ? ($return) : (0), 10))",
+  "proposed_expression": "RANK(-1 * TS_SUM(($volume < TS_MEAN($volume, 20)) ? ($return) : (0), 10))",
+  "description": "Hard-conditioned 10-day reversal that keeps only returns earned on days when volume was below its 20-day mean. These unconfirmed, low-participation moves are expected to reverse over the next 1 to 5 days. The sum is negated and cross-sectionally ranked for a bounded, stationary distribution.",
+  "decision": true,
+  "hypothesis": "In this daily equity universe, short-horizon (5 to 10 day) reversal sits in price moves made on normal or below-normal volume, and abnormal volume on its own predicts lower 1 to 5 day returns. Factors that keep these two effects separate (low-volume-weighted reversal and a negative abnormal-volume level) and are built as bounded, cross-sectionally ranked features will give a positive, sign-stable IC, where the earlier unbounded volume-multiplied reversal factors did not.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/c7e1c394a72c4733ae844ee11bf023c2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVol_Neg_5D_60",
+  "expression": "RANK(-1 * LOG((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 60) + 1)))",
+  "proposed_expression": "RANK(-1 * LOG((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 60) + 1)))",
+  "description": "Negative abnormal-volume level, kept separate from any return term. It is the log ratio of 5-day average volume to 60-day average volume, negated so that stocks with abnormally high recent volume (attention or turnover overheating) receive low values, since they are expected to underperform over the next 1 to 5 days. The log transform and cross-sectional rank bound the heavy right tail of volume surges.",
+  "decision": true,
+  "hypothesis": "In this daily equity universe, short-horizon (5 to 10 day) reversal sits in price moves made on normal or below-normal volume, and abnormal volume on its own predicts lower 1 to 5 day returns. Factors that keep these two effects separate (low-volume-weighted reversal and a negative abnormal-volume level) and are built as bounded, cross-sectionally ranked features will give a positive, sign-stable IC, where the earlier unbounded volume-multiplied reversal factors did not.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/9dd03f2ce798439abb089ffc11b2df29",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVolWeighted_ZReversal_10D_20",
+  "expression": "RANK(-1 * TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * POW(TS_MEAN($volume, 20) / ($volume + TS_MEAN($volume, 20) + 1e-8), 2), 10))",
+  "proposed_expression": "RANK(-1 * TS_SUM(($return / (TS_STD($return, 20) + 1e-8)) * POW(TS_MEAN($volume, 20) / ($volume + TS_MEAN($volume, 20) + 1e-8), 2), 10))",
+  "description": "Volatility-normalized, low-volume-weighted 10-day reversal. Each daily return is divided by the stock's own 20-day return volatility, so stocks are ranked by how unusual the move was rather than by its raw size. This is meant to reduce the dominance of high-volatility names. Each z-scored return is then down-weighted on high-volume days. The weight is the squared share of baseline volume, (MA20/(V+MA20))^2. Squaring widens the effective weight spread from about 2x to about 4x, so the factor departs more from plain reversal. The 10-day weighted sum is negated and cross-sectionally ranked, so a higher value means a higher expected 1 to 5 day return.",
+  "decision": false,
+  "hypothesis": "In this daily equity universe, short-horizon (5 to 10 day) reversal concentrated in low-volume price moves, and the negative abnormal-volume (attention) effect, both carry real but risk-heavy signal; z-scoring each daily return by its own 20-day volatility before low-volume weighting, averaging hard-conditioned low-volume returns over the count of qualifying days, and stripping the long-run liquidity/size tilt from abnormal volume (plus a slower 10/120-day attention variant) will keep or raise the positive IC and excess return while raising information ratio and cutting max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/20865bce94434f0e82bc3306c7f5ab2e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVolDay_AvgReversal_10D_20",
+  "expression": "RANK(-1 * SUMIF($return, 10, $volume < TS_MEAN($volume, 20)) / (COUNT($volume < TS_MEAN($volume, 20), 10) + 1))",
+  "proposed_expression": "RANK(-1 * SUMIF($return, 10, $volume < TS_MEAN($volume, 20)) / (COUNT($volume < TS_MEAN($volume, 20), 10) + 1))",
+  "description": "Per-day average reversal on low-volume days. Over the last 10 days, the factor sums returns only on days when volume was below its 20-day mean. It then divides that sum by the number of qualifying days plus 1. This removes the noise that comes from the qualifying-day count varying across stocks. The result is negated and ranked cross-sectionally, so a higher value means a higher expected short-horizon return from liquidity-driven, unconfirmed moves reversing.",
+  "decision": false,
+  "hypothesis": "In this daily equity universe, short-horizon (5 to 10 day) reversal concentrated in low-volume price moves, and the negative abnormal-volume (attention) effect, both carry real but risk-heavy signal; z-scoring each daily return by its own 20-day volatility before low-volume weighting, averaging hard-conditioned low-volume returns over the count of qualifying days, and stripping the long-run liquidity/size tilt from abnormal volume (plus a slower 10/120-day attention variant) will keep or raise the positive IC and excess return while raising information ratio and cutting max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/8e139e627c174585834705e4a798340b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVol_Neg_10D_120",
+  "expression": "RANK(LOG(TS_MEAN($volume, 120) + 1) - LOG(TS_MEAN($volume, 10) + 1))",
+  "proposed_expression": "RANK(LOG(TS_MEAN($volume, 120) + 1) - LOG(TS_MEAN($volume, 10) + 1))",
+  "description": "Slow negative abnormal-volume (attention) factor. It is the log of the 120-day average volume minus the log of the 10-day average volume, ranked cross-sectionally. Stocks whose recent volume has risen relative to their long-run baseline attract attention-driven buying and tend to underperform, so they receive low values. The longer 10/120 windows reduce turnover and sensitivity to market regimes compared with the earlier 5/60 version. Writing the factor as a log difference keeps it structurally distinct from the earlier log-ratio form.",
+  "decision": false,
+  "hypothesis": "In this daily equity universe, short-horizon (5 to 10 day) reversal concentrated in low-volume price moves, and the negative abnormal-volume (attention) effect, both carry real but risk-heavy signal; z-scoring each daily return by its own 20-day volatility before low-volume weighting, averaging hard-conditioned low-volume returns over the count of qualifying days, and stripping the long-run liquidity/size tilt from abnormal volume (plus a slower 10/120-day attention variant) will keep or raise the positive IC and excess return while raising information ratio and cutting max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/bf0a7399d456418da4c30bbdb66cbd17",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IdioLowVolRev_SqrtVol_5D_20",
+  "expression": "RANK(-1 * TS_SUM(($return - MEAN($return)) * TS_MEAN($volume, 20) / ($volume + TS_MEAN($volume, 20) + 1e-8), 5) / SQRT(TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM(($return - MEAN($return)) * TS_MEAN($volume, 20) / ($volume + TS_MEAN($volume, 20) + 1e-8), 5) / SQRT(TS_STD($return, 20) + 1e-8))",
+  "description": "Market-demeaned (idiosyncratic) low-volume short-horizon reversal over 5 days. Each day's return has the same-day cross-sectional mean return removed, which strips the market-beta part that does not mean-revert. The result is then weighted by the unsquared bounded low-volume weight MA20(V)/(V+MA20(V)). That weight is about 0.33 to 0.67 for typical volume ratios, so surge days are down-weighted without letting stale, quiet days dominate. The negated 5-day sum is divided by the square root of 20-day return volatility. This partial normalization stops the most volatile names from dominating while keeping enough move magnitude for the top-k names to deliver real reversal returns. The result is cross-sectionally ranked; a higher value means a higher expected 1 to 5 day return.",
+  "decision": true,
+  "hypothesis": "In this daily A-share-style universe, the low-volume short-horizon reversal signal and the negative abnormal-volume (attention) signal lose portfolio value through risk leakage rather than through missing signal. Three changes should keep IC at or above about 0.010 while restoring top-k excess return and IR. First, compute reversal on market-demeaned (idiosyncratic) returns. Second, use the unsquared bounded low-volume weight MA20/(V+MA20). Third, divide by the square root of 20-day volatility, which is only a partial normalization. Separately, residualize abnormal volume against log 60-day dollar volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/70ce58d0e335437ead637df3806b8b89",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IdioLowVolRev_SqrtVol_10D_20",
+  "expression": "RANK(-1 * TS_SUM(($return - MEAN($return)) * TS_MEAN($volume, 20) / ($volume + TS_MEAN($volume, 20) + 1e-8), 10) / SQRT(TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM(($return - MEAN($return)) * TS_MEAN($volume, 20) / ($volume + TS_MEAN($volume, 20) + 1e-8), 10) / SQRT(TS_STD($return, 20) + 1e-8))",
+  "description": "The same construction as the 5-day version, with a 10-day accumulation window. It measures market-demeaned idiosyncratic returns, soft-weighted by the bounded low-volume weight MA20(V)/(V+MA20(V)), negated and summed over 10 days. The sum is divided by the square root of 20-day return volatility and cross-sectionally ranked. Comparing it with the 5-day version shows where the reversal horizon peaks.",
+  "decision": true,
+  "hypothesis": "In this daily A-share-style universe, the low-volume short-horizon reversal signal and the negative abnormal-volume (attention) signal lose portfolio value through risk leakage rather than through missing signal. Three changes should keep IC at or above about 0.010 while restoring top-k excess return and IR. First, compute reversal on market-demeaned (idiosyncratic) returns. Second, use the unsquared bounded low-volume weight MA20/(V+MA20). Third, divide by the square root of 20-day volatility, which is only a partial normalization. Separately, residualize abnormal volume against log 60-day dollar volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/baab9c1668794cc2a85d04ffe7bca43c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "AbnVol_Neg_DVNeutral_5D_60",
+  "expression": "RANK((LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1) - MEAN(LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1))) - MEAN((LOG(TS_MEAN($close * $volume, 60) + 1) - MEAN(LOG(TS_MEAN($close * $volume, 60) + 1))) * (LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1) - MEAN(LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1)))) / (MEAN(POW(LOG(TS_MEAN($close * $volume, 60) + 1) - MEAN(LOG(TS_MEAN($close * $volume, 60) + 1)), 2)) + 1e-8) * (LOG(TS_MEAN($close * $volume, 60) + 1) - MEAN(LOG(TS_MEAN($close * $volume, 60) + 1))))",
+  "proposed_expression": "RANK((LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1) - MEAN(LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1))) - MEAN((LOG(TS_MEAN($close * $volume, 60) + 1) - MEAN(LOG(TS_MEAN($close * $volume, 60) + 1))) * (LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1) - MEAN(LOG(TS_MEAN($volume, 60) + 1) - LOG(TS_MEAN($volume, 5) + 1)))) / (MEAN(POW(LOG(TS_MEAN($close * $volume, 60) + 1) - MEAN(LOG(TS_MEAN($close * $volume, 60) + 1)), 2)) + 1e-8) * (LOG(TS_MEAN($close * $volume, 60) + 1) - MEAN(LOG(TS_MEAN($close * $volume, 60) + 1))))",
+  "description": "Negative abnormal-volume (attention) signal neutralized against liquidity and size. The raw signal is Y = LOG(MA60(V)+1) - LOG(MA5(V)+1), which is high when recent volume is low relative to its 60-day baseline. Each day, Y is regressed cross-sectionally by explicit OLS on X = LOG(MA60(close*volume)+1), a 60-day dollar-volume proxy for size and liquidity. The regression is implemented with cross-sectional means: beta = mean(dX*dY)/mean(dX^2), and the residual is dY - beta*dX. The residual is then ranked. This removes the small and illiquid tilt that sells off together in de-risking episodes and isolates the pure attention effect.",
+  "decision": true,
+  "hypothesis": "In this daily A-share-style universe, the low-volume short-horizon reversal signal and the negative abnormal-volume (attention) signal lose portfolio value through risk leakage rather than through missing signal. Three changes should keep IC at or above about 0.010 while restoring top-k excess return and IR. First, compute reversal on market-demeaned (idiosyncratic) returns. Second, use the unsquared bounded low-volume weight MA20/(V+MA20). Third, divide by the square root of 20-day volatility, which is only a partial normalization. Separately, residualize abnormal volume against log 60-day dollar volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t5/workspace/3f722bed5a2246ccb0c1157832986458",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

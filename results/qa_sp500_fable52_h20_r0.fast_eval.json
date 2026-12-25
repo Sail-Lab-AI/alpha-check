@@ -1,0 +1,231 @@
+{
+  "validation": {
+    "ic": -0.01881619170308113,
+    "ic_std": 0.07315785437822342,
+    "icir": -0.25719988459205095,
+    "ric": -0.013347831554710865,
+    "ric_std": 0.10112034529447556,
+    "ricir": -0.13199946574391383,
+    "ret": 0.029543751967139542,
+    "ret_std": 0.00208185869269073,
+    "retir": 0.11322642891053697,
+    "ret_sharpe": 1.7974138259887695,
+    "ret_mdd": 0.13344921171665192
+  },
+  "test": {
+    "ic": 0.01472623273730278,
+    "ic_std": 0.06848384439945221,
+    "icir": 0.2150322147718181,
+    "ric": 0.008124730549752712,
+    "ric_std": 0.06870999187231064,
+    "ricir": 0.11824671097111406,
+    "ret": 0.14458994778882092,
+    "ret_std": 0.0023067451547831297,
+    "retir": 0.25039162665867265,
+    "ret_sharpe": 3.974843978881836,
+    "ret_mdd": 0.11730895191431046
+  },
+  "n_fallback_days": 0,
+  "n_factors": 32,
+  "n_library": 32,
+  "skipped": [
+    [
+      "Illiq_60",
+      "File  does not exist"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "Signed_VolShock_CloseLocation_Pressure_20D",
+      "test_ric": -0.001635329914279282,
+      "test_ricir": -0.016339626163244247,
+      "mine_ric": -0.005774429999291897
+    },
+    {
+      "name": "Rank_Signed_VolShock_CloseLocation_Pressure_20D",
+      "test_ric": -0.0016465350054204464,
+      "test_ricir": -0.016452606767416,
+      "mine_ric": -0.0058168708346784115
+    },
+    {
+      "name": "Sum3D_Signed_VolShock_CloseLocation_Pressure_20D",
+      "test_ric": -0.003800099017098546,
+      "test_ricir": -0.03777073696255684,
+      "mine_ric": -0.008321227505803108
+    },
+    {
+      "name": "RetVolChgCorr_60",
+      "test_ric": -0.005008856300264597,
+      "test_ricir": -0.0708644688129425,
+      "mine_ric": 0.006277094595134258
+    },
+    {
+      "name": "VolumeHHI_60",
+      "test_ric": -0.0022801582235842943,
+      "test_ricir": -0.027979707345366478,
+      "mine_ric": 0.0100642628967762
+    },
+    {
+      "name": "VolConfirmedMom_60",
+      "test_ric": -0.00884382613003254,
+      "test_ricir": -0.13647858798503876,
+      "mine_ric": -0.009682649746537209
+    },
+    {
+      "name": "Skip_Month_Efficiency_Ratio_240D",
+      "test_ric": 0.017588799819350243,
+      "test_ricir": 0.10695189237594604,
+      "mine_ric": 0.0019290954805910587
+    },
+    {
+      "name": "Skip_Month_Sign_Consistency_240D",
+      "test_ric": -0.017298227176070213,
+      "test_ricir": -0.2656990587711334,
+      "mine_ric": -0.0030045181047171354
+    },
+    {
+      "name": "Skip_Month_Momentum_240D",
+      "test_ric": 0.020113803446292877,
+      "test_ricir": 0.10604523122310638,
+      "mine_ric": 0.007858136668801308
+    },
+    {
+      "name": "OvernightIntradaySpread_20",
+      "test_ric": -0.01410969439893961,
+      "test_ricir": -0.09676012396812439,
+      "mine_ric": 0.00728776678442955
+    },
+    {
+      "name": "ShadowAsymmetry_20",
+      "test_ric": 0.00939246453344822,
+      "test_ricir": 0.10652808845043182,
+      "mine_ric": -0.00197472027502954
+    },
+    {
+      "name": "TugOfWarScore_20",
+      "test_ric": -0.007401742972433567,
+      "test_ricir": -0.057895056903362274,
+      "mine_ric": 0.00304389838129282
+    },
+    {
+      "name": "PriceJumpConc_120",
+      "test_ric": 0.0033590111415833235,
+      "test_ricir": 0.0682230293750763,
+      "mine_ric": -0.008287167176604271
+    },
+    {
+      "name": "VolConc_120",
+      "test_ric": 0.009694350883364677,
+      "test_ricir": 0.12942786514759064,
+      "mine_ric": 0.009362157434225082
+    },
+    {
+      "name": "ContinuityMom_120",
+      "test_ric": 0.0036658840253949165,
+      "test_ricir": 0.061833929270505905,
+      "mine_ric": 0.0015883304877206683
+    },
+    {
+      "name": "Reversed_TugOfWar_20",
+      "test_ric": 0.014110296033322811,
+      "test_ricir": 0.09676452726125717,
+      "mine_ric": -0.007286875043064356
+    },
+    {
+      "name": "VolWeighted_TugOfWar_20",
+      "test_ric": 0.013891751877963543,
+      "test_ricir": 0.10009148716926575,
+      "mine_ric": -0.007059816736727953
+    },
+    {
+      "name": "ShockDay_ShadowPressure_10",
+      "test_ric": -0.002798872534185648,
+      "test_ricir": -0.028841905295848846,
+      "mine_ric": 0.0005438197986222804
+    },
+    {
+      "name": "IntradayRev_20",
+      "test_ric": -0.014731984585523605,
+      "test_ricir": -0.09663425385951996,
+      "mine_ric": 0.011838852427899837
+    },
+    {
+      "name": "OvernightDrift_20",
+      "test_ric": -0.009293824434280396,
+      "test_ricir": -0.05485629662871361,
+      "mine_ric": -0.007407270837575197
+    },
+    {
+      "name": "CloseLoc_10",
+      "test_ric": -0.004785373341292143,
+      "test_ricir": -0.041160814464092255,
+      "mine_ric": 0.008461939170956612
+    },
+    {
+      "name": "LowVol_60",
+      "test_ric": 0.011447427794337273,
+      "test_ricir": 0.17066766321659088,
+      "mine_ric": 0.009481621906161308
+    },
+    {
+      "name": "MktSync_120",
+      "test_ric": -0.004684440791606903,
+      "test_ricir": -0.039371952414512634,
+      "mine_ric": 0.002604152075946331
+    },
+    {
+      "name": "LowSkew_60",
+      "test_ric": -0.0036401869729161263,
+      "test_ricir": -0.04998978599905968,
+      "mine_ric": -0.0012804106809198856
+    },
+    {
+      "name": "QuietIntradayRev_20",
+      "test_ric": 0.011368656530976295,
+      "test_ricir": 0.13173124194145203,
+      "mine_ric": -0.006890688091516495
+    },
+    {
+      "name": "ShockIntradayCont_20",
+      "test_ric": -0.004597795195877552,
+      "test_ricir": -0.06279666721820831,
+      "mine_ric": 0.00019110571884084493
+    },
+    {
+      "name": "OvernightRev_20",
+      "test_ric": 0.00944796483963728,
+      "test_ricir": 0.05587172508239746,
+      "mine_ric": 0.006788200233131647
+    },
+    {
+      "name": "ContinuityMom_120",
+      "test_ric": 0.010525410994887352,
+      "test_ricir": 0.20597195625305176,
+      "mine_ric": 0.003819308942183852
+    },
+    {
+      "name": "AlignedTailMom_120",
+      "test_ric": 0.010243404656648636,
+      "test_ricir": 0.17259398102760315,
+      "mine_ric": 0.003732078243046999
+    },
+    {
+      "name": "VolConc_120",
+      "test_ric": 0.002759532770141959,
+      "test_ricir": 0.05595818907022476,
+      "mine_ric": -0.008302366361021996
+    },
+    {
+      "name": "LowRangeVol_60",
+      "test_ric": -0.022168496623635292,
+      "test_ricir": -0.08797220140695572,
+      "mine_ric": 0.0003153659636154771
+    },
+    {
+      "name": "StableVolume_60",
+      "test_ric": 0.0033932544756680727,
+      "test_ricir": 0.04286707565188408,
+      "mine_ric": -0.009672567248344421
+    }
+  ]
+}

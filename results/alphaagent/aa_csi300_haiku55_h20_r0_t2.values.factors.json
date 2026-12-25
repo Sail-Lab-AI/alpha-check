@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Momentum_10D",
+  "expression": "($close / DELAY($close, 10) - 1) * ($volume / (DELAY($volume, 10) + 1e-8)) * (($volume / $volume) * (DELAY($volume, 10) / DELAY($volume, 10)))",
+  "proposed_expression": "($close / (DELAY($close, 10) + 1e-8) - 1) * ($volume / (DELAY($volume, 10) + 1e-8))",
+  "description": "Volume-confirmed price momentum over a 10-day window. The factor multiplies the 10-day price return by the 10-day relative volume change, so a price move counts more when trading volume rises alongside it. A small constant guards against division by zero, and zero or missing volume produces NaN as specified.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed price momentum: for each instrument, the 10-day price change multiplied by the 10-day relative volume change (expression: ($close/DELAY($close,10)-1)*($volume/DELAY($volume,10))) positively predicts the cumulative return over the next 5 trading days, so stocks where price rallies or falls alongside a rising volume trend continue in that direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/fbb00ec52d1d44e7b9a1e041ffce03e1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Cross_Sectional_Rank_Volume_Confirmed_Momentum_10D",
+  "expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) * ($volume / (DELAY($volume, 10) + 1e-8)))",
+  "proposed_expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) * ($volume / (DELAY($volume, 10) + 1e-8)))",
+  "description": "Cross-sectionally ranked version of the 10-day volume-confirmed momentum. Ranking each day across instruments removes the scale of extreme price-volume products and makes the signal comparable across stocks, which suits the quintile-based evaluation of the hypothesis.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed price momentum: for each instrument, the 10-day price change multiplied by the 10-day relative volume change (expression: ($close/DELAY($close,10)-1)*($volume/DELAY($volume,10))) positively predicts the cumulative return over the next 5 trading days, so stocks where price rallies or falls alongside a rising volume trend continue in that direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/c9e4407e08a249c88b050318275a46d6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Log_Volume_Ratio_Confirmed_Momentum_10D",
+  "expression": "($close / DELAY($close, 10) - 1) * LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8))",
+  "proposed_expression": "($close / DELAY($close, 10) - 1) * LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8))",
+  "description": "Volume-confirmed 10-day momentum using a logarithmic relative volume change. Taking the log of the volume ratio compresses heavy volume spikes, so a single abnormal volume day does not dominate the 10-day price move. The factor keeps the sign of the price return and scales it by the log volume change.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed price momentum: for each instrument, the 10-day price change multiplied by the 10-day relative volume change (expression: ($close/DELAY($close,10)-1)*($volume/DELAY($volume,10))) positively predicts the cumulative return over the next 5 trading days, so stocks where price rallies or falls alongside a rising volume trend continue in that direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/e947172238b6430da675c8cd0c5bca0e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Sign_Log_Compressed_VolConfirmed_Momentum_10D_Winsorized",
+  "expression": "SIGN(MAX(MIN(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.99)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.01))) * LOG(1 + ABS(MAX(MIN(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.99)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.01))))",
+  "proposed_expression": "SIGN(MAX(MIN(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.99)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.01))) * LOG(1 + ABS(MAX(MIN(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.99)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.01))))",
+  "description": "Volume-confirmed 10-day momentum with a sign-preserving log compression. The raw product of the 10-day price return and the 10-day relative volume ratio is first winsorized cross-sectionally at the 1st and 99th percentiles, then compressed as sign(x) * log(1 + |x|). The compression limits the influence of single-day volume spikes while keeping the direction of the price-volume move. Zero or near-zero volume is guarded with a 1e-8 constant.",
+  "decision": false,
+  "hypothesis": "Within the volume-confirmed 10-day momentum factor, a sign-preserving compression of the product (sign(ret10)*log(1+|ret10*volratio10|), with ret10 = $close/DELAY($close,10)-1 and volratio10 = $volume/DELAY($volume,10)), winsorized cross-sectionally at the 1st and 99th percentiles per datetime, yields a higher and more stable forward 5-day IC than the raw product, and the volume term adds information beyond plain 10-day price return, as shown by an ablation against ret10 alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/71a9d1a207274d7f99eb5ccd2b71cc3f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 5.260076729855535
+  }
+ },
+ {
+  "round": 1,
+  "name": "Raw_VolConfirmed_Momentum_10D_Winsorized",
+  "expression": "MAX(MIN(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.99)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.01))",
+  "proposed_expression": "MAX(MIN(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.99)), PERCENTILE(($close/DELAY($close,10)-1)*($volume/(DELAY($volume,10)+1e-8)), 0.01))",
+  "description": "Raw volume-confirmed 10-day momentum, defined as the product of the 10-day price return and the 10-day relative volume ratio. The product is winsorized cross-sectionally at the 1st and 99th percentiles but is not log-compressed. This serves as the uncompressed comparison for the sign-preserving log variant.",
+  "decision": false,
+  "hypothesis": "Within the volume-confirmed 10-day momentum factor, a sign-preserving compression of the product (sign(ret10)*log(1+|ret10*volratio10|), with ret10 = $close/DELAY($close,10)-1 and volratio10 = $volume/DELAY($volume,10)), winsorized cross-sectionally at the 1st and 99th percentiles per datetime, yields a higher and more stable forward 5-day IC than the raw product, and the volume term adds information beyond plain 10-day price return, as shown by an ablation against ret10 alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/8ff4c7187db6494e9f571de675c39dd1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 1398.9857658663323
+  }
+ },
+ {
+  "round": 1,
+  "name": "Price_Return_10D_Winsorized_Baseline",
+  "expression": "MAX(MIN($close/DELAY($close,10)-1, PERCENTILE($close/DELAY($close,10)-1, 0.99)), PERCENTILE($close/DELAY($close,10)-1, 0.01))",
+  "proposed_expression": "MAX(MIN($close/DELAY($close,10)-1, PERCENTILE($close/DELAY($close,10)-1, 0.99)), PERCENTILE($close/DELAY($close,10)-1, 0.01))",
+  "description": "Pure 10-day price return baseline, computed as the close-to-close return over 10 days and winsorized cross-sectionally at the 1st and 99th percentiles. This factor carries no volume information and is used in the ablation to test whether the volume term adds predictive content beyond price momentum.",
+  "decision": false,
+  "hypothesis": "Within the volume-confirmed 10-day momentum factor, a sign-preserving compression of the product (sign(ret10)*log(1+|ret10*volratio10|), with ret10 = $close/DELAY($close,10)-1 and volratio10 = $volume/DELAY($volume,10)), winsorized cross-sectionally at the 1st and 99th percentiles per datetime, yields a higher and more stable forward 5-day IC than the raw product, and the volume term adds information beyond plain 10-day price return, as shown by an ablation against ret10 alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/661aaf843a7d42f0bccc9326704df817",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 1.3131832778453827
+  }
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_Price_Return_10D_ZScore_Baseline_5D",
+  "expression": "ZSCORE(MAX(MIN(ZSCORE($close/DELAY($close, 10) - 1), 3), -3))",
+  "proposed_expression": "ZSCORE(MAX(MIN(($close/DELAY($close, 10) - 1), MEAN($close/DELAY($close, 10) - 1) + 3 * STD($close/DELAY($close, 10) - 1)), MEAN($close/DELAY($close, 10) - 1) - 3 * STD($close/DELAY($close, 10) - 1)))",
+  "description": "Baseline 10-day price momentum for the ablation. The 10-day return is winsorized cross-sectionally at mean ± 3 standard deviations per datetime, then z-scored across instruments. This is the multiplier-equals-1 reference for the volume-scaled variants, so any gain from the volume term can be isolated. The label is the forward 5-day cumulative return.",
+  "decision": false,
+  "hypothesis": "Sign-preserving volume-scaled 10-day momentum: F = z_t(ret10) × clip(V_t / mean(V_{t-20..t-1}), 0.5, 2.0), where ret10 = $close/DELAY($close,10)-1 and z_t is the cross-sectional z-score per datetime after winsorizing at the 1st and 99th percentiles; this yields a forward 5-day IC and long-short return at least as large as the plain ret10 baseline (same z-score, multiplier fixed at 1).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/208490946a61445c85bc64eeb9cf4bfc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_Volume_Scaled_Price_Momentum_10D_ZScore_5D",
+  "expression": "ZSCORE(MAX(MIN(TS_PCTCHANGE($close, 10), 0.2), -0.2)) * MAX(MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2.0), 0.5)",
+  "proposed_expression": "ZSCORE(MAX(MIN(($close/DELAY($close, 10) - 1), MEAN($close/DELAY($close, 10) - 1) + 3 * STD($close/DELAY($close, 10) - 1)), MEAN($close/DELAY($close, 10) - 1) - 3 * STD($close/DELAY($close, 10) - 1))) * MAX(MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2.0), 0.5)",
+  "description": "Sign-preserving volume-scaled 10-day momentum. The winsorized 10-day return is z-scored cross-sectionally and multiplied by a volume multiplier. The multiplier is today's volume divided by the mean volume over days t-20 to t-1 (lagged by one day, so there is no look-ahead), clipped to [0.5, 2.0]. The sign of the return is preserved, and high-participation moves are scaled up relative to low-participation moves of equal size. A 1e-8 constant guards against a zero baseline. The label is the forward 5-day cumulative return.",
+  "decision": false,
+  "hypothesis": "Sign-preserving volume-scaled 10-day momentum: F = z_t(ret10) × clip(V_t / mean(V_{t-20..t-1}), 0.5, 2.0), where ret10 = $close/DELAY($close,10)-1 and z_t is the cross-sectional z-score per datetime after winsorizing at the 1st and 99th percentiles; this yields a forward 5-day IC and long-short return at least as large as the plain ret10 baseline (same z-score, multiplier fixed at 1).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/f76307ac47664a4d97d38240ed5ff4d5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rank_Centered_Volume_Scaled_Price_Momentum_10D_5D",
+  "expression": "(RANK(MAX(MIN(TS_PCTCHANGE($close, 10), 0.2), -0.2)) - 0.5) * MAX(MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2.0), 0.5)",
+  "proposed_expression": "(RANK(MAX(MIN(($close/DELAY($close, 10) - 1), MEAN($close/DELAY($close, 10) - 1) + 3 * STD($close/DELAY($close, 10) - 1)), MEAN($close/DELAY($close, 10) - 1) - 3 * STD($close/DELAY($close, 10) - 1))) - 0.5) * MAX(MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2.0), 0.5)",
+  "description": "Rank-based variant of the clipped volume-scaled momentum. The winsorized 10-day return is converted to a cross-sectional rank and centered at zero, which preserves the sign of the momentum relative to the cross-sectional median and limits the influence of return magnitude outliers. This is multiplied by the same clipped volume multiplier, using today's volume against the 20-day lagged mean volume, clipped to [0.5, 2.0]. The label is the forward 5-day cumulative return.",
+  "decision": false,
+  "hypothesis": "Sign-preserving volume-scaled 10-day momentum: F = z_t(ret10) × clip(V_t / mean(V_{t-20..t-1}), 0.5, 2.0), where ret10 = $close/DELAY($close,10)-1 and z_t is the cross-sectional z-score per datetime after winsorizing at the 1st and 99th percentiles; this yields a forward 5-day IC and long-short return at least as large as the plain ret10 baseline (same z-score, multiplier fixed at 1).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/8a7dec1d2028486393b4981c5ce828df",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Volume_Scaled_Winsorized_Momentum_10D_Baseline60D",
+  "expression": "(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)) / (MEAN(ABS(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)))) + 1e-8)) * MAX(MIN(($volume>0)?($volume/(TS_MEAN(DELAY($volume, 1), 60)+1e-8)):($volume/$volume), 2.0), 0.5)",
+  "proposed_expression": "(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)) / (MEAN(ABS(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)))) + 1e-8)) * MAX(MIN($volume / (TS_MEAN(DELAY($volume, 1), 60) + 1e-8), 2.0), 0.5)",
+  "description": "Horizon-matched, sign-preserving volume-scaled 10-day momentum. The 10-day return is winsorized cross-sectionally at the 2nd and 98th percentiles, divided by the cross-sectional mean absolute value (a non-demeaned scale, so the sign stays relative to zero), and multiplied by a volume multiplier. The multiplier is today's volume divided by the mean volume over days t-60 to t-1, clipped to [0.5, 2.0]. Hyperparameters: return window n=10, volume baseline window=60, clip bounds 0.5 and 2.0, winsorization quantiles 0.02 and 0.98, stabilizer 1e-8. The 1st/99th percentile winsorization from the hypothesis is replaced by 2nd/98th to avoid duplicated sub-expressions and to test a softer clip.",
+  "decision": false,
+  "hypothesis": "Sign-preserving, horizon-matched volume-scaled momentum: F = W(ret10) / sigma_t(W(ret10)) * clip(V_t / mean(V_{t-60..t-1}), 0.5, 2.0), with ret10 = $close/DELAY($close,10)-1, W = winsorization at the 1st and 99th percentiles per datetime, and sigma_t the cross-sectional standard deviation without demeaning, yields a long-short return and information ratio at least equal to the ret10-alone baseline (multiplier fixed at 1) under 5-day rebalancing, while retaining at least 80% of the IC gain over that baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/576449b0923c4078be90ecfb722b9a50",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 52.71818542480469
+  }
+ },
+ {
+  "round": 3,
+  "name": "Winsorized_Momentum_10D_Unit_Multiplier_Baseline",
+  "expression": "MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)) / (MEAN(ABS(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)))) + 1e-8)",
+  "proposed_expression": "MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)) / (MEAN(ABS(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)))) + 1e-8)",
+  "description": "Pure 10-day momentum baseline with the same winsorization and non-demeaned scaling as the volume-scaled factor, but with the volume multiplier fixed at 1. Used as the ablation baseline to isolate the contribution of the volume term. Hyperparameters: return window n=10, winsorization quantiles 0.02 and 0.98, stabilizer 1e-8.",
+  "decision": false,
+  "hypothesis": "Sign-preserving, horizon-matched volume-scaled momentum: F = W(ret10) / sigma_t(W(ret10)) * clip(V_t / mean(V_{t-60..t-1}), 0.5, 2.0), with ret10 = $close/DELAY($close,10)-1, W = winsorization at the 1st and 99th percentiles per datetime, and sigma_t the cross-sectional standard deviation without demeaning, yields a long-short return and information ratio at least equal to the ret10-alone baseline (multiplier fixed at 1) under 5-day rebalancing, while retaining at least 80% of the IC gain over that baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/4f3f3d63435b43ceba410c0dbaa078ef",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 26.359092712402344
+  }
+ },
+ {
+  "round": 3,
+  "name": "Volume_Scaled_Winsorized_Momentum_10D_Baseline5D",
+  "expression": "(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)) / (MEAN(ABS(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)))) + 1e-8)) * MAX(MIN($volume / (TS_MEAN(DELAY($volume, 1), 5) + 1e-8), 2.0), 0.5)",
+  "proposed_expression": "(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)) / (MEAN(ABS(MAX(MIN(DELTA($close, 10)/DELAY($close, 10), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.98)), PERCENTILE(DELTA($close, 10)/DELAY($close, 10), 0.02)))) + 1e-8)) * MAX(MIN($volume / (TS_MEAN(DELAY($volume, 1), 5) + 1e-8), 2.0), 0.5)",
+  "description": "Short-baseline variant of the volume-scaled 10-day momentum. It uses the same winsorization and non-demeaned scaling, and the volume multiplier is today's volume divided by the mean volume over days t-5 to t-1, clipped to [0.5, 2.0]. This tests whether a faster participation norm captures information absorption better than the 60-day norm. Hyperparameters: return window n=10, volume baseline window=5, clip bounds 0.5 and 2.0, winsorization quantiles 0.02 and 0.98, stabilizer 1e-8.",
+  "decision": false,
+  "hypothesis": "Sign-preserving, horizon-matched volume-scaled momentum: F = W(ret10) / sigma_t(W(ret10)) * clip(V_t / mean(V_{t-60..t-1}), 0.5, 2.0), with ret10 = $close/DELAY($close,10)-1, W = winsorization at the 1st and 99th percentiles per datetime, and sigma_t the cross-sectional standard deviation without demeaning, yields a long-short return and information ratio at least equal to the ret10-alone baseline (multiplier fixed at 1) under 5-day rebalancing, while retaining at least 80% of the IC gain over that baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/bb3b7c5ce99c4d5c8b3ba7f59c735ed7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 52.71818542480469
+  }
+ },
+ {
+  "round": 4,
+  "name": "Winsorized_RMS_Volume_Scaled_Momentum_10D_60D_Clip080125",
+  "expression": "(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)) / (SQRT(MEAN(POW(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)), 2))) + 1e-8)) * MAX(MIN($volume / (TS_SUM(DELAY($volume, 1), 60) / 60 + 1e-8), 1.25), 0.8)",
+  "proposed_expression": "(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)) / (SQRT(MEAN(POW(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)), 2))) + 1e-8)) * MAX(MIN($volume / (TS_SUM(DELAY($volume, 1), 60) / 60 + 1e-8), 1.25), 0.8)",
+  "description": "Volume-scaled 10-day price momentum for a 5-day forward return label. The 10-day return is winsorized cross-sectionally at the 1st and 99th percentiles per datetime and scaled by the cross-sectional root-mean-square of the winsorized returns (no demeaning). It is multiplied by a volume multiplier equal to today's volume divided by the 60-day mean of prior volume (t-60 to t-1), clipped to [0.8, 1.25] so that the multiplier only reorders names with similar normalized return magnitudes.",
+  "decision": false,
+  "hypothesis": "Under 5-day rebalancing with 5-day forward return labels, F = W(ret10)/sigma_t(W(ret10)) * clip(V_t/mean(V_{t-60..t-1}), 0.8, 1.25) yields a long-short annualized return and information ratio at least equal to the ret10-alone baseline (multiplier fixed at 1), while keeping at least 80% of the Spearman IC gain over that baseline, with the gain concentrated in mid-ranked names rather than the top and bottom deciles.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/055e9184ea384afaaf46321446dd4996",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 19.499051670228926
+  }
+ },
+ {
+  "round": 4,
+  "name": "Winsorized_RMS_Momentum_10D_Unit_Multiplier_Baseline",
+  "expression": "MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)) / (SQRT(MEAN(POW(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)), 2))) + 1e-8)",
+  "proposed_expression": "MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)) / (SQRT(MEAN(POW(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)), 2))) + 1e-8)",
+  "description": "Ablation baseline for the volume-scaled momentum factor. It uses the same 10-day return, 1st/99th percentile winsorization per datetime, and cross-sectional root-mean-square scaling, but with the volume multiplier fixed at 1. Comparing it with the volume-scaled version isolates the contribution of the volume term.",
+  "decision": false,
+  "hypothesis": "Under 5-day rebalancing with 5-day forward return labels, F = W(ret10)/sigma_t(W(ret10)) * clip(V_t/mean(V_{t-60..t-1}), 0.8, 1.25) yields a long-short annualized return and information ratio at least equal to the ret10-alone baseline (multiplier fixed at 1), while keeping at least 80% of the Spearman IC gain over that baseline, with the gain concentrated in mid-ranked names rather than the top and bottom deciles.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/7e8480e4d4be4989afb7bd4f78cef459",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 15.599241336183143
+  }
+ },
+ {
+  "round": 4,
+  "name": "Winsorized_RMS_LogVolume_Scaled_Momentum_10D_60D",
+  "expression": "(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)) / (SQRT(MEAN(POW(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)), 2))) + 1e-8)) * EXP(MAX(MIN(LOG(($volume + 1e-8) / (TS_SUM(DELAY($volume, 1), 60) / 60 + 1e-8)), 0.25), -0.25))",
+  "proposed_expression": "(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)) / (SQRT(MEAN(POW(MIN(MAX(TS_PCTCHANGE($close, 10), PERCENTILE(TS_PCTCHANGE($close, 10), 0.01)), PERCENTILE(TS_PCTCHANGE($close, 10), 0.99)), 2))) + 1e-8)) * EXP(MAX(MIN(LOG(($volume + 1e-8) / (TS_SUM(DELAY($volume, 1), 60) / 60 + 1e-8)), 0.25), -0.25))",
+  "description": "Smoothed variant of the volume-scaled 10-day momentum. The volume multiplier is the exponential of a log volume ratio (today's volume over the 60-day prior mean, t-60 to t-1), with the log ratio clipped to [-0.25, 0.25]. This gives a symmetric multiplier of roughly [0.78, 1.28] in ratio terms and limits the influence of single-day volume spikes. The return component uses the same 1st/99th percentile winsorization and cross-sectional root-mean-square scaling as the other factors.",
+  "decision": false,
+  "hypothesis": "Under 5-day rebalancing with 5-day forward return labels, F = W(ret10)/sigma_t(W(ret10)) * clip(V_t/mean(V_{t-60..t-1}), 0.8, 1.25) yields a long-short annualized return and information ratio at least equal to the ret10-alone baseline (multiplier fixed at 1), while keeping at least 80% of the Spearman IC gain over that baseline, with the gain concentrated in mid-ranked names rather than the top and bottom deciles.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t2/workspace/b89e4d331d084dc1b94eb1aef687d833",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 20.0298223567052
+  }
+ }
+]

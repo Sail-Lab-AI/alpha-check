@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Change_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR($close / (DELAY($close, 1) + 1e-8) - 1, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "-1 * TS_CORR($close / (DELAY($close, 1) + 1e-8) - 1, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Negative of the 20-day rolling correlation between daily close-to-close percentage change and daily volume percentage change. High positive price-volume co-movement suggests crowded, attention-driven moves that tend to reverse, so the factor sign is flipped to expect a positive IC with forward 5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-price changes and daily volume changes predicts next-5-day returns with a negative sign: stocks whose price moves have been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/329724d6920c4ad1b4b21fd27979d321",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_LogVolRatio_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 5) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 5) + 1)), 20)",
+  "description": "Negative of the 20-day rolling correlation between the daily return and the log ratio of today's volume to its 5-day mean volume. Using a log volume ratio relative to a short baseline is more robust to volume spikes than raw volume percentage changes. It still captures whether price moves are confirmed by abnormal volume.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-price changes and daily volume changes predicts next-5-day returns with a negative sign: stocks whose price moves have been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/e1ded7d71cce4b46b572ea2a6194c963",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_AbsRet_Volume_Corr_Neg_20D",
+  "expression": "(((TS_STD(TS_RANK(ABS($return), 10), 20) > 0.01) && (TS_STD(TS_RANK($volume, 10), 20) > 0.01)) && (ABS(TS_CORR(TS_RANK(ABS($return), 10), TS_RANK($volume, 10), 20)) <= 1)) ? (-1 * TS_CORR(TS_RANK(ABS($return), 10), TS_RANK($volume, 10), 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK(ABS($return), 10), TS_RANK($volume, 10), 20)",
+  "description": "Negative of the 20-day rolling correlation between the time-series rank of absolute daily return and the time-series rank of volume, each ranked over a 10-day window. It measures whether large price moves of either direction coincide with relatively heavy trading. Strong co-movement suggests attention-driven overreaction and a likely short-term reversal. The rank transform reduces the influence of outliers.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-price changes and daily volume changes predicts next-5-day returns with a negative sign: stocks whose price moves have been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/70cf3b74ef4a4239b60e79b54168b140",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpRet_AV20_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR(MAX($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR(MAX($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "Upside volume-confirmation reversal factor. It is the negated 20-day rolling correlation between the positive part of the daily return, max(return, 0), and log abnormal volume. Abnormal volume is daily volume relative to its own 20-day mean. A high positive correlation means the stock's up-days over the past 20 days came on unusually heavy volume, which suggests crowded, attention-driven buying that tends to reverse. The negation means a higher factor value should predict a higher next-5-day return. Hyperparameters: 20-day volume baseline and 20-day correlation window.",
+  "decision": false,
+  "hypothesis": "The volume-confirmation reversal effect is asymmetric and works best with abnormal (relative) volume. The negated 20-day correlation between the positive part of the daily return and log abnormal volume (volume relative to its 20-day mean) predicts next-5-day returns more strongly than the symmetric version, because volume-confirmed rallies reflect crowded, attention-driven buying that reverses. The same construction on the negative part of the return (volume-confirmed selloffs, i.e. capitulation) carries a weaker or differently signed reversal signal, so the upside-minus-downside spread adds information beyond the symmetric factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/61aef7c127e14153a7a549d6f6d13bea",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DownRet_AV20_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR(MIN($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR(MIN($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "Downside volume-confirmation (capitulation) factor. It is the negated 20-day rolling correlation between the negative part of the daily return, min(return, 0), and log abnormal volume against a 20-day mean baseline. When selloffs come on abnormally high volume, min(return, 0) is strongly negative on high-volume days, so the raw correlation is negative and the factor value is positive. This captures liquidity-driven forced selling whose reversal may earn a liquidity-provision premium. The sign and strength of the effect are to be tested empirically against the upside version. Hyperparameters: 20-day volume baseline and 20-day correlation window.",
+  "decision": false,
+  "hypothesis": "The volume-confirmation reversal effect is asymmetric and works best with abnormal (relative) volume. The negated 20-day correlation between the positive part of the daily return and log abnormal volume (volume relative to its 20-day mean) predicts next-5-day returns more strongly than the symmetric version, because volume-confirmed rallies reflect crowded, attention-driven buying that reverses. The same construction on the negative part of the return (volume-confirmed selloffs, i.e. capitulation) carries a weaker or differently signed reversal signal, so the upside-minus-downside spread adds information beyond the symmetric factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/4b1e66d2478849878bad7661d01271b5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDown_Confirm_Spread_20D",
+  "expression": "TS_CORR(MIN($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20) - TS_CORR(MAX($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "TS_CORR(MIN($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20) - TS_CORR(MAX($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "Asymmetry spread between downside and upside volume confirmation. It is the 20-day correlation of the negative return part with log abnormal volume (20-day baseline) minus the 20-day correlation of the positive return part with the same abnormal-volume series. The value is high when rallies are not volume-confirmed (or selloffs are confirmed in the downside-correlation sense) relative to the other side. It is low when the stock's volume concentrates on up-days, the crowded-buying pattern expected to reverse. The spread isolates the asymmetric part of price-volume confirmation, beyond the symmetric correlation. Hyperparameters: 20-day volume baseline and 20-day correlation windows.",
+  "decision": false,
+  "hypothesis": "The volume-confirmation reversal effect is asymmetric and works best with abnormal (relative) volume. The negated 20-day correlation between the positive part of the daily return and log abnormal volume (volume relative to its 20-day mean) predicts next-5-day returns more strongly than the symmetric version, because volume-confirmed rallies reflect crowded, attention-driven buying that reverses. The same construction on the negative part of the return (volume-confirmed selloffs, i.e. capitulation) carries a weaker or differently signed reversal signal, so the upside-minus-downside spread adds information beyond the symmetric factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/50c8e6d796d74f6c8325c409e7f41b32",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_UpDown_AV60_Gap_20D",
+  "expression": "-1 * (TS_SUM(($return > 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 20) / (COUNT($return > 0, 20) + 1) - TS_SUM(($return < 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 20) / (COUNT($return < 0, 20) + 1))",
+  "proposed_expression": "-1 * (TS_SUM(($return > 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 20) / (COUNT($return > 0, 20) + 1) - TS_SUM(($return < 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 20) / (COUNT($return < 0, 20) + 1))",
+  "description": "Negated gap between a stock's mean abnormal volume on up-days and its mean abnormal volume on down-days over the last 20 trading days. Abnormal volume is the log of (volume+1) relative to a lagged 60-day mean volume (+1) ending at t-1, so the baseline does not overlap the current day's shock. The +1 added to the up-day and down-day counts keeps the conditional means stable. Zero-return days count as neither up nor down. A positive value means selloffs came on relatively heavier volume than rallies. A negative value means crowded, attention-driven rallies, which are expected to reverse. Expected positive RankIC with the forward 5-day return.",
+  "decision": false,
+  "hypothesis": "Asymmetric volume confirmation is better measured as conditional abnormal-volume intensity than as a correlation with truncated returns: the negated gap between a stock's average abnormal volume on up-days and on down-days over the last 20 trading days predicts next-5-day returns, where abnormal volume is log volume relative to a lagged 60-day mean that does not overlap the evaluation window. Stocks whose rallies come on unusually heavy volume relative to their selloffs reflect crowded, attention-driven buying that reverses; a 10-day window and a return-weighted signed abnormal-volume variant are tested as separate, low-redundancy factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/f1f48f62f6e9498d9398ed2d602b3d26",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_UpDown_AV60_Gap_10D",
+  "expression": "-1 * (TS_SUM(($return > 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 10) / (COUNT($return > 0, 10) + 1) - TS_SUM(($return < 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 10) / (COUNT($return < 0, 10) + 1))",
+  "proposed_expression": "-1 * (TS_SUM(($return > 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 10) / (COUNT($return > 0, 10) + 1) - TS_SUM(($return < 0) ? (LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1))) : (0), 10) / (COUNT($return < 0, 10) + 1))",
+  "description": "Short-horizon version of the up-day versus down-day abnormal-volume gap. The evaluation window is 10 trading days, and abnormal volume is still measured against a lagged 60-day mean volume ending at t-1. The value is the negated difference between mean abnormal volume on up-days and on down-days over the last 10 days, with +1 count smoothing. It captures very recent attention-driven buying crowding, which is expected to reverse over the next 5 days. Expected positive RankIC with the forward 5-day return.",
+  "decision": false,
+  "hypothesis": "Asymmetric volume confirmation is better measured as conditional abnormal-volume intensity than as a correlation with truncated returns: the negated gap between a stock's average abnormal volume on up-days and on down-days over the last 20 trading days predicts next-5-day returns, where abnormal volume is log volume relative to a lagged 60-day mean that does not overlap the evaluation window. Stocks whose rallies come on unusually heavy volume relative to their selloffs reflect crowded, attention-driven buying that reverses; a 10-day window and a return-weighted signed abnormal-volume variant are tested as separate, low-redundancy factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/1daa8a59878746b39f055e8513c571be",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_RetWeighted_AV60_20D",
+  "expression": "-1 * TS_SUM($return * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 20) / (TS_SUM(ABS($return), 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 20) / (TS_SUM(ABS($return), 20) + 1e-8)",
+  "description": "Negated return-weighted signed abnormal volume over the last 20 trading days: the sum of return times abnormal volume, divided by the sum of absolute returns (+1e-8). Abnormal volume is log volume relative to a lagged 60-day mean volume ending at t-1. Large up-moves on heavy volume push the raw measure up, and large down-moves on heavy volume push it down. It is a level measure of directional volume confirmation rather than a correlation, which keeps redundancy with the symmetric correlation SOTA factors low. Expected positive RankIC with the forward 5-day return.",
+  "decision": false,
+  "hypothesis": "Asymmetric volume confirmation is better measured as conditional abnormal-volume intensity than as a correlation with truncated returns: the negated gap between a stock's average abnormal volume on up-days and on down-days over the last 20 trading days predicts next-5-day returns, where abnormal volume is log volume relative to a lagged 60-day mean that does not overlap the evaluation window. Stocks whose rallies come on unusually heavy volume relative to their selloffs reflect crowded, attention-driven buying that reverses; a 10-day window and a return-weighted signed abnormal-volume variant are tested as separate, low-redundancy factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/a0e3f5039d314289a9e59c0c17d40f5a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_SigUpDown_LogAV60_Gap_20D",
+  "expression": "-1 * (TS_SUM(($return > 0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 20) / (COUNT($return > 0.75 * DELAY(TS_STD($return, 20), 1), 20) + 1) - TS_SUM(($return < -0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 20) / (COUNT($return < -0.75 * DELAY(TS_STD($return, 20), 1), 20) + 1))",
+  "proposed_expression": "-1 * (TS_SUM(($return > 0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 20) / (COUNT($return > 0.75 * DELAY(TS_STD($return, 20), 1), 20) + 1) - TS_SUM(($return < -0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 20) / (COUNT($return < -0.75 * DELAY(TS_STD($return, 20), 1), 20) + 1))",
+  "description": "Negated gap in mean abnormal log volume between significant up-days and significant down-days over the last 20 trading days. Abnormal volume is today's log volume minus its lagged 60-day mean of log volume, which is a geometric-mean baseline ending at t-1 and does not overlap the current day. A significant up-day has a return above 0.75 times the lagged 20-day return standard deviation. A significant down-day has a return below -0.75 times that standard deviation. Counts use +1 smoothing. Heavy abnormal volume on large rallies, relative to large selloffs, signals crowded attention-driven buying that tends to reverse, so the negated gap should have a positive RankIC with the next-5-day return.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed crowding that later reverses happens on statistically significant price moves, not on every up or down day. The negated gap in mean abnormal volume (log volume relative to a lagged 60-day mean) between significant up-days (return > 0.75 times the lagged 20-day return std) and significant down-days (return < -0.75 times that std) over the last 20 trading days should predict next-5-day returns with sharper top-quantile separation than the unthresholded gap. Two low-redundancy companions are tested alongside it. The first is a single-leg factor: rally-day abnormal-volume intensity measured relative to the stock's own 20-day mean abnormal volume, which isolates crowding from any general volume-level (low-attention) tilt. The second is a 40-day version of the thresholded gap, which captures slower-building crowding.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/b82e1e0719614887bff836af192c8580",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_SigUp_ExcessLogAV60_20D",
+  "expression": "-1 * (TS_SUM(($return > 0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 20) / (COUNT($return > 0.75 * DELAY(TS_STD($return, 20), 1), 20) + 1) - TS_MEAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1), 20))",
+  "proposed_expression": "-1 * (TS_SUM(($return > 0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 20) / (COUNT($return > 0.75 * DELAY(TS_STD($return, 20), 1), 20) + 1) - TS_MEAN(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1), 20))",
+  "description": "Single-leg rally-crowding factor. It takes the mean abnormal log volume on significant up-days over the last 20 days and subtracts the stock's own 20-day mean abnormal log volume, then negates the result. Abnormal volume is log volume minus the lagged 60-day mean of log volume. A significant up-day has a return above 0.75 times the lagged 20-day return standard deviation. Subtracting the window mean removes any general volume-level or low-attention tilt. What remains is how much heavier volume is on large rallies than on a typical day, which should predict reversal over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed crowding that later reverses happens on statistically significant price moves, not on every up or down day. The negated gap in mean abnormal volume (log volume relative to a lagged 60-day mean) between significant up-days (return > 0.75 times the lagged 20-day return std) and significant down-days (return < -0.75 times that std) over the last 20 trading days should predict next-5-day returns with sharper top-quantile separation than the unthresholded gap. Two low-redundancy companions are tested alongside it. The first is a single-leg factor: rally-day abnormal-volume intensity measured relative to the stock's own 20-day mean abnormal volume, which isolates crowding from any general volume-level (low-attention) tilt. The second is a 40-day version of the thresholded gap, which captures slower-building crowding.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/14add115cbcf4fef90686635459f0781",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_SigUpDown_LogAV60_Gap_40D",
+  "expression": "-1 * (TS_SUM(($return > 0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 40) / (COUNT($return > 0.75 * DELAY(TS_STD($return, 20), 1), 40) + 1) - TS_SUM(($return < -0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 40) / (COUNT($return < -0.75 * DELAY(TS_STD($return, 20), 1), 40) + 1))",
+  "proposed_expression": "-1 * (TS_SUM(($return > 0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 40) / (COUNT($return > 0.75 * DELAY(TS_STD($return, 20), 1), 40) + 1) - TS_SUM(($return < -0.75 * DELAY(TS_STD($return, 20), 1)) ? (LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1)) : 0, 40) / (COUNT($return < -0.75 * DELAY(TS_STD($return, 20), 1), 40) + 1))",
+  "description": "A 40-day version of the thresholded abnormal-volume gap, aimed at slower-building crowding. It is the negated difference between mean abnormal log volume on significant up-days and on significant down-days over the last 40 trading days. Abnormal volume is log volume minus the lagged 60-day mean of log volume. Days are significant when the absolute return exceeds 0.75 times the lagged 20-day return standard deviation, and counts use +1 smoothing. The longer window gives each leg more significant days for a stable estimate and adds a parameter-sensitivity point.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed crowding that later reverses happens on statistically significant price moves, not on every up or down day. The negated gap in mean abnormal volume (log volume relative to a lagged 60-day mean) between significant up-days (return > 0.75 times the lagged 20-day return std) and significant down-days (return < -0.75 times that std) over the last 20 trading days should predict next-5-day returns with sharper top-quantile separation than the unthresholded gap. Two low-redundancy companions are tested alongside it. The first is a single-leg factor: rally-day abnormal-volume intensity measured relative to the stock's own 20-day mean abnormal volume, which isolates crowding from any general volume-level (low-attention) tilt. The second is a 40-day version of the thresholded gap, which captures slower-building crowding.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/2b6145cfc6ee4654a8683a57ffed013e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Neg_ZWeighted_MedAV60_20D",
+  "expression": "-1 * TS_SUM(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 60), 1) + 1)) * MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3), 20) / (TS_SUM(ABS(MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3)), 20) + 1e-6)",
+  "proposed_expression": "-1 * TS_SUM(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 60), 1) + 1)) * MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3), 20) / (TS_SUM(ABS(MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3)), 20) + 1e-6)",
+  "description": "Continuous, volatility-standardized, magnitude-weighted abnormal-volume tilt over 20 days, negated. Abnormal volume is the log ratio of today's volume to the lagged 60-day median volume. The baseline ends at t-1, so it does not overlap the current day. Using a median instead of a mean makes the baseline robust to past volume spikes, and the construction avoids the duplicated log-volume-minus-lagged-mean sub-expression. Each day's signed weight is its return divided by the lagged 20-day return std, clipped to ±3. Dividing by the sum of absolute weights makes the factor a weighted average of abnormal volume that does not depend on how many rallies occurred. Heavy abnormal volume on large up-moves relative to large down-moves signals attention-driven crowding that reverses. A higher value means less crowding, so the factor should have a positive RankIC with the forward 5-day return.",
+  "decision": false,
+  "hypothesis": "A continuous, volatility-standardized, magnitude-weighted abnormal-volume tilt captures volume-confirmed crowding better than hard thresholds or truncated-return correlations. The factor is Neg_ZWeighted_AV60_20D = -SUM(AV*zc,20)/(SUM(ABS(zc),20)+1e-6), where zc is the daily return divided by its lagged 20-day std and clipped to ±3, and AV is log volume minus its lagged 60-day mean of log volume. It should have a positive RankIC with next-5-day returns. Only one companion, the 10-day version, is added, and the correlation variant is dropped because it nearly duplicates the SOTA return/log-abnormal-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/ed855fe931444c1a9359265f42e79ef1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Neg_ZWeighted_MedAV60_10D",
+  "expression": "-1 * TS_SUM(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 60), 1) + 1)) * MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3), 10) / (TS_SUM(ABS(MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3)), 10) + 1e-6)",
+  "proposed_expression": "-1 * TS_SUM(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 60), 1) + 1)) * MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3), 10) / (TS_SUM(ABS(MAX(MIN($return / (DELAY(TS_STD($return, 20), 1) + 1e-8), 3), -3)), 10) + 1e-6)",
+  "description": "The 10-day companion of the median-baseline z-weighted abnormal-volume tilt. It uses the same construction: abnormal volume is the log of volume over the lagged 60-day median volume, and the weights are clipped standardized returns (return divided by the lagged 20-day return std, clipped to ±3). The evaluation window is shortened to 10 days to sit closer to the 5-day reversal horizon, which tests whether volume-confirmed crowding decays quickly. Normalizing by the sum of absolute weights keeps it a weighted average that is independent of rally counts. A positive RankIC with the forward 5-day return is expected.",
+  "decision": false,
+  "hypothesis": "A continuous, volatility-standardized, magnitude-weighted abnormal-volume tilt captures volume-confirmed crowding better than hard thresholds or truncated-return correlations. The factor is Neg_ZWeighted_AV60_20D = -SUM(AV*zc,20)/(SUM(ABS(zc),20)+1e-6), where zc is the daily return divided by its lagged 20-day std and clipped to ±3, and AV is log volume minus its lagged 60-day mean of log volume. It should have a positive RankIC with next-5-day returns. Only one companion, the 10-day version, is added, and the correlation variant is dropped because it nearly duplicates the SOTA return/log-abnormal-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t2/workspace/e09b48d9ca46463592affd4b093bbb2e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

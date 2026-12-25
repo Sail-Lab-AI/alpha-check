@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_20D",
+  "expression": "RANK(TS_SUM($return * $volume, 20) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume, 20) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the 20-day sum of daily returns, each weighted by that day's volume, divided by the current 20-day mean volume. Returns on abnormally high-volume days count for more than returns on low-volume days, so the factor captures information-driven price moves that are expected to continue.",
+  "decision": true,
+  "hypothesis": "The joint behavior of daily returns and relative volume over the past 5 to 20 trading days predicts the cross-section of next-several-day stock returns: price moves accompanied by abnormally high volume (volume above its 20-day average) tend to continue, while price moves on low volume, or with negative short-term price-volume correlation, tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/2f0de329760e49548fc5b742262efc3a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Return_5D",
+  "expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the 5-day cumulative return multiplied by the ratio of 5-day mean volume to 20-day mean volume. A short-term price move is amplified when recent volume is above its 20-day average (expected to continue) and dampened when recent volume is below average (more likely liquidity noise that reverts).",
+  "decision": true,
+  "hypothesis": "The joint behavior of daily returns and relative volume over the past 5 to 20 trading days predicts the cross-section of next-several-day stock returns: price moves accompanied by abnormally high volume (volume above its 20-day average) tend to continue, while price moves on low volume, or with negative short-term price-volume correlation, tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/dc00bfbc69c54668a6daf841bb32292f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_Volume_Change_Correlation_20D",
+  "expression": "TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "description": "20-day rolling correlation between the daily return and the daily log change in volume. The log change replaces the raw percentage change so that zero or tiny prior-day volumes do not produce extreme values. A strongly positive value means price rises coincide with expanding volume (possible crowding and short-term reversal risk), while a negative value signals price-volume divergence.",
+  "decision": true,
+  "hypothesis": "The joint behavior of daily returns and relative volume over the past 5 to 20 trading days predicts the cross-section of next-several-day stock returns: price moves accompanied by abnormally high volume (volume above its 20-day average) tend to continue, while price moves on low volume, or with negative short-term price-volume correlation, tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/98a7f1ef5b114708a2bab7fbbef693bc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "High_Volume_Return_20D",
+  "expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Sum of daily returns over the past 20 trading days, counting only days when volume was above its trailing 20-day mean, divided by 20-day return volatility and ranked cross-sectionally. It isolates the high-volume (information-driven) return component, which the hypothesis expects to continue, so the expected relationship with next-several-day returns is positive. Volatility scaling keeps high-volatility stocks from dominating the ranks.",
+  "decision": false,
+  "hypothesis": "Over the past 10 to 20 trading days, returns earned on days with volume above the trailing 20-day mean predict continuation of next-several-day cross-sectional returns, while returns earned on days with volume at or below that mean predict reversal; separating these two components and scaling them by 20-day return volatility should give a higher IC and a smaller drawdown than weighting returns by a strictly positive volume multiplier.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/7dfbdac7a6c04ed2b3631a817860fa08",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Low_Volume_Return_20D",
+  "expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Sum of daily returns over the past 20 trading days, counting only days when volume was at or below its trailing 20-day mean, divided by 20-day return volatility and ranked cross-sectionally. It isolates the low-volume (liquidity-noise) return component, which the hypothesis expects to reverse, so the expected relationship with next-several-day returns is negative. Together with the high-volume factor, it lets the model assign opposite signs to the two regimes.",
+  "decision": false,
+  "hypothesis": "Over the past 10 to 20 trading days, returns earned on days with volume above the trailing 20-day mean predict continuation of next-several-day cross-sectional returns, while returns earned on days with volume at or below that mean predict reversal; separating these two components and scaling them by 20-day return volatility should give a higher IC and a smaller drawdown than weighting returns by a strictly positive volume multiplier.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/8fae3282f84c4c7f8ce53f107e74824c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Excess_Volume_Signed_Return_10D",
+  "expression": "RANK(TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 10))",
+  "proposed_expression": "RANK(TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 10))",
+  "description": "10-day sum of daily returns weighted by centered relative volume (volume divided by its trailing 20-day mean, minus 1), ranked cross-sectionally. Returns on above-average-volume days enter with a positive weight and returns on below-average-volume days with a negative weight, so one factor encodes both continuation and reversal. The expected relationship with next-several-day returns is positive.",
+  "decision": false,
+  "hypothesis": "Over the past 10 to 20 trading days, returns earned on days with volume above the trailing 20-day mean predict continuation of next-several-day cross-sectional returns, while returns earned on days with volume at or below that mean predict reversal; separating these two components and scaling them by 20-day return volatility should give a higher IC and a smaller drawdown than weighting returns by a strictly positive volume multiplier.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/a966009c60ac4cf1ba37d4f2244029a2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_Regime_Spread_10D",
+  "expression": "RANK((TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-scaled spread between the 10-day sum of returns earned on spike-volume days (volume above 1.5x the lagged 20-day mean volume) and the 10-day sum of returns earned on thin-volume days (volume below 0.7x that baseline). Mid-volume days are excluded as noise. The lagged baseline keeps same-day volume out of the benchmark, and the two legs do not add up to the plain 10-day return. Expected relationship with next-several-day returns is positive: spike-day returns continue and thin-day returns reverse.",
+  "decision": true,
+  "hypothesis": "The continuation/reversal asymmetry of volume-conditioned returns sits in the tails of relative volume, not at a split around the mean: over the past 10 to 20 trading days, returns earned on days with volume above 1.5x the lagged 20-day mean volume predict continuation of next-several-day cross-sectional returns, returns earned on days with volume below 0.7x that baseline predict reversal, and mid-volume days are noise; a volatility-scaled spread between the two tail-return sums, and a log-relative-volume-weighted return sum, should therefore beat the best result so far (IC 0.0153, which came from the strictly positive volume-weighted factors).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/9a03d97aa70f4463aa5ab5496cbbf2d4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_Regime_Spread_20D",
+  "expression": "RANK((TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 20) - TS_SUM((($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 20)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 20) - TS_SUM((($volume < 0.7 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 20)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Same tail-volume regime spread as the 10-day version, with both conditional return sums taken over 20 days. It is the volatility-scaled difference between the 20-day sum of returns on spike-volume days (volume above 1.5x the lagged 20-day mean volume) and the 20-day sum of returns on thin-volume days (volume below 0.7x that baseline). Running the identical construction at 20 days separates window effects from construction effects. Expected relationship with next-several-day returns is positive.",
+  "decision": true,
+  "hypothesis": "The continuation/reversal asymmetry of volume-conditioned returns sits in the tails of relative volume, not at a split around the mean: over the past 10 to 20 trading days, returns earned on days with volume above 1.5x the lagged 20-day mean volume predict continuation of next-several-day cross-sectional returns, returns earned on days with volume below 0.7x that baseline predict reversal, and mid-volume days are noise; a volatility-scaled spread between the two tail-return sums, and a log-relative-volume-weighted return sum, should therefore beat the best result so far (IC 0.0153, which came from the strictly positive volume-weighted factors).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/3b984c0e33bf4880a4daee6135c590c7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Log_RelVolume_Weighted_Return_10D",
+  "expression": "RANK(TS_SUM($return * LOG($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8) + 1e-8), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * LOG($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8) + 1e-8), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Continuous version of the volume-regime asymmetry. It is the 10-day sum of daily returns weighted by the log of relative volume (volume divided by the lagged 20-day mean volume), scaled by 20-day return volatility and ranked cross-sectionally. The log weight is positive on above-baseline days, negative on below-baseline days and near zero on normal days, so a single spike day cannot dominate as it did with the earlier (ratio - 1) weight. Expected relationship with next-several-day returns is positive.",
+  "decision": true,
+  "hypothesis": "The continuation/reversal asymmetry of volume-conditioned returns sits in the tails of relative volume, not at a split around the mean: over the past 10 to 20 trading days, returns earned on days with volume above 1.5x the lagged 20-day mean volume predict continuation of next-several-day cross-sectional returns, returns earned on days with volume below 0.7x that baseline predict reversal, and mid-volume days are noise; a volatility-scaled spread between the two tail-return sums, and a log-relative-volume-weighted return sum, should therefore beat the best result so far (IC 0.0153, which came from the strictly positive volume-weighted factors).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/ec34a859549442b683b1dbc0da03b2cd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Spike_Leg_Return_20D",
+  "expression": "RANK(TS_SUM((($volume - 1.5 * TS_MEAN(DELAY($volume, 1), 20) > 0) ? $return : 0), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume - 1.5 * TS_MEAN(DELAY($volume, 1), 20) > 0) ? $return : 0), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Spike-volume leg of the tail-volume signal, supplied as a standalone factor. It sums the daily returns over the past 20 trading days that occurred on days when volume exceeded 1.5x the lagged 20-day mean volume, scales the sum by 20-day return volatility, and ranks cross-sectionally. The lagged baseline is written as the 20-day mean of yesterday's volume, which is identical to DELAY(TS_MEAN($volume, 20), 1), so same-day volume does not contaminate the benchmark. Expected sign: positive (spike-day returns continue).",
+  "decision": false,
+  "hypothesis": "The tail-volume signal found so far is carried mainly by one of its two legs and is diluted by sparsity and by an embedded plain-reversal exposure. Over the past 20 trading days, returns on spike days (volume above 1.5x the lagged 20-day mean volume) are expected to predict continuation, and returns on thin days (volume below 0.7x that baseline) are expected to predict reversal. Supplying the two legs as separate volatility-scaled factors, plus a log-relative-volume return covariance whose weights sum to zero within the window, should bring IC back toward 0.015 while keeping the portfolio gains of the tail-regime spread (information ratio about 0.52, max drawdown about -18%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/24beb97077e2452482e8153042519fc0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Thin_Leg_Return_20D",
+  "expression": "RANK(-1 * TS_SUM((($volume - 0.7 * TS_MEAN(DELAY($volume, 1), 20) < 0) ? $return : 0), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM((($volume - 0.7 * TS_MEAN(DELAY($volume, 1), 20) < 0) ? $return : 0), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Thin-volume leg of the tail-volume signal, supplied as a standalone factor. It sums the daily returns over the past 20 trading days that occurred on days when volume fell below 0.7x the lagged 20-day mean volume, flips the sign, scales by 20-day return volatility, and ranks cross-sectionally. Expected sign: positive after the sign flip (thin-day returns reverse). Keeping this leg separate from the spike leg lets the model weight or sign each leg independently instead of forcing a fixed 1:-1 spread.",
+  "decision": false,
+  "hypothesis": "The tail-volume signal found so far is carried mainly by one of its two legs and is diluted by sparsity and by an embedded plain-reversal exposure. Over the past 20 trading days, returns on spike days (volume above 1.5x the lagged 20-day mean volume) are expected to predict continuation, and returns on thin days (volume below 0.7x that baseline) are expected to predict reversal. Supplying the two legs as separate volatility-scaled factors, plus a log-relative-volume return covariance whose weights sum to zero within the window, should bring IC back toward 0.015 while keeping the portfolio gains of the tail-regime spread (information ratio about 0.52, max drawdown about -18%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/4fb45b0e1b064468bc2a7f2d6bf4959b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Demeaned_LogRelVol_Return_Cov_20D",
+  "expression": "RANK(TS_COVARIANCE($return, LOG($volume + 1e-8) - LOG(TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_COVARIANCE($return, LOG($volume + 1e-8) - LOG(TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "20-day covariance between daily return and log relative volume, scaled by 20-day return volatility and ranked cross-sectionally. Log relative volume is LOG(volume) minus LOG(lagged 20-day mean volume). TS_COVARIANCE subtracts the window mean of the weight, so this equals the demeaned weighted sum in the hypothesis, (TS_SUM(r*w, 20) - TS_SUM(r, 20) * TS_MEAN(w, 20)), up to a positive constant that does not change the rank. The effective weights sum to zero within the window, so the factor has no net exposure to the plain 20-day return (no embedded short-term reversal). After volatility scaling it is approximately the return-volume correlation times the dispersion of log relative volume. Expected sign: positive.",
+  "decision": false,
+  "hypothesis": "The tail-volume signal found so far is carried mainly by one of its two legs and is diluted by sparsity and by an embedded plain-reversal exposure. Over the past 20 trading days, returns on spike days (volume above 1.5x the lagged 20-day mean volume) are expected to predict continuation, and returns on thin days (volume below 0.7x that baseline) are expected to predict reversal. Supplying the two legs as separate volatility-scaled factors, plus a log-relative-volume return covariance whose weights sum to zero within the window, should bring IC back toward 0.015 while keeping the portfolio gains of the tail-regime spread (information ratio about 0.52, max drawdown about -18%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/d77ad088470b47bf9c96638251af06c3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Tail_CondMean_Spread_20D",
+  "expression": "RANK((TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? ($return) : (0)), 20) / (TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? (1) : (0)), 20) + 1) - TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? ($return) : (0)), 20) / (TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? (1) : (0)), 20) + 1)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? ($return) : (0)), 20) / (TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? (1) : (0)), 20) + 1) - TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? ($return) : (0)), 20) / (TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? (1) : (0)), 20) + 1)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-scaled within-stock contrast between the shrunk conditional mean return on volume-spike days (volume above 1.5x the lagged 20-day mean volume) and on thin days (volume below 0.7x that baseline) over the past 20 trading days. Each leg is the sum of qualifying-day returns divided by the number of qualifying days plus 1, so the value does not depend on how many tail days occurred and is closer to neutral against the plain 20-day return. The difference is divided by 20-day return volatility and ranked cross-sectionally. Higher values are expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The tail-volume information lies in the within-stock contrast between returns on spike days (volume above 1.5x the lagged 20-day mean volume) and returns on thin days (volume below 0.7x that baseline), not in either leg alone; measuring this contrast as a volatility-scaled difference of conditional mean returns, so that the number of qualifying days does not drive the value, and over a longer 60-day window to reduce zero values and tied ranks, should match or beat the 10/20-day tail-regime sum spread, which is the best portfolio result so far (annualized excess return 6.95%, information ratio 0.519, max drawdown -17.9%, IC 0.0055), with higher values expected to predict higher next-several-day cross-sectional returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/a1a9145a076147c399f762d7360baa13",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Tail_CondMean_Spread_60D",
+  "expression": "RANK((TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? ($return) : (0)), 60) / (TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? (1) : (0)), 60) + 1) - TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? ($return) : (0)), 60) / (TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? (1) : (0)), 60) + 1)) / (TS_STD($return, 60) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? ($return) : (0)), 60) / (TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? (1) : (0)), 60) + 1) - TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? ($return) : (0)), 60) / (TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? (1) : (0)), 60) + 1)) / (TS_STD($return, 60) + 1e-8))",
+  "description": "Same conditional-mean tail-volume contrast as the 20-day version, measured over a 60-day window to reduce zero values and tied ranks. The shrunk conditional mean return on spike days (volume above 1.5x the lagged 20-day mean volume) minus the shrunk conditional mean return on thin days (volume below 0.7x that baseline) is computed over the past 60 trading days, divided by 60-day return volatility and ranked cross-sectionally. The volume baseline stays at a lagged 20-day mean. Higher values are expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The tail-volume information lies in the within-stock contrast between returns on spike days (volume above 1.5x the lagged 20-day mean volume) and returns on thin days (volume below 0.7x that baseline), not in either leg alone; measuring this contrast as a volatility-scaled difference of conditional mean returns, so that the number of qualifying days does not drive the value, and over a longer 60-day window to reduce zero values and tied ranks, should match or beat the 10/20-day tail-regime sum spread, which is the best portfolio result so far (annualized excess return 6.95%, information ratio 0.519, max drawdown -17.9%, IC 0.0055), with higher values expected to predict higher next-several-day cross-sectional returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/c1826a0433354275bbb7d0c41e7532f3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Tail_Sum_Spread_60D",
+  "expression": "RANK((TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? ($return) : (0)), 60) - TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? ($return) : (0)), 60)) / (TS_STD($return, 60) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume - 1.5 * DELAY(TS_MEAN($volume, 20), 1) > 0) ? ($return) : (0)), 60) - TS_SUM((($volume - 0.7 * DELAY(TS_MEAN($volume, 20), 1) < 0) ? ($return) : (0)), 60)) / (TS_STD($return, 60) + 1e-8))",
+  "description": "Reference factor: the original tail-regime sum spread at a 60-day window. It is the sum of returns on spike days (volume above 1.5x the lagged 20-day mean volume) minus the sum of returns on thin days (volume below 0.7x that baseline) over the past 60 trading days, divided by 60-day return volatility and ranked cross-sectionally. Comparing it with the 60-day conditional-mean spread shows whether count normalization or window length matters more. Higher values are expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The tail-volume information lies in the within-stock contrast between returns on spike days (volume above 1.5x the lagged 20-day mean volume) and returns on thin days (volume below 0.7x that baseline), not in either leg alone; measuring this contrast as a volatility-scaled difference of conditional mean returns, so that the number of qualifying days does not drive the value, and over a longer 60-day window to reduce zero values and tied ranks, should match or beat the 10/20-day tail-regime sum spread, which is the best portfolio result so far (annualized excess return 6.95%, information ratio 0.519, max drawdown -17.9%, IC 0.0055), with higher values expected to predict higher next-several-day cross-sectional returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t3/workspace/d4da4537b9eb44fdacb81ae0dd6350f4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

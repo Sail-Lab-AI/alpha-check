@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "VOL_SHOCK_RETURN_20",
+  "expression": "$return * $volume / (TS_MEAN($volume, 20) + 1e-8)",
+  "proposed_expression": "$return * $volume / (TS_MEAN($volume, 20) + 1e-8)",
+  "description": "Volume-shock-scaled daily return. It multiplies the same-day return by the ratio of today's volume to its trailing 20-day mean volume. Large moves on abnormally high volume are expected to persist over the next 5 days, while moves on thin volume are expected to partially revert. A small constant in the denominator prevents division by zero, and the factor uses only data up to and including day t. Hyperparameters: return lookback = 1 day, volume mean window = 20 days.",
+  "decision": true,
+  "hypothesis": "A stock's daily return scaled by its volume relative to its 20-day average volume (return × volume / 20-day mean volume) predicts its next 5-day return positively: high-volume moves continue, while low-volume moves tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/1bb4c25e8d2d4b1d9c207c00a1c4f16e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VOL_SHOCK_RETURN_SMOOTH_5_20",
+  "expression": "TS_MEAN($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5)",
+  "proposed_expression": "TS_MEAN($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5)",
+  "description": "Smoothed version of the volume-shock-scaled return. It first computes the daily volume-shock-scaled return over a 20-day volume mean baseline, then averages that series over the past 5 days to reduce high-frequency noise. The intent is to capture a persistent volume-confirmed price trend rather than a single-day spike. Hyperparameters: volume mean window = 20 days, smoothing window = 5 days.",
+  "decision": true,
+  "hypothesis": "A stock's daily return scaled by its volume relative to its 20-day average volume (return × volume / 20-day mean volume) predicts its next 5-day return positively: high-volume moves continue, while low-volume moves tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/75fa5e1dd8134481a7a9617e226b1a71",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VOL_SHOCK_RETURN_CS_RANK_20",
+  "expression": "RANK($return * $volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK($return * $volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Cross-sectionally ranked version of the volume-shock-scaled return. Each day, the stocks are ranked by their return-times-relative-volume value, which makes the signal comparable across the universe and robust to scale and outliers. Hyperparameters: volume mean window = 20 days.",
+  "decision": true,
+  "hypothesis": "A stock's daily return scaled by its volume relative to its 20-day average volume (return × volume / 20-day mean volume) predicts its next 5-day return positively: high-volume moves continue, while low-volume moves tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/9dcd53d5a54c4f62a0369e80666dffd4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VOL_GATED_RETURN_HIGH_20",
+  "expression": "($volume > 1.5 * TS_MEAN($volume, 20)) ? $return : 0",
+  "proposed_expression": "($volume > 1.5 * TS_MEAN($volume, 20)) ? $return : 0",
+  "description": "Volume-gated return persistence factor for high-relative-volume days. The factor keeps the daily return only when the day's volume is at least 1.5 times its 20-day mean volume, and sets it to 0 otherwise. The gate separates moves that are more likely to carry order-flow information from thin-volume moves that are more likely to be liquidity noise. Uses data up to and including day t (lag 0). Window N=20 for the mean volume and gate threshold 1.5 are fixed hyperparameters. Expected to have a positive rank IC with the cumulative return over days t+1 to t+5. Volume is compared against 1.5x the 20-day mean directly, so the expression avoids the previously flagged sub-expression $return * $volume / TS_MEAN($volume, 20).",
+  "decision": false,
+  "hypothesis": "Volume-gated return persistence: a stock's daily return predicts its next 5-day return only on high-relative-volume days (volume at least 1.5x its 20-day mean), so the gated factor VOL_GATED_RETURN_HIGH_20 has a positive rank IC with the 5-day forward return, and the same return on normal-or-low-volume days adds no positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/28c5444759b74149976400e0f97f6fbc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VOL_GATED_RETURN_LOW_20",
+  "expression": "($volume <= 1.5 * TS_MEAN($volume, 20)) ? $return : 0",
+  "proposed_expression": "($volume <= 1.5 * TS_MEAN($volume, 20)) ? $return : 0",
+  "description": "Complement of the high-volume gated return factor, used as a separate single-factor test. The factor keeps the daily return only when the day's volume is at or below 1.5 times its 20-day mean volume, and sets it to 0 for high-volume days. If the volume-regime hypothesis holds, this factor should show near-zero or negative rank IC with the 5-day forward return, because normal-or-low-volume moves are expected to be liquidity noise that partially reverts. Uses data up to and including day t (lag 0). Window N=20 and gate threshold 1.5 are fixed hyperparameters. The expression avoids the previously flagged sub-expression $return * $volume / TS_MEAN($volume, 20).",
+  "decision": false,
+  "hypothesis": "Volume-gated return persistence: a stock's daily return predicts its next 5-day return only on high-relative-volume days (volume at least 1.5x its 20-day mean), so the gated factor VOL_GATED_RETURN_HIGH_20 has a positive rank IC with the 5-day forward return, and the same return on normal-or-low-volume days adds no positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/9a68abb76c7d439f98bbd851e05b7804",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOL_EXCESS_RET_20",
+  "expression": "$return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1)",
+  "proposed_expression": "$return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1)",
+  "description": "Excess-volume-weighted daily return. Each stock-day's return is multiplied by the relative volume deviation from its own 20-day mean volume. Days with volume above the 20-day mean (ratio > 1) keep the sign of the return, which tests persistence. Days with volume below the mean (ratio < 1) flip the sign, which tests reversal. The 1e-8 constant prevents division by zero when the 20-day mean volume is zero.",
+  "decision": true,
+  "hypothesis": "Excess-volume-weighted return: the factor VOL_EXCESS_RET_20 = $return * ($volume / Mean($volume,20) - 1) has a positive rank IC with the next 5-day cumulative return (days t+1 to t+5), because on high-volume days (ratio > 1) the return persists, and on low-volume days (ratio < 1) the sign flips so the return reverts.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/d9aed2cace574370b40dde2e48e16af8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOL_EXCESS_RET_SMOOTH_5_20",
+  "expression": "TS_MEAN($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5)",
+  "proposed_expression": "TS_MEAN($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5)",
+  "description": "5-day smoothed version of the excess-volume-weighted return. Each day's excess-volume-weighted return (20-day volume window) is averaged over the past 5 days to reduce daily noise and turnover, while keeping the same persistence-versus-reversal sign logic. Expected to trade off a small amount of gross IC for lower turnover.",
+  "decision": true,
+  "hypothesis": "Excess-volume-weighted return: the factor VOL_EXCESS_RET_20 = $return * ($volume / Mean($volume,20) - 1) has a positive rank IC with the next 5-day cumulative return (days t+1 to t+5), because on high-volume days (ratio > 1) the return persists, and on low-volume days (ratio < 1) the sign flips so the return reverts.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/96fc2436c72047acba6db53fa7f4ee7f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VOL_EXCESS_RET_CLIP_20",
+  "expression": "MAX(MIN($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 0.2), -0.2)",
+  "proposed_expression": "MAX(MIN($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 0.2), -0.2)",
+  "description": "Winsorized excess-volume-weighted return. The 20-day excess-volume-weighted return is truncated to the interval [-0.2, 0.2] to limit the influence of extreme daily returns and volume spikes on cross-sectional ordering. The sign is preserved, so the persistence and reversal logic is unchanged.",
+  "decision": true,
+  "hypothesis": "Excess-volume-weighted return: the factor VOL_EXCESS_RET_20 = $return * ($volume / Mean($volume,20) - 1) has a positive rank IC with the next 5-day cumulative return (days t+1 to t+5), because on high-volume days (ratio > 1) the return persists, and on low-volume days (ratio < 1) the sign flips so the return reverts.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/b218357788c2413fa1379f86529f3578",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOL_EXCESS_RET_WINS_20",
+  "expression": "$return*(MIN($volume/(TS_MEAN($volume, 20)+1e-8), 3)-1)",
+  "proposed_expression": "$return*(MIN($volume/(TS_MEAN($volume, 20)+1e-8), 3)-1)",
+  "description": "Volume-excess-weighted daily return with the relative volume ratio winsorized at 3. The ratio of today's volume to its 20-day time-series mean is capped from above at 3 before forming (ratio - 1), so a few extreme volume spikes cannot dominate the cross-sectional spread. Ratios above 1 keep the return's sign (persistence), and ratios below 1 flip it (reversal). The factor is continuous and tie-free, and it is NaN-safe through a 1e-8 denominator offset.",
+  "decision": true,
+  "hypothesis": "Capping the volume ratio at 3 in VOL_EXCESS_RET_WINS_20, defined as $return*(($volume/Mean($volume,20)>3)?3:($volume/Mean($volume,20))-1), keeps the 5-day forward rank IC at or above 0.0100 (versus 0.0135 for uncapped VOL_EXCESS_RET_20) and reduces max drawdown magnitude to less than 0.054, because a few extreme volume spikes drive the long-short drawdown while the ranking of the bulk of stock-days is largely unchanged.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/dd4d276ee2804ac09cd38fc78f13ffc8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOL_EXCESS_RET_WINS_CS_ZSCORE_20",
+  "expression": "ZSCORE($return*(MIN($volume/(TS_MEAN($volume, 20)+1e-8), 3)-1))",
+  "proposed_expression": "ZSCORE($return*(MIN($volume/(TS_MEAN($volume, 20)+1e-8), 3)-1))",
+  "description": "Cross-sectionally standardized version of the volume-ratio-capped excess-volume-weighted return. Each day, the capped factor VEW_{20,t} is z-scored across the universe, which removes the day-to-day scale shifts that a few large-ratio names can cause and keeps the ranking unchanged while making the long-short exposure more evenly distributed.",
+  "decision": true,
+  "hypothesis": "Capping the volume ratio at 3 in VOL_EXCESS_RET_WINS_20, defined as $return*(($volume/Mean($volume,20)>3)?3:($volume/Mean($volume,20))-1), keeps the 5-day forward rank IC at or above 0.0100 (versus 0.0135 for uncapped VOL_EXCESS_RET_20) and reduces max drawdown magnitude to less than 0.054, because a few extreme volume spikes drive the long-short drawdown while the ranking of the bulk of stock-days is largely unchanged.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/7f0d2df5f5c44fcd9d71667d5c039802",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOL_EXCESS_RET_WINS_SMOOTH_5_20",
+  "expression": "TS_MEAN($return*(MIN($volume/(TS_MEAN($volume, 20)+1e-8), 3)-1), 5)",
+  "proposed_expression": "TS_MEAN($return*(MIN($volume/(TS_MEAN($volume, 20)+1e-8), 3)-1), 5)",
+  "description": "5-day smoothed version of the volume-ratio-capped excess-volume-weighted return. The capped factor is averaged over the past 5 days to reduce daily turnover, which is a main driver of drawdown in long-short portfolios built on noisy daily signals. The smoothing trades a small loss of responsiveness for a more stable cross-sectional ordering.",
+  "decision": true,
+  "hypothesis": "Capping the volume ratio at 3 in VOL_EXCESS_RET_WINS_20, defined as $return*(($volume/Mean($volume,20)>3)?3:($volume/Mean($volume,20))-1), keeps the 5-day forward rank IC at or above 0.0100 (versus 0.0135 for uncapped VOL_EXCESS_RET_20) and reduces max drawdown magnitude to less than 0.054, because a few extreme volume spikes drive the long-short drawdown while the ranking of the bulk of stock-days is largely unchanged.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/1483fa5aecaf44a3b215186ee30f69a0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VOL_LOG_RATIO_RET_20",
+  "expression": "$return * LOG(MAX($volume / (TS_MEAN($volume, 20) + 1e-8), 0.01))",
+  "proposed_expression": "$return * LOG(MAX($volume / (TS_MEAN($volume, 20) + 1e-8), 0.01))",
+  "description": "Volume-persistence factor on a log scale with no standalone one-day reversal term. The 20-day relative volume ratio is log-transformed and floored at 0.01 to avoid extreme negative values. The daily return is multiplied by this log ratio, so returns on heavy-volume days keep their sign, returns on light-volume days flip sign, and the factor is symmetric in log-volume space. Because the product is r*log(ratio) rather than r*(ratio-1), it does not contain a -r component, which allows the incremental-IC test against the -$return control.",
+  "decision": true,
+  "hypothesis": "Volume-excess returns add predictive information beyond one-day reversal: for the capped factor VOL_EXCESS_RET_CAP3_20 = $return*(MIN($volume/Mean($volume,20),3)-1), the cross-sectional rank IC with the cumulative t+1 to t+5 return exceeds the rank IC of the pure reversal control -$return by at least 0.0020 on the same universe and period, and the incremental IC is concentrated in stock-days with ratio > 1.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/23c70da834b04a12addef4544bef69b5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VOL_SIGN_RET_20",
+  "expression": "$return * SIGN($volume - TS_MEAN($volume, 20))",
+  "proposed_expression": "$return * SIGN($volume - TS_MEAN($volume, 20))",
+  "description": "Sign-based volume-regime factor that keeps only the direction of the volume shock. Each day's return is multiplied by +1 if volume is above its 20-day mean and -1 if below it. This removes magnitude effects from both the volume ratio and the return, so the signal reflects whether the move happened on above- or below-normal volume. The factor contains no -r term, so its incremental IC over the -$return reversal control can be tested directly.",
+  "decision": true,
+  "hypothesis": "Volume-excess returns add predictive information beyond one-day reversal: for the capped factor VOL_EXCESS_RET_CAP3_20 = $return*(MIN($volume/Mean($volume,20),3)-1), the cross-sectional rank IC with the cumulative t+1 to t+5 return exceeds the rank IC of the pure reversal control -$return by at least 0.0020 on the same universe and period, and the incremental IC is concentrated in stock-days with ratio > 1.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/53584827ebee400f8a23b146e1f2caad",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VOL_ZSCORE_CLIP_RET_20",
+  "expression": "$return * MAX(MIN(TS_ZSCORE($volume, 20), 2), -2)",
+  "proposed_expression": "$return * MAX(MIN(TS_ZSCORE($volume, 20), 2), -2)",
+  "description": "Volume-standardized return factor. The 20-day time-series z-score of volume measures how unusual today's volume is relative to its own recent distribution. The z-score is clipped to [-2, 2] to limit the influence of volume spikes, and the result multiplies the daily return. Positive z-scores give persistence on heavy-volume days, and negative z-scores give reversal on light-volume days. The factor has no -r term, so it is designed for the incremental-IC test against the pure reversal control.",
+  "decision": true,
+  "hypothesis": "Volume-excess returns add predictive information beyond one-day reversal: for the capped factor VOL_EXCESS_RET_CAP3_20 = $return*(MIN($volume/Mean($volume,20),3)-1), the cross-sectional rank IC with the cumulative t+1 to t+5 return exceeds the rank IC of the pure reversal control -$return by at least 0.0020 on the same universe and period, and the incremental IC is concentrated in stock-days with ratio > 1.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t3/workspace/bf7fbcb7cfc045a28a6d92b066642693",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Neg_20D",
+  "expression": "((TS_STD($close, 20) > 0.000001) && (TS_STD($volume, 20) > 0.000001)) ? (-1 * MIN(MAX(TS_CORR($close, $volume, 20), -1), 1)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative 20-day rolling Pearson correlation between daily close price and daily trading volume. Strongly positive price-volume co-movement suggests attention-driven, crowded trading that tends to reverse, so the sign is flipped. Higher factor values should then predict higher next-period returns. Window = 20 trading days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily trading volume (PV_CORR_20 = CORR($close, $volume, 20)) negatively predicts next-period stock returns: stocks with strongly positive price-volume co-movement underperform, and stocks with negative price-volume correlation outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/2ac073e2f7914b4ea9e48f9f7d8d0be8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_Neg_10D",
+  "expression": "-1 * TS_CORR($close, $volume, 10)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Short-window variant: the negative 10-day rolling correlation between close price and volume. It captures more recent herding or overreaction in price-volume co-movement and tests whether the reversal signal is stronger at a shorter horizon. Window = 10 trading days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily trading volume (PV_CORR_20 = CORR($close, $volume, 20)) negatively predicts next-period stock returns: stocks with strongly positive price-volume co-movement underperform, and stocks with negative price-volume correlation outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/920f01d9591649b8b03b139bbb14ea42",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_RelVolume_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Return-based price-volume interaction. It is the negative 20-day rolling correlation between the daily return and relative volume, where relative volume is volume divided by its own 20-day mean. Using returns and normalized volume removes price-level and liquidity trends. A strong positive correlation means up-days coincide with abnormal volume, which signals overreaction and expected reversal. Windows: relative-volume normalization = 20 days; correlation = 20 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily trading volume (PV_CORR_20 = CORR($close, $volume, 20)) negatively predicts next-period stock returns: stocks with strongly positive price-volume co-movement underperform, and stocks with negative price-volume correlation outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/088c8339da464528a974295e92c4eded",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RetLogRelVol_RankCorr_Neg_10D",
+  "expression": "(ABS(TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 10), 10)) <= 1) ? (-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 10), 10)) : (0)",
+  "proposed_expression": "-TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 10), 10)",
+  "description": "Robust, de-trended price-volume reversal factor. It is the negated 10-day correlation between two time-series ranks: the rank of the daily return and the rank of log relative volume, where relative volume is today's volume divided by its 20-day mean. Ranking each input over a 10-day window gives a Spearman-style correlation, so earnings-day volume spikes and fat-tailed returns cannot dominate the estimate. A high value means abnormal volume has recently coincided with down-moves rather than up-moves. This indicates less attention-driven buying, which should predict higher next 1-5 day returns (expected positive IC).",
+  "decision": false,
+  "hypothesis": "A robust, de-trended price-volume correlation predicts next 1-5 day returns negatively and more strongly than the raw close-volume Pearson correlation. 'Robust' here means the rank-based correlation between daily return and log relative volume. The reversal premium should persist across short (5-10D) and medium (40D) windows, and a short-minus-long correlation spread together with a direction-neutral |return|-volume correlation should add information about recent crowding and attention intensity.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/9f10acad3ad84c8c983acc98b5dba199",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Corr_Spread_Neg_10_60",
+  "expression": "-(TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10) - TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 60))",
+  "proposed_expression": "-(TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10) - TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 60))",
+  "description": "Measures whether price-volume crowding is accelerating. It is the negated difference between two correlations of daily return with relative volume (volume divided by its 20-day mean): one over a short 10-day window and one over a long 60-day baseline window. A positive raw spread means recent up-days coincide with abnormal volume more than usual, which signals fresh crowding that should reverse quickly. The sign is negated so that the expected IC on next 1-5 day returns is positive.",
+  "decision": false,
+  "hypothesis": "A robust, de-trended price-volume correlation predicts next 1-5 day returns negatively and more strongly than the raw close-volume Pearson correlation. 'Robust' here means the rank-based correlation between daily return and log relative volume. The reversal premium should persist across short (5-10D) and medium (40D) windows, and a short-minus-long correlation spread together with a direction-neutral |return|-volume correlation should add information about recent crowding and attention intensity.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/0fcf2dff7f0e479b9b5170dead30c25a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AbsRet_LogRelVol_Corr_Neg_20D",
+  "expression": "-TS_CORR(ABS($return), LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 20)",
+  "proposed_expression": "-TS_CORR(ABS($return), LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 20)",
+  "description": "Direction-neutral attention-intensity factor. It is the negated 20-day correlation between the absolute daily return and log relative volume, where relative volume is today's volume divided by its 20-day mean. Stocks whose large moves in either direction coincide with abnormal volume are attention-driven and tend to underperform afterwards. Negating the correlation makes the expected IC on next 1-5 day returns positive. The log transform dampens extreme volume spikes.",
+  "decision": false,
+  "hypothesis": "A robust, de-trended price-volume correlation predicts next 1-5 day returns negatively and more strongly than the raw close-volume Pearson correlation. 'Robust' here means the rank-based correlation between daily return and log relative volume. The reversal premium should persist across short (5-10D) and medium (40D) windows, and a short-minus-long correlation spread together with a direction-neutral |return|-volume correlation should add information about recent crowding and attention intensity.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/8f31b611e6e744cc81a1765fc3e6b69d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnLogVolDev_WeightedRet_Neg_10D",
+  "expression": "-1 * TS_SUM($return * (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 10) / (TS_SUM(ABS(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 10) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 10) / (TS_SUM(ABS(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 10) + 1e-8)",
+  "description": "Negated abnormal-volume-weighted average return over 10 days. Abnormal volume is measured as today's log volume minus its 20-day mean of log volume. This replaces the flagged log-of-relative-volume sub-expression with a geometric-mean baseline, which also dampens volume spikes. Each daily return is weighted by its signed abnormal log volume, then normalized by the sum of absolute weights. The result is a smooth, sum-based, low-variance estimate of whether up-moves coincide with abnormally high volume. Being negated, high values flag stocks whose recent down-moves came on heavy volume or whose up-moves came on light volume. Those stocks are expected to outperform over the next 1-5 days, while crowded volume-confirmed rallies reverse.",
+  "decision": false,
+  "hypothesis": "A volume-confirmed price-move signal predicts 1-5 day reversal more reliably when it is a smooth sum-based statistic over at least 10 days than when it is a short-window correlation. The proposed statistic is the negated abnormal-volume-weighted average return, Sum_n(r_t*ln(V_t/Mean_20(V)))/(Sum_n|ln(V_t/Mean_20(V))|+1e-8). Because the failed iteration dropped every close-volume level factor, the SOTA gain may come from the trend-plus-volume level correlation rather than the return-based one. A log-volume version of the 20-day close-volume correlation should therefore be tested alongside the de-trended return measures to find which construction carries the reversal premium.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/824c415f4c0949ab887691faec6a81cb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "MedianRelVol_WeightedRet_Neg_20D",
+  "expression": "-1 * TS_SUM($return * LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 20) / (TS_SUM(ABS(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1))), 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 20) / (TS_SUM(ABS(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1))), 20) + 1e-8)",
+  "description": "Negated abnormal-volume-weighted average return over 20 days. Abnormal volume is the log ratio of today's volume to its 20-day median volume, with +1 smoothing. The median baseline is robust to earlier spike days contaminating the reference level. Returns are weighted by signed abnormal volume and normalized by total absolute abnormal volume over 20 days. The longer sum lowers estimation variance and tests persistence of the attention-driven reversal mechanism. High values are expected to predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "A volume-confirmed price-move signal predicts 1-5 day reversal more reliably when it is a smooth sum-based statistic over at least 10 days than when it is a short-window correlation. The proposed statistic is the negated abnormal-volume-weighted average return, Sum_n(r_t*ln(V_t/Mean_20(V)))/(Sum_n|ln(V_t/Mean_20(V))|+1e-8). Because the failed iteration dropped every close-volume level factor, the SOTA gain may come from the trend-plus-volume level correlation rather than the return-based one. A log-volume version of the 20-day close-volume correlation should therefore be tested alongside the de-trended return measures to find which construction carries the reversal premium.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/9e41cc179f2b457a8fd64327d6fb7486",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Close_LogVol_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR($close, LOG($volume + 1), 20)",
+  "proposed_expression": "-1 * TS_CORR($close, LOG($volume + 1), 20)",
+  "description": "Negated 20-day Pearson correlation between close price and log volume. It retains the trend-plus-volume co-drift information that likely drove the SOTA close-volume correlation factors. The log transform of volume reduces the influence of spike days while keeping resolution. Stocks whose sustained rallies are accompanied by rising volume (crowded trending names) score low and are expected to reverse. Stocks with negative price-volume co-drift score high.",
+  "decision": false,
+  "hypothesis": "A volume-confirmed price-move signal predicts 1-5 day reversal more reliably when it is a smooth sum-based statistic over at least 10 days than when it is a short-window correlation. The proposed statistic is the negated abnormal-volume-weighted average return, Sum_n(r_t*ln(V_t/Mean_20(V)))/(Sum_n|ln(V_t/Mean_20(V))|+1e-8). Because the failed iteration dropped every close-volume level factor, the SOTA gain may come from the trend-plus-volume level correlation rather than the return-based one. A log-volume version of the 20-day close-volume correlation should therefore be tested alongside the de-trended return measures to find which construction carries the reversal premium.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/9f1de7c259fe4759b86bbe02b7d5b324",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Corr_Neg_40D",
+  "expression": "((TS_STD($close, 40) <= 0.000001) || (TS_STD($volume, 40) <= 0.000001)) ? (0) : (-1 * MAX(MIN(TS_CORR($close, $volume, 40), 1), -1))",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 40)",
+  "description": "Negated 40-day Pearson correlation between the raw daily close price level and raw daily volume, with no log, rank or median compression, so volume spikes stay fully informative. It extends the SOTA raw close-volume co-drift reversal signal (10D and 20D) to a slower window. The aim is to capture longer crowding episodes, where price level and heavy volume rise together over about two months and later revert. Because the window is longer, it should be less redundant with the 10D and 20D SOTA factors. Higher values (negative co-drift) are expected to outperform over the next 1-5 days. The value is NaN when the window is incomplete or a variance is zero.",
+  "decision": true,
+  "hypothesis": "The SOTA reversal premium comes from the raw (uncompressed) co-drift between price level and volume, including spikes. It should be strengthened, not replaced, by adding one factor at a time on top of the unchanged SOTA set: (a) longer raw windows, -CORR($close,$volume,40) and -CORR($close,$volume,60); (b) a typical-price variant, -CORR(($high+$low+$close)/3,$volume,20), which captures intraday price location under volume; and (c) a crowded-rally interaction, -CORR($close,$volume,20)*($close/DELAY($close,20)-1), which singles out stocks whose recent uptrend was volume-confirmed. Short-window time-series-rank correlations (TS_RANK over 10 days followed by TS_CORR over 10 days) should not be retried, because that construction already failed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/fd791dd5b38b4ea58f42610441b42310",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "TypPrice_Vol_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR(($high + $low + $close) / 3, $volume, 20)",
+  "proposed_expression": "-1 * TS_CORR(($high + $low + $close) / 3, $volume, 20)",
+  "description": "Negated 20-day Pearson correlation between raw daily volume and the typical price, (high + low + close) / 3. It keeps the SOTA estimator unchanged: raw levels, raw volume, Pearson correlation and a 20-day window. The only change is the price input, which now reflects where in the daily range the trading took place rather than only the close. Stocks whose intraday price location rises together with spiky volume are treated as crowded, attention-driven names that should revert. A higher factor value means weaker or negative co-drift and is expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "The SOTA reversal premium comes from the raw (uncompressed) co-drift between price level and volume, including spikes. It should be strengthened, not replaced, by adding one factor at a time on top of the unchanged SOTA set: (a) longer raw windows, -CORR($close,$volume,40) and -CORR($close,$volume,60); (b) a typical-price variant, -CORR(($high+$low+$close)/3,$volume,20), which captures intraday price location under volume; and (c) a crowded-rally interaction, -CORR($close,$volume,20)*($close/DELAY($close,20)-1), which singles out stocks whose recent uptrend was volume-confirmed. Short-window time-series-rank correlations (TS_RANK over 10 days followed by TS_CORR over 10 days) should not be retried, because that construction already failed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/4a421ed0c1754d4792eb2178fe5a74d1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVCorr_x_Mom20_Neg",
+  "expression": "-1 * TS_CORR($close, $volume, 20) * ($close / (DELAY($close, 20) + 1e-8) - 1)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20) * ($close / (DELAY($close, 20) + 1e-8) - 1)",
+  "description": "Crowded-rally interaction factor: the negated 20-day raw close-volume Pearson correlation multiplied by the 20-day price return, close / close 20 days earlier minus 1. The product is most negative for stocks whose strong recent uptrend was confirmed by co-moving heavy volume. These are crowded rallies, which should show the strongest subsequent reversal. Volume-confirmed selloffs receive the opposite sign. This directional amplification is hard for LightGBM to build from separate inputs. A higher value is expected to predict higher next 1-5 day returns. The 1e-8 term stabilizes the division.",
+  "decision": true,
+  "hypothesis": "The SOTA reversal premium comes from the raw (uncompressed) co-drift between price level and volume, including spikes. It should be strengthened, not replaced, by adding one factor at a time on top of the unchanged SOTA set: (a) longer raw windows, -CORR($close,$volume,40) and -CORR($close,$volume,60); (b) a typical-price variant, -CORR(($high+$low+$close)/3,$volume,20), which captures intraday price location under volume; and (c) a crowded-rally interaction, -CORR($close,$volume,20)*($close/DELAY($close,20)-1), which singles out stocks whose recent uptrend was volume-confirmed. Short-window time-series-rank correlations (TS_RANK over 10 days followed by TS_CORR over 10 days) should not be retried, because that construction already failed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/1bc44107e2a84349a285263dd24f17a6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVCorr10_x_Mom10_Neg",
+  "expression": "-1 * TS_CORR($close, $volume, 10) * ($close / (DELAY($close, 10) + 1e-8) - 1)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10) * ($close / (DELAY($close, 10) + 1e-8) - 1)",
+  "description": "Primary factor for this run. It is the only factor added to the frozen SOTA set. This matched short-horizon crowded-rally interaction multiplies the negated 10-day raw close-volume Pearson correlation by the 10-day price return. Both the co-drift window and the momentum lookback are 10 days, which sits closest to the 1-5 day prediction label. When price level and raw volume (spikes included) co-drift during a recent rally, the product is strongly negative, marking crowded rallies expected to reverse. When co-drift accompanies a selloff, the sign flips, marking volume-confirmed selloffs expected to rebound. Raw close and raw volume are used, with no log, rank or median compression. The value is NaN when the 10-day window is incomplete or a variance is zero. Hyperparameters: correlation window 10 days, momentum lookback 10 days.",
+  "decision": false,
+  "hypothesis": "The incremental alpha of the price-volume reversal framework comes mainly from directional crowding, i.e. the raw close-volume co-drift multiplied by the sign and size of the recent trend. Adding a single matched short-horizon interaction, PVCorr10_x_Mom10_Neg = -TS_CORR($close,$volume,10)*($close/(DELAY($close,10)+1e-8)-1), to the current SOTA set should further raise IR and excess return, because both its co-drift window and its momentum window sit closest to the 1-5 day prediction label. The remaining candidates are each tested in a separate later run, in this order: the 40/40 interaction, the raw 60D correlation, and the 20D volume-surge interaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/3a309e0674584e4e945292b71c2344ac",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVCorr40_x_Mom40_Neg",
+  "expression": "-1 * TS_CORR($close, $volume, 40) * ($close / (DELAY($close, 40) + 1e-8) - 1)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 40) * ($close / (DELAY($close, 40) + 1e-8) - 1)",
+  "description": "Queued single-factor candidate, first in line for the next run. Test it separately on the frozen SOTA set, not bundled with PVCorr10_x_Mom10_Neg. It is the matched slow-horizon crowded-rally interaction: the negated 40-day raw close-volume Pearson correlation multiplied by the 40-day price return. It tests whether the slower 40-day co-drift, already in SOTA as a plain correlation, gains from directional amplification. Together with the 10/10 factor, it brackets the existing 20/20 product so the best matched horizon can be identified. Raw price and volume are used, with no compression. The value is NaN when the window is incomplete or a variance is zero. Hyperparameters: correlation window 40 days, momentum lookback 40 days.",
+  "decision": false,
+  "hypothesis": "The incremental alpha of the price-volume reversal framework comes mainly from directional crowding, i.e. the raw close-volume co-drift multiplied by the sign and size of the recent trend. Adding a single matched short-horizon interaction, PVCorr10_x_Mom10_Neg = -TS_CORR($close,$volume,10)*($close/(DELAY($close,10)+1e-8)-1), to the current SOTA set should further raise IR and excess return, because both its co-drift window and its momentum window sit closest to the 1-5 day prediction label. The remaining candidates are each tested in a separate later run, in this order: the 40/40 interaction, the raw 60D correlation, and the 20D volume-surge interaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/d7676293fc544ce28cd7e48191502e32",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Corr_Neg_60D",
+  "expression": "((TS_STD($close, 60) > 0.000001) && (TS_STD($volume, 60) > 0.000001)) ? (-1 * MIN(MAX(TS_CORR($close, $volume, 60), -1), 1)) : (($close - $close) / ($close - $close))",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 60)",
+  "description": "Queued single-factor candidate, second in line after the 40/40 interaction. Test it in its own run on the frozen SOTA set. It is the negated 60-day raw Pearson correlation between close price level and raw volume. It completes the long-window test that was proposed earlier but never implemented, checking whether slow crowding episodes, where price level and spiky volume co-drift over about three months, also revert. It should be the least redundant with the 10D and 20D correlations already in SOTA. Raw close and volume are used, with no log, rank or median transform. The value is NaN when the window is incomplete or a variance is zero. Hyperparameter: correlation window 60 days.",
+  "decision": false,
+  "hypothesis": "The incremental alpha of the price-volume reversal framework comes mainly from directional crowding, i.e. the raw close-volume co-drift multiplied by the sign and size of the recent trend. Adding a single matched short-horizon interaction, PVCorr10_x_Mom10_Neg = -TS_CORR($close,$volume,10)*($close/(DELAY($close,10)+1e-8)-1), to the current SOTA set should further raise IR and excess return, because both its co-drift window and its momentum window sit closest to the 1-5 day prediction label. The remaining candidates are each tested in a separate later run, in this order: the 40/40 interaction, the raw 60D correlation, and the 20D volume-surge interaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t3/workspace/8f09f7f220be431885c7add97d86eb57",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,124 @@
+{
+  "validation": {
+    "ic": 0.030242374166846275,
+    "ic_std": 0.08388477563858032,
+    "icir": 0.36052279971691537,
+    "ric": 0.03129482641816139,
+    "ric_std": 0.08601578325033188,
+    "ricir": 0.36382655875008435,
+    "ret": -0.01315119385253638,
+    "ret_std": 0.002292915713042021,
+    "retir": -0.04779647218652969,
+    "ret_sharpe": -0.7587454915046692,
+    "ret_mdd": 0.18857342004776
+  },
+  "test": {
+    "ic": 0.01932462863624096,
+    "ic_std": 0.11239545792341232,
+    "icir": 0.17193424888583134,
+    "ric": 0.02671128511428833,
+    "ric_std": 0.11375410109758377,
+    "ricir": 0.23481601855720435,
+    "ret": 0.04245294083375484,
+    "ret_std": 0.002735119080170989,
+    "retir": 0.06413811252968461,
+    "ret_sharpe": 1.0181610584259033,
+    "ret_mdd": 0.2325153797864914
+  },
+  "n_fallback_days": 0,
+  "n_factors": 15,
+  "n_library": 15,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "PV_Corr_RelVol_20D",
+      "test_ric": 0.026497097685933113,
+      "test_ricir": 0.24112971127033234,
+      "mine_ric": 0.038643088191747665
+    },
+    {
+      "name": "PV_RankCorr_LogVolChg_10D",
+      "test_ric": 0.01026830356568098,
+      "test_ricir": 0.11384358257055283,
+      "mine_ric": 0.02356535941362381
+    },
+    {
+      "name": "PV_Cov_Signed_Capitulation_60D",
+      "test_ric": 0.008040421642363071,
+      "test_ricir": 0.10885109752416611,
+      "mine_ric": 0.006714696530252695
+    },
+    {
+      "name": "DownUpVolAsym_DD_10D",
+      "test_ric": 0.005592678673565388,
+      "test_ricir": 0.034425511956214905,
+      "mine_ric": 0.001841693534515798
+    },
+    {
+      "name": "DownUpVolAsym_DD_5D",
+      "test_ric": 0.003109015291556716,
+      "test_ricir": 0.018434150144457817,
+      "mine_ric": 0.0021366418804973364
+    },
+    {
+      "name": "DownUpVolAsymDecay_DD_10D",
+      "test_ric": 0.005692114122211933,
+      "test_ricir": 0.0348990298807621,
+      "mine_ric": 0.0017875446937978268
+    },
+    {
+      "name": "SellingDryUp_VolAdjDD_20D",
+      "test_ric": 0.015290548093616962,
+      "test_ricir": 0.089110367000103,
+      "mine_ric": 0.00803483184427023
+    },
+    {
+      "name": "SellingClimaxDryUp_VolAdjDD_20D",
+      "test_ric": 0.0004672794893849641,
+      "test_ricir": 0.002834876999258995,
+      "mine_ric": 0.010661805979907513
+    },
+    {
+      "name": "SellingDryUp_Raw_10D",
+      "test_ric": -0.0021249940618872643,
+      "test_ricir": -0.029516568407416344,
+      "mine_ric": -0.0011342121288180351
+    },
+    {
+      "name": "PriceConfirmedDryUp_RetVolDD_5D",
+      "test_ric": 0.05684659257531166,
+      "test_ricir": 0.49706894159317017,
+      "mine_ric": -0.0002746394311543554
+    },
+    {
+      "name": "DryUpDemandReturn_ATRDD_5D",
+      "test_ric": 0.01699167490005493,
+      "test_ricir": 0.09282434731721878,
+      "mine_ric": 0.013292505405843258
+    },
+    {
+      "name": "RetVolAdjLogDD_Rank_20D",
+      "test_ric": 0.06558173149824142,
+      "test_ricir": 0.5665097832679749,
+      "mine_ric": 0.0025320283602923155
+    },
+    {
+      "name": "TypPriceGated30_DownDayDryUpRank_5D",
+      "test_ric": 0.0010309203062206507,
+      "test_ricir": 0.010631551034748554,
+      "mine_ric": -0.0076103368774056435
+    },
+    {
+      "name": "TypPriceGated30_DryUpRangeConfirm_5D20D",
+      "test_ric": 0.0009351210319437087,
+      "test_ricir": 0.009645633399486542,
+      "mine_ric": -0.007686492055654526
+    },
+    {
+      "name": "TypPriceGated30_TotalVolDryUpRank_10D",
+      "test_ric": 0.001496810233220458,
+      "test_ricir": 0.015310785733163357,
+      "mine_ric": -0.0070443665608763695
+    }
+  ]
+}

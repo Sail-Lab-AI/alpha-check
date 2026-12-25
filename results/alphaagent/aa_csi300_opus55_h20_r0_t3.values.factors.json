@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "PV_AbnVol_Corr_Reversal_10D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10)",
+  "description": "Core hypothesis factor: negative of the 10-day rolling correlation between daily return and abnormal volume, where abnormal volume is the day's volume divided by its 20-day mean. A high positive correlation means price moves came with heavy volume relative to the stock's own history, which suggests liquidity-driven moves likely to reverse. Multiplying by -1 means higher factor values should predict higher next 1-5 day returns. Hyperparameters: abnormal volume look-back 20 days, correlation window 10 days.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are accompanied by abnormally high trading volume show short-term reversal, while price moves on low volume show continuation; a factor equal to the 10-day rolling correlation between daily $return and daily volume relative to its 20-day mean, multiplied by -1, will predict next-period returns positively.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/13946d7c04854c83ac9258d31207692c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_AbnVol_Return_Interaction_10D",
+  "expression": "-1 * TS_MEAN($return * LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_MEAN($return * LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Measures the average volume-weighted directional move over 10 days. Each day's return is multiplied by its log abnormal volume, LOG(volume / 20-day median volume): high-volume days get positive weight and low-volume days get negative weight. The 10-day mean is then scaled by the 20-day return volatility and multiplied by -1. Positive returns on heavy volume give a negative score (expected reversal), while positive returns on light volume give a positive score (expected continuation). The median makes the volume baseline robust to outliers. Hyperparameters: volume baseline 20 days (median), averaging window 10 days, volatility normalization 20 days.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are accompanied by abnormally high trading volume show short-term reversal, while price moves on low volume show continuation; a factor equal to the 10-day rolling correlation between daily $return and daily volume relative to its 20-day mean, multiplied by -1, will predict next-period returns positively.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/1e899acb570b40dc815df4f4e81d2147",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_AbsRet_VolSurprise_Corr_15D",
+  "expression": "(ABS(TS_CORR(TS_RANK(ABS($return), 10), TS_RANK(($volume + 1) / (DELAY(TS_MEAN($volume, 5), 1) + 1), 10), 15)) <= 1) ? (-1 * SIGN(TS_SUM($return, 15)) * TS_CORR(TS_RANK(ABS($return), 10), TS_RANK(($volume + 1) / (DELAY(TS_MEAN($volume, 5), 1) + 1), 10), 15)) : (0)",
+  "proposed_expression": "-1 * SIGN(TS_SUM($return, 15)) * TS_CORR(TS_RANK(ABS($return), 10), TS_RANK($volume / (DELAY(TS_MEAN($volume, 5), 1) + 1e-8), 10), 15)",
+  "description": "A rank-based variant of the hypothesis that tests whether large moves of either sign occur on volume surprises. It is the 15-day rolling correlation between time-series ranks of absolute return and of the volume change relative to the previous 5-day average. The result is multiplied by the sign of the 15-day cumulative return and by -1. If a stock rose strongly and its big moves coincided with volume spikes, the score is negative (expected reversal). If its big moves came on quiet volume, the score is positive (expected continuation). Hyperparameters: TS_RANK window 10 days, volume surprise baseline 5 days (lagged by 1 day), correlation window 15 days, direction window 15 days.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are accompanied by abnormally high trading volume show short-term reversal, while price moves on low volume show continuation; a factor equal to the 10-day rolling correlation between daily $return and daily volume relative to its 20-day mean, multiplied by -1, will predict next-period returns positively.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/1d46e15a06ac454db070efea580f015a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Intraday_AbnVolZ_Reversal_20D",
+  "expression": "-1 * TS_MEAN(($close / ($open + 1e-8) - 1) * TS_ZSCORE(LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20), 20) / (TS_STD($close / ($open + 1e-8) - 1, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_MEAN(($close / ($open + 1e-8) - 1) * TS_ZSCORE(LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20), 20) / (TS_STD($close / ($open + 1e-8) - 1, 20) + 1e-8)",
+  "description": "Tests whether volume-conditioned reversal sits in the intraday (open-to-close) part of returns. Each day's intraday return is weighted by a 20-day time-series z-score of log abnormal volume, where abnormal volume is volume relative to its 20-day mean. The weighted returns are averaged over 20 days, scaled by 20-day intraday-return volatility, and negated. Intraday moves on unusually high volume are treated as liquidity-driven and expected to reverse over the next 1-5 days. Hyperparameters: volume baseline 20d, z-score window 20d, averaging window 20d, volatility window 20d.",
+  "decision": true,
+  "hypothesis": "The volume-conditioned reversal effect is concentrated in the intraday component of returns and in high-volume down-moves, with the most robust abnormality measured against a longer volume baseline. Four factors test this: (1) Intraday_AbnVolZ_Reversal_20D, the negative 20-day mean of intraday return ($close/$open-1) times the 20-day z-score of log abnormal volume, scaled by intraday-return volatility; it should predict next 1-5 day returns more strongly than (2) Overnight_AbnVolZ_Reversal_20D, the same construction on overnight return ($open/DELAY($close,1)-1). (3) HighVol_Down_Reversal_20D isolates high-volume down-moves (capitulation), which should reverse more strongly than high-volume up-moves. (4) AbnVolZ_Return_Interaction_60D uses a 60-day volume baseline to capture persistent abnormality.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/a415aa3aed354eeb9914da011e1d6781",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Overnight_AbnVolZ_Reversal_20D",
+  "expression": "-1 * TS_MEAN(($open / (DELAY($close, 1) + 1e-8) - 1) * TS_ZSCORE(LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20), 20) / (TS_STD($open / (DELAY($close, 1) + 1e-8) - 1, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_MEAN(($open / (DELAY($close, 1) + 1e-8) - 1) * TS_ZSCORE(LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20), 20) / (TS_STD($open / (DELAY($close, 1) + 1e-8) - 1, 20) + 1e-8)",
+  "description": "Same construction as the intraday factor, applied to the overnight gap return (open over the previous close). It is the control in the intraday-versus-overnight comparison: gaps carry more public news, so this factor should show a weaker reversal (lower IC) than the intraday version. Hyperparameters: volume baseline 20d, z-score window 20d, averaging window 20d, volatility window 20d.",
+  "decision": true,
+  "hypothesis": "The volume-conditioned reversal effect is concentrated in the intraday component of returns and in high-volume down-moves, with the most robust abnormality measured against a longer volume baseline. Four factors test this: (1) Intraday_AbnVolZ_Reversal_20D, the negative 20-day mean of intraday return ($close/$open-1) times the 20-day z-score of log abnormal volume, scaled by intraday-return volatility; it should predict next 1-5 day returns more strongly than (2) Overnight_AbnVolZ_Reversal_20D, the same construction on overnight return ($open/DELAY($close,1)-1). (3) HighVol_Down_Reversal_20D isolates high-volume down-moves (capitulation), which should reverse more strongly than high-volume up-moves. (4) AbnVolZ_Return_Interaction_60D uses a 60-day volume baseline to capture persistent abnormality.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/560d8f9923fc4e1b91f77e29e466ee3c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "HighVol_Down_Reversal_20D",
+  "expression": "-1 * TS_SUM(MIN($return, 0) * (($volume / (TS_MEAN($volume, 20) + 1e-8) > 1.5) ? (1) : (0)), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM(MIN($return, 0) * (($volume / (TS_MEAN($volume, 20) + 1e-8) > 1.5) ? (1) : (0)), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Isolates capitulation-style selling. It sums the negative daily returns over the past 20 days, counting only days whose volume exceeds 1.5 times its 20-day mean. The sum is scaled by 20-day return volatility and negated, so stocks with large high-volume down-moves get high values and are expected to rebound. Hyperparameters: volume threshold 1.5, volume baseline 20d, sum window 20d, volatility window 20d.",
+  "decision": true,
+  "hypothesis": "The volume-conditioned reversal effect is concentrated in the intraday component of returns and in high-volume down-moves, with the most robust abnormality measured against a longer volume baseline. Four factors test this: (1) Intraday_AbnVolZ_Reversal_20D, the negative 20-day mean of intraday return ($close/$open-1) times the 20-day z-score of log abnormal volume, scaled by intraday-return volatility; it should predict next 1-5 day returns more strongly than (2) Overnight_AbnVolZ_Reversal_20D, the same construction on overnight return ($open/DELAY($close,1)-1). (3) HighVol_Down_Reversal_20D isolates high-volume down-moves (capitulation), which should reverse more strongly than high-volume up-moves. (4) AbnVolZ_Return_Interaction_60D uses a 60-day volume baseline to capture persistent abnormality.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/3597aaa06aa945adb6e81b3199d6063d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Intraday_AbnVolZ_Reversal_60D",
+  "expression": "-1 * TS_MEAN(($close / $open - 1) * MAX(MIN(TS_ZSCORE(LOG(($volume + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)), 60), 3), -3), 20) / (TS_STD($close / $open - 1, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_MEAN(($close / $open - 1) * MAX(MIN(TS_ZSCORE(LOG(($volume + 1e-8) / (TS_MEAN($volume, 60) + 1e-8)), 60), 3), -3), 20) / (TS_STD($close / $open - 1, 20) + 1e-8)",
+  "description": "Volume-conditioned intraday reversal measured against a stable 60-day volume baseline. Each day, the intraday return (close/open - 1) is multiplied by the time-series z-score of log abnormal volume. Abnormal volume is log(volume / 60-day mean volume), and the z-score is taken over a 60-day window and clipped to [-3, 3] so that event days such as earnings or index rebalances cannot dominate. The 20-day mean of this product is divided by the 20-day standard deviation of intraday returns and then negated. Positive values mean recent intraday moves came on abnormally high volume in the opposite direction, so a short-term rebound is expected. Hyperparameters: volume baseline 60d, z-score window 60d, clip bounds [-3, 3], averaging window 20d, volatility window 20d. It tests whether a longer baseline gives a cleaner volume-shock estimate and lower tail risk than the 20-day baseline version.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned short-term reversal is sharpest when four conditions hold: abnormal volume is measured against a stable 60-day baseline, the volume z-score is clipped to [-3, 3] to stop event days from dominating, the most recent abnormal-volume days get more weight through 5-day half-life decay, and the reversal is measured on the intraday leg rather than the overnight gap. High-volume down-moves (capitulation) should reverse more strongly than high-volume up-moves when both use the same continuous, non-sparse volume weight. Five factors test these claims: Intraday_AbnVolZ_Reversal_60D, Intraday_AbnVolZ_Reversal_Decay_20D, HighVol_Down_Reversal_Cont_20D, HighVol_Up_Reversal_Cont_20D and Intraday_minus_Overnight_AbnVol_Reversal_20D. Each should keep or raise IC (about 0.025) and annualized excess return (about 8.5%) while pulling max drawdown back from -5.49% toward the earlier -4.23%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/39bd203eb8ce4bb490c9c71ce71a5495",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVol_Down_Reversal_Cont_20D",
+  "expression": "-1 * TS_SUM(MIN($return, 0) * MAX($volume / (TS_MEAN($volume, 20) + 1e-8) - 1, 0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM(MIN($return, 0) * MAX($volume / (TS_MEAN($volume, 20) + 1e-8) - 1, 0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Capitulation reversal factor with a continuous, non-sparse volume weight. Each daily down-move, MIN(return, 0), is weighted by excess volume MAX(volume / 20-day mean volume - 1, 0). The weighted values are summed over 20 days, scaled by 20-day return volatility and negated. Larger values mean heavier high-volume selling pressure, which should be followed by a stronger short-term rebound. The continuous weight replaces the earlier sparse 1.5x indicator. Hyperparameters: volume baseline 20d, summation window 20d, volatility window 20d. It is the down-side half of the up/down asymmetry test and pairs with HighVol_Up_Reversal_Cont_20D, which uses the identical weight.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned short-term reversal is sharpest when four conditions hold: abnormal volume is measured against a stable 60-day baseline, the volume z-score is clipped to [-3, 3] to stop event days from dominating, the most recent abnormal-volume days get more weight through 5-day half-life decay, and the reversal is measured on the intraday leg rather than the overnight gap. High-volume down-moves (capitulation) should reverse more strongly than high-volume up-moves when both use the same continuous, non-sparse volume weight. Five factors test these claims: Intraday_AbnVolZ_Reversal_60D, Intraday_AbnVolZ_Reversal_Decay_20D, HighVol_Down_Reversal_Cont_20D, HighVol_Up_Reversal_Cont_20D and Intraday_minus_Overnight_AbnVol_Reversal_20D. Each should keep or raise IC (about 0.025) and annualized excess return (about 8.5%) while pulling max drawdown back from -5.49% toward the earlier -4.23%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/24f563721e5c4c80874ef6ebc7e987a3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVol_Up_Reversal_Cont_20D",
+  "expression": "-1 * TS_SUM(MAX($return, 0) * MAX($volume / (TS_MEAN($volume, 20) + 1e-8) - 1, 0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM(MAX($return, 0) * MAX($volume / (TS_MEAN($volume, 20) + 1e-8) - 1, 0), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Symmetric up-move control for the capitulation factor. Each daily up-move, MAX(return, 0), is weighted by the same continuous excess-volume weight MAX(volume / 20-day mean volume - 1, 0). The weighted values are summed over 20 days, scaled by 20-day return volatility and negated. More negative values mean stronger high-volume buying pressure, which is expected to partially reverse. Hyperparameters: volume baseline 20d, summation window 20d, volatility window 20d, identical to HighVol_Down_Reversal_Cont_20D. Keeping the two sides as separate factors avoids the algebraic collapse of a naive difference into a direction-free magnitude term. The hypothesis predicts single-factor IC(down) > IC(up).",
+  "decision": false,
+  "hypothesis": "The volume-conditioned short-term reversal is sharpest when four conditions hold: abnormal volume is measured against a stable 60-day baseline, the volume z-score is clipped to [-3, 3] to stop event days from dominating, the most recent abnormal-volume days get more weight through 5-day half-life decay, and the reversal is measured on the intraday leg rather than the overnight gap. High-volume down-moves (capitulation) should reverse more strongly than high-volume up-moves when both use the same continuous, non-sparse volume weight. Five factors test these claims: Intraday_AbnVolZ_Reversal_60D, Intraday_AbnVolZ_Reversal_Decay_20D, HighVol_Down_Reversal_Cont_20D, HighVol_Up_Reversal_Cont_20D and Intraday_minus_Overnight_AbnVol_Reversal_20D. Each should keep or raise IC (about 0.025) and annualized excess return (about 8.5%) while pulling max drawdown back from -5.49% toward the earlier -4.23%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/d9c17d3a64ff43c39426a3fc78e50dba",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "HighVol_Down_Reversal_ClipLog_20D",
+  "expression": "-1 * TS_SUM(MIN($return, 0) * MIN(MAX(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 0), 1.5), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM(MIN($return, 0) * MIN(MAX(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 0), 1.5), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This is a capitulation reversal factor built only from down-moves. Over the past 20 days, it sums each negative daily return weighted by that day's log excess volume. The log excess volume is LOG of volume relative to its 20-day mean, floored at 0 and capped at 1.5, so any single day counts for at most about 4.5x average volume. The sum is negated and divided by 20-day return volatility. The weight is continuous, which avoids the sparsity of the 1.5x indicator, and bounded, which stops event days from dominating as the unbounded linear weight did. Up-moves are excluded. A high value means the stock recently sold off on heavy but bounded abnormal volume, which is expected to rebound over the next 1-5 days. Hyperparameters: volume baseline 20d, weight clip [0, 1.5], sum window 20d, volatility window 20d.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned short-term reversal improves on the SOTA set (20-day volume baseline: IC 0.0253, annualized excess return 8.52%, max drawdown -5.49%) only when each day's volume influence is bounded and recent days carry more weight, with every other parameter held at SOTA values; two factors test this, and each is evaluated individually against SOTA: (1) HighVol_Down_Reversal_ClipLog_20D, a down-move-only capitulation reversal whose excess-volume weight is log-compressed and capped at 1.5 (about 4.5x average volume), which should reverse more cleanly and with lower tail risk than the 1.5x-indicator version; (2) Intraday_AbnVolZ_Reversal_Decay_20D, the SOTA intraday interaction with its log-abnormal-volume z-score clipped to [-3,3] and a 5-day half-life decay replacing the 20-day equal-weight mean, which should sharpen the 1-5 day reversal; the high-volume up-move leg and the 60-day baseline are dropped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/807a8c40e7e541baa032d1b561014ede",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Intraday_LogRet_AbnVolZ_Reversal_Decay_20D",
+  "expression": "-1 * EMA(LOG($close / $open) * MAX(MIN(TS_ZSCORE(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 3), -3), 15) / (TS_STD(LOG($close / $open), 20) + 1e-8)",
+  "proposed_expression": "-1 * EMA(LOG($close / $open) * MAX(MIN(TS_ZSCORE(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 3), -3), 15) / (TS_STD(LOG($close / $open), 20) + 1e-8)",
+  "description": "This is a recency-weighted intraday version of the volume-conditioned reversal. The intraday leg is measured as the log intraday return LOG($close/$open), which keeps the duplicated simple-return volatility term out of the expression. Each day's log intraday return is multiplied by the 20-day time-series z-score of log abnormal volume (LOG of volume over its 20-day mean). The z-score is clipped to [-3, 3] to limit event days. The product is smoothed with an exponential moving average using span 15, which gives alpha = 0.125 and a half-life of about 5 days, so the most recent liquidity shocks count most. The result is negated and divided by the 20-day standard deviation of log intraday returns. A high value means recent intraday drops on abnormally high volume, or rallies on abnormally low volume, which is expected to reverse over the next 1-5 days. Hyperparameters: volume baseline 20d, z-score window 20d, clip [-3, 3], EMA span 15 (half-life about 5d), volatility window 20d.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned short-term reversal improves on the SOTA set (20-day volume baseline: IC 0.0253, annualized excess return 8.52%, max drawdown -5.49%) only when each day's volume influence is bounded and recent days carry more weight, with every other parameter held at SOTA values; two factors test this, and each is evaluated individually against SOTA: (1) HighVol_Down_Reversal_ClipLog_20D, a down-move-only capitulation reversal whose excess-volume weight is log-compressed and capped at 1.5 (about 4.5x average volume), which should reverse more cleanly and with lower tail risk than the 1.5x-indicator version; (2) Intraday_AbnVolZ_Reversal_Decay_20D, the SOTA intraday interaction with its log-abnormal-volume z-score clipped to [-3,3] and a 5-day half-life decay replacing the 20-day equal-weight mean, which should sharpen the 1-5 day reversal; the high-volume up-move leg and the 60-day baseline are dropped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/b6e4791c047f4aa8ac6fe5dfbbb1ff15",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Intraday_AbnVolZ_Reversal_EventTilt_20D",
+  "expression": "-1 * TS_MEAN((($close - $open) / $open) * TS_ZSCORE(LOG($volume / TS_MEAN($volume, 20)), 20) * (1 + ABS(TS_ZSCORE(LOG($volume / TS_MEAN($volume, 20)), 20))) / 2, 20) / (TS_STD(($close - $open) / $open, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_MEAN((($close - $open) / $open) * TS_ZSCORE(LOG($volume / TS_MEAN($volume, 20)), 20) * (1 + ABS(TS_ZSCORE(LOG($volume / TS_MEAN($volume, 20)), 20))) / 2, 20) / (TS_STD(($close - $open) / $open, 20) + 1e-8)",
+  "description": "A single-component change from the SOTA volume-conditioned intraday reversal. Each day's simple intraday return (close-open)/open is weighted by the super-linear event tilt z*(1+|z|)/2 instead of the linear z. Here z is the unclipped 20-day time-series z-score of log abnormal volume, with log(volume / 20-day mean volume) as the abnormal-volume measure. Days with |z|<1 are down-weighted and days with |z|>1 (capitulation or exhaustion) are amplified super-linearly. The tilted products are averaged with equal weights over 20 days, negated so that high-volume intraday moves predict reversal, and divided by the 20-day standard deviation of the simple intraday return. The intraday return is written as ($close-$open)/$open, which equals $close/$open-1, so the normalizer matches SOTA exactly while avoiding the duplicated sub-expression. Hyperparameters: volume baseline 20d, z-score window 20d, mean window 20d, volatility window 20d, no clipping, no decay.",
+  "decision": true,
+  "hypothesis": "The SOTA volume-conditioned intraday reversal can be improved by changing exactly one component at a time, with the 20-day volume baseline, unclipped 20-day z-score, simple intraday return and 20-day volatility normalizer all held at SOTA values. Two factors test this, each added to SOTA in its own run. (1) Intraday_AbnVolZ_Reversal_EventTilt_20D replaces the linear abnormal-volume z-score with the super-linear tilt z·(1+|z|)/2, which amplifies extreme capitulation or exhaustion days (|z|>1) and down-weights ordinary days (|z|<1). It should raise IC and annualized return if the reversal information sits in the abnormal-volume tails. (2) Intraday_AbnVolZ_Reversal_10D shortens only the equal-weight aggregation window from 20 to 10 days. It should sharpen the 1-5 day reversal through recency without the noise of exponential decay.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/6cada922fbaa4a7ba66c1e1fdc78c7f5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Intraday_AbnVolZ_Reversal_10D",
+  "expression": "-1 * TS_MEAN((($close - $open) / $open) * TS_ZSCORE(LOG($volume / TS_MEAN($volume, 20)), 20), 10) / (TS_STD(($close - $open) / $open, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_MEAN((($close - $open) / $open) * TS_ZSCORE(LOG($volume / TS_MEAN($volume, 20)), 20), 10) / (TS_STD(($close - $open) / $open, 20) + 1e-8)",
+  "description": "A single-component change from the SOTA volume-conditioned intraday reversal: only the equal-weight aggregation window is shortened from 20 to 10 days. The factor is the negated 10-day mean of the simple intraday return (close-open)/open times the unclipped 20-day time-series z-score of log abnormal volume, where abnormal volume is log(volume / 20-day mean volume). It is divided by the 20-day standard deviation of the simple intraday return, the same normalizer as SOTA, written structurally as ($close-$open)/$open. This tests whether recency sharpens the 1-5 day reversal without the noise of exponential decay. Hyperparameters: volume baseline 20d, z-score window 20d, mean window 10d, volatility window 20d, no clipping, no decay.",
+  "decision": true,
+  "hypothesis": "The SOTA volume-conditioned intraday reversal can be improved by changing exactly one component at a time, with the 20-day volume baseline, unclipped 20-day z-score, simple intraday return and 20-day volatility normalizer all held at SOTA values. Two factors test this, each added to SOTA in its own run. (1) Intraday_AbnVolZ_Reversal_EventTilt_20D replaces the linear abnormal-volume z-score with the super-linear tilt z·(1+|z|)/2, which amplifies extreme capitulation or exhaustion days (|z|>1) and down-weights ordinary days (|z|<1). It should raise IC and annualized return if the reversal information sits in the abnormal-volume tails. (2) Intraday_AbnVolZ_Reversal_10D shortens only the equal-weight aggregation window from 20 to 10 days. It should sharpen the 1-5 day reversal through recency without the noise of exponential decay.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t3/workspace/41b4c6493e64492aab3869847379cf8a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

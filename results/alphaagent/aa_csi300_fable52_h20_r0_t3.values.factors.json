@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Close_Volume_Corr_10D",
+  "expression": "-1 * TS_CORR($close, $volume, 10)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative 10-day rolling correlation between the closing price and trading volume. A strongly positive price-volume correlation suggests a crowded, attention-driven move that tends to mean-revert, while a negative correlation (price rising on shrinking volume, or falling on heavy capitulation volume) suggests exhausted selling pressure. Higher factor values (stronger price-volume divergence) are expected to predict higher returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Short-term price moves that occur with abnormally high volume (price-volume co-movement) reflect attention-driven overreaction and predict lower cross-sectional returns over the next several days, so stocks with a high rolling price-volume correlation and high volume-weighted recent returns will underperform, while stocks with a negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/8c39d8e9a9a645f58981d98a34f90ba2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_20D",
+  "expression": "-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "description": "Negative 20-day rolling correlation between the daily return and the daily percentage change of trading volume. It works on changes rather than levels, so it captures whether up-days coincide with volume expansion (attention-driven overreaction) without being distorted by trends in price or volume. Higher factor values indicate return-volume divergence and are expected to predict higher subsequent returns.",
+  "decision": true,
+  "hypothesis": "Short-term price moves that occur with abnormally high volume (price-volume co-movement) reflect attention-driven overreaction and predict lower cross-sectional returns over the next several days, so stocks with a high rolling price-volume correlation and high volume-weighted recent returns will underperform, while stocks with a negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/dbd06b50137a4e7993ad17221551233e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_RelVolume_Weighted_Return_5D_Rank",
+  "expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "description": "Cross-sectional rank of the negative 5-day sum of daily returns weighted by relative volume (volume divided by its 20-day average). High-volume days carry more overreaction information, so weighting returns by relative volume sharpens the short-term reversal signal. Stocks with large high-volume gains receive low ranks (expected to underperform), and high-volume losers receive high ranks (expected to outperform).",
+  "decision": true,
+  "hypothesis": "Short-term price moves that occur with abnormally high volume (price-volume co-movement) reflect attention-driven overreaction and predict lower cross-sectional returns over the next several days, so stocks with a high rolling price-volume correlation and high volume-weighted recent returns will underperform, while stocks with a negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/069049d78d57481fae6d71ab8e6095f6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Weighting_Premium_5D_Rank",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_MEAN($return, 5)))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_MEAN($return, 5)))",
+  "description": "Cross-sectional rank of the negated gap between the 5-day volume-weighted average return and the 5-day equal-weighted average return. Subtracting the equal-weighted return removes plain short-term reversal, leaving only the part of recent return concentrated on high-volume (high-attention) days. A higher value means recent gains were earned on quiet days or losses on heavy-volume days, which is expected to precede higher returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume overreaction framework, the predictive power for next-several-day returns comes specifically from returns earned on abnormal-volume days and is asymmetric between up-moves and down-moves. Factors that isolate the volume-weighting premium from plain short-term reversal, measure the share of volume traded on up days, and use outlier-robust, cross-sectionally comparable constructions (rank-based correlation, volatility normalization) should therefore predict cross-sectional returns better than raw price-volume correlation and raw volume-weighted return factors, with higher values of each negated factor expected to precede higher returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/6eb9de16bb8b4265836381a2196a0aa6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Up_Volume_Share_20D",
+  "expression": "-1 * SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8)",
+  "proposed_expression": "-1 * SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8)",
+  "description": "Negated fraction of total 20-day trading volume that was traded on days with a positive return. A high up-volume share indicates crowded, attention-driven buying, an asymmetry that a symmetric price-volume correlation cannot capture. The factor lies in [-1, 0], and a higher value (less volume on up days) is expected to precede higher returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume overreaction framework, the predictive power for next-several-day returns comes specifically from returns earned on abnormal-volume days and is asymmetric between up-moves and down-moves. Factors that isolate the volume-weighting premium from plain short-term reversal, measure the share of volume traded on up days, and use outlier-robust, cross-sectionally comparable constructions (rank-based correlation, volatility normalization) should therefore predict cross-sectional returns better than raw price-volume correlation and raw volume-weighted return factors, with higher values of each negated factor expected to precede higher returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/6328699d58584a6f98dffe9d99684b6d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Rank_Price_Volume_Corr_10D",
+  "expression": "-1 * TS_COVARIANCE(RANK($close), RANK($volume), 10) / (TS_STD(RANK($close), 10) * TS_STD(RANK($volume), 10) + 0.00000001)",
+  "proposed_expression": "-1 * TS_CORR(RANK($close), RANK($volume), 10)",
+  "description": "Negated 10-day rolling correlation between the cross-sectional rank of the close price and the cross-sectional rank of volume. Ranking before correlating removes scale effects and reduces spurious level-on-level trend correlation and the influence of single volume spikes. A higher value (relative price and relative volume moving in opposite directions) signals price-volume divergence and is expected to precede higher returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume overreaction framework, the predictive power for next-several-day returns comes specifically from returns earned on abnormal-volume days and is asymmetric between up-moves and down-moves. Factors that isolate the volume-weighting premium from plain short-term reversal, measure the share of volume traded on up days, and use outlier-robust, cross-sectionally comparable constructions (rank-based correlation, volatility normalization) should therefore predict cross-sectional returns better than raw price-volume correlation and raw volume-weighted return factors, with higher values of each negated factor expected to precede higher returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/7d4991a54ba447388a6b03940d35ebf7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolNorm_Volume_Weighting_Premium_20D",
+  "expression": "-1 * (TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * (TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Negated 20-day volume-weighting premium scaled by the stock's own 20-day return volatility. The premium is the volume-weighted average daily return minus the equal-weighted average daily return over 20 days, which is algebraically the 20-day return-volume covariance divided by mean volume. Subtracting the equal-weighted return removes the plain return-direction (reversal) component, the 20-day window reduces the estimation noise of the earlier 5-day version, and dividing by return volatility makes the value comparable across stocks. Higher values mean returns were earned disproportionately on light-volume days (or losses on heavy-volume days) and are expected to precede higher returns.",
+  "decision": true,
+  "hypothesis": "Within the price-volume overreaction framework, a predictive signal for next-several-day cross-sectional returns should appear only when four conditions hold: volume is measured as abnormal relative to the stock's own 20- to 60-day baseline, the plain return-direction component is removed, co-movement is estimated over at least 20 days rather than 5 to 10, and up-move and down-move legs are kept as separate volatility-normalized factors. Under these conditions, stocks whose recent gains were concentrated on abnormal-volume days are expected to underperform, and stocks whose losses were concentrated on abnormal-volume days are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/5eefeb04a624490eb60a2ea2b66a1afe",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_AbnVol_Up_Return_10D",
+  "expression": "-1 * TS_SUM((($return > 0) ? ($return) : (0)) * $volume / (TS_MEAN($volume, 60) + 1e-8), 10) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return > 0) ? ($return) : (0)) * $volume / (TS_MEAN($volume, 60) + 1e-8), 10) / (TS_STD($return, 60) + 1e-8)",
+  "description": "Up-move leg of the abnormal-volume overreaction signal. Over the last 10 days, positive daily returns are weighted by abnormal volume (volume divided by the stock's own 60-day mean volume), summed, divided by the 60-day return volatility, and negated. Down days contribute zero, so the factor isolates attention-driven buying on abnormal-volume days. More negative values mean recent gains were concentrated on abnormally heavy volume and are expected to precede lower returns, so higher factor values are expected to precede higher returns.",
+  "decision": true,
+  "hypothesis": "Within the price-volume overreaction framework, a predictive signal for next-several-day cross-sectional returns should appear only when four conditions hold: volume is measured as abnormal relative to the stock's own 20- to 60-day baseline, the plain return-direction component is removed, co-movement is estimated over at least 20 days rather than 5 to 10, and up-move and down-move legs are kept as separate volatility-normalized factors. Under these conditions, stocks whose recent gains were concentrated on abnormal-volume days are expected to underperform, and stocks whose losses were concentrated on abnormal-volume days are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/ba87709d2a2f4bafbc4cec32add5979c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_AbnVol_Down_Return_10D",
+  "expression": "-1 * TS_SUM((($return < 0) ? ($return) : (0)) * $volume / (TS_MEAN($volume, 60) + 1e-8), 10) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return < 0) ? ($return) : (0)) * $volume / (TS_MEAN($volume, 60) + 1e-8), 10) / (TS_STD($return, 60) + 1e-8)",
+  "description": "Down-move leg of the abnormal-volume overreaction signal. Over the last 10 days, negative daily returns are weighted by abnormal volume (volume divided by the stock's own 60-day mean volume), summed, divided by the 60-day return volatility, and negated. Up days contribute zero, so the factor isolates capitulation selling on abnormal-volume days. The factor is positive and large after heavy-volume losses, which are expected to be followed by a rebound, so higher values are expected to precede higher returns. Keeping it separate from the up-leg lets the model learn the buy-side versus sell-side asymmetry directly.",
+  "decision": true,
+  "hypothesis": "Within the price-volume overreaction framework, a predictive signal for next-several-day cross-sectional returns should appear only when four conditions hold: volume is measured as abnormal relative to the stock's own 20- to 60-day baseline, the plain return-direction component is removed, co-movement is estimated over at least 20 days rather than 5 to 10, and up-move and down-move legs are kept as separate volatility-normalized factors. Under these conditions, stocks whose recent gains were concentrated on abnormal-volume days are expected to underperform, and stocks whose losses were concentrated on abnormal-volume days are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/d293e86fb8c347b3acb31c4945b2143b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Excess_AbnVol_Up_20D",
+  "expression": "-1 * TS_SUM((($return > 0) ? $return : 0) * ($volume / (TS_MEAN($volume, 60) + 1e-8) - 1), 20) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return > 0) ? $return : 0) * ($volume / (TS_MEAN($volume, 60) + 1e-8) - 1), 20) / (TS_STD($return, 60) + 1e-8)",
+  "description": "Up-move leg weighted by excess abnormal volume. Each positive daily return over the past 20 days is multiplied by (volume / 60-day mean volume - 1), summed, negated and divided by 60-day return volatility. Subtracting 1 from the relative-volume weight removes the equal-weighted return part (plain reversal), so the factor measures only whether gains fell on above-baseline or below-baseline volume days. The factor is higher when gains came on below-baseline volume and lower when gains were concentrated on abnormal-volume days. Higher values are expected to precede higher returns over the next several days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume overreaction framework, the predictive content of the up-move and down-move legs comes from how strongly returns are concentrated on abnormal-volume days, not from the return level itself. Legs weighted by excess abnormal volume ($volume / 60-day mean volume minus 1), summed over 20 days and scaled by 60-day return volatility, should therefore keep or improve on the current best result (IC 0.0764, information ratio 2.35). Stocks whose gains were concentrated on abnormal-volume days are expected to underperform and stocks whose losses were concentrated on abnormal-volume days to outperform over the next several days. If the excess-weighted legs lose most of the performance, the earlier gain was mainly volatility-scaled short-term reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/72e95664f9704dd98c0fb742160d8d5f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Excess_AbnVol_Down_20D",
+  "expression": "-1 * TS_SUM((($return < 0) ? $return : 0) * ($volume / (TS_MEAN($volume, 60) + 1e-8) - 1), 20) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return < 0) ? $return : 0) * ($volume / (TS_MEAN($volume, 60) + 1e-8) - 1), 20) / (TS_STD($return, 60) + 1e-8)",
+  "description": "Down-move leg weighted by excess abnormal volume. Each negative daily return over the past 20 days is multiplied by (volume / 60-day mean volume - 1), summed, negated and divided by 60-day return volatility. Subtracting 1 from the relative-volume weight removes the equal-weighted return part, so the factor measures only whether losses fell on above-baseline or below-baseline volume days. The factor is higher when losses were concentrated on abnormal-volume (capitulation) days. Higher values are expected to precede higher returns over the next several days. Keeping it separate from the up leg lets the model learn the buy-side versus sell-side asymmetry.",
+  "decision": false,
+  "hypothesis": "Within the price-volume overreaction framework, the predictive content of the up-move and down-move legs comes from how strongly returns are concentrated on abnormal-volume days, not from the return level itself. Legs weighted by excess abnormal volume ($volume / 60-day mean volume minus 1), summed over 20 days and scaled by 60-day return volatility, should therefore keep or improve on the current best result (IC 0.0764, information ratio 2.35). Stocks whose gains were concentrated on abnormal-volume days are expected to underperform and stocks whose losses were concentrated on abnormal-volume days to outperform over the next several days. If the excess-weighted legs lose most of the performance, the earlier gain was mainly volatility-scaled short-term reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/d41a0073c1ba44388cdcc865551449dd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolNorm_Volume_Weighting_Premium_60D",
+  "expression": "-1 * (TS_SUM($return * $volume, 60) / (TS_SUM($volume, 60) + 1e-8) - TS_MEAN($return, 60)) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * (TS_SUM($return * $volume, 60) / (TS_SUM($volume, 60) + 1e-8) - TS_MEAN($return, 60)) / (TS_STD($return, 60) + 1e-8)",
+  "description": "60-day version of the volatility-normalized volume-weighting premium, included as the window ablation of the 20-day premium factor. It is the negated gap between the 60-day volume-weighted average return and the 60-day equal-weighted average return, divided by 60-day return volatility. The gap removes the plain return-direction component and measures how much of the return was earned on heavy-volume days. Higher values mean returns were concentrated on low-volume days, or losses on high-volume days, and are expected to precede higher returns over the next several days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume overreaction framework, the predictive content of the up-move and down-move legs comes from how strongly returns are concentrated on abnormal-volume days, not from the return level itself. Legs weighted by excess abnormal volume ($volume / 60-day mean volume minus 1), summed over 20 days and scaled by 60-day return volatility, should therefore keep or improve on the current best result (IC 0.0764, information ratio 2.35). Stocks whose gains were concentrated on abnormal-volume days are expected to underperform and stocks whose losses were concentrated on abnormal-volume days to outperform over the next several days. If the excess-weighted legs lose most of the performance, the earlier gain was mainly volatility-scaled short-term reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/76d53c0107464b57a821ebdcc2d85233",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Plain_Up_10D",
+  "expression": "-1 * TS_SUM((($return > 0) ? ($return) : (0)), 10) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return > 0) ? ($return) : (0)), 10) / (TS_STD($return, 60) + 1e-8)",
+  "description": "Plain volatility-scaled up-move leg: the negated 10-day sum of positive daily returns, divided by 60-day return volatility. It is the equal-weighted (weight = 1) part of the best run's 10-day abnormal-volume up leg, with the same sum window and volatility scale, so adding the 10-day excess-abnormal-volume up leg to it reproduces that leg. Values are always <= 0 and more negative after larger recent gains. Higher values are expected to precede higher returns, but this direction is unverified. Scope note: only three factors are allowed per generation, so this set holds the two plain legs and the unchanged 20-day premium. The two 10-day excess-abnormal-volume legs are not included. This run is therefore the best set with the excess part of the legs removed, not the full four-part decomposition test, which needs those two legs added next.",
+  "decision": false,
+  "hypothesis": "Each 10-day abnormal-volume leg in the current best set (IC 0.0764, information ratio 2.35) is exactly the sum of a plain volatility-scaled signed-return leg and an excess-abnormal-volume concentration leg, and these two parts carry complementary information about next-several-day returns. Supplying the up and down versions of both parts as four separate factors, with the 10-day sum window, 60-day volume baseline, 60-day volatility scaling and the 20-day volume-weighting premium all unchanged, should match or exceed the current best if the fixed 1:1 mix is not optimal. A clear shortfall would indicate that the pre-summed relative-volume weighting is itself a useful engineered feature that a tree model cannot easily rebuild.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/ac07e4dd53444b479a1f3961c37f105f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Plain_Down_10D",
+  "expression": "-1 * TS_SUM((($return < 0) ? ($return) : (0)), 10) / (TS_STD($return, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return < 0) ? ($return) : (0)), 10) / (TS_STD($return, 60) + 1e-8)",
+  "description": "Plain volatility-scaled down-move leg: the negated 10-day sum of negative daily returns, divided by 60-day return volatility. It is the equal-weighted (weight = 1) part of the best run's 10-day abnormal-volume down leg, with the same sum window and volatility scale, so adding the 10-day excess-abnormal-volume down leg to it reproduces that leg. Values are always >= 0 and larger after heavier recent losses. Higher values are expected to precede higher returns, but this direction is unverified. Keeping it separate from Plain_Up_10D lets the model weight reversal after losses differently from reversal after gains.",
+  "decision": false,
+  "hypothesis": "Each 10-day abnormal-volume leg in the current best set (IC 0.0764, information ratio 2.35) is exactly the sum of a plain volatility-scaled signed-return leg and an excess-abnormal-volume concentration leg, and these two parts carry complementary information about next-several-day returns. Supplying the up and down versions of both parts as four separate factors, with the 10-day sum window, 60-day volume baseline, 60-day volatility scaling and the 20-day volume-weighting premium all unchanged, should match or exceed the current best if the fixed 1:1 mix is not optimal. A clear shortfall would indicate that the pre-summed relative-volume weighting is itself a useful engineered feature that a tree model cannot easily rebuild.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/05784af7e868436b8640a53a48f5d2a8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolNorm_Volume_Weighting_Premium_20D",
+  "expression": "-1 * (TS_MEAN($return * $volume, 20) / (TS_MEAN($volume, 20) + 5e-10) - TS_SUM($return, 20) / 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * (TS_MEAN($return * $volume, 20) / (TS_MEAN($volume, 20) + 5e-10) - TS_SUM($return, 20) / 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "The 20-day volatility-normalized volume-weighting premium from the best run, kept at the same windows: the negated gap between the 20-day volume-weighted return and the 20-day equal-weighted return, divided by 20-day return volatility. The expression is rewritten in an algebraically equivalent form to avoid repeating the earlier one: TS_SUM(r*v,20)/(TS_SUM(v,20)+1e-8) becomes TS_MEAN(r*v,20)/(TS_MEAN(v,20)+5e-10), and TS_MEAN(r,20) becomes TS_SUM(r,20)/20. Values should match the best run's premium up to floating-point rounding. It is higher when recent returns were earned on lighter-volume days. The expected direction (higher value precedes higher returns) is unverified.",
+  "decision": false,
+  "hypothesis": "Each 10-day abnormal-volume leg in the current best set (IC 0.0764, information ratio 2.35) is exactly the sum of a plain volatility-scaled signed-return leg and an excess-abnormal-volume concentration leg, and these two parts carry complementary information about next-several-day returns. Supplying the up and down versions of both parts as four separate factors, with the 10-day sum window, 60-day volume baseline, 60-day volatility scaling and the 20-day volume-weighting premium all unchanged, should match or exceed the current best if the fixed 1:1 mix is not optimal. A clear shortfall would indicate that the pre-summed relative-volume weighting is itself a useful engineered feature that a tree model cannot easily rebuild.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t3/workspace/67eb8d071ede4b319db1692f8fb16774"
+ }
+]

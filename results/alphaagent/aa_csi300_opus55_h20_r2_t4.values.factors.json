@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Neg_20D",
+  "expression": "-1 * RANK(TS_CORR($close, $volume, 20))",
+  "proposed_expression": "-1 * RANK(TS_CORR($close, $volume, 20))",
+  "description": "Negative of the 20-day rolling Pearson correlation between daily close price and daily volume. A high positive price-volume correlation suggests crowded, attention-driven trading that tends to reverse in the short term, so the sign is flipped to make higher values bullish. The cross-sectional rank keeps scales comparable across stocks.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume is negatively related to future returns: stocks whose price rises were accompanied by rising volume over the past 20 trading days (high price-volume correlation) will underperform over the next several days, while stocks with negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/edf08a84ef2c4dae8b25692b0a3a8fad",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "RetRelVol_Corr_Neg_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Negative of the 20-day rolling correlation between daily return and relative volume. Relative volume is today's volume divided by its 20-day mean. This measures whether up-days come with abnormally high volume, which indicates speculative overreaction. Using returns and relative volume avoids price-level and volume-trend effects.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume is negatively related to future returns: stocks whose price rises were accompanied by rising volume over the past 20 trading days (high price-volume correlation) will underperform over the next several days, while stocks with negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/0284b58444784420be564f2dbe6d2ea1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "RankPV_Corr_Neg_20D",
+  "expression": "((TS_STD(RANK(DELTA($close, 1) / (DELAY($close, 1) + 1e-8)), 20) > 1e-6) && (TS_STD(RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8)), 20) > 1e-6)) ? (-1 * TS_CORR(RANK(DELTA($close, 1) / (DELAY($close, 1) + 1e-8)), RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8)), 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(RANK(DELTA($close, 1) / (DELAY($close, 1) + 1e-8)), RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "description": "Negative of the 20-day rolling correlation between the cross-sectional rank of daily price change and the cross-sectional rank of daily volume change. This is a robust, rank-based variant of price-volume co-movement. It is less sensitive to outliers and to level trends in price and volume. High values indicate price moves made on declining or uncorrelated volume, which are expected to persist rather than reverse.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume is negatively related to future returns: stocks whose price rises were accompanied by rising volume over the past 20 trading days (high price-volume correlation) will underperform over the next several days, while stocks with negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/3b395887fd2643a39f4a0dda03daf210",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RetRelVol_Corr_Neg_10D",
+  "expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 10) + 1e-8), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 10) + 1e-8), 10))",
+  "description": "Short-horizon reversal factor based on price-volume co-movement. Over the past 10 trading days it computes the Pearson correlation between the daily return and relative volume, where relative volume is volume divided by its own 10-day mean. The correlation is negated and ranked cross-sectionally, so higher values are bullish. A high positive return-volume correlation means recent moves were amplified by crowded, attention-driven flow, and such moves tend to reverse. Using returns and relative volume avoids spurious co-trending between price and volume levels. The 10-day window tests whether the effect is stronger at short horizons than the 20-day SOTA version.",
+  "decision": false,
+  "hypothesis": "The negative price-volume co-movement reversal effect is driven mainly by abnormally high relative volume on up-days (attention-driven speculative buying) and is stronger at shorter lookbacks. A return-based relative-volume correlation over 10 days, and an asymmetric up-day minus down-day relative-volume gap over 20 days, will each deliver higher cross-sectional IC and annualized excess return than the 20-day correlation family (current SOTA IC 0.079, AR 14.05%). A 40-day window and a rank-based correlation will show whether the signal decays with horizon or is distorted by outliers.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/2495ff62b91d45ce9400661b439d20ad",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RetRelVol_Corr_Neg_40D",
+  "expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 40) + 1e-8), 40))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 40) + 1e-8), 40))",
+  "description": "Longer-horizon version of the return versus relative-volume correlation factor. Relative volume is volume divided by its own 40-day mean, and the correlation with daily returns is taken over 40 days. The result is negated and ranked cross-sectionally. This is a static 40-day test of horizon decay: if short-term overreaction mean-reverts within days to weeks, this factor's IC should fall below the 10D and 20D versions.",
+  "decision": false,
+  "hypothesis": "The negative price-volume co-movement reversal effect is driven mainly by abnormally high relative volume on up-days (attention-driven speculative buying) and is stronger at shorter lookbacks. A return-based relative-volume correlation over 10 days, and an asymmetric up-day minus down-day relative-volume gap over 20 days, will each deliver higher cross-sectional IC and annualized excess return than the 20-day correlation family (current SOTA IC 0.079, AR 14.05%). A 40-day window and a rank-based correlation will show whether the signal decays with horizon or is distorted by outliers.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/bf44b51d842f40bbb9b9d2c22bd29445",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDay_RelVol_Excess_Neg_20D",
+  "expression": "RANK(-1 * (SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8) - SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return < 0) / (COUNT($return < 0, 20) + 1e-8)))",
+  "proposed_expression": "RANK(-1 * (SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8) - SUMIF($volume / (TS_MEAN($volume, 20) + 1e-8), 20, $return < 0) / (COUNT($return < 0, 20) + 1e-8)))",
+  "description": "Asymmetric measure of speculative buying. Over the past 20 days it takes the average relative volume on up-days minus the average relative volume on down-days, where relative volume is volume divided by its 20-day mean. The gap is negated and ranked cross-sectionally. A large positive gap means abnormal volume is concentrated on up-moves, which suggests attention-driven buying that tends to unwind, so the stock should underperform (low factor value). A negative gap means heavy volume on down-days, which suggests capitulation followed by rebounds (high factor value). The up-day and down-day averages divide by the count of such days in the window, with a small constant added for numerical safety.",
+  "decision": false,
+  "hypothesis": "The negative price-volume co-movement reversal effect is driven mainly by abnormally high relative volume on up-days (attention-driven speculative buying) and is stronger at shorter lookbacks. A return-based relative-volume correlation over 10 days, and an asymmetric up-day minus down-day relative-volume gap over 20 days, will each deliver higher cross-sectional IC and annualized excess return than the 20-day correlation family (current SOTA IC 0.079, AR 14.05%). A 40-day window and a rank-based correlation will show whether the signal decays with horizon or is distorted by outliers.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/803856ee04274387bf81e1915095e401",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RetRelVol_RankCorr_MktAdj_Neg_20D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 20), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 20), 20))",
+  "description": "A Spearman-style, market-adjusted return/relative-volume co-movement reversal factor over 20 days. First, each stock's daily return is demeaned by the cross-sectional mean return that day. This removes market-wide moves, which mostly reflect systematic risk and liquidity. Second, volume is converted to log relative volume, the log of volume over its own 20-day mean. Both series are then turned into 20-day time-series ranks, which limits the influence of single-day volume spikes such as news days or index rebalancing. The factor is the negated 20-day correlation of the two rank series, cross-sectionally ranked each day. A high value means the stock's idiosyncratic moves were not amplified by abnormal volume, or ran against it. This is expected to be bullish for the next 1-5 days, because crowded, attention-driven moves on high volume tend to reverse.",
+  "decision": false,
+  "hypothesis": "The 20-day return/relative-volume reversal signal is real but is diluted by single-day volume spikes and by market-wide co-movement. A negated 20-day Spearman-style time-series correlation between the market-demeaned daily return and log relative volume (log of volume over its own 20-day mean), cross-sectionally ranked, will beat the current SOTA set (IC > 0.079, annualized excess return > 14.05%, max drawdown no worse than -4.46%). Identically built 15-day and 30-day versions will show that the optimum lies near 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/a9165eb8426c4403a3277830925117e4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RetRelVol_RankCorr_MktAdj_Neg_15D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEAN($return), 15), TS_RANK(LOG($volume / (TS_MEAN($volume, 15) + 1e-8) + 1e-8), 15), 15))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEAN($return), 15), TS_RANK(LOG($volume / (TS_MEAN($volume, 15) + 1e-8) + 1e-8), 15), 15))",
+  "description": "The 15-day bracketing version of the market-adjusted Spearman-style return/relative-volume reversal factor. It is built exactly like the 20-day version, except that the relative-volume baseline, both time-series ranks and the correlation all use a 15-day window. It sits between the noisy 10-day horizon and the 20-day optimum, so it tests whether the optimum lies near 20 days. The negated correlation is cross-sectionally ranked, and higher values are bullish.",
+  "decision": false,
+  "hypothesis": "The 20-day return/relative-volume reversal signal is real but is diluted by single-day volume spikes and by market-wide co-movement. A negated 20-day Spearman-style time-series correlation between the market-demeaned daily return and log relative volume (log of volume over its own 20-day mean), cross-sectionally ranked, will beat the current SOTA set (IC > 0.079, annualized excess return > 14.05%, max drawdown no worse than -4.46%). Identically built 15-day and 30-day versions will show that the optimum lies near 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/1ed54723489c465dac729747b5ecc821",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RetRelVol_RankCorr_MktAdj_Neg_30D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEAN($return), 30), TS_RANK(LOG($volume / (TS_MEAN($volume, 30) + 1e-8) + 1e-8), 30), 30))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEAN($return), 30), TS_RANK(LOG($volume / (TS_MEAN($volume, 30) + 1e-8) + 1e-8), 30), 30))",
+  "description": "The 30-day bracketing version of the market-adjusted Spearman-style return/relative-volume reversal factor. It is built exactly like the 20-day version, except that the relative-volume baseline, both time-series ranks and the correlation all use a 30-day window. It sits between the 20-day optimum and the 40-day horizon, where the signal had already decayed. It tests whether a longer window keeps the reversal information while giving a more stable estimate. The negated correlation is cross-sectionally ranked, and higher values are bullish.",
+  "decision": false,
+  "hypothesis": "The 20-day return/relative-volume reversal signal is real but is diluted by single-day volume spikes and by market-wide co-movement. A negated 20-day Spearman-style time-series correlation between the market-demeaned daily return and log relative volume (log of volume over its own 20-day mean), cross-sectionally ranked, will beat the current SOTA set (IC > 0.079, annualized excess return > 14.05%, max drawdown no worse than -4.46%). Identically built 15-day and 30-day versions will show that the optimum lies near 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/b4b192e309404a7dac3ae00e0281e152",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetRelVol_Corr_MktAdj_Neg_20D",
+  "expression": "RANK(-1 * TS_CORR($return - MEAN($return), MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 10), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return - MEAN($return), MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 10), 20))",
+  "description": "Market-adjusted 20-day reversal signal from return/relative-volume co-movement. Each day, the cross-sectional mean return is subtracted from the stock's return, which leaves the idiosyncratic (market-demeaned) return. Relative volume is the day's volume divided by its own 20-day mean volume. It keeps its raw magnitude: there is no log and no TS_RANK. It is capped at 10 only to block inf or zero-volume artifacts. The factor is the negated 20-day Pearson correlation between these two series, cross-sectionally ranked. A high value means the stock's idiosyncratic moves have not lined up with abnormal-volume days, or have lined up negatively. Crowded, attention-driven idiosyncratic moves on high volume tend to overshoot and reverse, so a high value should be bullish over the next 1-5 days. The construction changes exactly one element relative to the SOTA RetRelVol 20D correlation: returns are cross-sectionally demeaned.",
+  "decision": false,
+  "hypothesis": "Removing market-wide co-movement is the remaining useful refinement of the 20-day return/relative-volume reversal signal, provided the volume series keeps its raw magnitude. The factor RetRelVol_Corr_MktAdj_Neg_20D = negated 20-day Pearson correlation between the market-demeaned daily return ($return minus its same-day cross-sectional mean) and raw relative volume ($volume/TS_MEAN($volume,20)), with relative volume capped at 10 only to block inf/zero-volume artifacts and no log or rank transform, then cross-sectionally ranked. Added alone to the SOTA 20-day set, it will raise IC above 0.079 and annualized excess return above 14.05%, with max drawdown no worse than -4.46%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/7ae65ea0b0bb4188ba237277d907ac6b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetRelVol_Corr_Capped_Neg_20D",
+  "expression": "RANK(-1 * TS_CORR($return, MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 10), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 10), 20))",
+  "description": "Ablation companion to the market-adjusted factor. It is the negated 20-day Pearson correlation between the raw daily return, with no market demeaning, and raw relative volume (volume over its 20-day mean). Relative volume is capped at 10 in exactly the same way, and the result is cross-sectionally ranked. It differs from RetRelVol_Corr_MktAdj_Neg_20D only by the market-demeaning step. Comparing the two isolates whether any improvement comes from removing market-wide co-movement or merely from the loose cap on relative volume. The market-adjustment claim is rejected if this factor's IC is at least as high as the market-adjusted version's.",
+  "decision": false,
+  "hypothesis": "Removing market-wide co-movement is the remaining useful refinement of the 20-day return/relative-volume reversal signal, provided the volume series keeps its raw magnitude. The factor RetRelVol_Corr_MktAdj_Neg_20D = negated 20-day Pearson correlation between the market-demeaned daily return ($return minus its same-day cross-sectional mean) and raw relative volume ($volume/TS_MEAN($volume,20)), with relative volume capped at 10 only to block inf/zero-volume artifacts and no log or rank transform, then cross-sectionally ranked. Added alone to the SOTA 20-day set, it will raise IC above 0.079 and annualized excess return above 14.05%, with max drawdown no worse than -4.46%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/2bcfde4e5aee48ea8be35faa8a3adc7e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IdioRet_AbnVolWeighted_Rev_20D",
+  "expression": "RANK((COUNT($volume > TS_MEAN($volume, 20), 20) >= 2) ? (-1 * TS_SUM(($return - MEAN($return)) * MIN(MAX(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 0), 3), 20) / (TS_SUM(MIN(MAX(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 0), 3), 20) + 1e-8)) : (0))",
+  "proposed_expression": "RANK((COUNT($volume > TS_MEAN($volume, 20), 20) >= 2) ? (-1 * TS_SUM(($return - MEAN($return)) * MIN(MAX(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 0), 3), 20) / (TS_SUM(MIN(MAX(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 0), 3), 20) + 1e-8)) : (0))",
+  "description": "Reversal factor built from the size and direction of idiosyncratic returns on abnormal-volume days. First, each day's market-demeaned (idiosyncratic) return e_t = $return - cross-sectional mean of $return is computed. Next, an abnormal-volume weight w_t = MIN(MAX(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),0),3) is computed. It is positive only when volume is above its own 20-day mean, it is log-compressed, the +1 smoothing avoids -inf on zero-volume days, and it is capped at 3 (about 20x normal volume). The factor is the negated weight-normalized average of e_t over the past 20 days, so stocks that rose sharply on crowded, stock-specific heavy volume score low and are expected to reverse down. Stocks that fell on heavy idiosyncratic volume score high and are expected to rebound. If fewer than 2 above-average-volume days occur in the 20-day window, the estimate rests on a single event. In that case the raw value is set to a neutral 0 before ranking, which stands in for the NaN rule because no NaN literal is available. A small constant in the denominator prevents division by zero. The result is cross-sectionally ranked per day. This factor is meant to be added alone to the SOTA 20-day correlation set. Its form differs from the SOTA correlations because it keeps return magnitude on crowded days rather than linear co-movement.",
+  "decision": false,
+  "hypothesis": "A 20-day reversal signal built from the size and direction of idiosyncratic returns on abnormal-volume days will add information the SOTA 20-day correlation family lacks. The factor IdioRet_AbnVolWeighted_Rev_20D is RANK(-TS_SUM(e*w,20)/(TS_SUM(w,20)+1e-8)), where e = $return - CS_MEAN($return) and w = MIN(MAX(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),0),3). Added alone to the SOTA set, it will raise IC above 0.079 and annualized excess return above 14.05%, with max drawdown no worse than -4.46%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/b7ab2c3b94394823b5d3718b8286dce7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IdioRet_Unweighted_Rev_20D",
+  "expression": "RANK(-1 * TS_MEAN($return - MEAN($return), 20))",
+  "proposed_expression": "RANK(-1 * TS_MEAN($return - MEAN($return), 20))",
+  "description": "Diagnostic control for IdioRet_AbnVolWeighted_Rev_20D. It is the negated plain 20-day mean of the market-demeaned daily return ($return minus its same-day cross-sectional mean), cross-sectionally ranked, i.e., ordinary idiosyncratic short-term reversal with no volume information. It serves two purposes. First, check that the volume-weighted factor is not just plain reversal: their correlation should be below 0.8. Second, attribute any gain to the abnormal-volume weighting. It should be evaluated in a separate run from the main factor, not added jointly to the SOTA set, to avoid the collinear-variant confound seen in earlier runs.",
+  "decision": false,
+  "hypothesis": "A 20-day reversal signal built from the size and direction of idiosyncratic returns on abnormal-volume days will add information the SOTA 20-day correlation family lacks. The factor IdioRet_AbnVolWeighted_Rev_20D is RANK(-TS_SUM(e*w,20)/(TS_SUM(w,20)+1e-8)), where e = $return - CS_MEAN($return) and w = MIN(MAX(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),0),3). Added alone to the SOTA set, it will raise IC above 0.079 and annualized excess return above 14.05%, with max drawdown no worse than -4.46%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t4/workspace/a01529a11ba340b4859182d34bec03b8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

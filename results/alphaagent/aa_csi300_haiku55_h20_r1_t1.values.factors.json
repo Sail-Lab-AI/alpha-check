@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "PVD_Divergence_Factor_10D",
+  "expression": "-(($close / DELAY($close, 10) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "proposed_expression": "-(($close / DELAY($close, 10) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "description": "Price-volume divergence factor over a 10-day lookback. It measures the gap between the 10-day percentage change in close price and the 10-day percentage change in volume, with the sign flipped. A large positive value means volume rose much more than price (or price fell while volume rose), while a large negative value means price rose on falling volume, the divergence state the hypothesis treats as a predictor of reversal. A small epsilon of 1e-8 is added to the lagged volume to avoid division by zero.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, a stock whose close price rose (close/DELAY(close,10)-1 > 0) while its volume fell (volume/DELAY(volume,10)-1 < 0) is a price-volume divergence, and its next 5-day return will be lower than that of stocks with price and volume moving in the same direction, so the factor PVD10 = -((close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) should be positively correlated with next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/f794148cb5794e38ba5f64f0a487e387",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PVD_Divergence_Factor_5D",
+  "expression": "-(($close / DELAY($close, 5) - 1) - ($volume / (DELAY($volume, 5) + 1e-8) - 1))",
+  "proposed_expression": "-(($close / DELAY($close, 5) - 1) - ($volume / (DELAY($volume, 5) + 1e-8) - 1))",
+  "description": "Short-horizon variant of the price-volume divergence factor using a 5-day lookback. It compares the 5-day percentage change in close price with the 5-day percentage change in volume and flips the sign, so that price rises on shrinking volume produce larger values. This is a separate static factor from the 10-day and 20-day versions. A 1e-8 epsilon guards the lagged volume denominator.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, a stock whose close price rose (close/DELAY(close,10)-1 > 0) while its volume fell (volume/DELAY(volume,10)-1 < 0) is a price-volume divergence, and its next 5-day return will be lower than that of stocks with price and volume moving in the same direction, so the factor PVD10 = -((close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) should be positively correlated with next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/bbe5847772094aadb6363a281ccf7d3f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PVD_Divergence_Factor_20D",
+  "expression": "-(($close / DELAY($close, 20) - 1) - ($volume / (DELAY($volume, 20) + 1e-8) - 1))",
+  "proposed_expression": "-(($close / DELAY($close, 20) - 1) - ($volume / (DELAY($volume, 20) + 1e-8) - 1))",
+  "description": "Long-horizon variant of the price-volume divergence factor using a 20-day lookback. It compares the 20-day percentage change in close price with the 20-day percentage change in volume and flips the sign, so that multi-week price rises on shrinking volume produce larger values. This is a separate static factor from the 5-day and 10-day versions. A 1e-8 epsilon guards the lagged volume denominator.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, a stock whose close price rose (close/DELAY(close,10)-1 > 0) while its volume fell (volume/DELAY(volume,10)-1 < 0) is a price-volume divergence, and its next 5-day return will be lower than that of stocks with price and volume moving in the same direction, so the factor PVD10 = -((close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1)) should be positively correlated with next 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/cee3b450a4544021a336ac2ab37a4316",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVD_RANK_10D",
+  "expression": "RANK(-(($close / (DELAY($close, 10) + 1e-8) - 1) - (($volume / (TS_MEDIAN($volume, 20) + 1e-8)) / (DELAY($volume / (TS_MEDIAN($volume, 20) + 1e-8), 10) + 1e-8) - 1)))",
+  "proposed_expression": "RANK(-(($close / (DELAY($close, 10) + 1e-8) - 1) - (($volume / (TS_MEDIAN($volume, 20) + 1e-8)) / (DELAY($volume / (TS_MEDIAN($volume, 20) + 1e-8), 10) + 1e-8) - 1)))",
+  "description": "A cross-sectionally ranked price-volume divergence factor over a 10-day lookback. The 10-day price change is compared with the change in volume normalized by its rolling 20-day median, and the factor is the negated difference between the two, ranked across stocks each day. Stocks whose price rose on relatively shrinking volume receive low scores, and stocks whose price rose on expanding volume receive high scores.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, a cross-sectionally ranked PVD built from the 10-day price change and a 20-day rolling-median-normalized 10-day volume change will have a higher next-5-day IC than the raw-ratio PVD10, and a divergence-only variant that keeps only price-volume disagreement states will show the strongest IC of the three.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/95f9d94afe844a9190dc7ed9a1c047e3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DIV_RANK_10D",
+  "expression": "RANK(-SIGN($close / (DELAY($close, 10) + 1e-8) - 1) * (((SIGN($close / (DELAY($close, 10) + 1e-8) - 1) * (($volume / (TS_MEDIAN($volume, 20) + 1e-8)) / (DELAY($volume / (TS_MEDIAN($volume, 20) + 1e-8), 10) + 1e-8) - 1)) < 0)?(1):(0)))",
+  "proposed_expression": "RANK(-SIGN($close / (DELAY($close, 10) + 1e-8) - 1) * (((SIGN($close / (DELAY($close, 10) + 1e-8) - 1) * (($volume / (TS_MEDIAN($volume, 20) + 1e-8)) / (DELAY($volume / (TS_MEDIAN($volume, 20) + 1e-8), 10) + 1e-8) - 1)) < 0)?(1):(0)))",
+  "description": "A divergence-only price-volume factor over a 10-day lookback. It keeps only the states where the 10-day price change and the median-normalized 10-day volume change have opposite signs, which indicates a move without volume confirmation. The indicator is multiplied by the negated sign of the price change and then ranked cross-sectionally, so that a rise on falling volume receives a low score and a fall on rising volume receives a high score. States with aligned price and volume signs receive a score of zero.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, a cross-sectionally ranked PVD built from the 10-day price change and a 20-day rolling-median-normalized 10-day volume change will have a higher next-5-day IC than the raw-ratio PVD10, and a divergence-only variant that keeps only price-volume disagreement states will show the strongest IC of the three.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/17342677ce7c4e4b974892483b6c5b4a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DIV_RANK_20D",
+  "expression": "RANK(-SIGN($close / (DELAY($close, 20) + 1e-8) - 1) * (((SIGN($close / (DELAY($close, 20) + 1e-8) - 1) * (($volume / (TS_MEDIAN($volume, 20) + 1e-8)) / (DELAY($volume / (TS_MEDIAN($volume, 20) + 1e-8), 20) + 1e-8) - 1)) < 0)?(1):(0)))",
+  "proposed_expression": "RANK(-SIGN($close / (DELAY($close, 20) + 1e-8) - 1) * (((SIGN($close / (DELAY($close, 20) + 1e-8) - 1) * (($volume / (TS_MEDIAN($volume, 20) + 1e-8)) / (DELAY($volume / (TS_MEDIAN($volume, 20) + 1e-8), 20) + 1e-8) - 1)) < 0)?(1):(0)))",
+  "description": "A divergence-only price-volume factor over a 20-day lookback. It uses the same sign-disagreement logic as DIV_RANK_10D, but the price change and the median-normalized volume change are both measured over 20 days. This variant tests whether the divergence effect is stronger at a longer horizon than the 10-day version.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, a cross-sectionally ranked PVD built from the 10-day price change and a 20-day rolling-median-normalized 10-day volume change will have a higher next-5-day IC than the raw-ratio PVD10, and a divergence-only variant that keeps only price-volume disagreement states will show the strongest IC of the three.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/e5fde425f60a4629878fcdc2ad6cee97",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DIVNZ_10D",
+  "expression": "((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0) ? RANK(FILTER(-((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8))), (DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0)) : 0.5",
+  "proposed_expression": "((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0) ? RANK(FILTER(-((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8))), (DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0)) : 0.5",
+  "description": "Tie-aware divergence score over a 10-day lookback. A stock is in a price-volume disagreement state when its 10-day price change and its 10-day volume change, normalized by a 20-day rolling median volume, have opposite signs. Disagreement stocks are ranked cross-sectionally on the continuous score -(ret10 - vcm10) with average ties. Stocks in aligned states receive a neutral rank of 0.5. Hyperparameters: price lookback 10 days, volume-change lookback 10 days, median window 20 days, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a tie-aware cross-sectional percentile of the continuous divergence score, restricted to stocks in price-volume disagreement states and using a 20-day rolling-median-normalized volume change, will have a higher next-5-day IC than the raw-ratio PVD10 baseline and than the sign-based DIV_RANK_10D, with the rally-on-falling-volume branch and the decline-on-rising-volume branch each showing a positive IC on their own.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/133ffbd19f44453485c944f1328e8f20",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DIVNZ_RALLY_10D",
+  "expression": "((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) > 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0) ? RANK(FILTER(-((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8))), ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) > 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0))) : 0.5",
+  "proposed_expression": "((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) > 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0) ? RANK(FILTER(-((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8))), ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) > 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0))) : 0.5",
+  "description": "Rally-branch version of the 10-day tie-aware divergence score. It keeps only stocks with a positive 10-day price change whose volume change, normalized by a 20-day rolling median volume, has the opposite sign, which is the rally-on-falling-volume state. Those stocks are ranked cross-sectionally on -(ret10 - vcm10) with average ties. All other stocks receive 0.5. Hyperparameters: price lookback 10 days, volume-change lookback 10 days, median window 20 days, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a tie-aware cross-sectional percentile of the continuous divergence score, restricted to stocks in price-volume disagreement states and using a 20-day rolling-median-normalized volume change, will have a higher next-5-day IC than the raw-ratio PVD10 baseline and than the sign-based DIV_RANK_10D, with the rally-on-falling-volume branch and the decline-on-rising-volume branch each showing a positive IC on their own.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/0da351d6ac8e4a868e2636be6325e50c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DIVNZ_DECLINE_10D",
+  "expression": "((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) < 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0) ? RANK(FILTER(-((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8))), ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) < 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0))) : 0.5",
+  "proposed_expression": "((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) < 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0) ? RANK(FILTER(-((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8))), ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) < 0) && ((DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) * (DELTA($volume, 10) / (TS_MEDIAN($volume, 20) + 1e-8)) < 0))) : 0.5",
+  "description": "Decline-branch version of the 10-day tie-aware divergence score. It keeps only stocks with a negative 10-day price change whose volume change, normalized by a 20-day rolling median volume, has the opposite sign, which is the decline-on-rising-volume state. Those stocks are ranked cross-sectionally on -(ret10 - vcm10) with average ties. All other stocks receive 0.5. Hyperparameters: price lookback 10 days, volume-change lookback 10 days, median window 20 days, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a tie-aware cross-sectional percentile of the continuous divergence score, restricted to stocks in price-volume disagreement states and using a 20-day rolling-median-normalized volume change, will have a higher next-5-day IC than the raw-ratio PVD10 baseline and than the sign-based DIV_RANK_10D, with the rally-on-falling-volume branch and the decline-on-rising-volume branch each showing a positive IC on their own.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/ca3133166b1f447a9eb1ab76420f7592",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "S_COMPOSITE_10D",
+  "expression": "-ZSCORE(MAX(MIN(ZSCORE($close/DELAY($close, 10)-1), 3), -3)) + ZSCORE(MAX(MIN(ZSCORE(TS_MEAN(LOG($volume+1e-8), 10)-TS_MEDIAN(LOG($volume+1e-8), 20)), 3), -3))",
+  "proposed_expression": "-ZSCORE(MAX(MIN(ZSCORE($close/DELAY($close, 10)-1), 3), -3)) + ZSCORE(MAX(MIN(ZSCORE(TS_MEAN(LOG($volume+1e-8), 10)-TS_MEDIAN(LOG($volume+1e-8), 20)), 3), -3))",
+  "description": "Composite price-volume score over a 10-day lookback. It combines a cross-sectional reversal term (the negative of the z-scored, winsorized 10-day close-to-close return) with a volume-level term (the z-scored, winsorized gap between the 10-day mean of log volume and the 20-day rolling median of log volume). Each component is winsorized at +/-3 after cross-sectional z-scoring and then z-scored again, so both enter on comparable scales. Because the score is continuous and every stock is ranked, there is no zero-tie block.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a composite score S = -z(ret10) + z(vlev10), where ret10 = close/DELAY(close,10)-1 and vlev10 = (mean of log(volume) over the last 10 days) minus (20-day rolling median of log(volume)), each winsorized at +/-3 and z-scored cross-sectionally over all stocks with no tie block, will have a higher next-5-day IC than the RAW_PVD10 baseline and the DIVNZ_10D factor, and both its reversal component (-z(ret10)) and its volume-level component (z(vlev10)) will show positive IC when evaluated alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/47e7788047d744d6b1174760507ae078",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "REV_ONLY_10D",
+  "expression": "-ZSCORE(MAX(MIN(ZSCORE($close/DELAY($close, 10)-1), 3), -3))",
+  "proposed_expression": "-ZSCORE(MAX(MIN(ZSCORE($close/DELAY($close, 10)-1), 3), -3))",
+  "description": "Reversal component of the 10-day price-volume composite. It is the negative of the cross-sectionally z-scored 10-day close-to-close return, winsorized at +/-3 and z-scored again. Higher values mark stocks that fell over the last 10 days, which are expected to rebound over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a composite score S = -z(ret10) + z(vlev10), where ret10 = close/DELAY(close,10)-1 and vlev10 = (mean of log(volume) over the last 10 days) minus (20-day rolling median of log(volume)), each winsorized at +/-3 and z-scored cross-sectionally over all stocks with no tie block, will have a higher next-5-day IC than the RAW_PVD10 baseline and the DIVNZ_10D factor, and both its reversal component (-z(ret10)) and its volume-level component (z(vlev10)) will show positive IC when evaluated alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/05586b73cfdc41549d5172a904979c00",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VOL_ONLY_10D",
+  "expression": "ZSCORE(MAX(MIN(ZSCORE(TS_MEAN(LOG($volume+1e-8), 10)-TS_MEDIAN(LOG($volume+1e-8), 20)), 3), -3))",
+  "proposed_expression": "ZSCORE(MAX(MIN(ZSCORE(TS_MEAN(LOG($volume+1e-8), 10)-TS_MEDIAN(LOG($volume+1e-8), 20)), 3), -3))",
+  "description": "Volume-level component of the 10-day price-volume composite. It is the cross-sectionally z-scored gap between the 10-day mean of log volume and the 20-day rolling median of log volume, winsorized at +/-3 and z-scored again. Positive values mark stocks whose recent volume is high relative to their own 20-day median, indicating volume confirmation.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a composite score S = -z(ret10) + z(vlev10), where ret10 = close/DELAY(close,10)-1 and vlev10 = (mean of log(volume) over the last 10 days) minus (20-day rolling median of log(volume)), each winsorized at +/-3 and z-scored cross-sectionally over all stocks with no tie block, will have a higher next-5-day IC than the RAW_PVD10 baseline and the DIVNZ_10D factor, and both its reversal component (-z(ret10)) and its volume-level component (z(vlev10)) will show positive IC when evaluated alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/62e1694bcd9b46afa1c5104da74ced91",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "GREV10",
+  "expression": "-MAX(MIN(ZSCORE(DELTA($close, 10) / DELAY($close, 10)), 3), -3) * EXP(-0.5 * MAX(MIN(ZSCORE(LOG((TS_MEAN($volume, 10) + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8))), 3), -3))",
+  "proposed_expression": "-MAX(MIN(ZSCORE(DELTA($close, 10) / DELAY($close, 10)), 3), -3) * EXP(-0.5 * MAX(MIN(ZSCORE(LOG((TS_MEAN($volume, 10) + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8))), 3), -3))",
+  "description": "A 10-day gated reversal factor. The reversal component is the negated, winsorized cross-sectional z-score of the 10-day close return. It is multiplied by an exponential gate driven by the winsorized cross-sectional z-score of the 10-day volume level relative to its 20-day median. The gate amplifies the reversal when recent volume is low relative to its baseline (volume-unconfirmed rallies) and damps it when volume is high. The multiplier is bounded in [exp(-1.5), exp(1.5)] because the z-score is clipped at +/-3 and scaled by 0.5.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a gated reversal factor GREV10 = -zr * exp(-0.5 * zv), where zr is the winsorized (+/-3) cross-sectional z-score of ret10 and zv is the winsorized cross-sectional z-score of vlev10, will have a higher next-5-day IC than the additive composite S_COMPOSITE_10D and the reversal-only REV_ONLY_10D, and will exceed the SOTA IC of 0.014332 with an annualized long-short return above 0.0676.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/9ccc97097d434121994072b659c754e2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "GREV10_INV",
+  "expression": "-MIN(MAX(ZSCORE(DELTA($close, 10) / DELAY($close, 10)), -3), 3) * EXP(0.5 * MIN(MAX(ZSCORE(LOG((TS_MEAN($volume, 10) + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8))), -3), 3))",
+  "proposed_expression": "-MIN(MAX(ZSCORE(DELTA($close, 10) / DELAY($close, 10)), -3), 3) * EXP(0.5 * MIN(MAX(ZSCORE(LOG((TS_MEAN($volume, 10) + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8))), -3), 3))",
+  "description": "A sign-flipped control for GREV10. It uses the same winsorized reversal component but applies the opposite volume gate, exp(+0.5 * zv). It tests whether the GREV10 effect is specific to the volume-unconfirmed direction. If GREV10 captures a real conditioning effect, this control should show a weaker IC. The winsorization uses the MIN(MAX(...)) ordering so the expression text differs from GREV10 while the economic definition is the same.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a gated reversal factor GREV10 = -zr * exp(-0.5 * zv), where zr is the winsorized (+/-3) cross-sectional z-score of ret10 and zv is the winsorized cross-sectional z-score of vlev10, will have a higher next-5-day IC than the additive composite S_COMPOSITE_10D and the reversal-only REV_ONLY_10D, and will exceed the SOTA IC of 0.014332 with an annualized long-short return above 0.0676.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/29d9b2e8757146c099e13d0074c72eae",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "REV_ONLY_10D",
+  "expression": "-MIN(MAX(ZSCORE(DELTA($close, 10) / DELAY($close, 10)), -3), 3)",
+  "proposed_expression": "-MIN(MAX(ZSCORE(DELTA($close, 10) / DELAY($close, 10)), -3), 3)",
+  "description": "A 10-day reversal-only baseline. It is the negated, winsorized (+/-3) cross-sectional z-score of the 10-day close return, with no volume term. It isolates the reversal component so its standalone IC can be compared with GREV10 to measure the contribution of the volume gate.",
+  "decision": false,
+  "hypothesis": "Over a 10-day lookback, a gated reversal factor GREV10 = -zr * exp(-0.5 * zv), where zr is the winsorized (+/-3) cross-sectional z-score of ret10 and zv is the winsorized cross-sectional z-score of vlev10, will have a higher next-5-day IC than the additive composite S_COMPOSITE_10D and the reversal-only REV_ONLY_10D, and will exceed the SOTA IC of 0.014332 with an annualized long-short return above 0.0676.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t1/workspace/2cea9ed8e51140f688d54c6101d3eda6"
+ }
+]

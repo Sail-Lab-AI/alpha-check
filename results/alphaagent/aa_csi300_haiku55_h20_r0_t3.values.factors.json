@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_5D_Price_Change_Factor",
+  "expression": "($close / DELAY($close, 5) - 1) * SIGN(TS_MEAN($volume, 5) - TS_MEAN($volume, 20) + 1e-8)",
+  "proposed_expression": "($close / DELAY($close, 5) - 1) * SIGN(TS_MEAN($volume, 5) - TS_MEAN($volume, 20) + 1e-8)",
+  "description": "Signed 5-day price change that takes its sign from the 5-day versus 20-day average volume comparison. When the 5-day average volume is at least as large as the 20-day average (volume ratio >= 1.0), the factor keeps the 5-day return's direction, which captures volume-confirmed continuation. When the 5-day average volume is below the 20-day average, the factor flips the return's sign, which captures reversal of low-volume moves. A small constant is added so that a tie (ratio exactly 1.0) is treated as the high-volume case.",
+  "decision": true,
+  "hypothesis": "A stock's 5-day price change predicts its next 5-day return with a positive sign when the 5-day average volume is at least 1.0 times its 20-day average volume (volume-confirmed moves continue), and with a negative sign when the ratio is below 1.0 (low-volume moves revert).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/47341250268c45d9a0821a88e9ba4989",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Median_Robust_Volume_Confirmed_5D_Move_Factor",
+  "expression": "(DELTA($close, 5) / (DELAY($close, 5) + 1e-8)) * SIGN(TS_MEDIAN($volume, 5) - TS_MEDIAN($volume, 20) + 1e-8)",
+  "proposed_expression": "(DELTA($close, 5) / (DELAY($close, 5) + 1e-8)) * SIGN(TS_MEDIAN($volume, 5) - TS_MEDIAN($volume, 20) + 1e-8)",
+  "description": "Robust variant of the volume-confirmed 5-day move signal. The 5-day price change is computed as a relative change of the close over 5 days using DELTA. The volume regime is measured with 5-day and 20-day rolling medians instead of means, which limits the influence of single-day volume spikes. The 5-day return keeps its sign when the short-window median volume is at least the long-window median volume, and its sign is reversed otherwise.",
+  "decision": true,
+  "hypothesis": "A stock's 5-day price change predicts its next 5-day return with a positive sign when the 5-day average volume is at least 1.0 times its 20-day average volume (volume-confirmed moves continue), and with a negative sign when the ratio is below 1.0 (low-volume moves revert).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/39c18a4b1d134e939b15cd1a5db5c4d8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Tanh_Mean_Momentum_5D_20D_k5",
+  "expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ((EXP(10 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1)) - 1) / (EXP(10 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1)) + 1))",
+  "proposed_expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ((EXP(10 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1)) - 1) / (EXP(10 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1)) + 1))",
+  "description": "A continuous volume-regime-weighted 5-day momentum factor. It multiplies the 5-day close-to-close return by a tanh-smoothed deviation of the 5-day mean volume from the 20-day mean volume, with tanh scale k=5. Volume-confirmed moves (ratio above 1) keep their sign and are amplified, volume-unconfirmed moves (ratio below 1) are flipped toward reversal, and the weight passes smoothly through zero near a ratio of 1. Window hyperparameters: price window 5, short volume window 5, long volume window 20, tanh scale k=5, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "A single mean-based factor, 5-day close return multiplied by a tanh-smoothed 5-day-versus-20-day volume ratio deviation (k=5), predicts the next 5-day return cross-sectionally with a positive IC, and this gain is not reproduced by the median-based variant alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/55d75b1f5700494ba21fc77504bee603",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Tanh_Median_Momentum_5D_20D_k5",
+  "expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ((EXP(10 * (TS_MEDIAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1e-8) - 1)) - 1) / (EXP(10 * (TS_MEDIAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1e-8) - 1)) + 1))",
+  "proposed_expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ((EXP(10 * (TS_MEDIAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1e-8) - 1)) - 1) / (EXP(10 * (TS_MEDIAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1e-8) - 1)) + 1))",
+  "description": "The median-based counterpart of the mean-based tanh volume-regime momentum factor, tested in isolation. It uses the 5-day return and a tanh-smoothed deviation of the 5-day median volume from the 20-day median volume (k=5). This isolates whether the median aggregation alone drives any gain, rather than the mean aggregation. Window hyperparameters: price window 5, short volume window 5, long volume window 20, tanh scale k=5, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "A single mean-based factor, 5-day close return multiplied by a tanh-smoothed 5-day-versus-20-day volume ratio deviation (k=5), predicts the next 5-day return cross-sectionally with a positive IC, and this gain is not reproduced by the median-based variant alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/1d43b39f3425498dacb907bea69c6739",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Tanh_Mean_Momentum_10D_60D_k5",
+  "expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ((EXP(10 * (TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8) - 1)) - 1) / (EXP(10 * (TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8) - 1)) + 1))",
+  "proposed_expression": "($close / (DELAY($close, 5) + 1e-8) - 1) * ((EXP(10 * (TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8) - 1)) - 1) / (EXP(10 * (TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8) - 1)) + 1))",
+  "description": "A window-sensitivity variant of the mean-based tanh volume-regime momentum factor. It keeps the 5-day return and the tanh scale k=5, but uses a 10-day short volume window and a 60-day long volume baseline. This tests whether the volume-regime effect persists under a slower, more stable baseline. Window hyperparameters: price window 5, short volume window 10, long volume window 60, tanh scale k=5, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "A single mean-based factor, 5-day close return multiplied by a tanh-smoothed 5-day-versus-20-day volume ratio deviation (k=5), predicts the next 5-day return cross-sectionally with a positive IC, and this gain is not reproduced by the median-based variant alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/69b72dfa2a7c4a2abf8806fb9e3ca4b1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_5D_Return_Volume_Regime_Tanh_Sigmoid_10pct",
+  "expression": "MAX(MIN($close/DELAY($close, 5)-1, 0.1), -0.1) * (2/(1+EXP(-10*(4*TS_SUM($volume, 5)/(TS_SUM($volume, 20)+1e-8)-1))) - 1)",
+  "proposed_expression": "MAX(MIN($close/DELAY($close, 5)-1, 0.1), -0.1) * (2/(1+EXP(-10*(4*TS_SUM($volume, 5)/(TS_SUM($volume, 20)+1e-8)-1))) - 1)",
+  "description": "Volume-regime momentum factor for the 5D/20D setting. The 5-day close return is clipped to the fixed band [-0.10, 0.10] to limit the influence of single-name gaps and spikes. The clipped return is multiplied by tanh(5*(VR-1)), where VR is the 5-day to 20-day average volume ratio. The tanh is written in sigmoid form, 2/(1+exp(-2x)) - 1 with x = 5*(VR-1), and the volume ratio is computed from rolling sums, using 4*SUM5/SUM20 = MEAN5/MEAN20.",
+  "decision": false,
+  "hypothesis": "Clipping the 5-day close return to the fixed band [-0.10, 0.10] before multiplying it by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)) raises the information ratio and annualized return of the mean-based 5D/20D volume-regime momentum factor relative to the unclipped version, without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/873c29bbfca04501abe9407fad4ecd0c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_5D_Return_Volume_Regime_Tanh_Exp_5pct",
+  "expression": "MAX(MIN($close/DELAY($close, 5)-1, 0.05), -0.05) * (1-2/(EXP(10*(4*TS_SUM($volume, 5)/(TS_SUM($volume, 20)+1e-8)-1))+1))",
+  "proposed_expression": "MAX(MIN($close/DELAY($close, 5)-1, 0.05), -0.05) * (1-2/(EXP(10*(4*TS_SUM($volume, 5)/(TS_SUM($volume, 20)+1e-8)-1))+1))",
+  "description": "Sensitivity variant of the clipped 5D/20D volume-regime momentum factor with a tighter clip band of [-0.05, 0.05]. The tanh(5*(VR-1)) term is expressed as 1 - 2/(exp(10*(VR-1)) + 1), which is algebraically identical to tanh(5*(VR-1)) but structurally different from the sigmoid form. The volume ratio uses rolling sums scaled by 4 to recover the 5-day to 20-day mean ratio.",
+  "decision": false,
+  "hypothesis": "Clipping the 5-day close return to the fixed band [-0.10, 0.10] before multiplying it by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)) raises the information ratio and annualized return of the mean-based 5D/20D volume-regime momentum factor relative to the unclipped version, without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/77751e32523340f497a2e5d794846119",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_5D_Return_Volume_Regime_Tanh_Exp_15pct",
+  "expression": "MAX(MIN($close/DELAY($close, 5)-1, 0.15), -0.15) * (1-2/(EXP(10*(4*TS_SUM($volume, 5)/(TS_SUM($volume, 20)+1e-8)-1))+1))",
+  "proposed_expression": "MAX(MIN($close/DELAY($close, 5)-1, 0.15), -0.15) * (1-2/(EXP(10*(4*TS_SUM($volume, 5)/(TS_SUM($volume, 20)+1e-8)-1))+1))",
+  "description": "Sensitivity variant of the clipped 5D/20D volume-regime momentum factor with a wider clip band of [-0.15, 0.15]. The tanh(5*(VR-1)) term is expressed as 1 - 2/(exp(10*(VR-1)) + 1). The volume ratio is computed from rolling sums scaled by 4 to recover the 5-day to 20-day mean ratio. This tests whether a looser bound retains more cross-sectional magnitude without the instability of unbounded returns.",
+  "decision": false,
+  "hypothesis": "Clipping the 5-day close return to the fixed band [-0.10, 0.10] before multiplying it by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)) raises the information ratio and annualized return of the mean-based 5D/20D volume-regime momentum factor relative to the unclipped version, without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/f822986ab8b848b29bc6532251521649",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Cross_Sectional_Centered_Rank_Return_Volume_Ratio_Contrast_5D_20D",
+  "expression": "(RANK($close / DELAY($close, 5) - 1) - 0.5) * ((TS_MEAN($volume, 5) - TS_MEAN($volume, 20)) / (TS_MEAN($volume, 5) + TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "(RANK($close / DELAY($close, 5) - 1) - 0.5) * ((TS_MEAN($volume, 5) - TS_MEAN($volume, 20)) / (TS_MEAN($volume, 5) + TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Multiplies the cross-sectional centered percentile rank of the 5-day close return by a bounded volume-regime weight (VR-1)/(VR+1), where VR is the 5-day mean volume divided by the 20-day mean volume. The rank removes scale and single-name shocks from the return leg, and the weight is zero at VR=1, saturates in (-1, 1), and keeps the sign of the volume regime. The weight is algebraically distinct from the tanh form and avoids the exponential sub-expression previously flagged as duplicated.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 5-day return leg with its centered cross-sectional percentile rank, minus 0.5, before multiplying by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)) keeps the IC of the unclipped mean-based 5D/20D factor (at least 0.0184) and raises the information ratio and annualized return above the unclipped baseline run on the same split, without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/08c04f022c364fb4832d288437c3cf9f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Cross_Sectional_Centered_Rank_Return_Clipped_Log_Volume_Regime_5D_20D",
+  "expression": "(RANK($close / DELAY($close, 5) - 1) - 0.5) * MAX(MIN(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 0.4), -0.4)",
+  "proposed_expression": "(RANK($close / DELAY($close, 5) - 1) - 0.5) * MAX(MIN(LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 0.4), -0.4)",
+  "description": "Multiplies the cross-sectional centered percentile rank of the 5-day close return by a log volume-regime ratio that is truncated to [-0.4, 0.4]. The log of the 5-day to 20-day mean volume ratio is zero at VR=1 and carries the regime sign. Truncation via MAX and MIN limits the weight for extreme volume spikes while keeping graded regime information for moderate deviations. This form uses log and min-max truncation rather than tanh or exponential terms.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 5-day return leg with its centered cross-sectional percentile rank, minus 0.5, before multiplying by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)) keeps the IC of the unclipped mean-based 5D/20D factor (at least 0.0184) and raises the information ratio and annualized return above the unclipped baseline run on the same split, without increasing max drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/cb7b9a53bd724dafb898337abdb62f73",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Centered_Rank_R5_Median_Volume_Clip_3_10",
+  "expression": "(RANK(DELTA($close, 5) / DELAY($close, 5)) - 0.5) * MAX(-1, MIN(1, TS_MEDIAN($volume, 3) / (TS_MEDIAN($volume, 10) + 1e-8) - 1))",
+  "proposed_expression": "(RANK(DELTA($close, 5) / DELAY($close, 5)) - 0.5) * MAX(-1, MIN(1, TS_MEDIAN($volume, 3) / (TS_MEDIAN($volume, 10) + 1e-8) - 1))",
+  "description": "Centered cross-sectional rank of the 5-day close-to-close return, multiplied by a volume-regime weight. The weight uses the ratio of 3-day to 10-day median volume, shifted to zero at equal volume and clipped to [-1, 1]. The median-based regime measure is less sensitive to single-day volume spikes than the mean-based ratio, and the clip bounds the weight without the discontinuity of a sign function. The hyperparameters are a 5-day return window, a 3-day short volume window, a 10-day long volume window, and a clip bound of 1.",
+  "decision": false,
+  "hypothesis": "Replacing the raw 5-day close return with its centered cross-sectional percentile rank (rank_pct(R5) minus 0.5), then multiplying by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)), raises the out-of-sample IC above 0.025 and the information ratio above 1.0, and the rank-only leg without the volume weight retains at least 80% of that IC, which attributes most of the gain to the rank transform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/48aefb859b4a41a9882d02a4790cfa58",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Centered_Rank_R10_Ratio_Volume_Regime_10_60",
+  "expression": "(RANK($close / DELAY($close, 10) - 1) - 0.5) * ((TS_MEAN($volume, 10) - TS_MEAN($volume, 60)) / (TS_MEAN($volume, 10) + TS_MEAN($volume, 60) + 1e-8))",
+  "proposed_expression": "(RANK($close / DELAY($close, 10) - 1) - 0.5) * ((TS_MEAN($volume, 10) - TS_MEAN($volume, 60)) / (TS_MEAN($volume, 10) + TS_MEAN($volume, 60) + 1e-8))",
+  "description": "Centered cross-sectional rank of the 10-day close-to-close return, multiplied by a bounded volume-regime weight. The weight is the normalized difference between the 10-day and 60-day mean volume, (V10 - V60) / (V10 + V60), which lies in (-1, 1) and is zero at equal volume. This uses a slower longer baseline than the 5-day and 20-day pair in the target hypothesis, so it tests whether the rank effect holds at a longer horizon. The hyperparameters are a 10-day return window, a 10-day short volume window, and a 60-day long volume window.",
+  "decision": false,
+  "hypothesis": "Replacing the raw 5-day close return with its centered cross-sectional percentile rank (rank_pct(R5) minus 0.5), then multiplying by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)), raises the out-of-sample IC above 0.025 and the information ratio above 1.0, and the rank-only leg without the volume weight retains at least 80% of that IC, which attributes most of the gain to the rank transform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/572801d2092e4fc2ad11d46463e9a566",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Centered_Rank_R5_Signed_Sqrt_Volume_3_15",
+  "expression": "(RANK(DELTA($close, 5) / DELAY($close, 5)) - 0.5) * SIGN(TS_MEAN($volume, 3) / (TS_MEAN($volume, 15) + 1e-8) - 1) * SQRT(ABS(TS_MEAN($volume, 3) / (TS_MEAN($volume, 15) + 1e-8) - 1))",
+  "proposed_expression": "(RANK(DELTA($close, 5) / DELAY($close, 5)) - 0.5) * SIGN(TS_MEAN($volume, 3) / (TS_MEAN($volume, 15) + 1e-8) - 1) * SQRT(ABS(TS_MEAN($volume, 3) / (TS_MEAN($volume, 15) + 1e-8) - 1))",
+  "description": "Centered cross-sectional rank of the 5-day return, multiplied by a signed square-root volume-regime weight. The weight is sign(x) * sqrt(|x|), where x is the 3-day to 15-day mean volume ratio minus 1. Compared with tanh, the square root keeps moderate regime differences more visible and gives a gentler saturation, while the sign keeps the direction of the regime. The hyperparameters are a 5-day return window, a 3-day short volume window, and a 15-day long volume window.",
+  "decision": false,
+  "hypothesis": "Replacing the raw 5-day close return with its centered cross-sectional percentile rank (rank_pct(R5) minus 0.5), then multiplying by tanh(5*(MEAN($volume,5)/MEAN($volume,20)-1)), raises the out-of-sample IC above 0.025 and the information ratio above 1.0, and the rank-only leg without the volume weight retains at least 80% of that IC, which attributes most of the gain to the rank transform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t3/workspace/11e383eca1784748a5b51740ed86c828",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

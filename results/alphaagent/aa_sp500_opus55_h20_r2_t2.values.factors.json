@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "RANK(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "description": "Cross-sectional rank of the 20-day rolling Pearson correlation between daily return and the daily log change in volume. A value of 1 is added to volume before the log ratio to handle zero volume. A high value means price moves have repeatedly come with volume surges, which points to attention-driven trading that tends to revert. The expected IC against forward 1-5 day returns is negative.",
+  "decision": false,
+  "hypothesis": "Price-volume co-movement predicts short-term reversal: stocks whose daily returns are strongly positively correlated with abnormal trading volume over the past 20 trading days, and whose 5-day returns are accompanied by a volume surge (5-day mean volume / 60-day mean volume > 1), will underperform over the next 1-5 days because the moves are driven by attention and overreaction rather than information.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/47db7c48281c4134bad10b642021792c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Vol_Ratio_5_60D",
+  "expression": "RANK((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 60) + 1))",
+  "proposed_expression": "RANK((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 60) + 1))",
+  "description": "Cross-sectional rank of the ratio of 5-day mean volume to 60-day mean volume. A value of 1 is added to both means to handle zero volume. It measures recent abnormal trading activity relative to the stock's own history; a value above 1 signals a volume surge linked to attention.",
+  "decision": false,
+  "hypothesis": "Price-volume co-movement predicts short-term reversal: stocks whose daily returns are strongly positively correlated with abnormal trading volume over the past 20 trading days, and whose 5-day returns are accompanied by a volume surge (5-day mean volume / 60-day mean volume > 1), will underperform over the next 1-5 days because the moves are driven by attention and overreaction rather than information.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/8f9c650015f643d399c0ab07f2af9875",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VolWeighted_Rev_5D",
+  "expression": "RANK(-1 * ($close / (DELAY($close, 5) + 1e-8) - 1) * (TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 60) + 1))",
+  "proposed_expression": "RANK(-1 * ($close / (DELAY($close, 5) + 1e-8) - 1) * (TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 60) + 1))",
+  "description": "A reversal signal amplified by abnormal volume. It is the negative of the 5-day price return multiplied by the ratio of 5-day to 60-day mean volume (with 1 added for zero-volume safety), then ranked cross-sectionally. Large past moves made on surging volume are expected to revert, so the expected IC against forward 1-5 day returns is positive.",
+  "decision": false,
+  "hypothesis": "Price-volume co-movement predicts short-term reversal: stocks whose daily returns are strongly positively correlated with abnormal trading volume over the past 20 trading days, and whose 5-day returns are accompanied by a volume surge (5-day mean volume / 60-day mean volume > 1), will underperform over the next 1-5 days because the moves are driven by attention and overreaction rather than information.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/0fab16034ced4d8b8b234740fafd3490",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VCRC_5_20",
+  "expression": "RANK((RANK(-1 * TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) - 0.5) * (RANK(LOG((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 20) + 1))) - 0.5))",
+  "proposed_expression": "RANK((RANK(-1 * TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) - 0.5) * (RANK(LOG((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 20) + 1))) - 0.5))",
+  "description": "Volume-Conditioned Reversal-vs-Continuation factor with a 5-day horizon. The 5-day cumulative return is divided by 20-day return volatility scaled by SQRT(5), sign-flipped, cross-sectionally ranked and centered at zero. Log abnormal volume (5-day mean volume over 20-day mean volume, with +1 added to avoid division by zero) is also ranked and centered at zero. Their product is ranked to give the final score. A high score is predicted in two cases: a large standardized move on cross-sectionally high abnormal volume (the move should revert), or a move on cross-sectionally low abnormal volume (the move should continue). The product is bounded, smooth and two-sided. It keeps the low-volume continuation leg that a one-sided floor would discard, and the volatility scaling removes the high-volatility tilt.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned reversal-versus-continuation predicts 1-5 day returns. A stock's volatility-standardized recent return should revert when it came on cross-sectionally high abnormal volume and continue when it came on cross-sectionally low abnormal volume. Building this as a smooth, bounded, directional interaction of rank-centered standardized return and rank-centered log abnormal volume should give a purer and lower-drawdown signal than the raw volume-amplified reversal (IR 0.112, MDD -0.281 vs SOTA IR 0.303, MDD -0.098). The same holds for the proposed floored variant, MAX(log ratio, 0), which zeroes out most of the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/185499e448f441bdbb4ea26088ba1a81",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VCRC_3_20",
+  "expression": "RANK((RANK(-1 * TS_SUM($return, 3) / (TS_STD($return, 20) * SQRT(3) + 1e-8)) - 0.5) * (RANK(LOG((TS_MEAN($volume, 3) + 1) / (TS_MEAN($volume, 20) + 1))) - 0.5))",
+  "proposed_expression": "RANK((RANK(-1 * TS_SUM($return, 3) / (TS_STD($return, 20) * SQRT(3) + 1e-8)) - 0.5) * (RANK(LOG((TS_MEAN($volume, 3) + 1) / (TS_MEAN($volume, 20) + 1))) - 0.5))",
+  "description": "Volume-Conditioned Reversal-vs-Continuation factor with a 3-day horizon. The construction is the same as VCRC_5_20, but uses the 3-day cumulative return scaled by SQRT(3) times 20-day return volatility, and abnormal volume from 3-day mean volume over 20-day mean volume. It tests whether the volume-conditioned reversal and continuation effect is concentrated at very short horizons. The output is a bounded, cross-sectionally ranked interaction of the centered ranks of standardized reversal and log abnormal volume.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned reversal-versus-continuation predicts 1-5 day returns. A stock's volatility-standardized recent return should revert when it came on cross-sectionally high abnormal volume and continue when it came on cross-sectionally low abnormal volume. Building this as a smooth, bounded, directional interaction of rank-centered standardized return and rank-centered log abnormal volume should give a purer and lower-drawdown signal than the raw volume-amplified reversal (IR 0.112, MDD -0.281 vs SOTA IR 0.303, MDD -0.098). The same holds for the proposed floored variant, MAX(log ratio, 0), which zeroes out most of the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/225822d4d4e24fe68fbc7d04937f6ebd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AttnCond_Rev_5_20",
+  "expression": "RANK(-1 * (TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) * MAX(TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 0))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) * MAX(TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 0))",
+  "description": "Attention-conditioned standardized reversal. The signed term is the negative 5-day cumulative return divided by 20-day return volatility times SQRT(5). It is weighted by the positive part of the 20-day rolling correlation between absolute daily return and daily log abnormal volume (daily volume over 20-day mean volume, with +1 added to both). This correlation captures how much the stock's price moves have recently been driven by attention, since large moves coincide with abnormal volume. It enters only as a non-negative weight on a directional reversal term and never as a stand-alone feature, so the factor stays directional and its style exposure is limited. The result is ranked cross-sectionally.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned reversal-versus-continuation predicts 1-5 day returns. A stock's volatility-standardized recent return should revert when it came on cross-sectionally high abnormal volume and continue when it came on cross-sectionally low abnormal volume. Building this as a smooth, bounded, directional interaction of rank-centered standardized return and rank-centered log abnormal volume should give a purer and lower-drawdown signal than the raw volume-amplified reversal (IR 0.112, MDD -0.281 vs SOTA IR 0.303, MDD -0.098). The same holds for the proposed floored variant, MAX(log ratio, 0), which zeroes out most of the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/6df657b7923b41abae876ecbe60318fc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VMR_ZClip_LogRev_5_20_MedVol",
+  "expression": "RANK(MAX(MIN(ZSCORE(LOG(DELAY($close, 5) / ($close + 1e-8)) / (TS_STD($return, 20) * SQRT(5) + 1e-8)), 3), -3) * (0.5 + RANK(LOG((TS_SUM($volume, 5) + 5) / (5 * TS_MEDIAN($volume, 20) + 5)))))",
+  "proposed_expression": "RANK(MAX(MIN(ZSCORE(LOG(DELAY($close, 5) / ($close + 1e-8)) / (TS_STD($return, 20) * SQRT(5) + 1e-8)), 3), -3) * (0.5 + RANK(LOG((TS_SUM($volume, 5) + 5) / (5 * TS_MEDIAN($volume, 20) + 5)))))",
+  "description": "A volume-modulated short-term reversal whose sign never flips. The reversal leg is the 5-day log price change, reversed in sign as ln(close_{t-5}/close_t). It is divided by 20-day return volatility scaled to a 5-day horizon (sqrt(5)), z-scored across stocks each day, and clipped to [-3, 3] to cap tails. The volume weight comes from log abnormal volume: the 5-day total volume against 5 times the 20-day median daily volume. Using the median makes the baseline robust to single-day spikes. This log ratio is ranked across stocks and shifted by 0.5, so the weight is bounded in [0.5, 1.5] and monotone. Every stock keeps its reversal direction, and abnormal volume only scales how confident the signal is. The result is ranked across stocks again.",
+  "decision": false,
+  "hypothesis": "Abnormal volume should scale the strength of a volatility-standardized short-term reversal without flipping its sign: a reversal that is always directional, given a bounded monotone weight from log abnormal volume (centered rank mapped into [0.5, 1.5]), and, in a lower-turnover variant, measured over 10 days against a 60-day baseline and smoothed over 3 days, will predict positive 1-5 day forward returns with better IR and shallower drawdown than both the sign-flipping interaction (IR 0.065, MDD -0.264) and the raw volume-amplified reversal (IR 0.112, MDD -0.281).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/d17a9d34e3094112b0cc7906ad0c83c0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HVRev_LogPx_5_20_MedVolRatio",
+  "expression": "RANK(RANK(LOG(DELAY($close, 5) / ($close + 1e-8)) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) * RANK((TS_MEAN($volume, 5) + 1) / (TS_MEDIAN($volume, 20) + 1)))",
+  "proposed_expression": "RANK(RANK(LOG(DELAY($close, 5) / ($close + 1e-8)) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) * RANK((TS_MEAN($volume, 5) + 1) / (TS_MEDIAN($volume, 20) + 1)))",
+  "description": "Tests whether the alpha sits in moves confirmed by high volume, using only that leg. It is the uncentered product of two cross-sectional ranks. The first is the rank of the volatility-standardized 5-day reversal, based on the 5-day log price change and 20-day return volatility. The second is the rank of abnormal volume: the 5-day mean volume over the 20-day median volume. The highest scores go to stocks that fell sharply relative to their own volatility on unusually heavy trading, which are the liquidity-driven overreactions expected to revert.",
+  "decision": false,
+  "hypothesis": "Abnormal volume should scale the strength of a volatility-standardized short-term reversal without flipping its sign: a reversal that is always directional, given a bounded monotone weight from log abnormal volume (centered rank mapped into [0.5, 1.5]), and, in a lower-turnover variant, measured over 10 days against a 60-day baseline and smoothed over 3 days, will predict positive 1-5 day forward returns with better IR and shallower drawdown than both the sign-flipping interaction (IR 0.065, MDD -0.264) and the raw volume-amplified reversal (IR 0.112, MDD -0.281).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/b8c3d1192da9474ba6eecee7a66001ab",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VMR_ZClip_LogRev_10_60_S3",
+  "expression": "RANK(TS_MEAN(MAX(MIN(ZSCORE(LOG(DELAY($close, 10) / ($close + 1e-8)) / (TS_STD($return, 60) * SQRT(10) + 1e-8)), 3), -3) * (0.5 + RANK(LOG((TS_MEAN($volume, 10) + 1) / (TS_MEAN($volume, 60) + 1)))), 3))",
+  "proposed_expression": "RANK(TS_MEAN(MAX(MIN(ZSCORE(LOG(DELAY($close, 10) / ($close + 1e-8)) / (TS_STD($return, 60) * SQRT(10) + 1e-8)), 3), -3) * (0.5 + RANK(LOG((TS_MEAN($volume, 10) + 1) / (TS_MEAN($volume, 60) + 1)))), 3))",
+  "description": "A lower-turnover version of the volume-modulated reversal. The reversal leg is the 10-day log price change, reversed in sign. It is divided by 60-day return volatility scaled by sqrt(10), z-scored across stocks, and clipped to [-3, 3]. The volume weight is 0.5 + RANK(log((10-day mean volume + 1)/(60-day mean volume + 1))), so it stays bounded in [0.5, 1.5] and monotone. The product is smoothed with a 3-day time-series mean and then ranked across stocks. The longer horizon, slower baselines and smoothing are meant to cut churn and regime drawdown.",
+  "decision": false,
+  "hypothesis": "Abnormal volume should scale the strength of a volatility-standardized short-term reversal without flipping its sign: a reversal that is always directional, given a bounded monotone weight from log abnormal volume (centered rank mapped into [0.5, 1.5]), and, in a lower-turnover variant, measured over 10 days against a 60-day baseline and smoothed over 3 days, will predict positive 1-5 day forward returns with better IR and shallower drawdown than both the sign-flipping interaction (IR 0.065, MDD -0.264) and the raw volume-amplified reversal (IR 0.112, MDD -0.281).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/f2a0487a82434f9d9f91db954d1caf3a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "IDRev_LogVolMedW_5_20",
+  "expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM(LOG($close / $open), 5) - MEAN(TS_SUM(LOG($close / $open), 5))) / (TS_STD(LOG($close / $open), 20) * SQRT(5) + 1e-8)), 3), -3) * (2 * RANK(TS_MEAN(LOG($volume + 1), 5) - TS_MEDIAN(LOG($volume + 1), 20)))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM(LOG($close / $open), 5) - MEAN(TS_SUM(LOG($close / $open), 5))) / (TS_STD(LOG($close / $open), 20) * SQRT(5) + 1e-8)), 3), -3) * (2 * RANK(TS_MEAN(LOG($volume + 1), 5) - TS_MEDIAN(LOG($volume + 1), 20)))), 3), -3)",
+  "description": "Market-demeaned, volatility-standardized 5-day intraday reversal, weighted by a steep monotone volume weight in [0, 2]. The intraday leg is ln(close/open). Its 5-day sum is demeaned cross-sectionally each day, divided by 20-day intraday volatility times sqrt(5), sign-reversed, z-scored and clipped to [-3, 3]. Abnormal volume is measured in log space as the 5-day mean of log volume minus the 20-day median of log volume. This is a robust geometric-mean versus median comparison, which avoids the flagged sum-ratio construction. Twice its cross-sectional rank gives a weight W in [0, 2]. The weight never flips the reversal sign but can reorder stocks. The output is a clipped z-score that keeps magnitude for the tree model. Expected to predict positive 1-5 day forward returns.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed short-term overreaction sits mainly in the idiosyncratic intraday part of recent price moves. Three factors test this. The first is a market-demeaned, volatility-standardized 5-day intraday log-return reversal, weighted by a steep bounded monotone volume weight W in [0, 2] and output as a clipped z-score; it should predict positive 1-5 day forward returns. The second replaces W with a tercile gate (0.5/1.0/1.5) to test the same effect. The third is an identically built overnight-return control, which should be clearly weaker. Together they show whether the alpha lives in intraday liquidity-driven moves rather than in close-to-close or overnight information-driven moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/9ae39f5f7f5143268e6d2b68df3dc693",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "IDRev_LogVolZGate_5_20",
+  "expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM(LOG($close / $open), 5) - MEAN(TS_SUM(LOG($close / $open), 5))) / (TS_STD(LOG($close / $open), 20) * SQRT(5) + 1e-8)), 3), -3) * ((RANK((TS_MEAN(LOG($volume + 1), 5) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8)) > 0.7) ? (1.5) : ((RANK((TS_MEAN(LOG($volume + 1), 5) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8)) < 0.3) ? (0.5) : (1.0)))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM(LOG($close / $open), 5) - MEAN(TS_SUM(LOG($close / $open), 5))) / (TS_STD(LOG($close / $open), 20) * SQRT(5) + 1e-8)), 3), -3) * ((RANK((TS_MEAN(LOG($volume + 1), 5) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8)) > 0.7) ? (1.5) : ((RANK((TS_MEAN(LOG($volume + 1), 5) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8)) < 0.3) ? (0.5) : (1.0)))), 3), -3)",
+  "description": "Uses the same intraday reversal leg (5-day intraday log return, market-demeaned, standardized by 20-day intraday volatility, sign-reversed, clipped z-score), multiplied by an explicit tercile gate on abnormal volume. Abnormal volume is the time-series-standardized log-volume surge: the 5-day mean of log volume minus the 20-day mean of log volume, divided by the 20-day std of log volume. If its cross-sectional rank is above 0.7 the gate is 1.5, below 0.3 it is 0.5, and otherwise it is 1.0. The output is a clipped z-score. This tests whether a discrete volume confirmation reorders the reversal signal.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed short-term overreaction sits mainly in the idiosyncratic intraday part of recent price moves. Three factors test this. The first is a market-demeaned, volatility-standardized 5-day intraday log-return reversal, weighted by a steep bounded monotone volume weight W in [0, 2] and output as a clipped z-score; it should predict positive 1-5 day forward returns. The second replaces W with a tercile gate (0.5/1.0/1.5) to test the same effect. The third is an identically built overnight-return control, which should be clearly weaker. Together they show whether the alpha lives in intraday liquidity-driven moves rather than in close-to-close or overnight information-driven moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/e984bea145484ec1803a26067b900789",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ONRev_LogVolMedW_5_20",
+  "expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM(LOG($open / DELAY($close, 1)), 5) - MEAN(TS_SUM(LOG($open / DELAY($close, 1)), 5))) / (TS_STD(LOG($open / DELAY($close, 1)), 20) * SQRT(5) + 1e-8)), 3), -3) * (2 * RANK(TS_MEAN(LOG($volume + 1), 5) - TS_MEDIAN(LOG($volume + 1), 20)))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM(LOG($open / DELAY($close, 1)), 5) - MEAN(TS_SUM(LOG($open / DELAY($close, 1)), 5))) / (TS_STD(LOG($open / DELAY($close, 1)), 20) * SQRT(5) + 1e-8)), 3), -3) * (2 * RANK(TS_MEAN(LOG($volume + 1), 5) - TS_MEDIAN(LOG($volume + 1), 20)))), 3), -3)",
+  "description": "Falsification control. Built identically to IDRev_LogVolMedW_5_20, but uses the overnight gap ln(open_t / close_{t-1}) instead of the intraday return. It is the 5-day overnight log-return sum, cross-sectionally demeaned, standardized by 20-day overnight volatility times sqrt(5), sign-reversed, clipped z-score, and weighted by 2*RANK(5-day mean log volume minus 20-day median log volume). The output is a clipped z-score. Because overnight gaps mainly carry news, this factor is expected to have clearly lower IC than the intraday version.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed short-term overreaction sits mainly in the idiosyncratic intraday part of recent price moves. Three factors test this. The first is a market-demeaned, volatility-standardized 5-day intraday log-return reversal, weighted by a steep bounded monotone volume weight W in [0, 2] and output as a clipped z-score; it should predict positive 1-5 day forward returns. The second replaces W with a tercile gate (0.5/1.0/1.5) to test the same effect. The third is an identically built overnight-return control, which should be clearly weaker. Together they show whether the alpha lives in intraday liquidity-driven moves rather than in close-to-close or overnight information-driven moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/dc494eb484484040be4d33ad84f595f7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IDRev_DecayLin_SimpleRet_MedVolW_5_20",
+  "expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (DECAYLINEAR(($close - $open) / ($open + 1e-8), 5) - MEAN(DECAYLINEAR(($close - $open) / ($open + 1e-8), 5))) / (TS_STD(($close - $open) / ($open + 1e-8), 20) + 1e-8)), 3), -3) * (0.5 + RANK(LOG(TS_MEAN($volume, 5) + 1) - LOG(TS_MEDIAN($volume, 20) + 1)))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (DECAYLINEAR(($close - $open) / ($open + 1e-8), 5) - MEAN(DECAYLINEAR(($close - $open) / ($open + 1e-8), 5))) / (TS_STD(($close - $open) / ($open + 1e-8), 20) + 1e-8)), 3), -3) * (0.5 + RANK(LOG(TS_MEAN($volume, 5) + 1) - LOG(TS_MEDIAN($volume, 20) + 1)))), 3), -3)",
+  "description": "Recency-decayed, market-demeaned, volatility-standardized intraday reversal with a mild volume weight. The intraday simple return (close-open)/open is averaged over 5 days with linearly increasing weights (1 to 5, most recent day heaviest). It is demeaned cross-sectionally, divided by its own 20-day volatility, sign-reversed, z-scored and clipped to [-3, 3]. It is then multiplied by a mild volume weight in [0.5, 1.5]: 0.5 plus the cross-sectional rank of the log ratio of the 5-day mean volume to the 20-day median volume. The final output is a clipped cross-sectional z-score. Hyperparameters: decay window 5, volatility window 20, volume windows 5 (mean) and 20 (median), clip bounds [-3, 3], weight range [0.5, 1.5].",
+  "decision": true,
+  "hypothesis": "Volume-confirmed, volatility-standardized, market-demeaned intraday reversal can be improved in three ways, and each should keep or raise the gain over the current best (IR 0.507, annualized excess return 0.0476) while cutting max drawdown below -0.202 and lifting IC above 0.0041: (a) recency-decayed 5-day intraday returns with a mild [0.5, 1.5] volume weight concentrate the signal on the freshest overreaction; (b) residualizing the intraday reversal against the stock's own skip-5 trend, ln(C_{t-5}/C_{t-20}), removes the persistent-trend exposure that causes reversal drawdowns without removing the reversal itself; (c) an additive, never-sign-flipping volume interaction, R_z·(1 + 0.3·clip(Z_cs(S), -3, 3)) with weight in [0.1, 1.9], keeps the base reversal for every stock while letting abnormal volume reorder the extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/63e1c9b60d804ea0862b76f8442b7cc1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IDRev_SkipTrendResid_MeanScaled_VolRatioW_5_20",
+  "expression": "MAX(MIN(ZSCORE((MAX(MIN(ZSCORE(-1 * SQRT(5) * (TS_MEAN(($close - $open) / ($open + 1e-8), 5) - MEAN(TS_MEAN(($close - $open) / ($open + 1e-8), 5))) / (TS_STD(($close - $open) / ($open + 1e-8), 20) + 1e-8)), 3), -3) - MEAN(MAX(MIN(ZSCORE(-1 * SQRT(5) * (TS_MEAN(($close - $open) / ($open + 1e-8), 5) - MEAN(TS_MEAN(($close - $open) / ($open + 1e-8), 5))) / (TS_STD(($close - $open) / ($open + 1e-8), 20) + 1e-8)), 3), -3) * ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8)))) / (MEAN(ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8))) * ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8)))) + 1e-8) * ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8)))) * (0.5 + RANK(TS_MEAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1)))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE((MAX(MIN(ZSCORE(-1 * SQRT(5) * (TS_MEAN(($close - $open) / ($open + 1e-8), 5) - MEAN(TS_MEAN(($close - $open) / ($open + 1e-8), 5))) / (TS_STD(($close - $open) / ($open + 1e-8), 20) + 1e-8)), 3), -3) - MEAN(MAX(MIN(ZSCORE(-1 * SQRT(5) * (TS_MEAN(($close - $open) / ($open + 1e-8), 5) - MEAN(TS_MEAN(($close - $open) / ($open + 1e-8), 5))) / (TS_STD(($close - $open) / ($open + 1e-8), 20) + 1e-8)), 3), -3) * ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8)))) / (MEAN(ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8))) * ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8)))) + 1e-8) * ZSCORE(LOG(DELAY($close, 5) / (DELAY($close, 20) + 1e-8)))) * (0.5 + RANK(TS_MEAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1)))), 3), -3)",
+  "description": "Trend-neutral intraday reversal. The base leg is the 5-day mean intraday simple return, demeaned cross-sectionally and standardized by its 20-day volatility scaled by sqrt(5) to match the 5-day horizon. It is sign-reversed, z-scored and clipped to [-3, 3]. The base leg is then residualized each day with a cross-sectional OLS against the z-scored skip-5 medium-term trend ln(C_{t-5}/C_{t-20}). This removes persistent-trend exposure without overlapping the 5-day reversal window. The residual is weighted by a mild volume weight, 0.5 plus the rank of the 5-day mean volume over the 20-day median volume, which lies in [0.5, 1.5]. The final output is a clipped z-score. Hyperparameters: reversal window 5, volatility window 20, trend window from t-20 to t-5, volume windows 5 and 20, clip bounds [-3, 3].",
+  "decision": true,
+  "hypothesis": "Volume-confirmed, volatility-standardized, market-demeaned intraday reversal can be improved in three ways, and each should keep or raise the gain over the current best (IR 0.507, annualized excess return 0.0476) while cutting max drawdown below -0.202 and lifting IC above 0.0041: (a) recency-decayed 5-day intraday returns with a mild [0.5, 1.5] volume weight concentrate the signal on the freshest overreaction; (b) residualizing the intraday reversal against the stock's own skip-5 trend, ln(C_{t-5}/C_{t-20}), removes the persistent-trend exposure that causes reversal drawdowns without removing the reversal itself; (c) an additive, never-sign-flipping volume interaction, R_z·(1 + 0.3·clip(Z_cs(S), -3, 3)) with weight in [0.1, 1.9], keeps the base reversal for every stock while letting abnormal volume reorder the extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/4dc152fff6c6405691483ece916fded0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IDRev_AddVol_TSZVol_5_20",
+  "expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM($close / ($open + 1e-8) - 1, 5) - MEAN(TS_SUM($close / ($open + 1e-8) - 1, 5))) / (TS_STD($close / ($open + 1e-8) - 1, 20) * SQRT(5) + 1e-8)), 3), -3) * (1 + 0.3 * MAX(MIN(ZSCORE(MAX(MIN(TS_MEAN(TS_ZSCORE(LOG($volume + 1), 20), 5), 3), -3)), 3), -3))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(MAX(MIN(ZSCORE(-1 * (TS_SUM($close / ($open + 1e-8) - 1, 5) - MEAN(TS_SUM($close / ($open + 1e-8) - 1, 5))) / (TS_STD($close / ($open + 1e-8) - 1, 20) * SQRT(5) + 1e-8)), 3), -3) * (1 + 0.3 * MAX(MIN(ZSCORE(MAX(MIN(TS_MEAN(TS_ZSCORE(LOG($volume + 1), 20), 5), 3), -3)), 3), -3))), 3), -3)",
+  "description": "Additive, never-sign-flipping volume interaction on the intraday reversal. The base leg is the sign-reversed 5-day sum of intraday simple returns (close/open - 1). It is cross-sectionally demeaned, divided by the 20-day volatility of the intraday return times sqrt(5), z-scored and clipped to [-3, 3]. The volume surprise S is the 5-day average of the daily 20-day time-series z-score of log volume, clipped to [-3, 3]. It is then cross-sectionally z-scored and clipped again. The factor is R_z * (1 + 0.3*S_z), so the weight stays in [0.1, 1.9] and never flips the reversal sign. The final output is a clipped z-score. Hyperparameters: reversal window 5, volatility window 20, volume z-score window 20, volume averaging window 5, interaction coefficient 0.3, clip bounds [-3, 3].",
+  "decision": true,
+  "hypothesis": "Volume-confirmed, volatility-standardized, market-demeaned intraday reversal can be improved in three ways, and each should keep or raise the gain over the current best (IR 0.507, annualized excess return 0.0476) while cutting max drawdown below -0.202 and lifting IC above 0.0041: (a) recency-decayed 5-day intraday returns with a mild [0.5, 1.5] volume weight concentrate the signal on the freshest overreaction; (b) residualizing the intraday reversal against the stock's own skip-5 trend, ln(C_{t-5}/C_{t-20}), removes the persistent-trend exposure that causes reversal drawdowns without removing the reversal itself; (c) an additive, never-sign-flipping volume interaction, R_z·(1 + 0.3·clip(Z_cs(S), -3, 3)) with weight in [0.1, 1.9], keeps the base reversal for every stock while letting abnormal volume reorder the extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t2/workspace/ed7a356240ea4aa6b4e3182c98e0f3c0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "20-day rolling correlation between daily close-to-close returns and relative volume (volume divided by its 20-day mean). High positive values indicate price moves confirmed by abnormal volume (crowded, attention-driven trading), which the hypothesis expects to reverse. Low or negative values indicate moves on light volume (gradual information diffusion), which are expected to persist. Expected sign: negative rank IC with next 5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (volume relative to its 20-day mean) is negatively predictive of next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse, while weak or negative co-movement signals informed, under-reacted moves that tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/7277e3e8462d4513b84fdea8556a0d1a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abs_Return_RelVolume_Corr_20D",
+  "expression": "TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)), 20)",
+  "description": "20-day rolling correlation between the absolute daily return and the log of relative volume (volume divided by its 20-day median). This measures how strongly large price moves of either direction coincide with abnormal volume spikes. A high value signals attention-driven, liquidity-demanding trading whose price pressure tends to revert. Using the median and a log transform makes the volume normalization more robust to outliers.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (volume relative to its 20-day mean) is negatively predictive of next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse, while weak or negative co-movement signals informed, under-reacted moves that tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/071bf0f679d140aa9fd7b491df1e625d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Volume_Return_Cov_Rank_20D",
+  "expression": "RANK(TS_COVARIANCE($return, TS_ZSCORE($volume, 20), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_COVARIANCE($return, TS_ZSCORE($volume, 20), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the 20-day rolling covariance between daily return and the 20-day time-series z-score of volume, scaled by the 20-day return volatility. This captures the size and direction of price-volume co-movement in units of return volatility. Ranking across stocks makes the factor comparable at each date. Higher values indicate crowded, volume-confirmed moves that are expected to reverse over the next 5 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (volume relative to its 20-day mean) is negatively predictive of next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse, while weak or negative co-movement signals informed, under-reacted moves that tend to persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/bdf2c9d2fda24d2e93aeb28adb9000b2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVCorrVolRank20_x_VolAdjRet5",
+  "expression": "MAX(MIN(((TS_STD(TS_RANK($volume, 20), 20) > 1e-6) && (TS_STD($return, 20) > 1e-6)) ? (TS_CORR($return, TS_RANK($volume, 20), 20)) : (0), 1), -1) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_CORR($return, TS_RANK($volume, 20), 20) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Signed crowding reversal factor. It multiplies the 20-day correlation between daily return and the time-series rank of volume within its own last 20 days by the 5-day cumulative return, scaled by 20-day return volatility. Using the rank of volume instead of a log-median ratio limits the effect of single-day volume spikes on the 20-point correlation. Scaling by volatility keeps the factor from becoming a disguised volatility factor. A high positive value means a volume-confirmed rally and should be followed by a pullback. A large negative value with high correlation means a volume-confirmed sell-off and should be followed by a rebound. Expected sign against the next 5-day return: negative.",
+  "decision": true,
+  "hypothesis": "The short-horizon reversal caused by crowded price-volume co-movement depends on the direction and size of the recent move: the 20-day correlation between daily return and relative volume, multiplied by the volatility-scaled 5-day cumulative return, negatively predicts next 5-day returns. Volume-confirmed rallies tend to pull back and volume-confirmed sell-offs tend to rebound, while moves on weak or negative co-movement tend to persist. Up-day and down-day volume co-movement revert with different strengths, and a recent surge in co-movement (10-day correlation minus 60-day correlation) carries extra reversal information beyond its level.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/648fca116f9044718e5004ce6d14d5e3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankPVCorr20_x_RankVolAdjRet5",
+  "expression": "(RANK(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20)) - 0.5) * (RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5)",
+  "proposed_expression": "(RANK(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20)) - 0.5) * (RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) - 0.5)",
+  "description": "Cross-sectionally ranked interaction between crowding and the direction of the recent move. The crowding term is a Spearman-style correlation: the correlation between the 20-day time-series ranks of return and of volume over 20 days. The move term is the volatility-scaled 5-day cumulative return. Both terms are converted to cross-sectional ranks centered at zero, then multiplied. The product is positive when a stock is highly crowded and has rallied, or weakly crowded and has sold off. It is negative in the opposite cases. Expected sign against the next 5-day return: negative.",
+  "decision": true,
+  "hypothesis": "The short-horizon reversal caused by crowded price-volume co-movement depends on the direction and size of the recent move: the 20-day correlation between daily return and relative volume, multiplied by the volatility-scaled 5-day cumulative return, negatively predicts next 5-day returns. Volume-confirmed rallies tend to pull back and volume-confirmed sell-offs tend to rebound, while moves on weak or negative co-movement tend to persist. Up-day and down-day volume co-movement revert with different strengths, and a recent surge in co-movement (10-day correlation minus 60-day correlation) carries extra reversal information beyond its level.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/1d664305267a4ebda571f012e994ea46",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVCorr_Spread_10_60_LogVolDemeaned",
+  "expression": "TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), 10) - TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), 60)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), 10) - TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), 60)",
+  "description": "Change-in-crowding factor. It subtracts the 60-day correlation from the 10-day correlation between daily return and abnormal log volume, where abnormal log volume is log volume minus its 60-day mean. A large positive spread means price-volume co-movement has surged recently relative to its baseline, which marks a fresh, attention-driven overshoot. That overshoot is expected to revert over the next 5 days. Expected sign against the next 5-day return: negative.",
+  "decision": true,
+  "hypothesis": "The short-horizon reversal caused by crowded price-volume co-movement depends on the direction and size of the recent move: the 20-day correlation between daily return and relative volume, multiplied by the volatility-scaled 5-day cumulative return, negatively predicts next 5-day returns. Volume-confirmed rallies tend to pull back and volume-confirmed sell-offs tend to rebound, while moves on weak or negative co-movement tend to persist. Up-day and down-day volume co-movement revert with different strengths, and a recent surge in co-movement (10-day correlation minus 60-day correlation) carries extra reversal information beyond its level.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/535a27de71a147c2a380332fac7f0565",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVSpread10_60_x_ClipRet5",
+  "expression": "(MAX(MIN(TS_CORR($return, TS_RANK($volume, 20), 10), 1), -1) - MAX(MIN(TS_CORR($return, TS_RANK($volume, 20), 60), 1), -1)) * MAX(MIN(TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8), 3), -3)",
+  "proposed_expression": "(TS_CORR($return, TS_RANK($volume, 20), 10) - TS_CORR($return, TS_RANK($volume, 20), 60)) * MAX(MIN(TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8), 3), -3)",
+  "description": "Change in price-volume crowding multiplied by the recent move. Crowding change is the 10-day minus 60-day correlation between daily return and the 20-day time-series rank of volume. The move is the 5-day cumulative return divided by (20-day return volatility * sqrt(5)), clipped to [-3, 3]. A positive spread with a large positive move flags a fresh, volume-confirmed overshoot that should pull back. A positive spread with a large negative move should rebound. The factor is expected to have negative rank IC with next 5-day returns. Clipping limits the heavy-tailed product so the signal is more monotonic.",
+  "decision": true,
+  "hypothesis": "The 5-day reversal after crowded moves is driven mainly by fresh changes in price-volume co-movement and is asymmetric between sell-offs and rallies: the short-minus-long correlation spread between daily return and the 20-day TS-rank of volume, multiplied by a clipped and horizon-normalized volatility-scaled recent return, negatively predicts next 5-day returns more monotonically than the correlation level does, and down-day volume co-movement interacted with the same move term reverts more strongly than up-day co-movement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/33c8afe4f3d24fbea02d564e96880edc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DownDayVolRankCorr20_x_ClipRet5",
+  "expression": "(((COUNT($return < 0, 20) >= 4) && (TS_STD(($return < 0) ? (0 - $return) : (0), 20) > 1e-8)) ? (TS_CORR(($return < 0) ? (0 - $return) : (0), TS_RANK($volume, 20), 20)) : (0)) * MAX(MIN(TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8), 3), -3)",
+  "proposed_expression": "(((COUNT($return < 0, 20) >= 4) && (TS_STD(($return < 0) ? (0 - $return) : (0), 20) > 1e-8)) ? (TS_CORR(($return < 0) ? (0 - $return) : (0), TS_RANK($volume, 20), 20)) : (0)) * MAX(MIN(TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8), 3), -3)",
+  "description": "Capitulation crowding multiplied by the recent move. First compute the 20-day correlation between down-day return magnitude (-return on negative days, 0 otherwise) and the 20-day TS-rank of volume. Set it to 0 when fewer than 4 down days fall in the 20-day window or when the down-magnitude series has zero dispersion. Then multiply by the clipped, horizon-normalized volatility-scaled 5-day return. Volume-confirmed sell-offs are expected to rebound strongly, so the factor should have negative rank IC with next 5-day returns. The asymmetry claim predicts it reverts more strongly than its up-day counterpart.",
+  "decision": true,
+  "hypothesis": "The 5-day reversal after crowded moves is driven mainly by fresh changes in price-volume co-movement and is asymmetric between sell-offs and rallies: the short-minus-long correlation spread between daily return and the 20-day TS-rank of volume, multiplied by a clipped and horizon-normalized volatility-scaled recent return, negatively predicts next 5-day returns more monotonically than the correlation level does, and down-day volume co-movement interacted with the same move term reverts more strongly than up-day co-movement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/77b34b0feb944a33b46a5dc0c6cf7b93",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpDayVolRankCorr20_x_ClipRet5",
+  "expression": "(((COUNT($return > 0, 20) >= 4) && (TS_STD(($return > 0) ? ($return) : (0), 20) > 1e-8)) ? (TS_CORR(($return > 0) ? ($return) : (0), TS_RANK($volume, 20), 20)) : (0)) * MAX(MIN(TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8), 3), -3)",
+  "proposed_expression": "(((COUNT($return > 0, 20) >= 4) && (TS_STD(($return > 0) ? ($return) : (0), 20) > 1e-8)) ? (TS_CORR(($return > 0) ? ($return) : (0), TS_RANK($volume, 20), 20)) : (0)) * MAX(MIN(TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8), 3), -3)",
+  "description": "FOMO crowding multiplied by the recent move, built exactly like the down-day factor. First compute the 20-day correlation between up-day return (return on positive days, 0 otherwise) and the 20-day TS-rank of volume. Set it to 0 when fewer than 4 up days fall in the window or when the up-return series has zero dispersion. Then multiply by the clipped, horizon-normalized volatility-scaled 5-day return. The factor is expected to have negative rank IC with next 5-day returns, but weaker than the down-day version if the asymmetry holds.",
+  "decision": true,
+  "hypothesis": "The 5-day reversal after crowded moves is driven mainly by fresh changes in price-volume co-movement and is asymmetric between sell-offs and rallies: the short-minus-long correlation spread between daily return and the 20-day TS-rank of volume, multiplied by a clipped and horizon-normalized volatility-scaled recent return, negatively predicts next 5-day returns more monotonically than the correlation level does, and down-day volume co-movement interacted with the same move term reverts more strongly than up-day co-movement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/9bd3b4f934e7485592610a9b9bf50edf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "DownSemiCorr20_SmoothGated_Ret5",
+  "expression": "((COUNT($return<0,20)>=4)?((TS_SUM(($return<0)?(-$return*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - (TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8))*(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8))) / SQRT(MAX((TS_SUM(($return<0)?($return*$return):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8),2))*(TS_SUM(($return<0)?(TS_RANK($volume,20)*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8),2)),0)+1e-12)):(0)) * MIN(((TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/(1+ABS(TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/3)),0)",
+  "proposed_expression": "((COUNT($return<0,20)>=4)?((TS_SUM(($return<0)?(-$return*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - (TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8))*(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8))) / SQRT(MAX((TS_SUM(($return<0)?($return*$return):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8),2))*(TS_SUM(($return<0)?(TS_RANK($volume,20)*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8),2)),0)+1e-12)):(0)) * MIN(((TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/(1+ABS(TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/3)),0)",
+  "description": "Capitulation rebound factor using a true down-day semi-correlation. Over the past 20 days it looks only at down days and computes the Pearson correlation between the sell-off size (-return) and the 20-day time-series rank of volume. The correlation is built from indicator-weighted rolling sums. A positive value means bigger sell-offs came on heavier relative volume, which is the capitulation signature. The value is set to 0 when fewer than 4 down days fall in the window. It is then multiplied by the negative part of a smoothly squashed 5-day move: the 5-day cumulative return divided by sqrt(5 x 20-day return variance), passed through z/(1+|z|/3) so it saturates near ±3 without a hard clip. Because of this sign-gating, the factor is active only after recent sell-offs, where the capitulation mechanism applies. Expected: negative rank IC with next 5-day return, with |IC| at least as large as the zero-padded down-day correlation version.",
+  "decision": false,
+  "hypothesis": "The 5-day reversal after volume-confirmed moves is asymmetric and direction-specific: a sign-gated interaction between down-day price-volume co-movement and the recent negative volatility-scaled move (capitulation rebound) predicts next 5-day returns more strongly than the mirror up-day interaction (FOMO pullback). The 20-day down-minus-up co-movement gap multiplied by the clipped horizon-normalized 5-day move therefore negatively predicts next 5-day returns with larger |rank IC| than either one-sided term. Computing the down-day correlation only over down days (semi-correlation), and using its fresh change (10-day minus 60-day), further sharpens the sell-off signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/37b46962ea9a4278a1a50ca67c140e3d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "SemiCorrGap_DownMinusUp20_x_SmoothRet5",
+  "expression": "(((COUNT($return<0,20)>=4)?((TS_SUM(($return<0)?(-$return*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - (TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8))*(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8))) / SQRT(MAX((TS_SUM(($return<0)?($return*$return):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8),2))*(TS_SUM(($return<0)?(TS_RANK($volume,20)*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8),2)),0)+1e-12)):(0)) - ((COUNT($return>0,20)>=4)?((TS_SUM(($return>0)?($return*TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8) - (TS_SUM(($return>0)?($return):(0),20)/(COUNT($return>0,20)+1e-8))*(TS_SUM(($return>0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8))) / SQRT(MAX((TS_SUM(($return>0)?($return*$return):(0),20)/(COUNT($return>0,20)+1e-8) - POW(TS_SUM(($return>0)?($return):(0),20)/(COUNT($return>0,20)+1e-8),2))*(TS_SUM(($return>0)?(TS_RANK($volume,20)*TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8) - POW(TS_SUM(($return>0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8),2)),0)+1e-12)):(0))) * ((TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/(1+ABS(TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/3))",
+  "proposed_expression": "(((COUNT($return<0,20)>=4)?((TS_SUM(($return<0)?(-$return*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - (TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8))*(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8))) / SQRT(MAX((TS_SUM(($return<0)?($return*$return):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(-$return):(0),20)/(COUNT($return<0,20)+1e-8),2))*(TS_SUM(($return<0)?(TS_RANK($volume,20)*TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8) - POW(TS_SUM(($return<0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return<0,20)+1e-8),2)),0)+1e-12)):(0)) - ((COUNT($return>0,20)>=4)?((TS_SUM(($return>0)?($return*TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8) - (TS_SUM(($return>0)?($return):(0),20)/(COUNT($return>0,20)+1e-8))*(TS_SUM(($return>0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8))) / SQRT(MAX((TS_SUM(($return>0)?($return*$return):(0),20)/(COUNT($return>0,20)+1e-8) - POW(TS_SUM(($return>0)?($return):(0),20)/(COUNT($return>0,20)+1e-8),2))*(TS_SUM(($return>0)?(TS_RANK($volume,20)*TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8) - POW(TS_SUM(($return>0)?(TS_RANK($volume,20)):(0),20)/(COUNT($return>0,20)+1e-8),2)),0)+1e-12)):(0))) * ((TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/(1+ABS(TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/3))",
+  "description": "Asymmetry factor that combines the direction of price-volume crowding imbalance into one monotonic feature. It takes the 20-day down-day semi-correlation and subtracts the 20-day up-day semi-correlation. The down-day term correlates -return with the 20-day volume TS-rank, computed only over down days. The up-day term correlates return with the same volume rank, computed only over up days. Each semi-correlation is neutral-filled with 0 when fewer than 4 qualifying days exist. The gap is multiplied by the smoothly squashed, horizon-normalized 5-day move s = m/(1+|m|/3), where m = 5-day return / sqrt(5 x 20-day variance). A positive gap together with a negative move means heavy-volume capitulation that should rebound. A negative gap together with a positive move means FOMO buying that should pull back. Expected: negative rank IC with next 5-day return and larger |IC| than either one-sided term.",
+  "decision": false,
+  "hypothesis": "The 5-day reversal after volume-confirmed moves is asymmetric and direction-specific: a sign-gated interaction between down-day price-volume co-movement and the recent negative volatility-scaled move (capitulation rebound) predicts next 5-day returns more strongly than the mirror up-day interaction (FOMO pullback). The 20-day down-minus-up co-movement gap multiplied by the clipped horizon-normalized 5-day move therefore negatively predicts next 5-day returns with larger |rank IC| than either one-sided term. Computing the down-day correlation only over down days (semi-correlation), and using its fresh change (10-day minus 60-day), further sharpens the sell-off signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/a3cc63305fd246c2851ea7c56809eb36",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "DownVolRankCorrSpread10_60_SmoothGated_Ret5",
+  "expression": null,
+  "proposed_expression": "(((COUNT($return<0,10)>=3)?(TS_CORR(MAX(-$return,0),TS_RANK($volume,20),10)):(0)) - ((COUNT($return<0,60)>=4)?(TS_CORR(MAX(-$return,0),TS_RANK($volume,20),60)):(0))) * MIN(((TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/(1+ABS(TS_SUM($return,5)/(SQRT(5*TS_VAR($return,20))+1e-8))/3)),0)",
+  "description": "Fresh-capitulation factor. It measures how much the sell-off/volume co-movement has intensified recently. The 10-day correlation between the down-move magnitude MAX(-return,0) and the 20-day volume TS-rank is reduced by the 60-day version of the same correlation. The 10-day correlation is set to 0 when fewer than 3 down days fall in the window, and the 60-day correlation is set to 0 when fewer than 4 down days fall in it. The spread is gated by the negative part of the smoothly squashed, horizon-normalized 5-day move, so it is active only after recent declines. Newly intensified volume-confirmed selling should be a fresh liquidity-driven overshoot that rebounds more than persistent selling. Expected: negative rank IC with next 5-day return.",
+  "decision": false,
+  "hypothesis": "The 5-day reversal after volume-confirmed moves is asymmetric and direction-specific: a sign-gated interaction between down-day price-volume co-movement and the recent negative volatility-scaled move (capitulation rebound) predicts next 5-day returns more strongly than the mirror up-day interaction (FOMO pullback). The 20-day down-minus-up co-movement gap multiplied by the clipped horizon-normalized 5-day move therefore negatively predicts next 5-day returns with larger |rank IC| than either one-sided term. Computing the down-day correlation only over down days (semi-correlation), and using its fresh change (10-day minus 60-day), further sharpens the sell-off signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/3c7a4cb790174e5192145b0f431b5029"
+ },
+ {
+  "round": 4,
+  "name": "ShrunkDownVolSurpCorr40_x_ClipLogMove5",
+  "expression": "((TS_STD(MAX(-$return, 0), 40) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40) : 0) * (COUNT($return < 0, 40) / (COUNT($return < 0, 40) + 10)) * MAX(MIN(LOG(($close + 1e-8) / (DELAY($close, 5) + 1e-8)) / (SQRT(5 * TS_VAR($return, 20)) + 1e-8), 3), -3)",
+  "proposed_expression": "((TS_STD(MAX(-$return, 0), 40) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40) : 0) * (COUNT($return < 0, 40) / (COUNT($return < 0, 40) + 10)) * MAX(MIN(LOG(($close + 1e-8) / (DELAY($close, 5) + 1e-8)) / (SQRT(5 * TS_VAR($return, 20)) + 1e-8), 3), -3)",
+  "description": "Dense capitulation-rebound factor. It takes the 40-day zero-padded Pearson correlation between down-move size MAX(-$return,0) and log volume surprise LOG(($volume+1)/(TS_MEAN($volume,20)+1)). The correlation is set to 0 when down-move std is ~0, which covers windows with no down days. It is then shrunk by n_d/(n_d+10), where n_d is the number of down days in the last 40 days. The result is multiplied by the full, dense, clipped move. The move is the 5-day log price change divided by SQRT(5*TS_VAR($return,20)) and clipped to [-3,3]. This construction avoids the flagged TS_SUM/TS_STD move sub-expression. Expected sign: negative rank IC with next 5-day return.",
+  "decision": false,
+  "hypothesis": "The capitulation-rebound signal in daily price-volume data is best captured by a dense, low-variance estimate of down-move volume co-movement rather than by sparse semi-correlations or one-sided gates. The 40-day zero-padded correlation between down-move size MAX(-$return,0) and log volume surprise LOG(($volume+1)/(TS_MEAN($volume,20)+1)) is shrunk toward 0 by n_d/(n_d+10), where n_d is the number of down days in the window, and is then multiplied by the full clipped, horizon-normalized 5-day move. This factor should negatively predict next 5-day returns and add information beyond the current SOTA set. A one-sided gated version (multiplied by MIN(z,0)) should be weaker because it zeroes out half the cross-section. A fresh-change version that uses the 10-day minus 60-day down-move correlation spread should carry extra reversal information when it is also multiplied by the dense move.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/e26780f465a8402781934f8caf4c28f9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "ShrunkDownVolSurpCorr40_GatedLogMove5",
+  "expression": "((TS_STD(MAX(-$return, 0), 40) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40) : 0) * (COUNT($return < 0, 40) / (COUNT($return < 0, 40) + 10)) * MIN(MAX(MIN(LOG(($close + 1e-8) / (DELAY($close, 5) + 1e-8)) / (SQRT(5 * TS_VAR($return, 20)) + 1e-8), 3), -3), 0)",
+  "proposed_expression": "((TS_STD(MAX(-$return, 0), 40) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40) : 0) * (COUNT($return < 0, 40) / (COUNT($return < 0, 40) + 10)) * MIN(MAX(MIN(LOG(($close + 1e-8) / (DELAY($close, 5) + 1e-8)) / (SQRT(5 * TS_VAR($return, 20)) + 1e-8), 3), -3), 0)",
+  "description": "One-sided gated control for the density test. It uses the same shrunk 40-day zero-padded correlation between down-move size and log volume surprise. That correlation is multiplied only by the negative part of the clipped, volatility-normalized 5-day log price move, MIN(move,0). The factor is therefore active only after recent sell-offs and is exactly 0 after rallies. The hypothesis predicts it is weaker than the dense version because about half the cross-section is zeroed. Expected sign: negative rank IC with next 5-day return.",
+  "decision": false,
+  "hypothesis": "The capitulation-rebound signal in daily price-volume data is best captured by a dense, low-variance estimate of down-move volume co-movement rather than by sparse semi-correlations or one-sided gates. The 40-day zero-padded correlation between down-move size MAX(-$return,0) and log volume surprise LOG(($volume+1)/(TS_MEAN($volume,20)+1)) is shrunk toward 0 by n_d/(n_d+10), where n_d is the number of down days in the window, and is then multiplied by the full clipped, horizon-normalized 5-day move. This factor should negatively predict next 5-day returns and add information beyond the current SOTA set. A one-sided gated version (multiplied by MIN(z,0)) should be weaker because it zeroes out half the cross-section. A fresh-change version that uses the 10-day minus 60-day down-move correlation spread should carry extra reversal information when it is also multiplied by the dense move.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/d45c8adf35764976b2c1827f2d506838",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownVolSurpCorrSpread10_60_x_ClipLogMove5",
+  "expression": "(((TS_STD(MAX(-$return, 0), 10) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10) : 0) - ((TS_STD(MAX(-$return, 0), 60) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 60) : 0)) * MAX(MIN(LOG(($close + 1e-8) / (DELAY($close, 5) + 1e-8)) / (SQRT(5 * TS_VAR($return, 20)) + 1e-8), 3), -3)",
+  "proposed_expression": "(((TS_STD(MAX(-$return, 0), 10) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10) : 0) - ((TS_STD(MAX(-$return, 0), 60) > 1e-8) ? TS_CORR(MAX(-$return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 60) : 0)) * MAX(MIN(LOG(($close + 1e-8) / (DELAY($close, 5) + 1e-8)) / (SQRT(5 * TS_VAR($return, 20)) + 1e-8), 3), -3)",
+  "description": "Freshness factor for capitulation crowding. It takes the 10-day minus 60-day zero-padded correlation between down-move size MAX(-$return,0) and log volume surprise LOG(($volume+1)/(TS_MEAN($volume,20)+1)). Each correlation is set to 0 when the down-move std in its window is ~0. The spread is multiplied by the dense, clipped, volatility-normalized 5-day log price move. A positive spread means capitulation-type co-movement has just intensified. Combined with a sharp move, this should signal a fresh overshoot that reverts. Expected sign: negative rank IC with next 5-day return.",
+  "decision": false,
+  "hypothesis": "The capitulation-rebound signal in daily price-volume data is best captured by a dense, low-variance estimate of down-move volume co-movement rather than by sparse semi-correlations or one-sided gates. The 40-day zero-padded correlation between down-move size MAX(-$return,0) and log volume surprise LOG(($volume+1)/(TS_MEAN($volume,20)+1)) is shrunk toward 0 by n_d/(n_d+10), where n_d is the number of down days in the window, and is then multiplied by the full clipped, horizon-normalized 5-day move. This factor should negatively predict next 5-day returns and add information beyond the current SOTA set. A one-sided gated version (multiplied by MIN(z,0)) should be weaker because it zeroes out half the cross-section. A fresh-change version that uses the 10-day minus 60-day down-move correlation spread should carry extra reversal information when it is also multiplied by the dense move.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t0/workspace/3629d7e05be04233a4623772214b3bcc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

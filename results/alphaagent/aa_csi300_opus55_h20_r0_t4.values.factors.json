@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "20-day rolling Pearson correlation between the daily close-to-close return and the daily percentage change in volume. A high positive value means recent price moves were strongly confirmed by same-direction volume changes, which suggests crowded or attention-driven trading. Under the hypothesis, high values predict lower next-5-day returns. A small constant in the volume denominator avoids division by zero on zero-volume days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and the daily percentage change in $volume has negative predictive power for the next 5-day return: stocks where price moves have recently been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform, in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/520b8a90b89b4d47a2ee67fecd0ee2b0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_LogVolChg_Corr_Rank_20D",
+  "expression": "RANK(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "description": "Cross-sectional rank of the 20-day rolling correlation between daily return and the daily log change in volume. The log transform reduces the influence of extreme volume spikes on the correlation. The cross-sectional rank makes values comparable across stocks. It measures the same price-volume confirmation as PV_Corr_20D but is more robust to outliers. A higher rank is expected to predict underperformance over the next 5 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and the daily percentage change in $volume has negative predictive power for the next 5-day return: stocks where price moves have recently been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform, in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/005601418abb4d5fa1f477de30621c58",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_AbsRet_VolSurprise_Corr_20D",
+  "expression": "TS_CORR(ABS($return), $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR(ABS($return), $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "20-day rolling correlation between the absolute daily return and volume surprise. Volume surprise is the ratio of today's volume to its own 20-day mean. The factor captures whether large price moves in either direction coincide with abnormal volume, a sign of attention-driven trading. Such trading may lead to short-term overreaction and reversal. Higher values are expected to relate negatively to next-5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and the daily percentage change in $volume has negative predictive power for the next 5-day return: stocks where price moves have recently been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform, in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/f2c4346de8814025830abbed34b5a966",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDownVolSurp_10D",
+  "expression": "TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return>0,10)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return<0,10)+1)",
+  "proposed_expression": "TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return>0,10)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return<0,10)+1)",
+  "description": "Short-window asymmetric volume confirmation gap. For each instrument, the log volume surprise is VS = LOG((volume+1)/(20-day mean volume+1)). The factor is the count-normalized mean of VS on up-days (return>0) over the past 10 days minus the count-normalized mean of VS on down-days (return<0) over the same 10 days. Each denominator has +1 added so that windows with few up-days or few down-days stay stable. Each day is weighted by volume surprise rather than return magnitude, which avoids the outlier dominance of Pearson correlation. A high value means recent abnormal volume clustered on up-days (crowded buying), which is expected to predict underperformance over the next 5 days. A low value means abnormal volume clustered on down-days (capitulation), which is expected to predict outperformance.",
+  "decision": true,
+  "hypothesis": "Asymmetric, newly formed volume confirmation predicts next-5-day cross-sectional returns better than a symmetric correlation spread. The signal is the 10-day minus 40-day change in the up-day versus down-day abnormal-volume gap. Stocks whose up-days have recently attracted much more abnormal volume than their down-days are expected to underperform (crowded buying exhausts). Stocks whose recent abnormal volume has clustered on down-days are expected to outperform (capitulation and liquidity-provision reversal).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/4fd811bd2cc04a4fbf550bc9ac048f3d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDownVolSurp_40D",
+  "expression": "TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return>0,40)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return<0,40)+1)",
+  "proposed_expression": "TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return>0,40)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return<0,40)+1)",
+  "description": "Long-window baseline of the asymmetric volume confirmation gap. It uses the same construction as the 10-day version, but the up-day and down-day conditional means of the log volume surprise (20-day volume baseline) are taken over 40 days. This captures the persistent, stock-level tendency of abnormal volume to cluster on up-days versus down-days. It serves as the slow-moving reference against which fresh crowding is measured.",
+  "decision": true,
+  "hypothesis": "Asymmetric, newly formed volume confirmation predicts next-5-day cross-sectional returns better than a symmetric correlation spread. The signal is the 10-day minus 40-day change in the up-day versus down-day abnormal-volume gap. Stocks whose up-days have recently attracted much more abnormal volume than their down-days are expected to underperform (crowded buying exhausts). Stocks whose recent abnormal volume has clustered on down-days are expected to outperform (capitulation and liquidity-provision reversal).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/7ba2b67bf49348bb823eaca3455f12d5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDownVolSurp_Accel_10_40",
+  "expression": "RANK((TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return>0,10)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return<0,10)+1)) - (TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return>0,40)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return<0,40)+1)))",
+  "proposed_expression": "RANK((TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return>0,10)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),10)/(COUNT($return<0,10)+1)) - (TS_SUM(($return>0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return>0,40)+1) - TS_SUM(($return<0)?(LOG(($volume+1)/(TS_MEAN($volume,20)+1))):(0),40)/(COUNT($return<0,40)+1)))",
+  "description": "Cross-sectional percentile rank of the acceleration in asymmetric volume confirmation. It is defined as the 10-day up-minus-down conditional mean log volume surprise minus the 40-day version. A high rank means abnormal volume has newly and disproportionately shifted onto up-days relative to the stock's own baseline. This fresh crowded buying is expected to exhaust and reverse, so the factor should relate negatively to next-5-day returns. A low rank means abnormal volume has newly shifted onto down-days. This fresh capitulation is expected to earn a liquidity-provision rebound. This factor is expected to show a larger |RankIC| than the 10-day level factor.",
+  "decision": true,
+  "hypothesis": "Asymmetric, newly formed volume confirmation predicts next-5-day cross-sectional returns better than a symmetric correlation spread. The signal is the 10-day minus 40-day change in the up-day versus down-day abnormal-volume gap. Stocks whose up-days have recently attracted much more abnormal volume than their down-days are expected to underperform (crowded buying exhausts). Stocks whose recent abnormal volume has clustered on down-days are expected to outperform (capitulation and liquidity-provision reversal).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/ad41ff4898ce4c33badb8432aba211b8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DownVS_MedBase_DB_Accel_10_40",
+  "expression": "(TS_SUM(($return < -0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 10) / (COUNT($return < -0.005, 10) + 1)) - (TS_SUM(($return < -0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 40) / (COUNT($return < -0.005, 40) + 1))",
+  "proposed_expression": "(TS_SUM(($return < -0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 10) / (COUNT($return < -0.005, 10) + 1)) - (TS_SUM(($return < -0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 40) / (COUNT($return < -0.005, 40) + 1))",
+  "description": "Down-leg (capitulation) acceleration of abnormal volume. It uses a deadband so that only days with return < -0.5% count as down days. Volume surprise is measured as log volume minus log of the 20-day median volume. The median is more robust to past volume spikes than the mean, and the construction avoids the duplicated mean-based log-ratio. The factor is the count-smoothed (+1) conditional mean of this surprise over the last 10 days minus the same quantity over the last 40 days. A fresh clustering of abnormal volume on clearly negative days signals forced, liquidity-demanding selling. This is expected to be positively related to next-5-day returns (liquidity-provision rebound). It needs about 60 days of history.",
+  "decision": false,
+  "hypothesis": "Splitting the asymmetric abnormal-volume gap into separate legs, filtering out noise days with a ±0.5% return deadband, and standardizing the fast-minus-slow acceleration by the stock's own 60-day variability will improve next-5-day cross-sectional prediction beyond the current UDVS 10/40 set: fresh down-day volume surprise (capitulation) should predict higher returns and be the dominant leg, fresh up-day volume surprise (crowded buying) should predict lower returns, the volatility-standardized composite acceleration should be negatively related to returns with larger |RankIC| than the raw 10-40 spread, and a faster 5/40 pair should better match the 5-day horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/36b6e8712d1e4f078717cc9c0dab6928",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpVS_MedBase_DB_Accel_10_40",
+  "expression": "(TS_SUM(($return > 0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 10) / (COUNT($return > 0.005, 10) + 1)) - (TS_SUM(($return > 0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 40) / (COUNT($return > 0.005, 40) + 1))",
+  "proposed_expression": "(TS_SUM(($return > 0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 10) / (COUNT($return > 0.005, 10) + 1)) - (TS_SUM(($return > 0.005) ? (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) : (0), 40) / (COUNT($return > 0.005, 40) + 1))",
+  "description": "Up-leg (crowded buying) acceleration of abnormal volume. It uses a deadband so that only days with return > +0.5% count as up days. Volume surprise is log volume minus log of the 20-day median volume. The factor is the count-smoothed (+1) conditional mean of this surprise over the last 10 days minus the same quantity over the last 40 days. Fresh abnormal volume on clearly positive days reflects attention-driven herding. This is expected to relate negatively, and more weakly than the down leg, to next-5-day returns. It needs about 60 days of history.",
+  "decision": false,
+  "hypothesis": "Splitting the asymmetric abnormal-volume gap into separate legs, filtering out noise days with a ±0.5% return deadband, and standardizing the fast-minus-slow acceleration by the stock's own 60-day variability will improve next-5-day cross-sectional prediction beyond the current UDVS 10/40 set: fresh down-day volume surprise (capitulation) should predict higher returns and be the dominant leg, fresh up-day volume surprise (crowded buying) should predict lower returns, the volatility-standardized composite acceleration should be negatively related to returns with larger |RankIC| than the raw 10-40 spread, and a faster 5/40 pair should better match the 5-day horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/6385ac269f7841cf8da6eb1600ca60ac",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UDVS_LogDemean_DB_AccelZ_10_40_60",
+  "expression": "RANK(((SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return > 0.005) / (COUNT($return > 0.005, 10) + 1) - SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return < -0.005) / (COUNT($return < -0.005, 10) + 1)) - (SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 40, $return > 0.005) / (COUNT($return > 0.005, 40) + 1) - SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 40, $return < -0.005) / (COUNT($return < -0.005, 40) + 1))) / (TS_STD(SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return > 0.005) / (COUNT($return > 0.005, 10) + 1) - SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return < -0.005) / (COUNT($return < -0.005, 10) + 1), 60) + 1e-6))",
+  "proposed_expression": "RANK(((SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return > 0.005) / (COUNT($return > 0.005, 10) + 1) - SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return < -0.005) / (COUNT($return < -0.005, 10) + 1)) - (SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 40, $return > 0.005) / (COUNT($return > 0.005, 40) + 1) - SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 40, $return < -0.005) / (COUNT($return < -0.005, 40) + 1))) / (TS_STD(SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return > 0.005) / (COUNT($return > 0.005, 10) + 1) - SUMIF(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10, $return < -0.005) / (COUNT($return < -0.005, 10) + 1), 60) + 1e-6))",
+  "description": "Volatility-standardized composite acceleration of the deadbanded up-minus-down abnormal-volume gap. Volume surprise is today's log volume minus its 20-day mean of log volume, a geometric-mean baseline distinct from the duplicated arithmetic-mean ratio. G_n is the count-smoothed (+1) conditional mean of this surprise on up days (return > 0.5%) minus that on down days (return < -0.5%) over n days, computed with SUMIF. The 10-day gap minus the 40-day gap is divided by the 60-day time-series std of the 10-day gap. This turns a raw shift into a stock-specific surprise. The result is then cross-sectionally ranked. It is expected to be negatively related to next-5-day returns, with larger |RankIC| than the raw 10-40 spread. It needs about 120 days of history.",
+  "decision": false,
+  "hypothesis": "Splitting the asymmetric abnormal-volume gap into separate legs, filtering out noise days with a ±0.5% return deadband, and standardizing the fast-minus-slow acceleration by the stock's own 60-day variability will improve next-5-day cross-sectional prediction beyond the current UDVS 10/40 set: fresh down-day volume surprise (capitulation) should predict higher returns and be the dominant leg, fresh up-day volume surprise (crowded buying) should predict lower returns, the volatility-standardized composite acceleration should be negatively related to returns with larger |RankIC| than the raw 10-40 spread, and a faster 5/40 pair should better match the 5-day horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/1596c83dc1a54cd1934c16a9266716cd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpDownVolSurp_5D",
+  "expression": "SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return > 0) / (COUNT($return > 0, 5) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return < 0) / (COUNT($return < 0, 5) + 1)",
+  "proposed_expression": "SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return > 0) / (COUNT($return > 0, 5) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return < 0) / (COUNT($return < 0, 5) + 1)",
+  "description": "Horizon-matched (5-day) asymmetric abnormal-volume gap. It is the count-smoothed (+1) mean log volume surprise on up-days minus the same quantity on down-days over the last 5 trading days. Days are classified by return sign only, with no deadband, and weighted only by volume surprise, with no return-magnitude weight. Volume surprise is written as LOG(volume+1) - LOG(TS_MEAN(volume,20)+1). This is mathematically equal to the SOTA log-ratio primitive but structurally distinct. Up/down conditioning uses SUMIF/COUNT instead of the duplicated ternary form. Expected sign: negative, because fresh up-day crowding predicts lower next-5-day returns.",
+  "decision": true,
+  "hypothesis": "Horizon-matching the proven no-deadband UDVS construction to the 5-day forecast horizon will beat the UDVS 10/40 SOTA in next-5-day cross-sectional prediction. This means using sign-only up/down conditioning, volume-surprise weighting and +1 count smoothing on a 5-day fast window (5/40), plus one down-leg capitulation factor that is active only after a short-term decline. Fresh up-day abnormal-volume crowding (high G_5 - G_40) should predict lower returns. Fresh down-day abnormal volume after a 5-day decline should predict higher returns. The added information should come from horizon alignment and trend context, not from deadbands or return-magnitude weighting, which previously cut IC from 0.042 to 0.024.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/e69d55cbe2d94cfa9ddb1d8f946af969",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpDownVolSurp_Accel_5_40",
+  "expression": "RANK((SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return > 0) / (COUNT($return > 0, 5) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return < 0) / (COUNT($return < 0, 5) + 1)) - (SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 40, $return > 0) / (COUNT($return > 0, 40) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 40, $return < 0) / (COUNT($return < 0, 40) + 1)))",
+  "proposed_expression": "RANK((SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return > 0) / (COUNT($return > 0, 5) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return < 0) / (COUNT($return < 0, 5) + 1)) - (SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 40, $return > 0) / (COUNT($return > 0, 40) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 40, $return < 0) / (COUNT($return < 0, 40) + 1)))",
+  "description": "Horizon-matched acceleration of the asymmetric abnormal-volume gap. It is the cross-sectional percentile rank of G_5 - G_40, where G_n is the count-smoothed (+1) up-day mean log volume surprise minus the down-day mean over n days. Construction is identical to the SOTA UpDownVolSurp_Accel_10_40: sign-only conditioning, volume-surprise weighting, +1 smoothing, a 20-day volume baseline and RANK. The only change is the fast window, which goes from 10 to 5 days to isolate the window effect. Expected sign: negative, because freshly formed up-day crowding reverses within 5 days.",
+  "decision": true,
+  "hypothesis": "Horizon-matching the proven no-deadband UDVS construction to the 5-day forecast horizon will beat the UDVS 10/40 SOTA in next-5-day cross-sectional prediction. This means using sign-only up/down conditioning, volume-surprise weighting and +1 count smoothing on a 5-day fast window (5/40), plus one down-leg capitulation factor that is active only after a short-term decline. Fresh up-day abnormal-volume crowding (high G_5 - G_40) should predict lower returns. Fresh down-day abnormal volume after a 5-day decline should predict higher returns. The added information should come from horizon alignment and trend context, not from deadbands or return-magnitude weighting, which previously cut IC from 0.042 to 0.024.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/781018c4849d49d4825a85f6790eaa87",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "DownVS_CapitAccel_5_40",
+  "expression": "(SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return < 0) / (COUNT($return < 0, 5) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 40, $return < 0) / (COUNT($return < 0, 40) + 1)) * ((TS_SUM($return, 5) < 0) ? 1 : 0)",
+  "proposed_expression": "(SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5, $return < 0) / (COUNT($return < 0, 5) + 1) - SUMIF(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 40, $return < 0) / (COUNT($return < 0, 40) + 1)) * ((TS_SUM($return, 5) < 0) ? 1 : 0)",
+  "description": "Trend-gated down-leg capitulation acceleration. It is the count-smoothed (+1) mean log volume surprise on down-days over the last 5 days minus the same quantity over 40 days. The factor is active only when the 5-day cumulative return is negative and is zero otherwise. This separates fresh abnormal selling volume after a short-term decline (capitulation or forced selling, which tends to rebound) from down-volume inside an uptrend (profit-taking). It uses sign-only conditioning with no deadband and no return-magnitude weights. Expected sign: positive.",
+  "decision": true,
+  "hypothesis": "Horizon-matching the proven no-deadband UDVS construction to the 5-day forecast horizon will beat the UDVS 10/40 SOTA in next-5-day cross-sectional prediction. This means using sign-only up/down conditioning, volume-surprise weighting and +1 count smoothing on a 5-day fast window (5/40), plus one down-leg capitulation factor that is active only after a short-term decline. Fresh up-day abnormal-volume crowding (high G_5 - G_40) should predict lower returns. Fresh down-day abnormal volume after a 5-day decline should predict higher returns. The added information should come from horizon alignment and trend context, not from deadbands or return-magnitude weighting, which previously cut IC from 0.042 to 0.024.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/b6121ff0fb0a460cb55068a53b93c21b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "UDVS_Decay_Accel_HL4_10_40_PriorBase",
+  "expression": "RANK(((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0) + 0.8409*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),1) + 0.7071*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),2) + 0.5946*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),3) + 0.5*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),4) + 0.4204*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),5) + 0.3536*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),6) + 0.2973*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),7) + 0.25*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),8) + 0.2102*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),9)) / ((($return>0)?1:0) + 0.8409*((DELAY($return,1)>0)?1:0) + 0.7071*((DELAY($return,2)>0)?1:0) + 0.5946*((DELAY($return,3)>0)?1:0) + 0.5*((DELAY($return,4)>0)?1:0) + 0.4204*((DELAY($return,5)>0)?1:0) + 0.3536*((DELAY($return,6)>0)?1:0) + 0.2973*((DELAY($return,7)>0)?1:0) + 0.25*((DELAY($return,8)>0)?1:0) + 0.2102*((DELAY($return,9)>0)?1:0) + 1) - ((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0) + 0.8409*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),1) + 0.7071*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),2) + 0.5946*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),3) + 0.5*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),4) + 0.4204*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),5) + 0.3536*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),6) + 0.2973*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),7) + 0.25*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),8) + 0.2102*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),9)) / ((($return<0)?1:0) + 0.8409*((DELAY($return,1)<0)?1:0) + 0.7071*((DELAY($return,2)<0)?1:0) + 0.5946*((DELAY($return,3)<0)?1:0) + 0.5*((DELAY($return,4)<0)?1:0) + 0.4204*((DELAY($return,5)<0)?1:0) + 0.3536*((DELAY($return,6)<0)?1:0) + 0.2973*((DELAY($return,7)<0)?1:0) + 0.25*((DELAY($return,8)<0)?1:0) + 0.2102*((DELAY($return,9)<0)?1:0) + 1) - (SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return>0) / (COUNT($return>0, 40) + 1) - SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return<0) / (COUNT($return<0, 40) + 1)))",
+  "proposed_expression": "RANK(((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0) + 0.8409*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),1) + 0.7071*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),2) + 0.5946*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),3) + 0.5*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),4) + 0.4204*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),5) + 0.3536*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),6) + 0.2973*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),7) + 0.25*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),8) + 0.2102*DELAY((($return>0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),9)) / ((($return>0)?1:0) + 0.8409*((DELAY($return,1)>0)?1:0) + 0.7071*((DELAY($return,2)>0)?1:0) + 0.5946*((DELAY($return,3)>0)?1:0) + 0.5*((DELAY($return,4)>0)?1:0) + 0.4204*((DELAY($return,5)>0)?1:0) + 0.3536*((DELAY($return,6)>0)?1:0) + 0.2973*((DELAY($return,7)>0)?1:0) + 0.25*((DELAY($return,8)>0)?1:0) + 0.2102*((DELAY($return,9)>0)?1:0) + 1) - ((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0) + 0.8409*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),1) + 0.7071*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),2) + 0.5946*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),3) + 0.5*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),4) + 0.4204*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),5) + 0.3536*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),6) + 0.2973*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),7) + 0.25*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),8) + 0.2102*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),9)) / ((($return<0)?1:0) + 0.8409*((DELAY($return,1)<0)?1:0) + 0.7071*((DELAY($return,2)<0)?1:0) + 0.5946*((DELAY($return,3)<0)?1:0) + 0.5*((DELAY($return,4)<0)?1:0) + 0.4204*((DELAY($return,5)<0)?1:0) + 0.3536*((DELAY($return,6)<0)?1:0) + 0.2973*((DELAY($return,7)<0)?1:0) + 0.25*((DELAY($return,8)<0)?1:0) + 0.2102*((DELAY($return,9)<0)?1:0) + 1) - (SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return>0) / (COUNT($return>0, 40) + 1) - SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return<0) / (COUNT($return<0, 40) + 1)))",
+  "description": "Decay-weighted acceleration of the up-day minus down-day abnormal-volume gap. Abnormal volume is the log ratio of today's volume to the prior 20-day mean volume, which excludes today, so today's spike does not dilute its own baseline. The fast up-day and down-day conditional means use exponential weights w_k = 0.5^(k/4) for k = 0..9 (half-life 4 days, 10-day lookback). About 60% of the weight falls on the last 5 days, which keeps horizon alignment while using twice as many observations as a hard 5-day window. The +1 smoothing is applied to the weighted counts. The slow 40-day gap uses SUMIF/COUNT conditional means with +1 smoothing. The output is cross-sectionally ranked. Expected relation to next-5-day return: negative, because fresh crowding of abnormal volume on up-days should reverse.",
+  "decision": false,
+  "hypothesis": "Replacing the hard 5-day fast window and the binary decline gate of the horizon-matched UDVS set with an exponentially decay-weighted fast window (half-life 4 days, 10-day lookback) and a continuous, cross-sectionally ranked decline-intensity gate will keep the 5/40 portfolio gains (return about 10.4%, IR about 1.68, max drawdown about -3.65%) while recovering IC toward or above 0.042. The decay-weighted up-minus-down abnormal-volume acceleration should be negatively related to next-5-day returns, and the continuously gated down-day capitulation acceleration should be positively related.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/aa9ebb4787654cbdb5ca805767e55d7e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownVS_CapitAccel_Cont_5_40_PriorBase",
+  "expression": "RANK((SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 5, $return<0) / (COUNT($return<0, 5) + 1) - SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return<0) / (COUNT($return<0, 40) + 1)) * RANK(-1*TS_SUM($return,5)))",
+  "proposed_expression": "RANK((SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 5, $return<0) / (COUNT($return<0, 5) + 1) - SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return<0) / (COUNT($return<0, 40) + 1)) * RANK(-1*TS_SUM($return,5)))",
+  "description": "Continuously gated down-day capitulation acceleration. The 5-day minus 40-day change in the count-smoothed (+1) mean abnormal volume on down-days is multiplied by a cross-sectional rank of 5-day decline intensity, RANK(-TS_SUM($return,5)). The product is then re-ranked. This replaces the earlier binary decline gate, which forced about half the universe to exactly 0 and created a point mass that hurt IC, while keeping the capitulation logic that deeper declines with fresh down-day volume rebound more strongly. Abnormal volume is measured against the prior 20-day mean volume. Expected relation to next-5-day return: positive.",
+  "decision": false,
+  "hypothesis": "Replacing the hard 5-day fast window and the binary decline gate of the horizon-matched UDVS set with an exponentially decay-weighted fast window (half-life 4 days, 10-day lookback) and a continuous, cross-sectionally ranked decline-intensity gate will keep the 5/40 portfolio gains (return about 10.4%, IR about 1.68, max drawdown about -3.65%) while recovering IC toward or above 0.042. The decay-weighted up-minus-down abnormal-volume acceleration should be negatively related to next-5-day returns, and the continuously gated down-day capitulation acceleration should be positively related.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/d822cfed4a524a5f90986356ec5b6418",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownVS_Decay_CapitAccel_Cont_HL4_10_40",
+  "expression": "RANK((((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0) + 0.8409*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),1) + 0.7071*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),2) + 0.5946*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),3) + 0.5*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),4) + 0.4204*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),5) + 0.3536*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),6) + 0.2973*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),7) + 0.25*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),8) + 0.2102*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),9)) / ((($return<0)?1:0) + 0.8409*((DELAY($return,1)<0)?1:0) + 0.7071*((DELAY($return,2)<0)?1:0) + 0.5946*((DELAY($return,3)<0)?1:0) + 0.5*((DELAY($return,4)<0)?1:0) + 0.4204*((DELAY($return,5)<0)?1:0) + 0.3536*((DELAY($return,6)<0)?1:0) + 0.2973*((DELAY($return,7)<0)?1:0) + 0.25*((DELAY($return,8)<0)?1:0) + 0.2102*((DELAY($return,9)<0)?1:0) + 1) - SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return<0) / (COUNT($return<0, 40) + 1)) * RANK(-1*TS_SUM($return,5)))",
+  "proposed_expression": "RANK((((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0) + 0.8409*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),1) + 0.7071*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),2) + 0.5946*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),3) + 0.5*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),4) + 0.4204*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),5) + 0.3536*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),6) + 0.2973*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),7) + 0.25*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),8) + 0.2102*DELAY((($return<0)?LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)):0),9)) / ((($return<0)?1:0) + 0.8409*((DELAY($return,1)<0)?1:0) + 0.7071*((DELAY($return,2)<0)?1:0) + 0.5946*((DELAY($return,3)<0)?1:0) + 0.5*((DELAY($return,4)<0)?1:0) + 0.4204*((DELAY($return,5)<0)?1:0) + 0.3536*((DELAY($return,6)<0)?1:0) + 0.2973*((DELAY($return,7)<0)?1:0) + 0.25*((DELAY($return,8)<0)?1:0) + 0.2102*((DELAY($return,9)<0)?1:0) + 1) - SUMIF(LOG(($volume+1)/(DELAY(TS_MEAN($volume,20),1)+1)), 40, $return<0) / (COUNT($return<0, 40) + 1)) * RANK(-1*TS_SUM($return,5)))",
+  "description": "Decay-weighted analog of the continuously gated capitulation factor. The down-day mean abnormal volume uses exponential weights w_k = 0.5^(k/4) over 10 days, with +1 smoothing on the weighted count. The 40-day down-day mean is subtracted, and the difference is multiplied by the cross-sectional rank of 5-day decline intensity. The result is re-ranked. This combines both proposed fixes, lower estimation noise and no zero point mass, on the down leg only. Expected relation to next-5-day return: positive.",
+  "decision": false,
+  "hypothesis": "Replacing the hard 5-day fast window and the binary decline gate of the horizon-matched UDVS set with an exponentially decay-weighted fast window (half-life 4 days, 10-day lookback) and a continuous, cross-sectionally ranked decline-intensity gate will keep the 5/40 portfolio gains (return about 10.4%, IR about 1.68, max drawdown about -3.65%) while recovering IC toward or above 0.042. The decay-weighted up-minus-down abnormal-volume acceleration should be negatively related to next-5-day returns, and the continuously gated down-day capitulation acceleration should be positively related.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t4/workspace/3605fb00de384a8b89968e79d67c8a9a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

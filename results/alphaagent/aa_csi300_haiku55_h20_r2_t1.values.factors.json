@@ -1,0 +1,187 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Correlation_10D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "description": "Measures the 10-day rolling Pearson correlation between the daily return and the relative daily change in volume. A strongly negative value indicates that price gains occur on shrinking volume and price declines on rising volume, a distribution-like pattern. The relative volume change is used instead of raw volume to remove scale differences across instruments. A small constant guards against division by zero when volume is zero.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day rolling Pearson correlation between daily close and volume is more negative (prices rising on falling volume while falling on rising volume, i.e., distribution-like selling) will have lower average returns over the next 5 trading days than stocks with higher correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/69582c3550474921b2a28851f83650e0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Normalized_Close_LogVolume_Correlation_10D",
+  "expression": "((TS_STD($close, 10) > 0) && (TS_STD($volume, 10) > 0)) ? TS_CORR($close / (TS_MEAN($close, 10) + 1e-8), LOG($volume + 1e-8), 10) : 0",
+  "proposed_expression": "TS_CORR($close / (TS_MEAN($close, 10) + 1e-8), LOG($volume + 1e-8), 10)",
+  "description": "Measures the 10-day rolling correlation between the close price normalized by its 10-day mean and the log of trading volume. Normalizing the close removes the price-level trend, so the factor focuses on whether relative price deviations move together with the (log-scaled) level of participation. Negative values suggest that elevated prices coincide with thinning volume, a weak-participation signal.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day rolling Pearson correlation between daily close and volume is more negative (prices rising on falling volume while falling on rising volume, i.e., distribution-like selling) will have lower average returns over the next 5 trading days than stocks with higher correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/8b218b10168841689e666f5e5c43f19e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RVC_Return_Volume_Correlation_10D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "description": "Measures how strongly daily returns and relative volume changes move together over the past 10 trading days. A high positive value indicates price moves confirmed by rising participation, which is hypothesized to predict higher forward 5-day returns. A small constant guards against zero volume.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Pearson correlation between daily $return and relative volume change (RVC = $volume/DELAY($volume,1)-1) predicts the mean $return over days t+1 to t+5, with higher correlation predicting higher forward returns, and this positive IC holds when the factor is tested alone and jointly with NCLV_10D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/b36ffb54ceac4aa1945073b96c7e544e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RVC_Return_Volume_Correlation_Rank_10D",
+  "expression": "RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10))",
+  "proposed_expression": "RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10))",
+  "description": "Cross-sectional rank version of the 10-day return vs. relative volume change correlation. Ranking each day across instruments makes the signal comparable across stocks and reduces the impact of outlier correlation values, giving a bounded signal for forward 5-day return prediction.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Pearson correlation between daily $return and relative volume change (RVC = $volume/DELAY($volume,1)-1) predicts the mean $return over days t+1 to t+5, with higher correlation predicting higher forward returns, and this positive IC holds when the factor is tested alone and jointly with NCLV_10D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/279c6a75896f49d4b4e9acef7f6fa8d7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RVC_Return_Volume_Correlation_Smoothed_10D_5D",
+  "expression": "TS_MEAN(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10), 5)",
+  "proposed_expression": "TS_MEAN(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10), 5)",
+  "description": "Five-day smoothed version of the 10-day return vs. relative volume change correlation. Averaging the rolling correlation over the last 5 days reduces day-to-day noise in the correlation estimate while retaining the confirmation-based price-volume co-movement signal.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Pearson correlation between daily $return and relative volume change (RVC = $volume/DELAY($volume,1)-1) predicts the mean $return over days t+1 to t+5, with higher correlation predicting higher forward returns, and this positive IC holds when the factor is tested alone and jointly with NCLV_10D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/b5733cffd2464cafbaccf0cbecc38718",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RankCorr_RVC_Bounded_10D",
+  "expression": "MIN(MAX((TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK(($volume - DELAY($volume, 1)) / ($volume + DELAY($volume, 1) + 1e-8), 10), 10) > 1e-12) ? TS_CORR(TS_RANK($return, 10), TS_RANK(($volume - DELAY($volume, 1)) / ($volume + DELAY($volume, 1) + 1e-8), 10), 10) : 0, -1), 1)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 10), TS_RANK(($volume - DELAY($volume, 1)) / ($volume + DELAY($volume, 1) + 1e-8), 10), 10)",
+  "description": "10-day rolling rank correlation between daily $return and a bounded, symmetric relative volume change. The volume change is written as (v - v_prev)/(v + v_prev), which is a monotone transform of v/v_prev, so the within-window ordering matches the RVC ordering. Bounding the input removes the heavy tails from small prior-day volumes and volume spikes. Each series is converted to its 10-day time-series rank, and the correlation of those ranks over 10 days approximates the Spearman rank correlation. Zero volume is handled by the 1e-8 term in the denominator.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Spearman rank correlation between daily $return and relative volume change RVC=$volume/DELAY($volume,1)-1 predicts the mean $return over days t+1 to t+5, with higher values predicting higher forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/952582bb0174476c8b1bba3c1a4e998d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RankCorr_RVC_Bounded_CS_10D",
+  "expression": "RANK(TS_CORR(TS_RANK($return, 10), TS_RANK(($volume - DELAY($volume, 1)) / ($volume + DELAY($volume, 1) + 1e-8), 10), 10))",
+  "proposed_expression": "RANK(TS_CORR(TS_RANK($return, 10), TS_RANK(($volume - DELAY($volume, 1)) / ($volume + DELAY($volume, 1) + 1e-8), 10), 10))",
+  "description": "Cross-sectionally ranked version of RankCorr_RVC_Bounded_10D. The 10-day rank correlation between $return and the bounded volume change is computed per instrument, then ranked across all instruments on each day. This makes the signal comparable across the cross-section and reduces the influence of market-wide co-movement.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Spearman rank correlation between daily $return and relative volume change RVC=$volume/DELAY($volume,1)-1 predicts the mean $return over days t+1 to t+5, with higher values predicting higher forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/52832568b8014feaa5356661c0df486d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_Pearson_RVC_10D",
+  "expression": null,
+  "proposed_expression": "TS_CORR(MAX(MIN($return, 0.1), -0.1), MAX(MIN(($volume - DELAY($volume, 1)) / ($volume + DELAY($volume, 1) + 1e-8), 0.5), -0.5), 10)",
+  "description": "10-day Pearson correlation between daily $return and a bounded volume change, where both inputs are winsorized by fixed clipping before the correlation is computed. Returns are clipped to [-10%, 10%] and the volume change to [-0.5, 0.5]. This is a robust alternative to the raw Pearson RVC correlation, which was dominated by outliers. Clipping limits the leverage of extreme points while keeping the linear co-movement measure.",
+  "decision": false,
+  "hypothesis": "The 10-day rolling Spearman rank correlation between daily $return and relative volume change RVC=$volume/DELAY($volume,1)-1 predicts the mean $return over days t+1 to t+5, with higher values predicting higher forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/8cac2612b4a749dda65882beaa3a4198"
+ },
+ {
+  "round": 3,
+  "name": "CSRank_CORR_Close_LogVolume_20D",
+  "expression": "RANK(TS_CORR($close, LOG($volume + 1), 20))",
+  "proposed_expression": "RANK(TS_CORR($close, LOG($volume + 1), 20))",
+  "description": "Cross-sectionally ranked 20-day rolling Pearson correlation between daily close and log-transformed volume. The log transform compresses volume spikes so that a few extreme volume days do not dominate the correlation. Cross-sectional ranking isolates each stock's price-volume co-movement relative to its peers on the same day. Zero volume is handled by adding 1 before the logarithm, which keeps the value finite.",
+  "decision": true,
+  "hypothesis": "The cross-sectionally ranked 20-day rolling Pearson correlation between daily $close and $volume predicts the mean $return over days t+1 to t+5, with higher values predicting higher forward returns, and it achieves a higher mean Rank-IC than the same factor computed with a 10-day window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/3f8451e4c6c249f18fab05aa6d458e9c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "CSRank_CORR_NormClose_NormVolume_20D",
+  "expression": "RANK(TS_CORR($close / (TS_MEAN($close, 20) + 1e-8), $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "proposed_expression": "RANK(TS_CORR($close / (TS_MEAN($close, 20) + 1e-8), $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "description": "Cross-sectionally ranked 20-day rolling correlation between close and volume, each normalized by its own 20-day trailing mean. Normalizing both series removes stock-specific price-level and volume-level differences, so the correlation measures whether the relative move in price and the relative move in participation rise together. Small constants prevent division by zero, and cross-sectional ranking makes the signal comparable across stocks.",
+  "decision": true,
+  "hypothesis": "The cross-sectionally ranked 20-day rolling Pearson correlation between daily $close and $volume predicts the mean $return over days t+1 to t+5, with higher values predicting higher forward returns, and it achieves a higher mean Rank-IC than the same factor computed with a 10-day window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/94739891c70147ee999f0ad97cbe820d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "CSRank_CORR_TSRank_Close_Volume_20D",
+  "expression": "RANK(TS_CORR(TS_RANK($close, 20), TS_RANK($volume, 20), 20))",
+  "proposed_expression": "RANK(TS_CORR(TS_RANK($close, 20), TS_RANK($volume, 20), 20))",
+  "description": "Cross-sectionally ranked 20-day rolling correlation between the time-series ranks of close and volume. Each series is first converted to its within-window rank position over 20 days, so the correlation is computed on ordinal positions. This reduces the influence of extreme price and volume values and captures whether the timing of high-close days coincides with high-volume days. The result is then ranked across stocks each day.",
+  "decision": true,
+  "hypothesis": "The cross-sectionally ranked 20-day rolling Pearson correlation between daily $close and $volume predicts the mean $return over days t+1 to t+5, with higher values predicting higher forward returns, and it achieves a higher mean Rank-IC than the same factor computed with a 10-day window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/542db9d4563646e191c56930ee0586bd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CSRank_CORR_Close_LogVolume_20D",
+  "expression": "RANK(TS_CORR($close, LOG($volume + 1), 20))",
+  "proposed_expression": "RANK(TS_CORR($close, LOG($volume + 1), 20))",
+  "description": "Cross-sectional percentile rank, per datetime, of the 20-day rolling Pearson correlation between daily close price and log-transformed volume, LOG(1+volume), for each instrument. The log transform compresses right-skewed volume spikes so the correlation reflects broad co-movement of price trend and participation rather than a few extreme-volume days. Uses data up to day t only (window=20, min_periods=20). Intended target is the mean of $return over t+1 to t+5 (horizon=5). Zero volume maps to LOG(1)=0 and is not explicitly set to missing in this expression.",
+  "decision": false,
+  "hypothesis": "The cross-sectionally ranked 20-day rolling Pearson correlation between daily $close and log-transformed volume, CORR($close, LOG(1+$volume), 20), predicts the mean $return over days t+1 to t+5, and its mean daily Rank-IC exceeds that of the identical factor computed with raw $volume under the same 5-day target.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/b5978f81a0794a988a56a915723bcd90"
+ },
+ {
+  "round": 4,
+  "name": "CSZScore_CORR_Close_LogVolume_20D",
+  "expression": "ZSCORE(TS_CORR($close, LOG($volume + 1), 20))",
+  "proposed_expression": "ZSCORE(TS_CORR($close, LOG($volume + 1), 20))",
+  "description": "Cross-sectional z-score, per datetime, of the 20-day rolling Pearson correlation between daily close price and log-transformed volume, LOG(1+volume). It keeps the magnitude information of the correlation (unlike the rank version) while removing market-wide co-movement levels by standardizing across instruments each day. Uses data up to day t only (window=20, min_periods=20). Intended target is the mean of $return over t+1 to t+5 (horizon=5). Designed as a magnitude-preserving counterpart to CSRank_CORR_Close_LogVolume_20D.",
+  "decision": false,
+  "hypothesis": "The cross-sectionally ranked 20-day rolling Pearson correlation between daily $close and log-transformed volume, CORR($close, LOG(1+$volume), 20), predicts the mean $return over days t+1 to t+5, and its mean daily Rank-IC exceeds that of the identical factor computed with raw $volume under the same 5-day target.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t1/workspace/b8711f1d29ed4e43b86aa5754c97d7db",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

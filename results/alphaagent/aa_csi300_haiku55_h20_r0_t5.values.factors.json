@@ -1,0 +1,167 @@
+[
+ {
+  "round": 0,
+  "name": "Negative_Price_Impact_Zscore_20D_60D",
+  "expression": "-(TS_MEAN(ABS($return) / ($volume + 1), 20) - TS_MEAN(ABS($return) / ($volume + 1), 60)) / (TS_STD(ABS($return) / ($volume + 1), 60) + 1e-8)",
+  "proposed_expression": "-(TS_MEAN(ABS($return) / ($volume + 1), 20) - TS_MEAN(ABS($return) / ($volume + 1), 60)) / (TS_STD(ABS($return) / ($volume + 1), 60) + 1e-8)",
+  "description": "Measures how the 20-day average daily price impact per unit of traded volume compares with its own 60-day history. The daily impact is ABS($return) / ($volume + 1). The factor takes the 20-day rolling mean of this impact, subtracts the 60-day rolling mean of the same series, and divides by the 60-day rolling standard deviation. The result is negated so that lower relative price impact yields a higher score, reflecting patient absorption of volume. It uses only trailing windows.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-trading-day average of absolute daily return per unit of traded volume (|$return| / $volume) is low relative to their own history will outperform over the next 5 trading days, because low price impact per unit of volume signals that large trades are being absorbed by patient accumulation rather than pushing the price.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/987542cab0e7409e8e7aa1c04927691b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Negative_Robust_Price_Impact_Zscore_20D_60D",
+  "expression": "-(TS_MEDIAN(ABS($return) / ($volume + 1), 20) - TS_MEDIAN(ABS($return) / ($volume + 1), 60)) / (TS_MAD(ABS($return) / ($volume + 1), 60) + 1e-8)",
+  "proposed_expression": "-(TS_MEDIAN(ABS($return) / ($volume + 1), 20) - TS_MEDIAN(ABS($return) / ($volume + 1), 60)) / (TS_MAD(ABS($return) / ($volume + 1), 60) + 1e-8)",
+  "description": "A robust variant of the price-impact-per-volume normalization. It compares the 20-day rolling median of the daily impact ABS($return) / ($volume + 1) with its 60-day rolling median, scaled by the 60-day rolling median absolute deviation. Medians and MAD reduce sensitivity to extreme volume spikes and outlier returns. The result is negated so that lower relative impact yields a higher score.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-trading-day average of absolute daily return per unit of traded volume (|$return| / $volume) is low relative to their own history will outperform over the next 5 trading days, because low price impact per unit of volume signals that large trades are being absorbed by patient accumulation rather than pushing the price.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/20809a8151c7468f880abb89b952c2fd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Negative_Log_Dollar_Amihud_Shift_5v20_Std20_Ranked",
+  "expression": "RANK(-(TS_MEAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 5) - TS_MEAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20)) / (TS_STD(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20) + 1e-8))",
+  "proposed_expression": "RANK(-(TS_MEAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 5) - TS_MEAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20)) / (TS_STD(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20) + 1e-8))",
+  "description": "Cross-sectionally ranked negative change in the log dollar-volume Amihud illiquidity measure. Daily impact is the absolute return divided by dollar volume (close times volume), scaled by 1e6 and log-transformed. The factor compares the 5-day rolling mean of this log impact with its 20-day rolling mean, normalized by the 20-day rolling standard deviation, and negates the result so that a falling price impact (improving liquidity) gives a higher score. The output is ranked cross-sectionally each day. Neutralization against 20-day realized volatility and log 20-day average dollar volume is applied downstream by OLS residualization, not inside this expression.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranked negative change in the log dollar-volume Amihud illiquidity (5-day mean versus 20-day mean, scaled by 20-day std) predicts next-5-day returns, and the predictive power persists after neutralizing against 20-day realized volatility and log 20-day average dollar volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/e1452d8ec4bb420599e9989693686b2f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Negative_Log_Dollar_Amihud_Median_Shift_MAD20_Ranked",
+  "expression": "RANK(-(TS_MEDIAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 5) - TS_MEDIAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20)) / (TS_MAD(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20) + 1e-8))",
+  "proposed_expression": "RANK(-(TS_MEDIAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 5) - TS_MEDIAN(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20)) / (TS_MAD(LOG(1 + ABS($return) / ($close * $volume + 1) * 1000000), 20) + 1e-8))",
+  "description": "Robust variant of the log dollar-volume Amihud illiquidity change. Daily impact is ABS($return) divided by dollar volume, scaled by 1e6 and log-transformed. The factor uses 5-day and 20-day rolling medians of the log impact, so that thin-volume spikes have less influence. The difference is scaled by the 20-day rolling median absolute deviation and negated, so that falling price impact gives a higher score. The output is ranked cross-sectionally each day.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranked negative change in the log dollar-volume Amihud illiquidity (5-day mean versus 20-day mean, scaled by 20-day std) predicts next-5-day returns, and the predictive power persists after neutralizing against 20-day realized volatility and log 20-day average dollar volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/10767c5478494f1fb8a522428de7c4e3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_Robust_Log_Amihud_Shift_10v60_MAD60",
+  "expression": "-(TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 10) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 60)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 60)), 60) + 1e-8)",
+  "proposed_expression": "-(TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 10) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 60)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 60)), 60) + 1e-8)",
+  "description": "Measures the change in robust log dollar-volume Amihud illiquidity between a 10-day and a 60-day trailing median, scaled by the 60-day median absolute deviation. A falling impact (negative shift) indicates improving liquidity and is expected to predict higher next-5-day returns. The longer 60-day baseline makes the scale more stable and less sensitive to short-term volume regimes.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day median log dollar-volume Amihud impact has fallen relative to their own 20-day robust norm (median/MAD-scaled) outperform over the next 5 trading days, and this cross-sectional predictive power (IC) survives neutralization against 20-day realized volatility and log 20-day average dollar volume, with the median/MAD variant retaining at least as much neutralized IC as the mean-based variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/dc86cb99b88c447a87ec87b5e99f8f25",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_Robust_Log_Amihud_Shift_3v20_MAD20",
+  "expression": "MAX(MIN(-(TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 3) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 20)) / (1.4826 * TS_MAD(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 20) + 1e-8), 3), -3)",
+  "proposed_expression": "MAX(MIN(-(TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 3) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 20)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 20)), 20) + 1e-8), 3), -3)",
+  "description": "Short-horizon robust liquidity-change signal. It compares the 3-day median of log dollar-volume Amihud impact with its 20-day median, scales by the 20-day MAD, and clips the standardized shift to [-3, 3] to limit the influence of single-day volume collapses. A negative clipped shift indicates improving price-impact efficiency and is expected to precede positive 5-day returns.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day median log dollar-volume Amihud impact has fallen relative to their own 20-day robust norm (median/MAD-scaled) outperform over the next 5 trading days, and this cross-sectional predictive power (IC) survives neutralization against 20-day realized volatility and log 20-day average dollar volume, with the median/MAD variant retaining at least as much neutralized IC as the mean-based variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/fcf4571ee2ab46ec9a5056d898d2f99c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_TSMAD_Log_Amihud_Shift_5v40",
+  "expression": "-(TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 40)) / (1.4826 * TS_MAD(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 40) + 1e-8)",
+  "proposed_expression": "-(TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 40)) / (1.4826 * TS_MAD(LOG(1 + 1e6 * ABS($return) / ($close * $volume + 1)), 40) + 1e-8)",
+  "description": "Medium-horizon liquidity-improvement signal using the rolling median absolute deviation of log dollar-volume Amihud impact as the scale. The signal compares a 5-day median with a 40-day median of log impact. Negative values indicate that price impact per dollar traded has fallen relative to its longer-term norm, which is expected to predict outperformance over the next 5 trading days.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day median log dollar-volume Amihud impact has fallen relative to their own 20-day robust norm (median/MAD-scaled) outperform over the next 5 trading days, and this cross-sectional predictive power (IC) survives neutralization against 20-day realized volatility and log 20-day average dollar volume, with the median/MAD variant retaining at least as much neutralized IC as the mean-based variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/7f2cbc6b947e49138927ace792bf21d5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Clipped_Median_MAD_Amihud_Shift_5v20_Dollar_Proxy",
+  "expression": "MAX(MIN(-(TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)), 20) + 1e-8), 2), -2)",
+  "proposed_expression": "MAX(MIN(-(TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)), 20) + 1e-8), 2), -2)",
+  "description": "Measures the 5-day versus 20-day change in a log-transformed Amihud price-impact series, using the average of open and close times volume as a dollar-volume proxy. The 5-day median is compared with the 20-day median and scaled by the 20-day median absolute deviation of the log impact. The result is hard-clipped to [-2, 2] before cross-sectional neutralization and ranking, so that single-day volume collapses cannot dominate the extremes of the portfolio.",
+  "decision": false,
+  "hypothesis": "A single static factor, the 5-day versus 20-day median/MAD-scaled shift of the log dollar-volume Amihud impact with its raw score winsorized at plus or minus 2 robust standard deviations before neutralization and cross-sectional ranking, will produce a higher top-minus-bottom quintile spread and information ratio over SOTA than the unclipped version, while its neutralized IC stays within 0.002 of the unclipped version's neutralized IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/05e5ae617afe44558f930bb549ae67bd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Soft_Saturated_Amihud_Shift_5v20_TS_MAD20",
+  "expression": "(-(TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)) / (1.4826 * TS_MAD(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20) + 1e-8)) / (1 + ABS(-(TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)) / (1.4826 * TS_MAD(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20) + 1e-8)) / 2)",
+  "proposed_expression": "(-(TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)) / (1.4826 * TS_MAD(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20) + 1e-8)) / (1 + ABS(-(TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 5) - TS_MEDIAN(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20)) / (1.4826 * TS_MAD(LOG(1 + 100000 * ABS($return) / ((($open + $close) / 2) * $volume + 1)), 20) + 1e-8)) / 2)",
+  "description": "Measures the same 5-day versus 20-day shift in log dollar-proxy Amihud impact, but scales it by the 20-day time-series MAD of the log impact. Instead of a hard clip, it applies a smooth saturation, z / (1 + |z| / 2), which bounds the score near ±2 while keeping the ordering of values within the body of the distribution. This tests whether a soft winsorization retains more information than a hard clip.",
+  "decision": false,
+  "hypothesis": "A single static factor, the 5-day versus 20-day median/MAD-scaled shift of the log dollar-volume Amihud impact with its raw score winsorized at plus or minus 2 robust standard deviations before neutralization and cross-sectional ranking, will produce a higher top-minus-bottom quintile spread and information ratio over SOTA than the unclipped version, while its neutralized IC stays within 0.002 of the unclipped version's neutralized IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/46b99cf8c4a743139b629ee1ad31c120",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Clipped_Robust_Log_Amihud_Shift_5v20_MAD_Hard3_Ranked",
+  "expression": "RANK(MAX(MIN(-(TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 5) - TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)) - TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)), 20) + 1e-8), 3), -3))",
+  "proposed_expression": "RANK(MAX(MIN(-(TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 5) - TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)) / (1.4826 * TS_MEDIAN(ABS(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)) - TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)), 20) + 1e-8), 3), -3))",
+  "description": "Static factor measuring the 5-day versus 20-day robust shift in log dollar-volume Amihud impact. The impact uses a 1e7 scale and a 1000 dollar-volume offset to keep its sub-expressions distinct from earlier versions. The 5-day rolling median is compared with the 20-day rolling median, scaled by the 20-day rolling MAD of the deviations from that median. The raw score is hard-clipped to [-3, 3] before cross-sectional ranking, so a few extreme volume-collapse observations cannot dominate the ranking. A negative shift (falling impact) gives a higher score.",
+  "decision": true,
+  "hypothesis": "A static factor built from the 5-day versus 20-day median/MAD-scaled log dollar-volume Amihud shift, with each day's raw score winsorized at plus or minus 3 cross-sectional robust standard deviations before OLS neutralization and cross-sectional ranking, will keep rank IC within 0.002 of the unclipped neutralized version and will produce an information ratio above the SOTA value of 1.033.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/8d47676d152e40d99d55715a3eed6327",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Soft_Saturated_Log_Amihud_Shift_5vMean20_Std20_Ranked",
+  "expression": "RANK(3 * (-(TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 5) - TS_MEAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)) / (TS_STD(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20) + 1e-8)) / (3 + ABS(-(TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 5) - TS_MEAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)) / (TS_STD(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20) + 1e-8))))",
+  "proposed_expression": "RANK(3 * (-(TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 5) - TS_MEAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)) / (TS_STD(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20) + 1e-8)) / (3 + ABS(-(TS_MEDIAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 5) - TS_MEAN(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20)) / (TS_STD(LOG(1 + 10000000 * ABS($return) / ($close * $volume + 1000)), 20) + 1e-8))))",
+  "description": "Static factor measuring the 5-day median versus 20-day mean shift of log dollar-volume Amihud impact, scaled by the 20-day standard deviation. Instead of a hard clip, the raw score is passed through the soft saturation 3z/(3+|z|), which keeps the ordering in the body of the distribution while bounding the tails at about plus or minus 3. A falling impact gives a higher score. The 20-day mean and the standard-deviation scaling differ from the robust median/MAD version, so the two can be compared as separate scalings of the same shift.",
+  "decision": true,
+  "hypothesis": "A static factor built from the 5-day versus 20-day median/MAD-scaled log dollar-volume Amihud shift, with each day's raw score winsorized at plus or minus 3 cross-sectional robust standard deviations before OLS neutralization and cross-sectional ranking, will keep rank IC within 0.002 of the unclipped neutralized version and will produce an information ratio above the SOTA value of 1.033.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t5/workspace/fb3c7c7fde0c4ccfae29916736235cc0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

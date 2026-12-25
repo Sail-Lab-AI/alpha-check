@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "20-day rolling Pearson correlation between daily close-to-close returns and the 1-day percentage change in volume. A high positive value means price moves have been confirmed by volume changes, which may signal crowded, attention-driven trading that later reverses. The hypothesis expects a negative relation with forward 5-day returns. Hyperparameters: volume-change lag = 1 day, correlation window = 20 trading days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close-to-close returns ($return) and the daily percentage change in volume ($volume / DELAY($volume, 1) - 1) is negatively related to future 5-day returns: stocks whose price moves have been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/9f0696e663834264b50f34baa75e26fe",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_20D",
+  "expression": "((TS_STD(RANK($return), 20) > 0.0001) && (TS_STD(RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20) > 0.0001)) ? (MIN(MAX(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20), -1), 1)) : (0)",
+  "proposed_expression": "TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20)",
+  "description": "A robust, rank-based version of price-volume confirmation. It first ranks returns and log volume changes cross-sectionally each day, then computes their 20-day rolling correlation. This reduces the influence of extreme returns and volume spikes. Higher values indicate stronger price-volume co-movement, which is expected to predict lower future 5-day returns. Hyperparameters: log volume-change lag = 1 day, correlation window = 20 trading days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close-to-close returns ($return) and the daily percentage change in volume ($volume / DELAY($volume, 1) - 1) is negatively related to future 5-day returns: stocks whose price moves have been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/da632dd79ea54adba353048e1dec2d1e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abs_Ret_Vol_Surprise_Corr_20D",
+  "expression": "TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "20-day rolling correlation between the absolute daily return and abnormal volume. Abnormal volume is defined as the log ratio of current volume to its 20-day mean. A high value means large price moves in either direction coincided with volume surges, a sign of attention-driven overreaction that tends to mean-revert. It is expected to relate negatively to forward 5-day returns. Hyperparameters: volume baseline window = 20 days, correlation window = 20 trading days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close-to-close returns ($return) and the daily percentage change in volume ($volume / DELAY($volume, 1) - 1) is negatively related to future 5-day returns: stocks whose price moves have been strongly confirmed by volume (high positive price-volume correlation) tend to underperform, and stocks with weak or negative price-volume correlation tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/e54e712dcf3840eaa8fa03ea2d70553e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AbnVol_UpRet_Corr_20D",
+  "expression": "TS_CORR(($return > 0) ? ($return) : (0), LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1), 20)",
+  "proposed_expression": "TS_CORR(($return > 0) ? ($return) : (0), LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1), 20)",
+  "description": "Upside volume-confirmation (crowded buying) factor. It is the 20-day rolling correlation between the up-day component of daily returns (positive returns kept, other days set to 0) and log abnormal volume. Abnormal volume here is the log of volume minus the log of its 20-day rolling median. The median baseline avoids the duplicated mean-based abnormal-volume sub-expression and resists volume spikes. A high value means rallies have been systematically accompanied by abnormal volume (attention-driven chasing), so a negative relation with the forward 5-day return is expected. Windows: correlation = 20 days, volume baseline = 20 days. The result is NaN when the clipped return series has zero variance.",
+  "decision": true,
+  "hypothesis": "The negative link between the 20-day return/abnormal-volume correlation and future 5-day returns is asymmetric and conditional: the reversal is driven mainly by volume-confirmed up-moves (crowded buying), and it becomes stronger and more robust when the recent move is scaled by the stock's own volatility. Splitting the correlation into up-day and down-day components, extending the window to 60 days, and using a volatility-normalized interaction with the 5-day return will each add predictive power beyond the symmetric Ret_AbnVol_Corr family.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/5db3bcb0fff541ddb0775e2f75646768",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AbnVol_DownRet_Corr_20D",
+  "expression": "TS_CORR(($return < 0) ? ($return) : (0), TS_ZSCORE(LOG($volume + 1), 20), 20)",
+  "proposed_expression": "TS_CORR(($return < 0) ? ($return) : (0), TS_ZSCORE(LOG($volume + 1), 20), 20)",
+  "description": "Downside volume-confirmation factor. It is the 20-day rolling correlation between the down-day component of daily returns (negative returns kept, other days set to 0) and a time-series z-score of log volume over 20 days. The z-score is an alternative abnormal-volume proxy that standardizes each stock's volume shock by its own recent volume dispersion. Because the clipped series is non-positive, a negative correlation means selloffs came with abnormal volume (volume-confirmed selling). Short-sale constraints should make this reversal weaker than the upside component, so this factor serves as the asymmetry counterpart for comparison. Windows: correlation = 20 days, z-score = 20 days. The result is NaN when the clipped return series has zero variance.",
+  "decision": true,
+  "hypothesis": "The negative link between the 20-day return/abnormal-volume correlation and future 5-day returns is asymmetric and conditional: the reversal is driven mainly by volume-confirmed up-moves (crowded buying), and it becomes stronger and more robust when the recent move is scaled by the stock's own volatility. Splitting the correlation into up-day and down-day components, extending the window to 60 days, and using a volatility-normalized interaction with the 5-day return will each add predictive power beyond the symmetric Ret_AbnVol_Corr family.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/f773b2494c3246629a5078db730f79df",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Ret_EmaAbnVol_Corr_20D_x_VolAdjRet5D",
+  "expression": "TS_CORR($return, LOG($volume + 1) - LOG(EMA($volume, 20) + 1), 20) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - LOG(EMA($volume, 20) + 1), 20) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Risk-adjusted overreaction interaction. It multiplies the 20-day correlation between daily returns and EMA-based log abnormal volume (log of volume plus 1 minus log of its 20-day EMA plus 1) by the 5-day cumulative return scaled by 20-day return volatility. Scaling the recent move by the stock's own volatility makes the interaction comparable across stocks, so it captures true volume-confirmed overreaction rather than ranking high-volatility names. A negative relation with the forward 5-day return and a lower drawdown than the unscaled interaction are expected. Windows: correlation = 20 days, EMA volume baseline = 20 days, return horizon = 5 days, volatility = 20 days.",
+  "decision": true,
+  "hypothesis": "The negative link between the 20-day return/abnormal-volume correlation and future 5-day returns is asymmetric and conditional: the reversal is driven mainly by volume-confirmed up-moves (crowded buying), and it becomes stronger and more robust when the recent move is scaled by the stock's own volatility. Splitting the correlation into up-day and down-day components, extending the window to 60 days, and using a volatility-normalized interaction with the 5-day return will each add predictive power beyond the symmetric Ret_AbnVol_Corr family.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/6dcd51078d504fde9ca7ea72fdc586e4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVol_UpRet_Corr_60D",
+  "expression": "TS_CORR(($return>0)?($return):(0), LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 60)",
+  "proposed_expression": "TS_CORR(($return>0)?($return):(0), LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 60)",
+  "description": "Upside volume-confirmation correlation over a 60-day window. It is the rolling Pearson correlation between the positive part of the daily return and log abnormal volume. Abnormal volume is measured against a fixed 20-day median baseline: AbnVol = LOG((volume+1)/(TS_MEDIAN(volume,20)+1)). The 60-day window holds about three times as many up-day observations as the 20-day version, so it gives a more persistent, trait-like estimate of crowded buying. High values mean rallies have been consistently confirmed by abnormal volume, which suggests attention-driven crowded buying. The expected relation with the forward 5-day return is negative. Hyperparameters: correlation window 60 days, volume baseline 20 days (median). Warm-up is about 80 days.",
+  "decision": false,
+  "hypothesis": "Crowded-buying reversal is best captured by an upside volume-confirmation signal that is consistently measured against one abnormal-volume proxy, AbnVol = LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), and estimated cleanly. Four refinements test this: a 60-day upside correlation, a zero-padding-free conditional spread (mean AbnVol on up days minus mean AbnVol on down days), a matched-proxy up+down correlation asymmetry, and a volatility-scaled interaction that switches on only after a rally. Each should be negatively related to forward 5-day returns, and together they should beat the current SOTA set (IC 0.0180, IR 0.788, max drawdown -8.81%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/9ef6edb3ec6d46e8b49c37e3edec929a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVol_UpDown_CondSpread_20D",
+  "expression": "((COUNT($return>0, 20)>=3)&&(COUNT($return<0, 20)>=3))?(SUMIF(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20, $return>0)/(COUNT($return>0, 20)+1e-8) - SUMIF(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20, $return<0)/(COUNT($return<0, 20)+1e-8)):(0)",
+  "proposed_expression": "((COUNT($return>0, 20)>=3)&&(COUNT($return<0, 20)>=3))?(SUMIF(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20, $return>0)/(COUNT($return>0, 20)+1e-8) - SUMIF(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20, $return<0)/(COUNT($return<0, 20)+1e-8)):(0)",
+  "description": "Conditional abnormal-volume spread between up days and down days over 20 days. Clipped returns pad the series with zeros, which contaminates correlations. This factor avoids that by conditioning explicitly on direction. It is the mean AbnVol on up days minus the mean AbnVol on down days, with AbnVol = LOG((volume+1)/(TS_MEDIAN(volume,20)+1)). The spread is computed only when the window contains at least 3 up days and at least 3 down days; otherwise the factor is set to a neutral 0. Positive values mean rallies attract disproportionately more abnormal volume than selloffs, which is directional crowded buying. The expected relation with the forward 5-day return is negative. Hyperparameters: conditioning window 20 days, volume baseline 20 days (median), minimum 3 up and 3 down days.",
+  "decision": false,
+  "hypothesis": "Crowded-buying reversal is best captured by an upside volume-confirmation signal that is consistently measured against one abnormal-volume proxy, AbnVol = LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), and estimated cleanly. Four refinements test this: a 60-day upside correlation, a zero-padding-free conditional spread (mean AbnVol on up days minus mean AbnVol on down days), a matched-proxy up+down correlation asymmetry, and a volatility-scaled interaction that switches on only after a rally. Each should be negatively related to forward 5-day returns, and together they should beat the current SOTA set (IC 0.0180, IR 0.788, max drawdown -8.81%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/49a3b2ef4fe14e6da0da18e5e5e5ea10",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVol_UpCorr_x_VolAdjRally_20D_5D",
+  "expression": "TS_CORR(($return>0)?($return):(0), LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20) * MAX(TS_SUM($return, 5), 0) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_CORR(($return>0)?($return):(0), LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20) * MAX(TS_SUM($return, 5), 0) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Rally-gated, volatility-scaled crowding interaction. It multiplies the 20-day upside volume-confirmation correlation by the recent 5-day cumulative return, keeping only positive values of that return, divided by the stock's own 20-day return volatility. The interaction is therefore active only after a rally. This targets crowded-buying overreaction rather than capitulation selling. The volatility scaling keeps the factor from simply ranking high-volatility names. The abnormal-volume proxy is fixed at LOG((volume+1)/(TS_MEDIAN(volume,20)+1)). The expected relation with the forward 5-day return is negative. Hyperparameters: correlation window 20 days, rally horizon 5 days, volatility window 20 days, volume baseline 20 days (median).",
+  "decision": false,
+  "hypothesis": "Crowded-buying reversal is best captured by an upside volume-confirmation signal that is consistently measured against one abnormal-volume proxy, AbnVol = LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), and estimated cleanly. Four refinements test this: a 60-day upside correlation, a zero-padding-free conditional spread (mean AbnVol on up days minus mean AbnVol on down days), a matched-proxy up+down correlation asymmetry, and a volatility-scaled interaction that switches on only after a rally. Each should be negatively related to forward 5-day returns, and together they should beat the current SOTA set (IC 0.0180, IR 0.788, max drawdown -8.81%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/fb94a79c67fe461e8d34f70cb9fca906",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVol_UpDown_ShrunkSpread_20D",
+  "expression": "((TS_SUM(($return>0)?(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)):0, 20) + 3*TS_MEAN(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20), 20)) / (COUNT($return>0, 20) + 3) - (TS_SUM(($return<0)?(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)):0, 20) + 3*TS_MEAN(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20), 20)) / (COUNT($return<0, 20) + 3)) / (TS_STD(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20), 20) + 1e-8)",
+  "proposed_expression": "((TS_SUM(($return>0)?(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)):0, 20) + 3*TS_MEAN(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20), 20)) / (COUNT($return>0, 20) + 3) - (TS_SUM(($return<0)?(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)):0, 20) + 3*TS_MEAN(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20), 20)) / (COUNT($return<0, 20) + 3)) / (TS_STD(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20), 20) + 1e-8)",
+  "description": "Shrinkage-stabilized directional abnormal-volume spread. Abnormal volume is the log volume minus its 20-day rolling median of log volume. Because the log is monotonic, this is equivalent to the fixed proxy LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)) but is written in a structurally different form. Over 20 days, the factor computes mean abnormal volume on up days and on down days. Each conditional mean is shrunk toward the 20-day window mean with pseudo-count k=3. The down-day mean is subtracted from the up-day mean, and the difference is scaled by the 20-day std of abnormal volume to give a dense, t-stat-like confirmation asymmetry. High values (rallies carry more abnormal volume than selloffs) indicate crowded buying, so a negative relation to forward 5-day returns is expected. Warm-up is about 40 days, with no hard gates and no zero fallbacks.",
+  "decision": false,
+  "hypothesis": "Crowded-buying reversal is better captured by dense, continuous and outlier-robust short-horizon measures of directional abnormal-volume confirmation than by sparse gated, zero-padded or long-window estimators. Three such factors share one fixed proxy, AbnVol = LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)): a shrinkage-stabilized up-day minus down-day abnormal-volume spread, a cross-sectionally ranked return/abnormal-volume correlation, and a 10-day abnormal-volume-weighted, volatility-scaled return. Each should relate negatively to forward 5-day returns and add information to the current SOTA set (IC 0.0180, IR 0.788, max drawdown -8.81%) without adding noise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/77a38c54b6584b808983eb573713a353",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVol_Ret_CSRankCorr_20D",
+  "expression": "((TS_STD(RANK($return), 20) > 0.0001) && (TS_STD(RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)), 20) > 0.0001) && (ABS(TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)), 20)) <= 1)) ? (TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)), 20)) : (0)",
+  "proposed_expression": "TS_CORR(RANK($return), RANK(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)), 20)",
+  "description": "Spearman-like, market-neutralized return/abnormal-volume co-movement. Each day, the daily return and the abnormal volume (log volume minus its 20-day rolling median of log volume) are cross-sectionally ranked. The factor is the 20-day rolling time-series correlation of the two rank series. Ranking removes market-wide volume shocks and heavy-tailed outlier days that dominate a 20-point Pearson estimate. A high positive value means the stock's relatively strong days coincide with relatively high abnormal volume, i.e. crowded buying, so a negative relation to forward 5-day returns is expected. Correlation window is 20 days and volume baseline is 20 days, giving a warm-up of about 40 days.",
+  "decision": false,
+  "hypothesis": "Crowded-buying reversal is better captured by dense, continuous and outlier-robust short-horizon measures of directional abnormal-volume confirmation than by sparse gated, zero-padded or long-window estimators. Three such factors share one fixed proxy, AbnVol = LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)): a shrinkage-stabilized up-day minus down-day abnormal-volume spread, a cross-sectionally ranked return/abnormal-volume correlation, and a 10-day abnormal-volume-weighted, volatility-scaled return. Each should relate negatively to forward 5-day returns and add information to the current SOTA set (IC 0.0180, IR 0.788, max drawdown -8.81%) without adding noise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/9ef4b545ff57433ebbef5c9814f81c77",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVol_WeightedRet_VolAdj_10D",
+  "expression": "TS_MEAN($return*(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN($return*(LOG($volume+1)-TS_MEDIAN(LOG($volume+1),20)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Abnormal-volume-weighted, volatility-scaled recent buying pressure. Each daily return is multiplied by that day's abnormal volume (log volume minus its 20-day rolling median of log volume). The product is averaged over 10 days and divided by the stock's 20-day return volatility. Large positive values mean recent up-moves came on unusually high volume relative to the stock's own risk, i.e. volume-confirmed crowded buying, so a negative relation to forward 5-day returns is expected. This is a single dense, smooth variable rather than a gated product of two noisy rolling statistics. Weighting window is 10 days, volatility window is 20 days and volume baseline is 20 days.",
+  "decision": false,
+  "hypothesis": "Crowded-buying reversal is better captured by dense, continuous and outlier-robust short-horizon measures of directional abnormal-volume confirmation than by sparse gated, zero-padded or long-window estimators. Three such factors share one fixed proxy, AbnVol = LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)): a shrinkage-stabilized up-day minus down-day abnormal-volume spread, a cross-sectionally ranked return/abnormal-volume correlation, and a 10-day abnormal-volume-weighted, volatility-scaled return. Each should relate negatively to forward 5-day returns and add information to the current SOTA set (IC 0.0180, IR 0.788, max drawdown -8.81%) without adding noise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/9b15e898c75b4cffa4802375531b4891",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolWtRet_Excess_5D",
+  "expression": "(TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_MEAN($return, 5)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_MEAN($return, 5)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor measures how concentrated the last 5 days of returns were on high-volume days. It takes the volume-weighted mean daily return over the past 5 days and subtracts the equal-weighted mean daily return over the same 5 days. The result equals the within-window covariance between returns and relative volume weights, so plain cumulative-return reversal cancels out by construction. The difference is divided by the stock's own 20-day return volatility, which makes it scale-free and comparable across stocks. Positive values mean recent gains came mostly on heavy volume, a sign of crowded buying. Such stocks are expected to underperform over the next 5 days, so the expected relation with forward returns is negative. Hyperparameters: weighting window = 5 days, volatility window = 20 days. There is no volume baseline, no clipping and no gating.",
+  "decision": true,
+  "hypothesis": "Crowded-buying reversal adds information beyond SOTA only through the part of recent returns that is concentrated on high-volume days. A single dense factor captures this directly: the volume-weighted mean 5-day return minus the equal-weighted mean 5-day return, scaled by 20-day return volatility (VolWtRet_Excess_5D). It is orthogonal to plain cumulative-return reversal by construction, and it should relate negatively to forward 5-day returns and raise IR and annualized return above SOTA (IR 0.788, return 4.73%) when added alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/c91a93c65ddb4982b65c8f9966d7f202",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolWtRet_Excess_10D",
+  "expression": "(TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This is the 10-day weighting-window variant of the volume-weighted minus equal-weighted return excess. It takes the volume-weighted mean daily return over the past 10 days and subtracts the equal-weighted mean daily return over the same 10 days. The difference is divided by 20-day return volatility. This tests whether the 'where the return happened' crowded-buying component persists slightly beyond the 5-day target horizon. It remains orthogonal to plain cumulative-return reversal by construction. Expected to relate negatively to forward 5-day returns. Hyperparameters: weighting window = 10 days, volatility window = 20 days. There is no volume baseline, no clipping and no gating.",
+  "decision": true,
+  "hypothesis": "Crowded-buying reversal adds information beyond SOTA only through the part of recent returns that is concentrated on high-volume days. A single dense factor captures this directly: the volume-weighted mean 5-day return minus the equal-weighted mean 5-day return, scaled by 20-day return volatility (VolWtRet_Excess_5D). It is orthogonal to plain cumulative-return reversal by construction, and it should relate negatively to forward 5-day returns and raise IR and annualized return above SOTA (IR 0.788, return 4.73%) when added alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t2/workspace/1a7a3134b9554ac8b287070c64c93fef",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

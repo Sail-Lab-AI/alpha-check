@@ -1,0 +1,123 @@
+{
+  "validation": {
+    "ic": 0.031222688034176826,
+    "ic_std": 0.13149604201316833,
+    "icir": 0.23744203670442118,
+    "ric": 0.044269710779190063,
+    "ric_std": 0.1391873061656952,
+    "ricir": 0.3180585356432525,
+    "ret": -0.019142335513606668,
+    "ret_std": 0.0023925823625177145,
+    "retir": -0.06667250628961695,
+    "ret_sharpe": -1.0583932399749756,
+    "ret_mdd": 0.2181888073682785
+  },
+  "test": {
+    "ic": 0.038282979279756546,
+    "ic_std": 0.14805929362773895,
+    "icir": 0.25856518926809346,
+    "ric": 0.048882294446229935,
+    "ric_std": 0.15291820466518402,
+    "ricir": 0.31966301561843613,
+    "ret": 0.052010604995302856,
+    "ret_std": 0.00266052084043622,
+    "retir": 0.08078112078131769,
+    "ret_sharpe": 1.2823604345321655,
+    "ret_mdd": 0.2507413625717163
+  },
+  "n_fallback_days": 0,
+  "n_factors": 14,
+  "n_library": 14,
+  "skipped": [
+    [
+      "VolNorm_Volume_Weighting_Premium_20D",
+      "duplicate factor name"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "Neg_Close_Volume_Corr_10D",
+      "test_ric": 0.037441641092300415,
+      "test_ricir": 0.2503487467765808,
+      "mine_ric": 0.05834795907139778
+    },
+    {
+      "name": "Neg_Return_VolumeChange_Corr_20D",
+      "test_ric": 0.007554930634796619,
+      "test_ricir": 0.08130934834480286,
+      "mine_ric": 0.01914970949292183
+    },
+    {
+      "name": "Neg_RelVolume_Weighted_Return_5D_Rank",
+      "test_ric": 0.04683556407690048,
+      "test_ricir": 0.45841091871261597,
+      "mine_ric": -0.010925080627202988
+    },
+    {
+      "name": "Volume_Weighting_Premium_5D_Rank",
+      "test_ric": 0.027230100706219673,
+      "test_ricir": 0.25656193494796753,
+      "mine_ric": 0.029771706089377403
+    },
+    {
+      "name": "Neg_Up_Volume_Share_20D",
+      "test_ric": 0.02744399569928646,
+      "test_ricir": 0.3471474349498749,
+      "mine_ric": -0.009418183006346226
+    },
+    {
+      "name": "Neg_Rank_Price_Volume_Corr_10D",
+      "test_ric": 0.024915261194109917,
+      "test_ricir": 0.1972874402999878,
+      "mine_ric": 0.050828028470277786
+    },
+    {
+      "name": "VolNorm_Volume_Weighting_Premium_20D",
+      "test_ric": 0.036553673446178436,
+      "test_ricir": 0.3078513741493225,
+      "mine_ric": 0.05042847990989685
+    },
+    {
+      "name": "Neg_AbnVol_Up_Return_10D",
+      "test_ric": 0.01808178797364235,
+      "test_ricir": 0.23381896317005157,
+      "mine_ric": -0.007920379750430584
+    },
+    {
+      "name": "Neg_AbnVol_Down_Return_10D",
+      "test_ric": 0.029366690665483475,
+      "test_ricir": 0.3825279474258423,
+      "mine_ric": -0.007193520665168762
+    },
+    {
+      "name": "Excess_AbnVol_Up_20D",
+      "test_ric": 0.02260688692331314,
+      "test_ricir": 0.2479943484067917,
+      "mine_ric": 0.03067939355969429
+    },
+    {
+      "name": "Excess_AbnVol_Down_20D",
+      "test_ric": -0.03195781633257866,
+      "test_ricir": -0.43807750940322876,
+      "mine_ric": -0.005867329891771078
+    },
+    {
+      "name": "VolNorm_Volume_Weighting_Premium_60D",
+      "test_ric": 0.02740025334060192,
+      "test_ricir": 0.20779742300510406,
+      "mine_ric": 0.04448798671364784
+    },
+    {
+      "name": "Plain_Up_10D",
+      "test_ric": 0.011802664026618004,
+      "test_ricir": 0.15455958247184753,
+      "mine_ric": -0.015223785303533077
+    },
+    {
+      "name": "Plain_Down_10D",
+      "test_ric": 0.03045697882771492,
+      "test_ricir": 0.39512673020362854,
+      "mine_ric": -0.006327648647129536
+    }
+  ]
+}

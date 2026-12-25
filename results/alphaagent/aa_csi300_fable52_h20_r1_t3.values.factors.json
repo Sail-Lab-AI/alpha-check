@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "TypicalPrice_LogVolume_Corr_10D",
+  "expression": "TS_CORR(($high + $low + $close) / 3, LOG($volume + 1), 10)",
+  "proposed_expression": "TS_CORR(($high + $low + $close) / 3, LOG($volume + 1), 10)",
+  "description": "10-day rolling correlation between the typical price ((high+low+close)/3) and log volume. High values mean price has been rising with expanding volume (or falling with shrinking volume), which the hypothesis links to attention- or liquidity-driven overreaction. The expected relationship with next-several-day returns is negative. Typical price and log volume replace raw close and raw volume to reduce the impact of volume skewness and closing-price noise.",
+  "decision": true,
+  "hypothesis": "Short-horizon price-volume interaction predicts next-several-day cross-sectional returns: stocks whose price changes over the past 5-20 trading days are positively co-moving with volume (high rolling correlation between $close and $volume, or large moves on abnormally high volume relative to the 20-day average) tend to underperform, while stocks with negative price-volume correlation or declines on shrinking volume tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/6c9a8d964b814a94bdb2fadfe9b2ae63",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "20-day rolling correlation between the daily return and the daily log change of volume. It measures whether up-days coincide with volume expansion and down-days with volume contraction. A strongly positive value indicates volume-chasing price moves that are expected to reverse, so the expected relationship with future returns is negative. The log volume change is used instead of the raw percentage change to stay stable around volume spikes and near-zero volume.",
+  "decision": true,
+  "hypothesis": "Short-horizon price-volume interaction predicts next-several-day cross-sectional returns: stocks whose price changes over the past 5-20 trading days are positively co-moving with volume (high rolling correlation between $close and $volume, or large moves on abnormally high volume relative to the 20-day average) tend to underperform, while stocks with negative price-volume correlation or declines on shrinking volume tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/3cc04b51cde244158af1f9388b3c74bf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Amplified_Return_5D_20D",
+  "expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "5-day cumulative return multiplied by the ratio of 5-day average volume to 20-day average volume, then ranked cross-sectionally. Large positive values are recent rallies on abnormally high volume, which are expected to reverse. Declines on shrinking volume are down-weighted, since they carry less information and suggest selling pressure is exhausted. The expected relationship with next-several-day returns is negative.",
+  "decision": true,
+  "hypothesis": "Short-horizon price-volume interaction predicts next-several-day cross-sectional returns: stocks whose price changes over the past 5-20 trading days are positively co-moving with volume (high rolling correlation between $close and $volume, or large moves on abnormally high volume relative to the 20-day average) tend to underperform, while stocks with negative price-volume correlation or declines on shrinking volume tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/e4da0ab5ccde407798f02cf99303d8ec",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpVolShare10",
+  "expression": "SUMIF($volume, 10, $return > 0) / (TS_SUM($volume, 10) + 1e-8)",
+  "proposed_expression": "SUMIF($volume, 10, $return > 0) / (TS_SUM($volume, 10) + 1e-8)",
+  "description": "Share of total 10-day trading volume that occurred on up-days (days with positive daily return). The factor is bounded in [0, 1] and measures the asymmetry of volume between rising and falling days, which a symmetric price-volume correlation cannot capture. A high value means rallies came on heavy volume and declines on thin volume, and is hypothesised to precede relative underperformance over the next several days (expected negative relation, not yet verified per factor). The numerator uses SUMIF, which is equivalent to TS_SUM(($return > 0 ? $volume : 0), 10) in the specification. Hyperparameters: 10-day window for both numerator and denominator.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day daily price-volume interaction, the information about next-several-day cross-sectional returns is concentrated in (a) the asymmetry of volume between up-days and down-days and (b) volatility-scaled, volume-amplified short-term return. Stocks with a high share of volume on up-days, a volume-weighted return above their equal-weighted return, or a large volatity-normalized 5-day gain on expanding volume are expected to underperform, and the opposite profiles to outperform. These robust constructions should give a more stable signal than raw Pearson correlations of price level and volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/2ded62178dd3447fb713bd9215825e56",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VWmEWRet10",
+  "expression": "TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)",
+  "proposed_expression": "TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)",
+  "description": "Difference between the 10-day volume-weighted average daily return and the 10-day equal-weighted average daily return. A positive value means the stock's heaviest trading fell on its best days, a continuous measure of volume-backed overreaction; a negative value means volume was concentrated on its worst days. A high value is hypothesised to precede relative underperformance (expected negative relation, not yet verified per factor). The factor is in return units, so it is comparable across stocks regardless of volume scale. Hyperparameters: 10-day window for all three rolling terms.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day daily price-volume interaction, the information about next-several-day cross-sectional returns is concentrated in (a) the asymmetry of volume between up-days and down-days and (b) volatility-scaled, volume-amplified short-term return. Stocks with a high share of volume on up-days, a volume-weighted return above their equal-weighted return, or a large volatity-normalized 5-day gain on expanding volume are expected to underperform, and the opposite profiles to outperform. These robust constructions should give a more stable signal than raw Pearson correlations of price level and volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/1c4d471f534946d7960b752d2ae1c5a2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolScaledVolAmpRev_5D_20D",
+  "expression": "RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the 5-day cumulative return, divided by the stock's own 20-day return standard deviation and multiplied by the ratio of 5-day to 20-day average volume. Volatility scaling expresses the short-term move in units of the stock's own risk, so high-volatility stocks do not dominate the ranking. The volume ratio amplifies moves made on expanding volume and dampens moves made on shrinking volume. A high rank (large risk-adjusted gain on expanding volume) is hypothesised to precede short-term reversal (expected negative relation, not yet verified per factor). Hyperparameters: 5-day return sum, 20-day return standard deviation, 5-day and 20-day volume means.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day daily price-volume interaction, the information about next-several-day cross-sectional returns is concentrated in (a) the asymmetry of volume between up-days and down-days and (b) volatility-scaled, volume-amplified short-term return. Stocks with a high share of volume on up-days, a volume-weighted return above their equal-weighted return, or a large volatity-normalized 5-day gain on expanding volume are expected to underperform, and the opposite profiles to outperform. These robust constructions should give a more stable signal than raw Pearson correlations of price level and volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/ac299cb5dba241c6aa32aa48df606dc8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "ExcessUpVolShare_20D",
+  "expression": "SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20",
+  "proposed_expression": "SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20",
+  "description": "Share of 20-day volume traded on up-days minus the fraction of up-days in the same 20-day window. Subtracting the up-day frequency removes the hit-rate (return path) component, so the remainder equals the up-day frequency times the relative excess of average up-day volume over average volume. It is centred near zero and dimensionless. Positive values mean up-days carried more volume than their count implies (attention-driven or liquidity-demanding buying), and the expected relation with next-several-day return is negative.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the information about next-several-day cross-sectional returns lies in the part of up-day/down-day volume asymmetry that is orthogonal to the return path and expressed in the stock's own risk units, measured over 20 days: stocks whose up-days carry more volume than their up-day frequency implies, or whose volume-weighted return exceeds their equal-weighted return by a large multiple of their own volatility, are expected to underperform, with volatility-scaled 5-day reversal and 5-day/20-day volume expansion supplied as separate inputs, not as a fixed product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/5696c6a21c0d40aeb9b21acbb4dfd267",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "StdVWmEWRet_20D",
+  "expression": "(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "20-day volume-weighted average return minus 20-day equal-weighted average return, divided by the stock's own 20-day return standard deviation. Algebraically this is approximately the 20-day return-volume correlation times the coefficient of variation of volume, so it is dimensionless and comparable across stocks of different volatility. Large positive values mean the heaviest trading occurred on the best days by a large multiple of the stock's own risk, and the expected relation with next-several-day return is negative.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the information about next-several-day cross-sectional returns lies in the part of up-day/down-day volume asymmetry that is orthogonal to the return path and expressed in the stock's own risk units, measured over 20 days: stocks whose up-days carry more volume than their up-day frequency implies, or whose volume-weighted return exceeds their equal-weighted return by a large multiple of their own volatility, are expected to underperform, with volatility-scaled 5-day reversal and 5-day/20-day volume expansion supplied as separate inputs, not as a fixed product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/12243a4be66942628ae496541fa2e018",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LagVolScaledRev_5D_20D",
+  "expression": "RANK(TS_SUM($return, 5) / (DELAY(TS_STD($return, 20), 5) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) / (DELAY(TS_STD($return, 20), 5) + 1e-8))",
+  "description": "Cross-sectional rank of the 5-day cumulative return divided by the 20-day return standard deviation lagged by 5 days. Lagging the volatility estimate means the denominator covers days t-24 to t-5 and does not overlap the 5-day return window, so large recent moves do not inflate their own denominator. This gives a pure volatility-scaled short-term reversal input, kept separate from any volume term so the model can learn the interaction itself. The expected relation with next-several-day return is negative.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the information about next-several-day cross-sectional returns lies in the part of up-day/down-day volume asymmetry that is orthogonal to the return path and expressed in the stock's own risk units, measured over 20 days: stocks whose up-days carry more volume than their up-day frequency implies, or whose volume-weighted return exceeds their equal-weighted return by a large multiple of their own volatility, are expected to underperform, with volatility-scaled 5-day reversal and 5-day/20-day volume expansion supplied as separate inputs, not as a fixed product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/058b4bba05e14e188eaa665ec4bd2d0e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetLogVolCorr_10D",
+  "expression": "TS_CORR($return, LOG($volume + 1), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1), 10)",
+  "description": "10-day rolling Pearson correlation between daily return and log volume. It measures pure return-volume co-movement: because a correlation is scale-free, the volume-dispersion (coefficient of variation) term that confounded the volume-weighted minus equal-weighted return spread drops out, and the log transform damps single volume-spike days. High values mean the heaviest trading in the last 10 days fell on the best return days (attention- or liquidity-driven buying), which is expected to be followed by underperformance over the next several days (assumed negative sign, not yet verified by single-factor IC).",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the predictive part of up/down volume asymmetry for next-several-day cross-sectional returns is the pure return-volume co-movement (a correlation, free of volume dispersion), which is expected to be stronger at 10 days than at 20 days and to differ between the up-day and down-day sides; stocks with high return-volume correlation are expected to underperform, while the down-side co-movement, the 5-day/20-day volume expansion and a lagged-volatility-scaled 5-day reversal are supplied as separate inputs so the model can weight them independently.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/f21050686ae44473ace2a6cff75f35de",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetLogVolCorr_20D",
+  "expression": "TS_CORR($return, LOG($volume + 1), 20)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1), 20)",
+  "description": "20-day rolling Pearson correlation between daily return and log volume. It is the same construction as the 10-day version with only the window changed, so per-factor rank IC can show whether the return-volume co-movement signal is stronger at 10 days or at 20 days. High values are expected to be followed by underperformance over the next several days (assumed negative sign, not yet verified).",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the predictive part of up/down volume asymmetry for next-several-day cross-sectional returns is the pure return-volume co-movement (a correlation, free of volume dispersion), which is expected to be stronger at 10 days than at 20 days and to differ between the up-day and down-day sides; stocks with high return-volume correlation are expected to underperform, while the down-side co-movement, the 5-day/20-day volume expansion and a lagged-volatility-scaled 5-day reversal are supplied as separate inputs so the model can weight them independently.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/d4481cfbc2484047b210881de0ef3dbe",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolExpansion_5D_20D",
+  "expression": "TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)",
+  "description": "Ratio of the 5-day average volume to the 20-day average volume. It measures recent volume expansion (above 1) or contraction (below 1) relative to the stock's own one-month baseline, so it is comparable across stocks without ranking. It is supplied as a separate, unsigned input and not multiplied into a return term, so the model can learn its interaction with the co-movement and reversal factors itself. Its relationship with next-several-day return is exploratory.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the predictive part of up/down volume asymmetry for next-several-day cross-sectional returns is the pure return-volume co-movement (a correlation, free of volume dispersion), which is expected to be stronger at 10 days than at 20 days and to differ between the up-day and down-day sides; stocks with high return-volume correlation are expected to underperform, while the down-side co-movement, the 5-day/20-day volume expansion and a lagged-volatility-scaled 5-day reversal are supplied as separate inputs so the model can weight them independently.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/0ae4bcd2597a49e79e59ac9ae08ef2cb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownRetLogVolCorr_20D",
+  "expression": "TS_CORR((($return < 0) ? ($return) : (0)), LOG($volume + 1), 20)",
+  "proposed_expression": "TS_CORR((($return < 0) ? ($return) : (0)), LOG($volume + 1), 20)",
+  "description": "20-day Pearson correlation between the negative part of the daily return (the return on down-days, zero otherwise) and log volume. A strongly negative value means the larger declines in the window came on heavy volume (capitulation or distribution). A value near zero or positive means declines came on thin volume. This isolates the down-side half of the return-volume co-movement that a symmetric correlation pools with the up-side. The 20-day window keeps enough non-zero down-day observations. If a window has no down-day, the correlation is undefined and left missing. The sign of its relation to next-several-day return is exploratory.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the return-volume co-movement that predicts next-several-day cross-sectional returns is one-sided: the 20-day correlation of log volume with the negative part of return (heavy-volume sell-offs versus thin-volume declines) and with the positive part of return (heavy-volume rallies versus thin-volume advances) carry different information that a symmetric correlation averages out. Supplying these two semi-correlations together with a lagged-volatility-scaled 5-day reversal and the 20-day volume coefficient of variation as separate inputs is expected to give a higher annualized excess return than the symmetric return-volume correlation at similar IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/64a7055941994044b891c3cffc08b604",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "UpRetLogVolCorr_20D",
+  "expression": "TS_CORR((($return > 0) ? ($return) : (0)), LOG($volume + 1), 20)",
+  "proposed_expression": "TS_CORR((($return > 0) ? ($return) : (0)), LOG($volume + 1), 20)",
+  "description": "20-day Pearson correlation between the positive part of the daily return (the return on up-days, zero otherwise) and log volume. A high positive value means the larger advances in the window came on heavy volume, which points to attention-driven or liquidity-demanding buying that is expected to partly reverse. A value near zero or negative means advances came on thin volume. It is supplied separately from the down-side semi-correlation so the model can weight the two sides independently. The expected relation with next-several-day return is negative.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the return-volume co-movement that predicts next-several-day cross-sectional returns is one-sided: the 20-day correlation of log volume with the negative part of return (heavy-volume sell-offs versus thin-volume declines) and with the positive part of return (heavy-volume rallies versus thin-volume advances) carry different information that a symmetric correlation averages out. Supplying these two semi-correlations together with a lagged-volatility-scaled 5-day reversal and the 20-day volume coefficient of variation as separate inputs is expected to give a higher annualized excess return than the symmetric return-volume correlation at similar IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/2e15c3f990eb4e77a4793fc80f372d36",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolScaledRev_5D_20D",
+  "expression": "(0 - TS_SUM($return, 5)) / (DELAY(TS_STD($return, 20), 5) + 1e-8)",
+  "proposed_expression": "(0 - TS_SUM($return, 5)) / (DELAY(TS_STD($return, 20), 5) + 1e-8)",
+  "description": "Short-term reversal in the stock's own risk units: the negated 5-day cumulative return divided by the 20-day standard deviation of daily returns, lagged 5 days. The lag means the volatility window (t-24 to t-5) does not overlap the 5-day return window (t-4 to t), so a large recent move does not inflate its own denominator. It is supplied as a standalone input so the model can separate plain reversal from the one-sided return-volume co-movement. The expected relation with next-several-day return is positive, since the factor is already negated.",
+  "decision": false,
+  "hypothesis": "Within 5-20 day price-volume interaction, the return-volume co-movement that predicts next-several-day cross-sectional returns is one-sided: the 20-day correlation of log volume with the negative part of return (heavy-volume sell-offs versus thin-volume declines) and with the positive part of return (heavy-volume rallies versus thin-volume advances) carry different information that a symmetric correlation averages out. Supplying these two semi-correlations together with a lagged-volatility-scaled 5-day reversal and the 20-day volume coefficient of variation as separate inputs is expected to give a higher annualized excess return than the symmetric return-volume correlation at similar IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t3/workspace/53899fd202414d27908176244a5ea8c8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

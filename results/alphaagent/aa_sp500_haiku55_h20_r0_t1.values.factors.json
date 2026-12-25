@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Normalized_Return_Volume_Correlation_10D",
+  "expression": "((TS_STD($return, 10) > 0) && (TS_STD($volume, 10) > 0)) ? TS_CORR($return, $volume / (TS_MEAN($volume, 10) + 1e-8), 10) : 0",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 10) + 1e-8), 10)",
+  "description": "Measures the 10-day Pearson correlation between daily returns and volume scaled by its own 10-day average. Dividing volume by its rolling mean removes the level drift in volume, so the correlation reflects whether relative volume surges coincide with price gains or declines. Strongly negative values indicate price moves on shrinking relative volume (divergence), and strongly positive values indicate moves confirmed by rising relative volume.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day rolling correlation between daily $return and daily $volume is strongly negative (price gains on shrinking volume, or price declines on rising volume) will underperform over the next 5 trading days, while stocks with a strongly positive correlation (price gains confirmed by rising volume) will outperform over the same horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/8d8d711b8f6749d6a988351fb4f59824",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Time_Series_Rank_Return_Volume_Correlation_10D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 10), TS_RANK($volume, 10), 10) / (TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK($volume, 10), 10) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 10), TS_RANK($volume, 10), 10)",
+  "description": "Measures a rank-based (Spearman-style) correlation between daily returns and volume over a 10-day window. Each variable is first converted into its within-window time-series rank over 10 days, which limits the influence of extreme returns or volume spikes. The resulting correlation captures whether the ordering of price moves matches the ordering of trading activity, a signal of confirmed versus divergent price trends.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day rolling correlation between daily $return and daily $volume is strongly negative (price gains on shrinking volume, or price declines on rising volume) will underperform over the next 5 trading days, while stocks with a strongly positive correlation (price gains confirmed by rising volume) will outperform over the same horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/7cd32a0f561d42b1a2ff77e724bae265",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Directional_Volume_Change_Return_Sign_Correlation_10D",
+  "expression": "TS_CORR(SIGN($return), DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR(SIGN($return), DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "description": "Measures the 10-day correlation between the direction of daily returns and the proportional day-over-day change in volume. The sign of the return isolates whether the stock rose or fell, while the relative volume change captures whether participation increased or decreased. A strongly negative value indicates that price declines accompany rising volume or gains occur on shrinking volume, which corresponds to divergence and a potential reversal.",
+  "decision": true,
+  "hypothesis": "Stocks whose 10-day rolling correlation between daily $return and daily $volume is strongly negative (price gains on shrinking volume, or price declines on rising volume) will underperform over the next 5 trading days, while stocks with a strongly positive correlation (price gains confirmed by rising volume) will outperform over the same horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/5fa863dae0f24baebb930480c8644bd0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Return_Volume_Corr_10D",
+  "expression": "-TS_CORR($return, $volume, 10)",
+  "proposed_expression": "-TS_CORR($return, $volume, 10)",
+  "description": "Negated 10-day rolling Pearson correlation between daily returns and daily volume for each instrument. The window includes the current day t, so only data up to t is used. Strongly negative return-volume correlation (price gains on shrinking volume or price declines on rising volume) maps to a high factor value, under the hypothesis that such divergent moves revert over the following 5 trading days. The window is 10 days and requires at least 10 valid observations.",
+  "decision": false,
+  "hypothesis": "Instruments whose 10-day rolling correlation between $return and $volume is strongly negative will outperform over the next 5 trading days, so the single factor -CORR($return, $volume, 10) should have a positive Spearman IC with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/dd9d82f9e6424751bfec5a7e7f2c53d7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "CS_Rank_Neg_Return_Volume_Corr_10D",
+  "expression": "RANK(-TS_CORR($return, $volume, 10))",
+  "proposed_expression": "RANK(-TS_CORR($return, $volume, 10))",
+  "description": "Cross-sectionally ranked version of the negated 10-day return-volume correlation. Each day, the negated rolling correlation is ranked across all instruments, which normalizes the scale of the factor and reduces the influence of extreme correlation values on the cross-sectional ordering. Higher values indicate stronger return-volume divergence relative to the universe, which is expected to predict outperformance over the next 5 trading days. The window is 10 days, and the minimum number of valid observations is 10.",
+  "decision": false,
+  "hypothesis": "Instruments whose 10-day rolling correlation between $return and $volume is strongly negative will outperform over the next 5 trading days, so the single factor -CORR($return, $volume, 10) should have a positive Spearman IC with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/a668afdb2bd941b5b4b4db67f2b705bb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Abnormal_Volume_Return_Correlation_Reversal_20D",
+  "expression": "-TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "-TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Raw short-term reversal factor based on the negated 20-day rolling correlation between daily returns and abnormal volume. Abnormal volume is daily volume divided by its trailing 20-day mean, which removes market-wide volume regimes. A strongly negative correlation (price gains on below-normal volume or declines on volume surges) signals liquidity-driven moves that are expected to revert over the next 5 trading days, so the negated correlation is the predictive value. Hyperparameters: abnormal-volume baseline window = 20, correlation window = 20, forward horizon = 5, minimum 15 valid observations per window (handled by the rolling correlation's missing-value treatment). Output is one raw value per (datetime, instrument) using only data up to day t.",
+  "decision": true,
+  "hypothesis": "Instruments whose 20-day rolling correlation between daily $return and abnormal volume ($volume divided by its 20-day mean volume) is strongly negative will outperform over the next 5 trading days, so the single factor -CORR($return, $volume/MEAN($volume,20), 20) should have a positive Spearman IC with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/f13d7c05093a475e8c05ff49aa3ae8fb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Cross_Sectional_Rank_Abnormal_Volume_Return_Correlation_Reversal_20D",
+  "expression": "RANK(-TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "proposed_expression": "RANK(-TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "description": "Cross-sectionally ranked version of the abnormal-volume return correlation reversal signal. The negated 20-day rolling correlation between daily returns and abnormal volume (volume divided by its 20-day trailing mean) is ranked across instruments on each date, so the signal is bounded and robust to outliers. Hyperparameters: abnormal-volume baseline window = 20, correlation window = 20, forward horizon = 5, minimum 15 valid observations per window. Evaluated as a separate run from the raw version to isolate the effect of ranking. Uses only information up to day t.",
+  "decision": true,
+  "hypothesis": "Instruments whose 20-day rolling correlation between daily $return and abnormal volume ($volume divided by its 20-day mean volume) is strongly negative will outperform over the next 5 trading days, so the single factor -CORR($return, $volume/MEAN($volume,20), 20) should have a positive Spearman IC with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/641f1c3a13a04ac7b13862630e3b5ff4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Thresholded_Abnormal_Volume_Return_Correlation_Reversal_20D",
+  "expression": "(ABS(TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)) > 0.1) ? (-TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)) : 0",
+  "proposed_expression": "(ABS(TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)) > 0.1) ? (-TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)) : 0",
+  "description": "Robustness variant of the abnormal-volume return correlation reversal signal that only takes a position when the absolute 20-day correlation exceeds 0.1. Weak correlations, which are dominated by noise, are set to zero. The signal is the negated correlation when its magnitude is above the threshold and zero otherwise. Hyperparameters: abnormal-volume baseline window = 20, correlation window = 20, absolute-correlation threshold = 0.1, forward horizon = 5, minimum 15 valid observations per window. Tested as a separate factor from the raw and ranked versions. Uses only information up to day t.",
+  "decision": true,
+  "hypothesis": "Instruments whose 20-day rolling correlation between daily $return and abnormal volume ($volume divided by its 20-day mean volume) is strongly negative will outperform over the next 5 trading days, so the single factor -CORR($return, $volume/MEAN($volume,20), 20) should have a positive Spearman IC with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/aa491a220ce84ff5be4d6294eb761811",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RANKED_MEDIAN_ABNORMAL_VOLUME_CORR_REVERSAL_20D",
+  "expression": "RANK(-TS_CORR($return, $volume / (TS_MEDIAN($volume, 20) + 1e-8), 20))",
+  "proposed_expression": "RANK(-TS_CORR($return, $volume / (TS_MEDIAN($volume, 20) + 1e-8), 20))",
+  "description": "Cross-sectionally ranked, negated 20-day rolling correlation between daily returns and volume normalized by its 20-day rolling median. The median baseline is used instead of the mean to reduce the influence of volume spikes on the abnormal-volume denominator. Strongly negative correlations (price moves on below-normal volume, or declines on volume surges) map to high factor values, which the hypothesis expects to revert over the next 5 trading days. The final cross-sectional RANK bounds the factor to [0,1] within each datetime.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally ranking each day the 20-day negative correlation between $return and abnormal volume ($volume/MEAN($volume,20)) will reduce max drawdown relative to the raw AVRC-20 factor (from -0.239 toward -0.15 or better) while leaving the Spearman IC unchanged at about 0.0105, using the single factor CSRANK(-CORR($return, $volume/MEAN($volume,20), 20)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/a7db50b3f4de4f6eac782b540ae6b2ac",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "SPEARMAN_RANK_RETURN_VOLUME_REVERSAL_20D",
+  "expression": "-TS_COVARIANCE(TS_RANK($return, 20), TS_RANK($volume, 20), 20) / (TS_STD(TS_RANK($return, 20), 20) * TS_STD(TS_RANK($volume, 20), 20) + 1e-8)",
+  "proposed_expression": "-TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20)",
+  "description": "Negated 20-day rolling rank correlation between returns and volume. Each series is converted to its within-window time-series rank before correlating, which makes the measure a rolling Spearman correlation. This reduces sensitivity to return and volume outliers and captures monotonic co-movement, rather than only linear co-movement. Strongly negative values indicate price-volume divergence, which the reversal hypothesis predicts will be followed by positive relative returns.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally ranking each day the 20-day negative correlation between $return and abnormal volume ($volume/MEAN($volume,20)) will reduce max drawdown relative to the raw AVRC-20 factor (from -0.239 toward -0.15 or better) while leaving the Spearman IC unchanged at about 0.0105, using the single factor CSRANK(-CORR($return, $volume/MEAN($volume,20), 20)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/eb4672ba72ee4b2cbd4ce64a3371fc9b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "NEG_VOLUME_CHANGE_RETURN_CORR_20D",
+  "expression": "-TS_CORR($return, DELTA($volume, 20) / (DELAY($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "-TS_CORR($return, DELTA($volume, 20) / (DELAY($volume, 20) + 1e-8), 20)",
+  "description": "Negated 20-day rolling correlation between daily returns and the 20-day relative volume change, defined as the change in volume over the last 20 days divided by the volume 20 days earlier. This uses a lagged volume-growth signal instead of a volume level normalized by its mean, so it captures volume regime shifts rather than abnormal volume relative to the recent average. Negative correlation indicates that price gains occur as volume shrinks, or declines occur as volume grows, which the reversal hypothesis predicts will mean-revert over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally ranking each day the 20-day negative correlation between $return and abnormal volume ($volume/MEAN($volume,20)) will reduce max drawdown relative to the raw AVRC-20 factor (from -0.239 toward -0.15 or better) while leaving the Spearman IC unchanged at about 0.0105, using the single factor CSRANK(-CORR($return, $volume/MEAN($volume,20), 20)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/50935fba350e4a208cf773c5dff8f2c6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "TSRANK_ABNVOL_RANK_CORR_REVERSAL_20D",
+  "expression": "((COUNT($volume > 0, 20) >= 15) && (TS_STD(TS_RANK($return, 20), 20) > 0) && (TS_STD(TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20) > 0)) ? (-TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20)) : 0",
+  "proposed_expression": "-TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20)",
+  "description": "Negated 20-day rolling correlation between the time-series ranks of daily returns and of abnormal volume. Abnormal volume is volume divided by its trailing 20-day mean. Each series is converted to its within-window time-series rank before correlating, so a few extreme return or volume days cannot dominate the estimate. A strongly negative rank correlation (price moves on below-normal volume, or declines on volume surges) maps to a high factor value, consistent with short-horizon liquidity-driven reversal. Hyperparameters: rank window 20, correlation window 20, abnormal-volume baseline 20 (mean), minimum 15 valid observations. The epsilon 1e-8 guards against division by zero.",
+  "decision": true,
+  "hypothesis": "Instruments whose 20-day rolling rank correlation between $return and the 20-day abnormal volume ($volume/MEAN($volume,20)) is strongly negative will outperform over the next 5 trading days, so the single raw factor -CORR(RANK($return,20), RANK($volume/MEAN($volume,20),20), 20) should have a positive Spearman IC with the 5-day forward return and a smaller max drawdown than the Pearson AVRC-20 factor (IC 0.0105, max drawdown -0.239).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/6b9f936e76da47268b91384172e54341",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "TSRANK_ABNVOL_MEDIAN_CORR_REVERSAL_20D",
+  "expression": "((COUNT($volume > 0, 20) > 14) && (TS_MEDIAN($volume, 20) > 0) && (TS_STD($return, 20) > 0) && (TS_STD($volume / (TS_MEDIAN($volume, 20) + 1e-8), 20) > 0) && (TS_STD(TS_RANK($return, 20), 20) > 0) && (TS_STD(TS_RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8), 20), 20) > 0)) ? -TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8), 20), 20) : 0",
+  "proposed_expression": "-TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8), 20), 20)",
+  "description": "Median-baseline variant of the rank-based return and abnormal-volume correlation. Abnormal volume is volume divided by its trailing 20-day median rather than its mean, which reduces sensitivity to single volume spikes that inflate the baseline. Both series are converted to within-window time-series ranks over 20 days, and the factor is the negated 20-day correlation of those ranks. Hyperparameters: rank window 20, correlation window 20, baseline median window 20, minimum 15 valid observations. The epsilon 1e-8 guards against division by zero. This is a separate single-factor run and is not combined with the mean-baseline factor.",
+  "decision": true,
+  "hypothesis": "Instruments whose 20-day rolling rank correlation between $return and the 20-day abnormal volume ($volume/MEAN($volume,20)) is strongly negative will outperform over the next 5 trading days, so the single raw factor -CORR(RANK($return,20), RANK($volume/MEAN($volume,20),20), 20) should have a positive Spearman IC with the 5-day forward return and a smaller max drawdown than the Pearson AVRC-20 factor (IC 0.0105, max drawdown -0.239).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/c77c1e3b8d9840bf86d75312ac39257c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CLIPPED_ABNVOL_PEARSON_REVERSAL_20D",
+  "expression": "-TS_COVARIANCE($return, MIN(MAX($volume / (TS_MEAN($volume, 20) + 1e-8), 0.2), 3.0), 20) / (TS_STD($return, 20) * TS_STD(MIN(MAX($volume / (TS_MEAN($volume, 20) + 1e-8), 0.2), 3.0), 20) + 1e-8)",
+  "proposed_expression": "-TS_CORR($return, MIN(MAX($volume / (TS_MEAN($volume, 20) + 1e-8), 0.2), 3.0), 20)",
+  "description": "Negated 20-day Pearson correlation between daily returns and winsorized abnormal volume. Abnormal volume is volume divided by its trailing 20-day mean, then clipped to the interval [0.2, 3.0] before correlating. Clipping limits the leverage of extreme volume shocks on the correlation, targeting the drawdown problem without a cross-sectional transform. Hyperparameters: abnormal-volume baseline window 20 (mean), correlation window 20, clipping bounds 0.2 and 3.0, minimum 15 valid observations. The epsilon 1e-8 guards against division by zero.",
+  "decision": true,
+  "hypothesis": "Instruments whose 20-day rolling rank correlation between $return and the 20-day abnormal volume ($volume/MEAN($volume,20)) is strongly negative will outperform over the next 5 trading days, so the single raw factor -CORR(RANK($return,20), RANK($volume/MEAN($volume,20),20), 20) should have a positive Spearman IC with the 5-day forward return and a smaller max drawdown than the Pearson AVRC-20 factor (IC 0.0105, max drawdown -0.239).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t1/workspace/6b4bf7657116408a87ac6ab018ac5a58",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

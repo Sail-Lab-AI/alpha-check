@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Rolling 20-day Pearson correlation between the daily close-to-close return and the day-over-day percentage change in volume. High positive values indicate volume-confirmed, attention-driven price moves that are expected to reverse, so the factor is hypothesized to negatively predict next 5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close return ($return) and the day-over-day percentage change in $volume negatively predicts next 5-day returns, because rallies driven by rising volume tend to come from crowded, attention-driven trading that later reverses, while price moves on falling volume carry less reversal pressure.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/53557841bc4b4209b121dd6f51f51ca0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "AbsReturn_LogVolumeChange_RankCorr_20D",
+  "expression": "(ABS(TS_CORR(RANK(ABS($return)), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20)) <= 1.000001) ? (TS_CORR(RANK(ABS($return)), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20)) : (0)",
+  "proposed_expression": "TS_CORR(RANK(ABS($return)), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20)",
+  "description": "Rolling 20-day correlation between the cross-sectional rank of the absolute daily return and the cross-sectional rank of the log volume change. This captures whether large price moves of either direction coincide with volume surges, which signals attention-driven overreaction. Using ranks and log volume ratios reduces the influence of outliers. The factor is expected to relate negatively to future 5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close return ($return) and the day-over-day percentage change in $volume negatively predicts next 5-day returns, because rallies driven by rising volume tend to come from crowded, attention-driven trading that later reverses, while price moves on falling volume carry less reversal pressure.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/88dd7ca189ce48efb081602609cd10a5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Return_VolumeSurprise_Cov_20D",
+  "expression": "TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 20)",
+  "proposed_expression": "TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 20)",
+  "description": "Rolling 20-day mean of the product of a standardized daily return and a volume surprise. The return is standardized by its own 20-day standard deviation. The volume surprise is today's volume relative to its 20-day mean, minus 1. Positive values mean up-moves occurred on above-average volume and down-moves on below-average volume, a crowded rally pattern. The factor is expected to negatively predict next 5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close return ($return) and the day-over-day percentage change in $volume negatively predicts next 5-day returns, because rallies driven by rising volume tend to come from crowded, attention-driven trading that later reverses, while price moves on falling volume carry less reversal pressure.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/3cdd2bc2821145798162c34ae75f3f1e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolSkew_20D",
+  "expression": "TS_MEAN(($return > 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return > 0) ? (1) : (0), 20) + 1e-8) - TS_MEAN(($return < 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return < 0) ? (1) : (0), 20) + 1e-8)",
+  "proposed_expression": "TS_MEAN(($return > 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return > 0) ? (1) : (0), 20) + 1e-8) - TS_MEAN(($return < 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return < 0) ? (1) : (0), 20) + 1e-8)",
+  "description": "Asymmetric price-volume crowding factor. It is the mean 20-day log volume surprise on up days minus the mean 20-day log volume surprise on down days. Volume surprise is the log ratio of today's volume to its 20-day mean volume. The up-day mean is the sum of surprises on up days divided by the share of up days in the 20-day window, and the down-day mean is built the same way. Zero-return days count on neither side. A high value means rallies come on heavier-than-normal volume and pullbacks on lighter-than-normal volume. This points to attention-driven, crowded buying, which should negatively predict next 5-day returns.",
+  "decision": false,
+  "hypothesis": "The asymmetric price-volume crowding factor VolSkew_20 negatively predicts next 5-day returns, and it does so more strongly and with lower drawdown than the symmetric return-volume correlation. VolSkew_20 is the 20-day mean log volume surprise on up days minus the 20-day mean log volume surprise on down days, where log volume surprise = LOG($volume/TS_MEAN($volume,20)). The reversal signal should be strongest when crowding coincides with a large 20-day cumulative run-up.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/a392ffb523144e8a9a76ff97b9786e11",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_VolSurprise_Corr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20)",
+  "description": "Symmetric benchmark for VolSkew_20D. It is the 20-day rolling Pearson correlation between daily return and log volume surprise, where volume surprise is the log ratio of volume to its 20-day mean. It replaces the noisy, heavy-tailed day-over-day volume change used in the earlier round with a rolling-baseline attention measure. A positive correlation indicates volume-confirmed rallies, which is expected to predict negative next 5-day returns.",
+  "decision": false,
+  "hypothesis": "The asymmetric price-volume crowding factor VolSkew_20 negatively predicts next 5-day returns, and it does so more strongly and with lower drawdown than the symmetric return-volume correlation. VolSkew_20 is the 20-day mean log volume surprise on up days minus the 20-day mean log volume surprise on down days, where log volume surprise = LOG($volume/TS_MEAN($volume,20)). The reversal signal should be strongest when crowding coincides with a large 20-day cumulative run-up.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/3dc1cd3f38514c15b4d94313a34c5664",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolSkew_x_CumRet_20D",
+  "expression": "(TS_MEAN(($return > 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return > 0) ? (1) : (0), 20) + 1e-8) - TS_MEAN(($return < 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return < 0) ? (1) : (0), 20) + 1e-8)) * ($close / (DELAY($close, 20) + 1e-8) - 1)",
+  "proposed_expression": "(TS_MEAN(($return > 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return > 0) ? (1) : (0), 20) + 1e-8) - TS_MEAN(($return < 0) ? (LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))) : (0), 20) / (TS_MEAN(($return < 0) ? (1) : (0), 20) + 1e-8)) * ($close / (DELAY($close, 20) + 1e-8) - 1)",
+  "description": "Conditional crowding-exhaustion factor. It multiplies the 20-day asymmetric volume skew (up-day minus down-day mean log volume surprise) by the 20-day cumulative return. The signal is strongest when volume-backed buying coincides with a large prior run-up, which is where reversal is most likely. It is muted for stocks without an extended move, to limit exposure in trending regimes and reduce drawdown. Expected to negatively predict next 5-day returns.",
+  "decision": false,
+  "hypothesis": "The asymmetric price-volume crowding factor VolSkew_20 negatively predicts next 5-day returns, and it does so more strongly and with lower drawdown than the symmetric return-volume correlation. VolSkew_20 is the 20-day mean log volume surprise on up days minus the 20-day mean log volume surprise on down days, where log volume surprise = LOG($volume/TS_MEAN($volume,20)). The reversal signal should be strongest when crowding coincides with a large 20-day cumulative run-up.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/c1fae807561945628c14704a586d7c0a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpVolShareExcess_40D",
+  "expression": "TS_SUM(($return > 0) ? $volume : 0, 40) / (TS_SUM($volume, 40) + 1e-8) - TS_SUM(($return > 0) ? 1 : 0, 40) / 40",
+  "proposed_expression": "TS_SUM(($return > 0) ? $volume : 0, 40) / (TS_SUM($volume, 40) + 1e-8) - TS_SUM(($return > 0) ? 1 : 0, 40) / 40",
+  "description": "Bounded asymmetric volume participation over 40 days. It is the share of total 40-day volume traded on up days ($return > 0) minus the share of the 40 days that were up. Zero-return days count as non-up in both terms. A positive value means volume concentrates on rally days more than the frequency of up days alone implies, which points to attention-driven crowding. The hypothesis expects it to negatively predict next 5-day returns. The value is bounded in roughly [-1, 1].",
+  "decision": false,
+  "hypothesis": "A bounded, count-adjusted measure of asymmetric volume participation, UpVolShareExcess (the share of total volume traded on up days minus the share of days that were up), computed over a 40-day window, negatively predicts next 5-day returns and is more robust than the indicator-split VolSkew_20. Its reversal signal is strongest when a high cross-sectional rank of UpVolShareExcess coincides with a high cross-sectional rank of the prior run-up measured with the most recent 5 days skipped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/189184930eb745d1b86460600352f695",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpVolShareExcess_60D",
+  "expression": "TS_SUM(($return > 0) ? $volume : 0, 60) / (TS_SUM($volume, 60) + 1e-8) - TS_SUM(($return > 0) ? 1 : 0, 60) / 60",
+  "proposed_expression": "TS_SUM(($return > 0) ? $volume : 0, 60) / (TS_SUM($volume, 60) + 1e-8) - TS_SUM(($return > 0) ? 1 : 0, 60) / 60",
+  "description": "Horizon-sensitivity variant of the bounded asymmetric volume participation measure, using a 60-day window. It is the share of 60-day volume traded on up days minus the fraction of the 60 days that were up. Each side of the split has about 30 observations, giving a slower-moving, more stable estimate of crowding by volume intensity. Expected to negatively predict next 5-day returns.",
+  "decision": false,
+  "hypothesis": "A bounded, count-adjusted measure of asymmetric volume participation, UpVolShareExcess (the share of total volume traded on up days minus the share of days that were up), computed over a 40-day window, negatively predicts next 5-day returns and is more robust than the indicator-split VolSkew_20. Its reversal signal is strongest when a high cross-sectional rank of UpVolShareExcess coincides with a high cross-sectional rank of the prior run-up measured with the most recent 5 days skipped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/37223d9b8c474800987d32143676b3bd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpVolShareExcess_x_SkipRunUp_40D",
+  "expression": "RANK(TS_SUM(($return > 0) ? $volume : 0, 40) / (TS_SUM($volume, 40) + 1e-8) - TS_SUM(($return > 0) ? 1 : 0, 40) / 40) * RANK(DELAY($close, 5) / (DELAY($close, 40) + 1e-8) - 1)",
+  "proposed_expression": "RANK(TS_SUM(($return > 0) ? $volume : 0, 40) / (TS_SUM($volume, 40) + 1e-8) - TS_SUM(($return > 0) ? 1 : 0, 40) / 40) * RANK(DELAY($close, 5) / (DELAY($close, 40) + 1e-8) - 1)",
+  "description": "Rank interaction between the 40-day up-volume share excess and the prior run-up measured from day t-40 to day t-5, so the most recent 5 days are skipped. Both components are cross-sectionally percentile-ranked before multiplying, which bounds the product in [0, 1]. This stops high-volatility momentum names from dominating, and skipping the last week avoids double-counting short-term reversal. High values flag stocks that are both crowded on up-day volume and extended in price. These are the names where reversal is expected to be strongest.",
+  "decision": false,
+  "hypothesis": "A bounded, count-adjusted measure of asymmetric volume participation, UpVolShareExcess (the share of total volume traded on up days minus the share of days that were up), computed over a 40-day window, negatively predicts next 5-day returns and is more robust than the indicator-split VolSkew_20. Its reversal signal is strongest when a high cross-sectional rank of UpVolShareExcess coincides with a high cross-sectional rank of the prior run-up measured with the most recent 5 days skipped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/ae83ab6c52c64672a24fa0942e2e843c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnUVSE_20_120",
+  "expression": "MAX(MIN(((TS_SUM(($return > 0) ? ($volume) : (0), 20) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20) - TS_MEAN(TS_SUM(($return > 0) ? ($volume) : (0), 20) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20, 120)) / (TS_STD(TS_SUM(($return > 0) ? ($volume) : (0), 20) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20, 120) + 1e-8), 3), -3)",
+  "proposed_expression": "MAX(MIN(((TS_SUM(($return > 0) ? ($volume) : (0), 20) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20) - TS_MEAN(TS_SUM(($return > 0) ? ($volume) : (0), 20) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20, 120)) / (TS_STD(TS_SUM(($return > 0) ? ($volume) : (0), 20) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20, 120) + 1e-8), 3), -3)",
+  "description": "Abnormal up-volume share excess. UVSE_20 is the share of 20-day volume traded on up days minus the fraction of the last 20 days that were up days. Days with zero return count as non-up. UVSE_20 is then z-scored against its own 120-day history, so each stock's habitual participation profile is removed. The result is clipped to [-3, 3]. High values mark unusual, recent concentration of volume on rally days, a sign of transient attention-driven crowding. This is expected to mean-revert, so the factor should negatively predict next 5-day returns. Warm-up is about 140 days.",
+  "decision": false,
+  "hypothesis": "Abnormal, time-series de-meaned price-volume crowding negatively predicts next 5-day returns, while the raw level of up/down volume asymmetry does not. Two measures test this. The first is a 120-day z-score of the 20-day up-volume share excess (AbnUVSE_20_120). The second is a continuous, less noisy companion built from the SOTA-style signal: the 10-day mean of volatility-standardized return times log volume surprise against a lagged 20-day baseline, z-scored against its own 120-day history (AbnSignedVolSurprise_10_120). Both should carry a stable negative sign and add positive incremental IC to the SOTA factor set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/22c05e2ec6a8491e9c1bd0ab0502fc2d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnSignedVolSurprise_10_120",
+  "expression": "MAX(MIN((TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 10) - TS_MEAN(TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 10), 120)) / (TS_STD(TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 10), 120) + 1e-8), 3), -3)",
+  "proposed_expression": "MAX(MIN((TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 10) - TS_MEAN(TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 10), 120)) / (TS_STD(TS_MEAN(($return / (TS_STD($return, 20) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 10), 120) + 1e-8), 3), -3)",
+  "description": "Abnormal signed volume surprise. Each day, the return is standardized by its 20-day volatility and multiplied by the log volume surprise. The surprise compares today's volume with a one-day-lagged 20-day mean volume, so today's volume does not enter its own baseline; adding 1 to both volume terms keeps the log defined on zero-volume days. These daily products are averaged over 10 days, then z-scored against the stock's own 120-day history and clipped to [-3, 3]. The signal is continuous and uses every day, so it avoids sparse up/down splits. It isolates unusually volume-confirmed recent moves, which are expected to reverse over the next 5 days. Warm-up is about 150 days.",
+  "decision": false,
+  "hypothesis": "Abnormal, time-series de-meaned price-volume crowding negatively predicts next 5-day returns, while the raw level of up/down volume asymmetry does not. Two measures test this. The first is a 120-day z-score of the 20-day up-volume share excess (AbnUVSE_20_120). The second is a continuous, less noisy companion built from the SOTA-style signal: the 10-day mean of volatility-standardized return times log volume surprise against a lagged 20-day baseline, z-scored against its own 120-day history (AbnSignedVolSurprise_10_120). Both should carry a stable negative sign and add positive incremental IC to the SOTA factor set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/a7c1dafa5dd14d7593b7c59782316b80",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SVSAccel_MedVol_AbsRetScale_5_60",
+  "expression": "TS_MEAN(($return / (DELAY(TS_MEAN(ABS($return), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 5) - TS_MEAN(($return / (DELAY(TS_MEAN(ABS($return), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 60)",
+  "proposed_expression": "TS_MEAN(($return / (DELAY(TS_MEAN(ABS($return), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 5) - TS_MEAN(($return / (DELAY(TS_MEAN(ABS($return), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 60)",
+  "description": "Short-minus-medium acceleration of signed volume surprise. Each day's return is divided by the 20-day mean absolute return lagged by one day, which is a robust volatility proxy. It is then multiplied by the log volume surprise against a one-day-lagged 20-day median volume, which is a robust baseline unaffected by single spikes and free of today's volume. The factor is the 5-day mean of this daily signed surprise minus its 60-day mean. It measures a fresh, horizon-matched burst of volume-confirmed moves relative to the stock's own medium-term norm. It applies no z-scoring and no clipping, so tail magnitudes are preserved. Expected sign: negative, meaning reversal of crowded, attention-driven moves over the next 5 days. Hyperparameters: volatility window 20 (lag 1), volume median baseline 20 (lag 1), short window 5, baseline window 60.",
+  "decision": true,
+  "hypothesis": "A single short-minus-medium acceleration of signed volume surprise, SVSAccel_5_60 (the 5-day mean minus the 60-day mean of volatility-standardized daily return times log volume surprise against a one-day-lagged 20-day volume baseline), negatively predicts next 5-day returns. Added alone to the SOTA set, it should add incremental information because it captures a fresh, horizon-matched burst of volume-confirmed moves relative to the stock's own medium-term norm, without z-scoring, clipping or sparse up/down splits.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/af92040122e24ce3b19e87d4b5da42c2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SVSAccel_RangeScale_EMAVol_5_60",
+  "expression": "DECAYLINEAR(($return / (DELAY(TS_MEAN(($high - $low) / ($close + 1e-8), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(EMA($volume, 20), 1) + 1)), 5) - TS_MEAN(($return / (DELAY(TS_MEAN(($high - $low) / ($close + 1e-8), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(EMA($volume, 20), 1) + 1)), 60)",
+  "proposed_expression": "DECAYLINEAR(($return / (DELAY(TS_MEAN(($high - $low) / ($close + 1e-8), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(EMA($volume, 20), 1) + 1)), 5) - TS_MEAN(($return / (DELAY(TS_MEAN(($high - $low) / ($close + 1e-8), 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(EMA($volume, 20), 1) + 1)), 60)",
+  "description": "Range-based variant of signed volume surprise acceleration. The close-to-close return is scaled by the 20-day mean intraday range ((high-low)/close), lagged one day, as a range-based volatility estimate. It is multiplied by the log volume surprise against a one-day-lagged 20-period EMA of volume. The factor is the linearly decaying 5-day weighted average of this signal minus its 60-day simple mean. The decay weighting puts more weight on the latest days, which matches the 5-day reversal horizon. It applies no z-scoring and no clipping. Expected sign: negative. Hyperparameters: range window 20 (lag 1), EMA volume baseline 20 (lag 1), short decay window 5, baseline window 60.",
+  "decision": true,
+  "hypothesis": "A single short-minus-medium acceleration of signed volume surprise, SVSAccel_5_60 (the 5-day mean minus the 60-day mean of volatility-standardized daily return times log volume surprise against a one-day-lagged 20-day volume baseline), negatively predicts next 5-day returns. Added alone to the SOTA set, it should add incremental information because it captures a fresh, horizon-matched burst of volume-confirmed moves relative to the stock's own medium-term norm, without z-scoring, clipping or sparse up/down splits.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/ea8b07d8faaf4ecabfb94cfaabea352e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SVSAccel_LaggedStd_Vol60Base_5_40",
+  "expression": "TS_SUM(($return / (DELAY(TS_STD($return, 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 5) / 5 - TS_SUM(($return / (DELAY(TS_STD($return, 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 40) / 40",
+  "proposed_expression": "TS_SUM(($return / (DELAY(TS_STD($return, 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 5) / 5 - TS_SUM(($return / (DELAY(TS_STD($return, 20), 1) + 1e-8)) * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 40) / 40",
+  "description": "Signed volume surprise acceleration with a longer volume baseline and a shorter comparison window. The daily return is standardized by the one-day-lagged 20-day return standard deviation, so today's return does not inflate its own scale. It is multiplied by the log volume surprise against the one-day-lagged 60-day mean volume, which measures attention relative to a slower norm. The factor is the 5-day sum divided by 5 minus the 40-day sum divided by 40, so it captures a recent burst against a medium-term habitual level. It applies no z-scoring and no clipping. Expected sign: negative. Hyperparameters: volatility window 20 (lag 1), volume baseline 60 (lag 1), short window 5, baseline window 40.",
+  "decision": true,
+  "hypothesis": "A single short-minus-medium acceleration of signed volume surprise, SVSAccel_5_60 (the 5-day mean minus the 60-day mean of volatility-standardized daily return times log volume surprise against a one-day-lagged 20-day volume baseline), negatively predicts next 5-day returns. Added alone to the SOTA set, it should add incremental information because it captures a fresh, horizon-matched burst of volume-confirmed moves relative to the stock's own medium-term norm, without z-scoring, clipping or sparse up/down splits.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t0/workspace/03d166e77acc493e976875080291a944",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

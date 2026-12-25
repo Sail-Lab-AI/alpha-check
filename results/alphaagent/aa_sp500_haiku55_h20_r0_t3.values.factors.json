@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "LowVolume_Rally_Return_10D",
+  "expression": "(($close / (DELAY($close, 10) + 1e-8) - 1 > 0) && ($volume / (DELAY($volume, 10) + 1e-8) - 1 < 0)) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0",
+  "proposed_expression": "(($close / (DELAY($close, 10) + 1e-8) - 1 > 0) && ($volume / (DELAY($volume, 10) + 1e-8) - 1 < 0)) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0",
+  "description": "Conditional 10-day close-to-close return that captures low-volume rallies. On each day, the factor equals the stock's 10-day price return when the price rose over the window and daily volume fell over the same window. Otherwise it is zero. The hypothesis predicts that these divergent rallies mean-revert, so the factor should be negatively related to the next 5-day return.",
+  "decision": true,
+  "hypothesis": "Stocks whose close price rose over the past 10 trading days while daily volume fell over the same window (a low-volume rally) will have lower average returns over the next 5 trading days, so the factor defined as the 10-day close return on such days, and zero otherwise, should be negatively related to future 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/21dba028bbde4c5daae4a4aa3771aee6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "LowVolume_Rally_CS_Rank_10D",
+  "expression": "RANK((($close / (DELAY($close, 10) + 1e-8) - 1 > 0) && ($volume / (DELAY($volume, 10) + 1e-8) - 1 < 0)) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0)",
+  "proposed_expression": "RANK((($close / (DELAY($close, 10) + 1e-8) - 1 > 0) && ($volume / (DELAY($volume, 10) + 1e-8) - 1 < 0)) ? ($close / (DELAY($close, 10) + 1e-8) - 1) : 0)",
+  "description": "Cross-sectionally standardized version of the 10-day low-volume rally signal. The conditional 10-day return is ranked across all instruments on each day, so the factor is comparable across stocks and less sensitive to outliers in return magnitude. Zero-valued non-rally observations share the lowest rank. The expected relationship with future 5-day returns is negative.",
+  "decision": true,
+  "hypothesis": "Stocks whose close price rose over the past 10 trading days while daily volume fell over the same window (a low-volume rally) will have lower average returns over the next 5 trading days, so the factor defined as the 10-day close return on such days, and zero otherwise, should be negatively related to future 5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/25ad489aa22747a9aba5bd6fa4ba52f6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVolRally_VolScaled_10D",
+  "expression": "((TS_PCTCHANGE($close, 10) > 0) && (TS_PCTCHANGE($volume, 10) < 0)) ? (TS_PCTCHANGE($close, 10) / (TS_STD($return, 10) + 1e-8)) : 0",
+  "proposed_expression": "((TS_PCTCHANGE($close, 10) > 0) && (TS_PCTCHANGE($volume, 10) < 0)) ? (TS_PCTCHANGE($close, 10) / (TS_STD($return, 10) + 1e-8)) : 0",
+  "description": "Volatility-scaled low-volume rally signal over a 10-day window. It keeps only instruments whose 10-day close return is positive while their 10-day volume change is negative, and divides that rally return by the 10-day standard deviation of daily returns. Other observations are set to zero. The scaling is meant to keep high-volatility names from dominating the zero-filled cross-section.",
+  "decision": false,
+  "hypothesis": "Among instruments with a positive 10-day close return and a negative 10-day volume change (low-volume rally), the 10-day return divided by its 10-day return volatility is negatively correlated with the next 5-day return, while non-rally observations carry no comparable signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/119da7f529364790af7db341691f87bb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVolRally_VolScaled_5D",
+  "expression": "((TS_PCTCHANGE($close, 5) > 0) && (TS_PCTCHANGE($volume, 5) < 0)) ? (TS_PCTCHANGE($close, 5) / (TS_STD($return, 5) + 1e-8)) : 0",
+  "proposed_expression": "((TS_PCTCHANGE($close, 5) > 0) && (TS_PCTCHANGE($volume, 5) < 0)) ? (TS_PCTCHANGE($close, 5) / (TS_STD($return, 5) + 1e-8)) : 0",
+  "description": "Volatility-scaled low-volume rally signal over a 5-day window. It keeps only instruments with a positive 5-day close return and a negative 5-day volume change, and divides the 5-day rally return by the 5-day standard deviation of daily returns. All other observations are zero. This is a standalone short-horizon variant for testing whether the mean-reversion effect is concentrated in shorter windows.",
+  "decision": false,
+  "hypothesis": "Among instruments with a positive 10-day close return and a negative 10-day volume change (low-volume rally), the 10-day return divided by its 10-day return volatility is negatively correlated with the next 5-day return, while non-rally observations carry no comparable signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/9ec54e6b10ef40fea0c8067ace6282cc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVolRally_VolScaled_20D",
+  "expression": "((TS_PCTCHANGE($close, 20) > 0) && (TS_PCTCHANGE($volume, 20) < 0)) ? (TS_PCTCHANGE($close, 20) / (TS_STD($return, 20) + 1e-8)) : 0",
+  "proposed_expression": "((TS_PCTCHANGE($close, 20) > 0) && (TS_PCTCHANGE($volume, 20) < 0)) ? (TS_PCTCHANGE($close, 20) / (TS_STD($return, 20) + 1e-8)) : 0",
+  "description": "Volatility-scaled low-volume rally signal over a 20-day window. It keeps only instruments with a positive 20-day close return and a negative 20-day volume change, and divides the 20-day rally return by the 20-day standard deviation of daily returns. All other observations are zero. This longer-horizon variant tests whether the price-volume divergence persists over a slower trend window.",
+  "decision": false,
+  "hypothesis": "Among instruments with a positive 10-day close return and a negative 10-day volume change (low-volume rally), the 10-day return divided by its 10-day return volatility is negatively correlated with the next 5-day return, while non-rally observations carry no comparable signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/e4e2a63f05ab4fe0b5c5fa3f8a7b37d6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rally_Volume_Ratio_10D",
+  "expression": "(($close > DELAY($close, 10)) ? ($volume / (DELAY($volume, 10) + 1e-8)) : 0)",
+  "proposed_expression": "(($close > DELAY($close, 10)) ? ($volume / (DELAY($volume, 10) + 1e-8)) : 0)",
+  "description": "Continuous volume-ratio signal restricted to rally days. On days when the stock's close is above its close 10 days earlier, the factor equals the current volume divided by the volume 10 days earlier. On all other days it is zero. The factor uses only past data, and the hypothesis predicts a negative correlation with the next 5-day return on rally days.",
+  "decision": false,
+  "hypothesis": "Among instruments with a positive 10-day close return, a higher 10-day volume ratio ($volume/DELAY($volume,10)) is positively related to the next 5-day return, so a low-volume rally (ratio below 1) is negatively related to it; this relationship is measured on rally days only, with non-rally days excluded from the cross-sectional comparison.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/1fb877d889fa4d49b08ca2f5de34c46a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rally_Volume_Ratio_5D",
+  "expression": "(($close > DELAY($close, 5)) ? ($volume / (DELAY($volume, 5) + 1e-8)) : 0)",
+  "proposed_expression": "(($close > DELAY($close, 5)) ? ($volume / (DELAY($volume, 5) + 1e-8)) : 0)",
+  "description": "Continuous volume-ratio signal restricted to rally days, using a 5-day comparison window. On days when the stock's close is above its close 5 days earlier, the factor equals the current volume divided by the volume 5 days earlier. On all other days it is zero. The factor uses only past data and is tested as a separate static window from the 10-day version.",
+  "decision": false,
+  "hypothesis": "Among instruments with a positive 10-day close return, a higher 10-day volume ratio ($volume/DELAY($volume,10)) is positively related to the next 5-day return, so a low-volume rally (ratio below 1) is negatively related to it; this relationship is measured on rally days only, with non-rally days excluded from the cross-sectional comparison.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/3e566b7a384a4e5890eddf13bdcdb615",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rally_Volume_Ratio_20D",
+  "expression": "(($close > DELAY($close, 20)) ? ($volume / (DELAY($volume, 20) + 1e-8)) : 0)",
+  "proposed_expression": "(($close > DELAY($close, 20)) ? ($volume / (DELAY($volume, 20) + 1e-8)) : 0)",
+  "description": "Continuous volume-ratio signal restricted to rally days, using a 20-day comparison window. On days when the stock's close is above its close 20 days earlier, the factor equals the current volume divided by the volume 20 days earlier. On all other days it is zero. The factor uses only past data and is tested as a separate static window from the 10-day and 5-day versions.",
+  "decision": false,
+  "hypothesis": "Among instruments with a positive 10-day close return, a higher 10-day volume ratio ($volume/DELAY($volume,10)) is positively related to the next 5-day return, so a low-volume rally (ratio below 1) is negatively related to it; this relationship is measured on rally days only, with non-rally days excluded from the cross-sectional comparison.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/e4c98d8f6aef4528a89e6969e83156ea",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rally_Log_Volume_Ratio_ZScore_10D",
+  "expression": "ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)))",
+  "proposed_expression": "ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)))",
+  "description": "Static 10-day factor for the rally-conditioned volume hypothesis. It measures the log ratio of current volume to volume 10 trading days earlier, then standardizes it cross-sectionally on each date. The rally mask is applied in the evaluation template: rows with $close <= DELAY($close, 10) are set to NaN after the expression is evaluated, so non-rally observations do not enter the cross-sectional ranking. On rally rows, the template winsorizes at the 1st and 99th percentiles and then standardizes again before correlation tests. Only past data enters the factor. The forward 5-day return is used only as the label. The expected sign of the rally-only correlation with the forward 5-day return is positive.",
+  "decision": false,
+  "hypothesis": "Among instruments whose 10-day close return is positive, the cross-sectional rank of the 10-day log volume ratio log($volume/DELAY($volume,10)) is positively related to the next 5-day return, so volume-confirmed rallies continue while thin-volume rallies fade; non-rally observations are set to NaN and excluded from the signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/9450a62e5adc4567b957c524a4704614",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rally_Log_Volume_Ratio_ZScore_5D",
+  "expression": "ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 5) + 1e-8)))",
+  "proposed_expression": "ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 5) + 1e-8)))",
+  "description": "Static 5-day variant of the rally-conditioned volume factor. It measures the log ratio of current volume to volume 5 trading days earlier, standardized cross-sectionally on each date. The evaluation template keeps only rows where the 5-day close return is positive (close_t > close_{t-5}) and sets non-rally rows to NaN. Rally rows are then winsorized at the 1st and 99th percentiles and standardized. Only past data enters the factor, and the forward 5-day return is used only as the label. The expected sign of the rally-only correlation with the forward 5-day return is positive.",
+  "decision": false,
+  "hypothesis": "Among instruments whose 10-day close return is positive, the cross-sectional rank of the 10-day log volume ratio log($volume/DELAY($volume,10)) is positively related to the next 5-day return, so volume-confirmed rallies continue while thin-volume rallies fade; non-rally observations are set to NaN and excluded from the signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/575090cd63914fb687da052f3bd14ac7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rally_Log_Volume_Ratio_ZScore_20D",
+  "expression": "ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 20) + 1e-8)))",
+  "proposed_expression": "ZSCORE(LOG(($volume + 1e-8) / (DELAY($volume, 20) + 1e-8)))",
+  "description": "Static 20-day variant of the rally-conditioned volume factor. It measures the log ratio of current volume to volume 20 trading days earlier, standardized cross-sectionally on each date. The evaluation template keeps only rows where the 20-day close return is positive (close_t > close_{t-20}) and sets non-rally rows to NaN. Rally rows are then winsorized at the 1st and 99th percentiles and standardized. Only past data enters the factor, and the forward 5-day return is used only as the label. The expected sign of the rally-only correlation with the forward 5-day return is positive.",
+  "decision": false,
+  "hypothesis": "Among instruments whose 10-day close return is positive, the cross-sectional rank of the 10-day log volume ratio log($volume/DELAY($volume,10)) is positively related to the next 5-day return, so volume-confirmed rallies continue while thin-volume rallies fade; non-rally observations are set to NaN and excluded from the signal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/5d503119669e471f965e7c3ddec66744",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Volume_Confirmed_Rally_Weight_10D",
+  "expression": "ZSCORE(LOG($volume / (TS_MEAN($volume, 60) + 1e-8) + 1e-8)) * (1 + MAX(ZSCORE(TS_PCTCHANGE($close, 10)), 0))",
+  "proposed_expression": "ZSCORE(LOG($volume / (TS_MEAN($volume, 60) + 1e-8) + 1e-8)) * (1 + MAX(ZSCORE(TS_PCTCHANGE($close, 10)), 0))",
+  "description": "Cross-sectionally standardized 60-day relative volume, log-transformed and multiplied by a rally weight built from the 10-day percentage change in close. Every instrument keeps a weight of at least 1, so non-rally names stay in the cross-section while confirmed 10-day rallies receive more weight. The 10-day return is computed with TS_PCTCHANGE rather than the previously flagged close-ratio form.",
+  "decision": true,
+  "hypothesis": "Across all instruments on each date, the cross-sectional z-score of log(volume_t / 60-day mean volume) is positively related to the next 5-day return, and this relation is stronger on rally instruments (10-day close return > 0), so the factor z(log volume ratio60) * (1 + max(z(ret10), 0)) should show a higher rank IC than the unweighted volume z-score.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/37bae59c428549068dfa2fed04d6061f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Median_Volume_Rank_Rally_Weight_5D",
+  "expression": "ZSCORE(LOG($volume / (TS_MEDIAN($volume, 60) + 1e-8) + 1e-8)) * (1 + MAX(RANK(TS_PCTCHANGE($close, 5)) - 0.5, 0))",
+  "proposed_expression": "ZSCORE(LOG($volume / (TS_MEDIAN($volume, 60) + 1e-8) + 1e-8)) * (1 + MAX(RANK(TS_PCTCHANGE($close, 5)) - 0.5, 0))",
+  "description": "Log ratio of current volume to its 60-day rolling median, cross-sectionally standardized, weighted by a rank-based rally strength over a 5-day window. The median baseline reduces the influence of single-day volume spikes. The weight is 1 plus the positive part of the centered cross-sectional rank of the 5-day percentage change in close, so weak and negative movers keep weight 1 and only the stronger rallies are amplified.",
+  "decision": true,
+  "hypothesis": "Across all instruments on each date, the cross-sectional z-score of log(volume_t / 60-day mean volume) is positively related to the next 5-day return, and this relation is stronger on rally instruments (10-day close return > 0), so the factor z(log volume ratio60) * (1 + max(z(ret10), 0)) should show a higher rank IC than the unweighted volume z-score.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/9977c68be7a94977b92a46a155bed4f9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Volume_Confirmed_Rally_Weight_20D",
+  "expression": "ZSCORE(LOG($volume / (TS_MEAN($volume, 60) + 1e-8) + 1e-8)) * (1 + MAX(ZSCORE(TS_PCTCHANGE($close, 20)), 0))",
+  "proposed_expression": "ZSCORE(LOG($volume / (TS_MEAN($volume, 60) + 1e-8) + 1e-8)) * (1 + MAX(ZSCORE(TS_PCTCHANGE($close, 20)), 0))",
+  "description": "Cross-sectionally standardized 60-day relative volume, log-transformed and multiplied by a rally weight from the 20-day percentage change in close. The longer return window tests whether volume confirmation of a multi-week advance carries the same continuation signal as the 10-day version. All instruments remain in the cross-section because the weight is never below 1.",
+  "decision": true,
+  "hypothesis": "Across all instruments on each date, the cross-sectional z-score of log(volume_t / 60-day mean volume) is positively related to the next 5-day return, and this relation is stronger on rally instruments (10-day close return > 0), so the factor z(log volume ratio60) * (1 + max(z(ret10), 0)) should show a higher rank IC than the unweighted volume z-score.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t3/workspace/e9153d925d7249ecaa35da2b4077b639",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "tag": "deepseek31_paper_emb4b_r0",
+  "saved_order": 4.450958967208862,
+  "shuffled_mean": 5.15435416251421,
+  "shuffled_sd": 0.6458296637125095,
+  "shuffled_min": 4.0847837924957275,
+  "shuffled_max": 6.7393481731414795,
+  "all_factors": 5.544399470090866
+ },
+ {
+  "tag": "deepseek31_paper_emb4b_r1",
+  "saved_order": 5.248059704899788,
+  "shuffled_mean": 4.921272154897451,
+  "shuffled_sd": 0.5284654901315964,
+  "shuffled_min": 3.7731822580099106,
+  "shuffled_max": 5.769824981689453,
+  "all_factors": 4.470008611679077
+ },
+ {
+  "tag": "deepseek31_paper_emb4b_r2",
+  "saved_order": 5.31175434589386,
+  "shuffled_mean": 4.6670579724013805,
+  "shuffled_sd": 0.7778614758322363,
+  "shuffled_min": 3.099392354488373,
+  "shuffled_max": 5.866071209311485,
+  "all_factors": 5.2781324833631516
+ },
+ {
+  "tag": "fable52_paper_emb4b_r0",
+  "saved_order": 4.888321831822395,
+  "shuffled_mean": 5.4123711958527565,
+  "shuffled_sd": 0.47364358151191926,
+  "shuffled_min": 4.076750576496124,
+  "shuffled_max": 6.179294735193253,
+  "all_factors": 4.937824979424477
+ },
+ {
+  "tag": "fable52_paper_emb4b_r1",
+  "saved_order": 4.260621964931488,
+  "shuffled_mean": 5.0765180215239525,
+  "shuffled_sd": 0.31547048408910183,
+  "shuffled_min": 4.5028772205114365,
+  "shuffled_max": 5.730405822396278,
+  "all_factors": 5.465717613697052
+ },
+ {
+  "tag": "fable52_paper_emb4b_r2",
+  "saved_order": 4.126311466097832,
+  "shuffled_mean": 4.896866120398045,
+  "shuffled_sd": 0.6800787344179761,
+  "shuffled_min": 3.8226354867219925,
+  "shuffled_max": 6.450280547142029,
+  "all_factors": 4.617376998066902
+ },
+ {
+  "tag": "fable52_paper_r0",
+  "saved_order": 4.731592908501625,
+  "shuffled_mean": 4.519021362066269,
+  "shuffled_sd": 0.4703448140705159,
+  "shuffled_min": 3.7353023886680603,
+  "shuffled_max": 5.263226106762886,
+  "all_factors": 4.511559382081032
+ },
+ {
+  "tag": "haiku55_paper_emb4b_r0",
+  "saved_order": 5.942618474364281,
+  "shuffled_mean": 4.819058878347278,
+  "shuffled_sd": 1.0291130544005542,
+  "shuffled_min": 2.948513627052307,
+  "shuffled_max": 6.55413419008255,
+  "all_factors": 5.282971635460854
+ },
+ {
+  "tag": "haiku55_paper_emb4b_r1",
+  "saved_order": 5.370320379734039,
+  "shuffled_mean": 5.497472062706947,
+  "shuffled_sd": 1.0839502723677394,
+  "shuffled_min": 3.42518649995327,
+  "shuffled_max": 7.249905914068222,
+  "all_factors": 6.667913496494293
+ },
+ {
+  "tag": "haiku55_paper_emb4b_r2",
+  "saved_order": 4.216192290186882,
+  "shuffled_mean": 4.218754386529326,
+  "shuffled_sd": 0.7674342024646585,
+  "shuffled_min": 2.986023761332035,
+  "shuffled_max": 5.983768031001091,
+  "all_factors": 3.8832888007164
+ },
+ {
+  "tag": "opus55_paper_emb4b_r0",
+  "saved_order": 3.4826237708330154,
+  "shuffled_mean": 4.247782407328486,
+  "shuffled_sd": 0.5360519555845398,
+  "shuffled_min": 2.7249878272414207,
+  "shuffled_max": 5.490510538220406,
+  "all_factors": 4.516618326306343
+ },
+ {
+  "tag": "opus55_paper_emb4b_r1",
+  "saved_order": 3.5926032811403275,
+  "shuffled_mean": 3.831579005345702,
+  "shuffled_sd": 0.795183234101331,
+  "shuffled_min": 2.4531658738851547,
+  "shuffled_max": 5.295833945274353,
+  "all_factors": 3.9860498160123825
+ },
+ {
+  "tag": "opus55_paper_emb4b_r2",
+  "saved_order": 3.8398273289203644,
+  "shuffled_mean": 3.0921444995328784,
+  "shuffled_sd": 0.9851516654510509,
+  "shuffled_min": 1.1390740983188152,
+  "shuffled_max": 4.664316028356552,
+  "all_factors": 3.951074182987213
+ },
+ {
+  "tag": "opus55_paper_r0",
+  "saved_order": 5.525536462664604,
+  "shuffled_mean": 4.121273476630449,
+  "shuffled_sd": 0.8569150021761823,
+  "shuffled_min": 2.2835012525320053,
+  "shuffled_max": 5.4528869688510895,
+  "all_factors": 4.903115704655647
+ },
+ {
+  "tag": "opus55_paper_r1",
+  "saved_order": 4.326453804969788,
+  "shuffled_mean": 4.8772061709314585,
+  "shuffled_sd": 1.05555457039379,
+  "shuffled_min": 2.794272266328335,
+  "shuffled_max": 6.584243476390839,
+  "all_factors": 5.475135147571564
+ },
+ {
+  "tag": "opus55_paper_r2",
+  "saved_order": 4.456329345703125,
+  "shuffled_mean": 3.8348747603595257,
+  "shuffled_sd": 0.7877226395597337,
+  "shuffled_min": 2.846120111644268,
+  "shuffled_max": 5.935075879096985,
+  "all_factors": 4.917095601558685
+ }
+]

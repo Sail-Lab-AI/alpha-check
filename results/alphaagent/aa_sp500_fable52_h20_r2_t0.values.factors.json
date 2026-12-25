@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Correlation_Normalized_10D",
+  "expression": "RANK(TS_CORR($close / (TS_MEAN($close, 10) + 1e-8), $volume / (TS_MEAN($volume, 20) + 1e-8), 10))",
+  "proposed_expression": "RANK(TS_CORR($close / (TS_MEAN($close, 10) + 1e-8), $volume / (TS_MEAN($volume, 20) + 1e-8), 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between trend-normalized close price (close divided by its 10-day mean) and relative volume (volume divided by its 20-day mean). A strongly positive value means price rose on expanding volume (crowded buying), while a strongly negative value means price and volume diverged. The factor is expected to relate negatively to next-several-day returns.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns: stocks with a strongly negative 10-day price-volume correlation and short-term (5-day) price moves on abnormally low volume (relative to the 20-day average) tend to reverse, while price moves confirmed by abnormally high volume tend to continue.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/c4f8d28a9ae94e65bde9e56aa0ba8516",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Return_5D_20D",
+  "expression": "ZSCORE(TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1))",
+  "proposed_expression": "ZSCORE(TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1))",
+  "description": "The 5-day cumulative return multiplied by the abnormal volume ratio (5-day mean volume over 20-day mean volume, minus 1), then z-scored cross-sectionally. When recent volume is above its 20-day average, the factor keeps the sign of the price move (continuation). When recent volume is below average, the sign flips (expected reversal of low-volume, liquidity-driven moves).",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns: stocks with a strongly negative 10-day price-volume correlation and short-term (5-day) price moves on abnormally low volume (relative to the 20-day average) tend to reverse, while price moves confirmed by abnormally high volume tend to continue.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/2a45d9430f424392827ae32b68d40c4e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VWAP_Close_Deviation_20D",
+  "expression": "RANK($close / (TS_SUM($close * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) + 1e-8) - 1)",
+  "proposed_expression": "RANK($close / (TS_SUM($close * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) + 1e-8) - 1)",
+  "description": "Relative deviation of the current close from the 20-day volume-weighted average close price, ranked cross-sectionally. A large positive deviation means the stock trades well above the average cost of recent volume (overextended, prone to reversal), while a large negative deviation means it trades below that cost.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns: stocks with a strongly negative 10-day price-volume correlation and short-term (5-day) price moves on abnormally low volume (relative to the 20-day average) tend to reverse, while price moves confirmed by abnormally high volume tend to continue.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/ebf86661a1c941859e5c1eb0b686cfdd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LogVol_Conditioned_Return_5D_20D",
+  "expression": "RANK(TS_SUM($return, 5) * LOG(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8)))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * LOG(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8)))",
+  "description": "Cross-sectional rank of the 5-day cumulative return multiplied by a symmetric log abnormal-volume ratio. The ratio compares the 5-day mean volume with a 20-day mean volume lagged by 5 days, so the baseline does not overlap the signal window. A positive log ratio (high volume) keeps the sign of the recent return (continuation), and a negative log ratio (low volume) flips it (reversal). If the 5-day mean volume is zero the log is undefined and the value is intended to be treated as missing.",
+  "decision": true,
+  "hypothesis": "Within the price-volume framework, the low-volume-reversal and high-volume-continuation effect should predict next-several-day cross-sectional returns with less tail risk than the first-round factors if three construction changes are made: abnormal volume is measured as a symmetric log ratio of 5-day mean volume to a non-overlapping lagged 20-day baseline, price-volume co-movement is computed on daily changes over 20 days instead of on levels over 10 days, and the 20-day price deviation is scaled by volatility and separated from its pure volume-weighting component.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/57afb44df744447fb309007ca30034e5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Reversal_5D",
+  "expression": "RANK((TS_MEAN($volume, 5) < DELAY(TS_MEAN($volume, 20), 5)) ? (-TS_SUM($return, 5)) : (0))",
+  "proposed_expression": "RANK((TS_MEAN($volume, 5) < DELAY(TS_MEAN($volume, 20), 5)) ? (-TS_SUM($return, 5)) : (0))",
+  "description": "Isolates the low-volume reversal leg. If the 5-day mean volume is below the non-overlapping 20-day mean volume lagged by 5 days, the factor is the negative of the 5-day cumulative return; otherwise it is zero. The result is ranked cross-sectionally. This tests directly whether price moves on abnormally low volume reverse over the next several days.",
+  "decision": true,
+  "hypothesis": "Within the price-volume framework, the low-volume-reversal and high-volume-continuation effect should predict next-several-day cross-sectional returns with less tail risk than the first-round factors if three construction changes are made: abnormal volume is measured as a symmetric log ratio of 5-day mean volume to a non-overlapping lagged 20-day baseline, price-volume co-movement is computed on daily changes over 20 days instead of on levels over 10 days, and the 20-day price deviation is scaled by volatility and separated from its pure volume-weighting component.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/28cdd9b7b54f47c383103a09921d1a4b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VWAP_minus_SMA_20D",
+  "expression": "RANK(TS_COVARIANCE($close, $volume, 20) / (TS_MEAN($close, 20) * TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_COVARIANCE($close, $volume, 20) / (TS_MEAN($close, 20) * TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Pure volume-weighting component of the 20-day price deviation, with the generic 20-day reversal exposure removed. It uses the identity VWAP/SMA - 1 = Cov(close, volume) / (Mean(close) * Mean(volume)), so the 20-day covariance of close and volume is divided by the product of their 20-day means. Any constant sample-covariance scaling does not change the cross-sectional rank. A positive value means volume was concentrated on higher-priced days in the window. A stock with zero volume over the whole window gets a value of 0 before ranking, not a missing value.",
+  "decision": true,
+  "hypothesis": "Within the price-volume framework, the low-volume-reversal and high-volume-continuation effect should predict next-several-day cross-sectional returns with less tail risk than the first-round factors if three construction changes are made: abnormal volume is measured as a symmetric log ratio of 5-day mean volume to a non-overlapping lagged 20-day baseline, price-volume co-movement is computed on daily changes over 20 days instead of on levels over 10 days, and the 20-day price deviation is scaled by volatility and separated from its pure volume-weighting component.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/47efb99cb8e94ce1b6229ebb515d1df4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVol_Continuation_5D",
+  "expression": "RANK(TS_SUM($return, 5) * ((TS_MEAN($volume, 5) > DELAY(TS_MEAN($volume, 20), 5)) ? 1 : 0) * (TS_MEAN($volume, 5) / TS_MEAN($volume, 5)) * (DELAY(TS_MEAN($volume, 20), 5) / DELAY(TS_MEAN($volume, 20), 5)))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * ((TS_MEAN($volume, 5) > DELAY(TS_MEAN($volume, 20), 5)) ? 1 : 0) * (TS_MEAN($volume, 5) / TS_MEAN($volume, 5)) * (DELAY(TS_MEAN($volume, 20), 5) / DELAY(TS_MEAN($volume, 20), 5)))",
+  "description": "Mirror of the existing low-volume reversal leg, built to isolate the high-volume continuation leg. It takes the 5-day cumulative return with positive sign when the 5-day mean volume exceeds the non-overlapping 20-day mean volume lagged 5 days, and 0 otherwise, then ranks cross-sectionally. All low-volume stocks form a block of tied zeros by construction. Zero-volume guard: the value is multiplied by the self-ratio of each volume mean, which is 1 when the mean is positive and undefined (0/0, missing) when it is zero. Suspended or resuming stocks therefore drop out of the rank and no infinite values can occur. Hyperparameters: return window 5 days, signal volume window 5 days, baseline volume window 20 days, baseline lag 5 days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume framework, the portfolio gain of the second-round factor set (annualized excess return 8.64%, information ratio 0.70) comes mainly from the low-volume reversal leg measured against a non-overlapping lagged volume baseline, while the high-volume continuation leg, the changes-based 20-day price-volume correlation and the volatility-scaled 20-day price deviation each add little on their own; this is a conjecture to be tested by building each component as a separate, zero-volume-guarded factor and checking whether the log-ratio signal survives alternative windows (3/20, 10/40, 5/60).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/6fd9b3761536450c8896f170a5bdfd40",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DeltaPV_Corr_20D",
+  "expression": "RANK(TS_CORR($return, ($volume / DELAY($volume, 1) - 1) * (DELAY($volume, 1) / DELAY($volume, 1)), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, ($volume / DELAY($volume, 1) - 1) * (DELAY($volume, 1) / DELAY($volume, 1)), 20))",
+  "description": "Changes-based price-volume co-movement that was specified earlier but never built. It is the 20-day rolling correlation between the daily return and the daily percentage change in volume, ranked cross-sectionally. Working on changes avoids the trend-on-trend correlation of price and volume levels. Zero-volume guard: the volume change is multiplied by the self-ratio of the prior-day volume, which is 1 when prior-day volume is positive and undefined (0/0) when it is zero. The change is therefore missing, not infinite, on the day after a zero-volume day. Hyperparameters: correlation window 20 days, volume change lag 1 day.",
+  "decision": false,
+  "hypothesis": "Within the price-volume framework, the portfolio gain of the second-round factor set (annualized excess return 8.64%, information ratio 0.70) comes mainly from the low-volume reversal leg measured against a non-overlapping lagged volume baseline, while the high-volume continuation leg, the changes-based 20-day price-volume correlation and the volatility-scaled 20-day price deviation each add little on their own; this is a conjecture to be tested by building each component as a separate, zero-volume-guarded factor and checking whether the log-ratio signal survives alternative windows (3/20, 10/40, 5/60).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/13c3cc4bfceb445b94ff0f0c1dc9cd9a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolScaled_Dev_20D",
+  "expression": "RANK((($close / TS_MEAN($close, 20) - 1) / (TS_STD($return, 20) + 1e-8)) * (TS_MEAN($volume, 20) / TS_MEAN($volume, 20)))",
+  "proposed_expression": "RANK((($close / TS_MEAN($close, 20) - 1) / (TS_STD($return, 20) + 1e-8)) * (TS_MEAN($volume, 20) / TS_MEAN($volume, 20)))",
+  "description": "Volatility-scaled 20-day price deviation that was specified earlier but never built. It is the percentage deviation of the close from its 20-day simple moving average, divided by the 20-day standard deviation of daily returns, ranked cross-sectionally. This expresses the generic 20-day reversal exposure in units of the stock's own volatility, so it can be compared against the pure volume-weighting component. A 1e-8 constant in the denominator prevents infinite values when volatility is zero. Zero-volume guard: the self-ratio of the 20-day mean volume makes the value missing for stocks with no trading over the whole window, so they do not receive a real rank. Hyperparameters: price mean window 20 days, volatility window 20 days, volume guard window 20 days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume framework, the portfolio gain of the second-round factor set (annualized excess return 8.64%, information ratio 0.70) comes mainly from the low-volume reversal leg measured against a non-overlapping lagged volume baseline, while the high-volume continuation leg, the changes-based 20-day price-volume correlation and the volatility-scaled 20-day price deviation each add little on their own; this is a conjecture to be tested by building each component as a separate, zero-volume-guarded factor and checking whether the log-ratio signal survives alternative windows (3/20, 10/40, 5/60).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/4b46237bf7b94c78ada19850e302d094",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVol_Reversal_5_20",
+  "expression": "RANK((((4 * TS_SUM($volume, 5)) < DELAY(TS_SUM($volume, 20), 5)) ? (0 - TS_SUM($return, 5)) : 0) + 0 * (LOG(TS_SUM($volume, 5)) + LOG(DELAY(TS_SUM($volume, 20), 5))))",
+  "proposed_expression": "RANK((((4 * TS_SUM($volume, 5)) < DELAY(TS_SUM($volume, 20), 5)) ? (0 - TS_SUM($return, 5)) : 0) + 0 * (LOG(TS_SUM($volume, 5)) + LOG(DELAY(TS_SUM($volume, 20), 5))))",
+  "description": "Binary low-volume reversal leg, built alone for attribution. It equals the negative 5-day cumulative return when the 5-day mean volume is below the 20-day mean volume lagged 5 days (non-overlapping baseline), and 0 otherwise. The gate is written on volume sums (4 * 5-day sum < lagged 20-day sum), which is algebraically identical to comparing the two means. The term 0 * (LOG(.) + LOG(.)) is a zero-volume guard: it is 0 when both volume sums are positive and NaN when either is zero, so suspended or resuming stocks are missing instead of landing at rank extremes. All high-volume stocks share a tied zero by construction. Higher values mean low-volume past losers, expected to have higher next-several-day returns. Hyperparameters: return window 5, signal volume window 5, baseline window 20, baseline lag 5. Only three factors are generated this round, so the 5/60 variant and a continuous 5/20 variant are not built here; comparing this binary factor with the two continuous ones mixes the gate change with the window change.",
+  "decision": false,
+  "hypothesis": "Conjecture: the low-volume reversal leg alone (negative 5-day cumulative return, active only when 5-day mean volume is below a non-overlapping 20-day mean volume lagged 5 days) reproduces most of the SOTA portfolio gain (annualized excess return 8.64%, information ratio 0.70), and a continuous version that weights the reversal by MAX(0, -LOG(volume ratio)) keeps a positive excess return at the 3/20, 10/40 and 5/60 windows.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/8c0e9633ef5849aba6ad455c510f8820",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LogRatio_Reversal_3_20",
+  "expression": "RANK((0 - TS_SUM($return, 3)) * MAX(0, LOG(DELAY(TS_MEAN($volume, 20), 3) / TS_MEAN($volume, 3))) + 0 * (LOG(TS_MEAN($volume, 3)) + LOG(DELAY(TS_MEAN($volume, 20), 3))))",
+  "proposed_expression": "RANK((0 - TS_SUM($return, 3)) * MAX(0, LOG(DELAY(TS_MEAN($volume, 20), 3) / TS_MEAN($volume, 3))) + 0 * (LOG(TS_MEAN($volume, 3)) + LOG(DELAY(TS_MEAN($volume, 20), 3))))",
+  "description": "Continuous low-volume reversal at the 3/20 window. The negative 3-day cumulative return is weighted by MAX(0, LOG(lagged 20-day mean volume / 3-day mean volume)), which equals MAX(0, -LOG(volume ratio)), so the reversal bet grows with how far recent volume has dried up relative to a non-overlapping baseline. The term 0 * (LOG(.) + LOG(.)) is a zero-volume guard that makes the factor missing unless both volume means are positive, so no infinite values reach the rank. High-volume stocks get a tied zero by construction. Higher values mean low-volume past losers, expected to have higher next-several-day returns. Hyperparameters: return window 3, signal volume window 3, baseline window 20, baseline lag 3.",
+  "decision": false,
+  "hypothesis": "Conjecture: the low-volume reversal leg alone (negative 5-day cumulative return, active only when 5-day mean volume is below a non-overlapping 20-day mean volume lagged 5 days) reproduces most of the SOTA portfolio gain (annualized excess return 8.64%, information ratio 0.70), and a continuous version that weights the reversal by MAX(0, -LOG(volume ratio)) keeps a positive excess return at the 3/20, 10/40 and 5/60 windows.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/b967cef4a15a42e5be18af75b53ce11c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LogRatio_Reversal_10_40",
+  "expression": "RANK((0 - TS_SUM($return, 10)) * MAX(0, LOG(DELAY(TS_MEAN($volume, 40), 10) / TS_MEAN($volume, 10))) + 0 * (LOG(TS_MEAN($volume, 10)) + LOG(DELAY(TS_MEAN($volume, 40), 10))))",
+  "proposed_expression": "RANK((0 - TS_SUM($return, 10)) * MAX(0, LOG(DELAY(TS_MEAN($volume, 40), 10) / TS_MEAN($volume, 10))) + 0 * (LOG(TS_MEAN($volume, 10)) + LOG(DELAY(TS_MEAN($volume, 40), 10))))",
+  "description": "Continuous low-volume reversal at the 10/40 window. The negative 10-day cumulative return is weighted by MAX(0, LOG(lagged 40-day mean volume / 10-day mean volume)), which equals MAX(0, -LOG(volume ratio)), so the reversal bet grows with how far recent volume has dried up relative to a non-overlapping baseline. The term 0 * (LOG(.) + LOG(.)) is a zero-volume guard that makes the factor missing unless both volume means are positive, so no infinite values reach the rank. High-volume stocks get a tied zero by construction. Higher values mean low-volume past losers, expected to have higher next-several-day returns. Hyperparameters: return window 10, signal volume window 10, baseline window 40, baseline lag 10. Window robustness should be judged between this factor and the 3/20 variant on the sign and rough size of excess return, not on small single-run differences.",
+  "decision": false,
+  "hypothesis": "Conjecture: the low-volume reversal leg alone (negative 5-day cumulative return, active only when 5-day mean volume is below a non-overlapping 20-day mean volume lagged 5 days) reproduces most of the SOTA portfolio gain (annualized excess return 8.64%, information ratio 0.70), and a continuous version that weights the reversal by MAX(0, -LOG(volume ratio)) keeps a positive excess return at the 3/20, 10/40 and 5/60 windows.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/6b473b5fc27641c1b46195c8e0de64d0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVol_Reversal_5_20",
+  "expression": "RANK(((TS_MEAN(DELAY($volume, 5), 20) > TS_MEAN($volume, 5)) ? (0 - TS_SUM($return, 5)) : 0) * (SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20)) / SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20))))",
+  "proposed_expression": "RANK(((TS_MEAN(DELAY($volume, 5), 20) > TS_MEAN($volume, 5)) ? (0 - TS_SUM($return, 5)) : 0) * (SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20)) / SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20))))",
+  "description": "Binary low-volume reversal leg at the fixed 5/20 windows. It equals the negative 5-day cumulative return when the 5-day mean volume is strictly below the 20-day mean volume lagged 5 days (non-overlapping baseline), and 0 otherwise, so all high-volume stocks share a tied zero. The baseline is written as TS_MEAN(DELAY($volume, 5), 20), which is identical to the 20-day mean volume delayed by 5 days. The trailing SIGN(.)/SIGN(.) term is a zero-volume guard: it equals 1 when both volume means are positive and 0/0 (missing) when either is zero, so suspended or resuming stocks are dropped instead of landing at rank extremes. Higher values mean low-volume past losers, expected to have higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Conjecture: at fixed 5/20 windows (5-day return, 5-day mean volume, 20-day mean volume baseline lagged 5 days), the SOTA portfolio gain (annualized excess return 8.64%, information ratio 0.70) needs the 5-day return signal on both sides of the volume condition. The low-volume reversal leg is expected to supply only about half of it, and the complement leg (negative 5-day return, active only when 5-day mean volume is at or above the lagged baseline) is expected to supply much of the remainder. A set of the binary low-volume leg, a continuous log-ratio low-volume leg and the high-volume complement leg at identical windows should therefore recover clearly more than the low-volume-only set (4.39%, 0.31).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/a475031a40a148138cb6194bfd083fed"
+ },
+ {
+  "round": 4,
+  "name": "LogRatio_Reversal_5_20",
+  "expression": "RANK((0 - TS_SUM($return, 5)) * MAX(0, LOG(TS_MEAN(DELAY($volume, 5), 20) / TS_MEAN($volume, 5))) * (SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20)) / SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20))))",
+  "proposed_expression": "RANK((0 - TS_SUM($return, 5)) * MAX(0, LOG(TS_MEAN(DELAY($volume, 5), 20) / TS_MEAN($volume, 5))) * (SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20)) / SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20))))",
+  "description": "Continuous low-volume reversal leg at the same 5/20 windows as the binary leg, differing only in the gate. The negative 5-day cumulative return is weighted by MAX(0, LOG(lagged 20-day mean volume / 5-day mean volume)), so the bet scales with how far recent volume has dried up relative to the non-overlapping baseline. High-volume stocks still receive a tied zero. The SIGN(.)/SIGN(.) guard makes the factor missing when either volume mean is zero, so no infinite values enter the rank. Higher values mean past losers on strongly contracted volume.",
+  "decision": false,
+  "hypothesis": "Conjecture: at fixed 5/20 windows (5-day return, 5-day mean volume, 20-day mean volume baseline lagged 5 days), the SOTA portfolio gain (annualized excess return 8.64%, information ratio 0.70) needs the 5-day return signal on both sides of the volume condition. The low-volume reversal leg is expected to supply only about half of it, and the complement leg (negative 5-day return, active only when 5-day mean volume is at or above the lagged baseline) is expected to supply much of the remainder. A set of the binary low-volume leg, a continuous log-ratio low-volume leg and the high-volume complement leg at identical windows should therefore recover clearly more than the low-volume-only set (4.39%, 0.31).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/8ad42135fcff4d09ba0684690b657364",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVol_Reversal_5_20",
+  "expression": "RANK(((TS_MEAN(DELAY($volume, 5), 20) > TS_MEAN($volume, 5)) ? 0 : (0 - TS_SUM($return, 5))) * (SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20)) / SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20))))",
+  "proposed_expression": "RANK(((TS_MEAN(DELAY($volume, 5), 20) > TS_MEAN($volume, 5)) ? 0 : (0 - TS_SUM($return, 5))) * (SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20)) / SIGN(TS_MEAN($volume, 5) * TS_MEAN(DELAY($volume, 5), 20))))",
+  "description": "High-volume complement leg at the same 5/20 windows. It equals the negative 5-day cumulative return when the 5-day mean volume is at or above the 20-day mean volume lagged 5 days, and 0 otherwise, so all low-volume stocks share a tied zero. It is the exact complement of the binary low-volume leg and supplies 5-day return information for the part of the cross-section where the low-volume legs are silent. Because it is the rank mirror of a high-volume continuation factor, a tree model can learn either direction. The same SIGN(.)/SIGN(.) guard makes the factor missing when either volume mean is zero.",
+  "decision": false,
+  "hypothesis": "Conjecture: at fixed 5/20 windows (5-day return, 5-day mean volume, 20-day mean volume baseline lagged 5 days), the SOTA portfolio gain (annualized excess return 8.64%, information ratio 0.70) needs the 5-day return signal on both sides of the volume condition. The low-volume reversal leg is expected to supply only about half of it, and the complement leg (negative 5-day return, active only when 5-day mean volume is at or above the lagged baseline) is expected to supply much of the remainder. A set of the binary low-volume leg, a continuous log-ratio low-volume leg and the high-volume complement leg at identical windows should therefore recover clearly more than the low-volume-only set (4.39%, 0.31).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t0/workspace/0e1e8e4699e24a5d81e82ab47aca24ce",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

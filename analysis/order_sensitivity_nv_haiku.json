@@ -1,0 +1,110 @@
+[
+ {
+  "tag": "haiku55_nv-hypothesis_r0",
+  "saved_order": 3.5701043903827667,
+  "shuffled_mean": 4.0320090018212795,
+  "shuffled_sd": 0.4531517093077399,
+  "shuffled_min": 3.360114246606827,
+  "shuffled_max": 4.926945269107819,
+  "all_factors": 4.832654073834419
+ },
+ {
+  "tag": "haiku55_nv-hypothesis_r1",
+  "saved_order": 3.892279788851738,
+  "shuffled_mean": 3.6529534496366978,
+  "shuffled_sd": 0.5306584298980171,
+  "shuffled_min": 2.709648944437504,
+  "shuffled_max": 4.574545472860336,
+  "all_factors": 4.376758635044098
+ },
+ {
+  "tag": "haiku55_nv-hypothesis_r2",
+  "saved_order": 2.47244406491518,
+  "shuffled_mean": 3.520478941500187,
+  "shuffled_sd": 0.49997451168188545,
+  "shuffled_min": 2.676945738494396,
+  "shuffled_max": 4.267916828393936,
+  "all_factors": 3.647148609161377
+ },
+ {
+  "tag": "haiku55_nv-memory_r0",
+  "saved_order": 2.415149472653866,
+  "shuffled_mean": 3.2872286159545183,
+  "shuffled_sd": 0.31388034478791016,
+  "shuffled_min": 2.6800571009516716,
+  "shuffled_max": 3.8467876613140106,
+  "all_factors": 2.9800187796354294
+ },
+ {
+  "tag": "haiku55_nv-memory_r1",
+  "saved_order": 3.371753543615341,
+  "shuffled_mean": 2.9927364829927683,
+  "shuffled_sd": 0.28977736805463095,
+  "shuffled_min": 2.4499259889125824,
+  "shuffled_max": 3.569650650024414,
+  "all_factors": 3.067241609096527
+ },
+ {
+  "tag": "haiku55_nv-memory_r2",
+  "saved_order": 3.6771852523088455,
+  "shuffled_mean": 3.23868814855814,
+  "shuffled_sd": 0.4020025804734662,
+  "shuffled_min": 2.3869169875979424,
+  "shuffled_max": 3.8730133324861526,
+  "all_factors": 3.770063817501068
+ },
+ {
+  "tag": "haiku55_nv-nofeedback_r0",
+  "saved_order": 2.776048332452774,
+  "shuffled_mean": 4.090352393686771,
+  "shuffled_sd": 0.5422645723057712,
+  "shuffled_min": 2.55478136241436,
+  "shuffled_max": 4.730704799294472,
+  "all_factors": 4.284932836890221
+ },
+ {
+  "tag": "haiku55_nv-nofeedback_r1",
+  "saved_order": 4.25468422472477,
+  "shuffled_mean": 4.227242041379213,
+  "shuffled_sd": 0.7714809020434874,
+  "shuffled_min": 3.08185163885355,
+  "shuffled_max": 5.228656902909279,
+  "all_factors": 4.515700042247772
+ },
+ {
+  "tag": "haiku55_nv-nofeedback_r2",
+  "saved_order": 3.7487730383872986,
+  "shuffled_mean": 3.9377685356885195,
+  "shuffled_sd": 0.5790168045136732,
+  "shuffled_min": 2.8366204351186752,
+  "shuffled_max": 5.000953748822212,
+  "all_factors": 5.013078823685646
+ },
+ {
+  "tag": "haiku55_nv-parent_r0",
+  "saved_order": 5.090416222810745,
+  "shuffled_mean": 5.613777879625559,
+  "shuffled_sd": 0.35176294535045155,
+  "shuffled_min": 4.907689616084099,
+  "shuffled_max": 6.30270317196846,
+  "all_factors": 6.471513211727142
+ },
+ {
+  "tag": "haiku55_nv-parent_r1",
+  "saved_order": 5.815143883228302,
+  "shuffled_mean": 5.338782053440809,
+  "shuffled_sd": 0.5833324854781371,
+  "shuffled_min": 3.713515028357506,
+  "shuffled_max": 6.078872084617615,
+  "all_factors": 4.6838413923978806
+ },
+ {
+  "tag": "haiku55_nv-parent_r2",
+  "saved_order": 4.2522042989730835,
+  "shuffled_mean": 5.387461539357901,
+  "shuffled_sd": 0.49588103892482593,
+  "shuffled_min": 4.472356289625168,
+  "shuffled_max": 6.172427162528038,
+  "all_factors": 5.568479374051094
+ }
+]

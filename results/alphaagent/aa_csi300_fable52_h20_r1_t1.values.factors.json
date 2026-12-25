@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "Typical_Price_LogVolume_Correlation_10D",
+  "expression": "TS_CORR(($high + $low + $close) / 3, LOG($volume + 1), 10)",
+  "proposed_expression": "TS_CORR(($high + $low + $close) / 3, LOG($volume + 1), 10)",
+  "description": "10-day rolling correlation between the daily typical price ((high + low + close) / 3) and log volume. A high positive value means price has risen alongside rising volume (crowded, attention-driven buying), which the hypothesis expects to underperform cross-sectionally, so the factor should relate negatively to future returns. Typical price and log volume replace the raw close and raw volume to avoid the flagged expression and to damp volume spikes.",
+  "decision": true,
+  "hypothesis": "Short-term price moves that are not confirmed by volume tend to reverse, while volume-confirmed moves tend to persist. Factors measuring price-volume co-movement over 5 to 20 day windows (rolling price-volume correlation, volume-weighted versus equal-weighted return gaps, and return conditioned on abnormal volume) therefore have cross-sectional predictive power for the next several days' returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/5b4f7c3a261e4a5baa3d44711a95b7a8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_Gap_20D",
+  "expression": "TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)",
+  "proposed_expression": "TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)",
+  "description": "20-day volume-weighted average daily return minus the 20-day simple average daily return. A positive gap means high-volume days carried more positive returns than typical days, and a negative gap means selling was concentrated on high-volume days. The sign and size of the gap show the direction of volume-confirmed trading pressure.",
+  "decision": true,
+  "hypothesis": "Short-term price moves that are not confirmed by volume tend to reverse, while volume-confirmed moves tend to persist. Factors measuring price-volume co-movement over 5 to 20 day windows (rolling price-volume correlation, volume-weighted versus equal-weighted return gaps, and return conditioned on abnormal volume) therefore have cross-sectional predictive power for the next several days' returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/d2a93bbd897a40a1b05d5895a35e6ff9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abnormal_Volume_Conditioned_Reversal_5D",
+  "expression": "-1 * TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8)",
+  "description": "Negative of the 5-day cumulative return, scaled by abnormal volume (5-day mean volume divided by 60-day mean volume). Recent moves on abnormally high volume are treated as attention- or liquidity-driven overreaction that tends to revert, so higher values (large recent losses on heavy volume) are expected to precede higher returns.",
+  "decision": true,
+  "hypothesis": "Short-term price moves that are not confirmed by volume tend to reverse, while volume-confirmed moves tend to persist. Factors measuring price-volume co-movement over 5 to 20 day windows (rolling price-volume correlation, volume-weighted versus equal-weighted return gaps, and return conditioned on abnormal volume) therefore have cross-sectional predictive power for the next several days' returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/75a3fc098c334a288a27bb450d3b4e8f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_VolumeChange_Correlation_10D",
+  "expression": "TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 10)",
+  "description": "10-day rolling correlation between the daily return and the daily change in log volume. Using volume changes instead of volume levels removes the shared-trend problem of level-on-level correlation in a short window. High values mean up-moves came with expanding volume and down-moves with contracting volume. The sign of the relation with future returns is left open and is to be settled by the factor's IC sign.",
+  "decision": true,
+  "hypothesis": "After controlling for plain short-term reversal and return volatility, the co-movement between daily returns and daily log-volume changes over 10 to 20 day windows still predicts next-several-day cross-sectional returns, and the signal sits mainly in the asymmetry between cumulative returns earned on above-average-volume days and on below-average-volume days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/507683da9a134f5eb27bfc304e76e243",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Standardized_Volume_Weighted_Return_Gap_20D",
+  "expression": "TS_COVARIANCE($return, $volume, 20) / (TS_MEAN($volume, 20) * TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_COVARIANCE($return, $volume, 20) / (TS_MEAN($volume, 20) * TS_STD($return, 20) + 1e-8)",
+  "description": "Volatility-standardized gap between the 20-day volume-weighted and equal-weighted average return, written in covariance form to avoid the flagged sub-expression. The gap equals Cov(return, volume) / Mean(volume), so the factor computes the 20-day return-volume covariance divided by the 20-day mean volume and the 20-day return standard deviation. This matches the specified factor up to a constant sample-size scale, which does not change cross-sectional ordering. Dividing by return volatility keeps high-volatility stocks from dominating the cross-section. Direction is left open, to be settled by IC sign.",
+  "decision": true,
+  "hypothesis": "After controlling for plain short-term reversal and return volatility, the co-movement between daily returns and daily log-volume changes over 10 to 20 day windows still predicts next-several-day cross-sectional returns, and the signal sits mainly in the asymmetry between cumulative returns earned on above-average-volume days and on below-average-volume days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/1e3805fe4e1b45be8b697943e516a646",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "High_Minus_Low_Volume_Day_Return_20D",
+  "expression": "TS_SUM((($volume > TS_MEAN($volume, 20))?($return):(0)), 20) - TS_SUM((($volume <= TS_MEAN($volume, 20))?($return):(0)), 20)",
+  "proposed_expression": "TS_SUM((($volume > TS_MEAN($volume, 20))?($return):(0)), 20) - TS_SUM((($volume <= TS_MEAN($volume, 20))?($return):(0)), 20)",
+  "description": "Cumulative return on above-average-volume days minus cumulative return on below-average-volume days over the past 20 days. A day counts as high-volume when its volume exceeds its own trailing 20-day mean volume. The factor measures the return asymmetry between volume regimes directly, so its IC sign shows whether volume-confirmed moves persist or revert. It is not volatility-scaled, following the specification.",
+  "decision": true,
+  "hypothesis": "After controlling for plain short-term reversal and return volatility, the co-movement between daily returns and daily log-volume changes over 10 to 20 day windows still predicts next-several-day cross-sectional returns, and the signal sits mainly in the asymmetry between cumulative returns earned on above-average-volume days and on below-average-volume days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/7ccb04e1604c4e3282f3695d13abf19a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_Regime_Mean_Return_Gap_20D",
+  "expression": "(TS_COVARIANCE($return, (($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) / (TS_VAR((($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_COVARIANCE($return, (($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) / (TS_VAR((($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Volatility-scaled gap between the average daily return on above-average-volume days and the average daily return on the remaining days over the last 20 trading days. A day is high-volume when $volume exceeds its trailing 20-day mean. The gap of regime means is computed through an exact identity: mean(return | high) - mean(return | low) equals Cov(return, I) / Var(I), where I is the 0/1 high-volume indicator, so it is the slope of daily return on the indicator. Using per-regime means instead of sums removes the day-count imbalance and the mechanical tie to 20-day cumulative return, and dividing by 20-day return standard deviation removes the volatility level. If every day in the window falls in one regime, the covariance is zero and the factor is 0 (neutral). The sign is left open and is to be read from per-factor IC.",
+  "decision": false,
+  "hypothesis": "The gap between a stock's average daily return on above-average-volume days and its average daily return on the remaining days, measured over the last 10 to 20 trading days and scaled by return volatility over the same window, predicts next-several-day cross-sectional returns beyond what 5-day return, 20-day return and 20-day volatility already explain.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/430afe33ad6a459ab849b571dd61571a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_Regime_Mean_Return_Gap_10D",
+  "expression": "(TS_COVARIANCE($return, (($volume > TS_MEAN($volume, 10)) ? (1) : (0)), 10) / (TS_VAR((($volume > TS_MEAN($volume, 10)) ? (1) : (0)), 10) + 1e-8)) / (TS_STD($return, 10) + 1e-8)",
+  "proposed_expression": "(TS_COVARIANCE($return, (($volume > TS_MEAN($volume, 10)) ? (1) : (0)), 10) / (TS_VAR((($volume > TS_MEAN($volume, 10)) ? (1) : (0)), 10) + 1e-8)) / (TS_STD($return, 10) + 1e-8)",
+  "description": "The 10-day counterpart of the volume-regime mean return gap, with every window (volume mean, covariance, indicator variance and return standard deviation) set to 10. It is the average daily return on days when $volume exceeds its trailing 10-day mean, minus the average daily return on the remaining days in the last 10 trading days, divided by 10-day return standard deviation. It is computed as Cov(return, I) / Var(I) with I the 0/1 high-volume indicator, which equals the difference of regime means exactly. Because the construction matches the 20D factor, comparing the two separates window effects from construction effects. The sign is left open and is to be read from per-factor IC.",
+  "decision": false,
+  "hypothesis": "The gap between a stock's average daily return on above-average-volume days and its average daily return on the remaining days, measured over the last 10 to 20 trading days and scaled by return volatility over the same window, predicts next-several-day cross-sectional returns beyond what 5-day return, 20-day return and 20-day volatility already explain.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/3291c9f130cb4a4596a628537dd0b6ca",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Count_Adjusted_High_Volume_Return_20D",
+  "expression": "(TS_SUM($return * (($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) - TS_MEAN((($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) * TS_SUM($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * (($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) - TS_MEAN((($volume > TS_MEAN($volume, 20)) ? (1) : (0)), 20) * TS_SUM($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Sum of returns earned on above-average-volume days in the last 20 trading days, minus the count-weighted share of the 20-day cumulative return (N_high/20 * R20), divided by 20-day return standard deviation. This replaces the H - 0.5*R20 form, which is just half the high-minus-low sum and removes nothing. Subtracting the share proportional to the number of high-volume days makes the numerator equal to the sum of (I_t - mean(I)) * r_t, which is neutral to total-window return by construction. The high-volume return sum is written as the rolling sum of return times the 0/1 indicator, and N_high/20 as the rolling mean of the indicator. This factor differs from the 20D mean gap only by the regime-balance term N_high * N_low / 20, so the two are expected to be highly correlated and should be compared through per-factor IC or leave-one-out ablation. The sign is left open.",
+  "decision": false,
+  "hypothesis": "The gap between a stock's average daily return on above-average-volume days and its average daily return on the remaining days, measured over the last 10 to 20 trading days and scaled by return volatility over the same window, predicts next-several-day cross-sectional returns beyond what 5-day return, 20-day return and 20-day volatility already explain.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/754dfe98b6a9422cafb912a500457f0d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Balanced_Volume_Regime_Return_Gap_20D",
+  "expression": "TS_CORR($return, SIGN(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 20) / (0.5 * TS_STD(SIGN(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 20) + 1e-8)",
+  "proposed_expression": "TS_CORR($return, SIGN(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 20) / (0.5 * TS_STD(SIGN(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 20) + 1e-8)",
+  "description": "Volatility-scaled gap between the mean daily return on high-volume days and on low-volume days over the last 20 days, with the regime split made on log volume against its trailing 20-day mean so the two regimes are roughly balanced. With S = SIGN(log-volume deviation) as a +1/-1 regime flag, S = 2I - 1 for the 0/1 high-volume indicator I, so TS_CORR($return, S, 20) = TS_CORR($return, I, 20) and TS_STD(S, 20) = 2*TS_STD(I, 20). The expression therefore equals TS_CORR($return, I, 20)/TS_STD(I, 20), which is algebraically the regime mean-return gap divided by the 20-day return standard deviation. The value is undefined (NaN) in the rare window where all 20 days fall in one regime. The sign is left open and is to be read from per-factor IC and rank IC.",
+  "decision": false,
+  "hypothesis": "The volatility-scaled gap between a stock's returns on high-volume and low-volume days predicts next-several-day cross-sectional returns more strongly and more stably when the two volume regimes are roughly balanced (log-volume threshold) or volume enters continuously (correlation of return with log relative volume), and when the window is 20 to 40 days instead of 10; in that form it adds predictive power beyond 5-day return, 20-day return and 20-day return volatility.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/469198e68e9841088fe220ac21a688f4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Return_LogRelVolume_Corr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "Threshold-free version of the volume-regime return gap: the 20-day rolling correlation between daily return and log relative volume, where relative volume is today's volume over its trailing 20-day mean. Every day's volume enters continuously, the log damps volume spikes that would dominate a Pearson correlation on raw relative volume, and the correlation is bounded in [-1, 1] and neutral to return volatility by construction. The sign is left open and is to be read from per-factor IC and rank IC.",
+  "decision": false,
+  "hypothesis": "The volatility-scaled gap between a stock's returns on high-volume and low-volume days predicts next-several-day cross-sectional returns more strongly and more stably when the two volume regimes are roughly balanced (log-volume threshold) or volume enters continuously (correlation of return with log relative volume), and when the window is 20 to 40 days instead of 10; in that form it adds predictive power beyond 5-day return, 20-day return and 20-day return volatility.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/6548317d352c48c5b85f74c6a633c2a7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Count_Adjusted_High_Volume_Return_40D",
+  "expression": "(TS_SUM(($volume > TS_MEAN($volume, 40)) ? $return : 0, 40) - COUNT($volume > TS_MEAN($volume, 40), 40) / 40 * TS_SUM($return, 40)) / (TS_STD($return, 40) + 1e-8)",
+  "proposed_expression": "(TS_SUM(($volume > TS_MEAN($volume, 40)) ? $return : 0, 40) - COUNT($volume > TS_MEAN($volume, 40), 40) / 40 * TS_SUM($return, 40)) / (TS_STD($return, 40) + 1e-8)",
+  "description": "Count-adjusted return on high-volume days over a 40-day window, scaled by 40-day return volatility. It sums returns on days whose volume exceeds the trailing 40-day mean volume, subtracts the share of the 40-day cumulative return expected from the number of high-volume days (N_high/40 * R40), and divides by the 40-day return standard deviation. This equals (N_high*N_low/40) times the regime mean-return gap divided by volatility, so windows with only a few days in one regime are down-weighted, and the longer window gives more days per regime. The sign is left open and is to be read from per-factor IC and rank IC.",
+  "decision": false,
+  "hypothesis": "The volatility-scaled gap between a stock's returns on high-volume and low-volume days predicts next-several-day cross-sectional returns more strongly and more stably when the two volume regimes are roughly balanced (log-volume threshold) or volume enters continuously (correlation of return with log relative volume), and when the window is 20 to 40 days instead of 10; in that form it adds predictive power beyond 5-day return, 20-day return and 20-day return volatility.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/1fe5afdae25f4815ba16ca8e8ae3a10d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Return_LogRelVolume_Corr_10D",
+  "expression": "TS_CORR($return, LOG($volume + 1) - LOG(TS_MEAN($volume, 10) + 1), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - LOG(TS_MEAN($volume, 10) + 1), 10)",
+  "description": "10-day rolling correlation between daily return and log relative volume, where relative volume is today's volume against its trailing 10-day mean. It is written as a difference of logs, LOG($volume + 1) - LOG(TS_MEAN($volume, 10) + 1), which is algebraically identical to LOG(($volume + 1)/(TS_MEAN($volume, 10) + 1)). The construction is continuous (no threshold), bounded in [-1, 1] and neutral to return volatility. This is the short-window member of the window test, with sampling error of roughly 1/sqrt(10) = 0.32. The sign is left open and is to be read from per-factor IC and rank IC.",
+  "decision": false,
+  "hypothesis": "With the construction fixed to one continuous form, the rolling correlation between daily return and log relative volume, TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume, W)+1)), W), predicts next-several-day cross-sectional returns with a consistent sign and with absolute IC and rank IC that rise from W=10 to W=20 and W=40, and the best window still improves the combined result when 5-day return, 20-day return and 20-day return volatility are already in the feature set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/f878137ed5cb406fab7f899806bc0feb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Return_LogRelVolume_Corr_20D",
+  "expression": "TS_CORR($return, LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20)",
+  "description": "20-day rolling correlation between daily return and log relative volume, where relative volume is today's volume against its trailing 20-day mean. It uses the same difference-of-logs form as the 10D and 40D factors, so only the window changes across the three. This form is algebraically identical to LOG(($volume + 1)/(TS_MEAN($volume, 20) + 1)) but structurally different from the previously used ratio-inside-log expression. Sampling error is roughly 1/sqrt(20) = 0.22. The sign is left open and is to be read from per-factor IC and rank IC.",
+  "decision": false,
+  "hypothesis": "With the construction fixed to one continuous form, the rolling correlation between daily return and log relative volume, TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume, W)+1)), W), predicts next-several-day cross-sectional returns with a consistent sign and with absolute IC and rank IC that rise from W=10 to W=20 and W=40, and the best window still improves the combined result when 5-day return, 20-day return and 20-day return volatility are already in the feature set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/9939cb70f2a14c0f9f6d81271eabd038"
+ },
+ {
+  "round": 4,
+  "name": "Return_LogRelVolume_Corr_40D",
+  "expression": "TS_CORR($return, LOG($volume + 1) - LOG(TS_MEAN($volume, 40) + 1), 40)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - LOG(TS_MEAN($volume, 40) + 1), 40)",
+  "description": "40-day rolling correlation between daily return and log relative volume, where relative volume is today's volume against its trailing 40-day mean. It uses the same difference-of-logs form as the 10D and 20D factors. This is the long-window member of the window test, with the lowest sampling error (roughly 1/sqrt(40) = 0.16) at the cost of staler information. The sign is left open and is to be read from per-factor IC and rank IC, and should match the sign of the 10D and 20D factors if the hypothesis holds.",
+  "decision": false,
+  "hypothesis": "With the construction fixed to one continuous form, the rolling correlation between daily return and log relative volume, TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume, W)+1)), W), predicts next-several-day cross-sectional returns with a consistent sign and with absolute IC and rank IC that rise from W=10 to W=20 and W=40, and the best window still improves the combined result when 5-day return, 20-day return and 20-day return volatility are already in the feature set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t1/workspace/06d240e1c89b4b4ca0a8debe57c27a1d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

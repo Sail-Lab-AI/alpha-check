@@ -1,0 +1,109 @@
+{
+  "validation": {
+    "ic": 0.03684167191386223,
+    "ic_std": 0.14962564408779144,
+    "icir": 0.24622565295188117,
+    "ric": 0.04336940869688988,
+    "ric_std": 0.15630939602851868,
+    "ricir": 0.2774587439962798,
+    "ret": -0.020775760640390217,
+    "ret_std": 0.002641321625560522,
+    "retir": -0.06554723854698226,
+    "ret_sharpe": -1.0405300855636597,
+    "ret_mdd": 0.2274390012025833
+  },
+  "test": {
+    "ic": 0.030742568895220757,
+    "ic_std": 0.16175322234630585,
+    "icir": 0.19005846343760868,
+    "ric": 0.04195953905582428,
+    "ric_std": 0.16902145743370056,
+    "ricir": 0.2482497766431999,
+    "ret": 0.04768548411084339,
+    "ret_std": 0.002700880402699113,
+    "retir": 0.07295674951270208,
+    "ret_sharpe": 1.158152461051941,
+    "ret_mdd": 0.2720891833305359
+  },
+  "n_fallback_days": 1086,
+  "n_factors": 11,
+  "n_library": 11,
+  "skipped": [
+    [
+      "Winsorized_Pearson_RVC_10D",
+      "no implemented expression"
+    ],
+    [
+      "CSRank_CORR_Close_LogVolume_20D",
+      "duplicate factor name"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "Return_VolumeChange_Correlation_10D",
+      "test_ric": -0.016607163473963737,
+      "test_ricir": -0.18139344453811646,
+      "mine_ric": -0.018706444650888443
+    },
+    {
+      "name": "Normalized_Close_LogVolume_Correlation_10D",
+      "test_ric": -0.03707049414515495,
+      "test_ricir": -0.24488352239131927,
+      "mine_ric": -0.05406563729047775
+    },
+    {
+      "name": "RVC_Return_Volume_Correlation_10D",
+      "test_ric": -0.016607163473963737,
+      "test_ricir": -0.18139344453811646,
+      "mine_ric": -0.01870645582675934
+    },
+    {
+      "name": "RVC_Return_Volume_Correlation_Rank_10D",
+      "test_ric": -0.016607385128736496,
+      "test_ricir": -0.1813950091600418,
+      "mine_ric": -0.018719080835580826
+    },
+    {
+      "name": "RVC_Return_Volume_Correlation_Smoothed_10D_5D",
+      "test_ric": -0.017480669543147087,
+      "test_ricir": -0.18110820651054382,
+      "mine_ric": -0.021253008395433426
+    },
+    {
+      "name": "RankCorr_RVC_Bounded_10D",
+      "test_ric": -0.01026830356568098,
+      "test_ricir": -0.11384358257055283,
+      "mine_ric": -0.023559624329209328
+    },
+    {
+      "name": "RankCorr_RVC_Bounded_CS_10D",
+      "test_ric": -0.010033716447651386,
+      "test_ricir": -0.1109916940331459,
+      "mine_ric": -0.023702526465058327
+    },
+    {
+      "name": "CSRank_CORR_Close_LogVolume_20D",
+      "test_ric": -0.0369102880358696,
+      "test_ricir": -0.233527272939682,
+      "mine_ric": -0.06752695888280869
+    },
+    {
+      "name": "CSRank_CORR_NormClose_NormVolume_20D",
+      "test_ric": -0.040125567466020584,
+      "test_ricir": -0.2536671459674835,
+      "mine_ric": -0.06659936904907227
+    },
+    {
+      "name": "CSRank_CORR_TSRank_Close_Volume_20D",
+      "test_ric": -0.041113387793302536,
+      "test_ricir": -0.2760605812072754,
+      "mine_ric": -0.06253179162740707
+    },
+    {
+      "name": "CSZScore_CORR_Close_LogVolume_20D",
+      "test_ric": -0.03691035136580467,
+      "test_ricir": -0.23352757096290588,
+      "mine_ric": -0.0674450695514679
+    }
+  ]
+}

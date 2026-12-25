@@ -1,0 +1,196 @@
+{
+  "validation": {
+    "ic": 0.0187742430716753,
+    "ic_std": 0.10908661782741547,
+    "icir": 0.17210399814006325,
+    "ric": 0.0025577081833034754,
+    "ric_std": 0.11784413456916809,
+    "ricir": 0.02170416196490662,
+    "ret": 0.03558694928263625,
+    "ret_std": 0.0022481735795736313,
+    "retir": 0.12629737654921916,
+    "ret_sharpe": 2.004908561706543,
+    "ret_mdd": 0.14226794242858887
+  },
+  "test": {
+    "ic": 0.010450140573084354,
+    "ic_std": 0.08957212418317795,
+    "icir": 0.11666733002461203,
+    "ric": 0.007596115116029978,
+    "ric_std": 0.09804529696702957,
+    "ricir": 0.07747556844653529,
+    "ret": 0.1625184826164817,
+    "ret_std": 0.00258689746260643,
+    "retir": 0.2509602057127222,
+    "ret_sharpe": 3.983869791030884,
+    "ret_mdd": 0.12132895737886429
+  },
+  "n_fallback_days": 0,
+  "n_factors": 27,
+  "n_library": 27,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "PVCorr_10D",
+      "test_ric": -0.005776344798505306,
+      "test_ricir": -0.07512586563825607,
+      "mine_ric": -0.0069234659895300865
+    },
+    {
+      "name": "LogAbnVol_5_60D",
+      "test_ric": 0.002698676660656929,
+      "test_ricir": 0.03363417834043503,
+      "mine_ric": -0.005026884377002716
+    },
+    {
+      "name": "VPConfirm_10_5_60D",
+      "test_ric": -0.022300727665424347,
+      "test_ricir": -0.345901757478714,
+      "mine_ric": -0.0043891072273254395
+    },
+    {
+      "name": "IntradayOvernightGap_20D",
+      "test_ric": 0.013968335464596748,
+      "test_ricir": 0.09539604187011719,
+      "mine_ric": -0.006907671689987183
+    },
+    {
+      "name": "VolWeightedCLV_20D",
+      "test_ric": 0.0053622364066541195,
+      "test_ricir": 0.041611675173044205,
+      "mine_ric": -0.006525897886604071
+    },
+    {
+      "name": "CloseVWAPDev_60D",
+      "test_ric": -0.025675488635897636,
+      "test_ricir": -0.19256559014320374,
+      "mine_ric": -0.002528553130105138
+    },
+    {
+      "name": "TugOfWar_OvernightIntraday_20D",
+      "test_ric": -0.013772568665444851,
+      "test_ricir": -0.09357411414384842,
+      "mine_ric": 0.006833972409367561
+    },
+    {
+      "name": "CloseLocationValue_20D",
+      "test_ric": 0.008933637291193008,
+      "test_ricir": 0.07072151452302933,
+      "mine_ric": -0.005539495963603258
+    },
+    {
+      "name": "UpperShadowRatio_20D",
+      "test_ric": 0.0037353760562837124,
+      "test_ricir": 0.04142414778470993,
+      "mine_ric": -0.0041286759078502655
+    },
+    {
+      "name": "MAX_Upper_Tail_21D",
+      "test_ric": -0.016495507210493088,
+      "test_ricir": -0.20930062234401703,
+      "mine_ric": -0.010033190250396729
+    },
+    {
+      "name": "FrogInPan_ID_60D",
+      "test_ric": 0.005585296079516411,
+      "test_ricir": 0.09977737069129944,
+      "mine_ric": -0.002087036147713661
+    },
+    {
+      "name": "UpDownSemiVolRatio_60D",
+      "test_ric": -0.01885923556983471,
+      "test_ricir": -0.26495400071144104,
+      "mine_ric": -0.00566480029374361
+    },
+    {
+      "name": "LotteryAttention_21D",
+      "test_ric": 0.011933965608477592,
+      "test_ricir": 0.12251108884811401,
+      "mine_ric": 0.013586258515715599
+    },
+    {
+      "name": "ContinuousConfirmedTrend_60D",
+      "test_ric": -0.016465261578559875,
+      "test_ricir": -0.2589331567287445,
+      "mine_ric": -0.004570544231683016
+    },
+    {
+      "name": "UnsupportedMoveReversal_10D",
+      "test_ric": 0.01036341767758131,
+      "test_ricir": 0.16833941638469696,
+      "mine_ric": 0.007345437537878752
+    },
+    {
+      "name": "InformedCLV_VolumeWeighted_60D",
+      "test_ric": 0.0021490587387233973,
+      "test_ricir": 0.02734186127781868,
+      "mine_ric": -0.00983481016010046
+    },
+    {
+      "name": "IntradayOvernightConsistency_60D",
+      "test_ric": -0.010268259793519974,
+      "test_ricir": -0.07847973704338074,
+      "mine_ric": 0.009115745313465595
+    },
+    {
+      "name": "ShortTermCLVOverextension_5D_60D",
+      "test_ric": -0.007533098105341196,
+      "test_ricir": -0.06335517764091492,
+      "mine_ric": 0.01213094498962164
+    },
+    {
+      "name": "TugOfWar_Session_Split_20D",
+      "test_ric": 0.012612352147698402,
+      "test_ricir": 0.08750691264867783,
+      "mine_ric": -0.003094015410169959
+    },
+    {
+      "name": "CloseLocation_Pressure_10D",
+      "test_ric": 0.004785383120179176,
+      "test_ricir": 0.04116090014576912,
+      "mine_ric": -0.008461940102279186
+    },
+    {
+      "name": "Neg_IntradayInefficiency_20D",
+      "test_ric": -0.01671542227268219,
+      "test_ricir": -0.07447118312120438,
+      "mine_ric": -0.0040310281328856945
+    },
+    {
+      "name": "LotteryMax_20D",
+      "test_ric": 0.017036914825439453,
+      "test_ricir": 0.24630466103553772,
+      "mine_ric": 0.00580511474981904
+    },
+    {
+      "name": "AmihudShock_20D_120D",
+      "test_ric": -0.02574276737868786,
+      "test_ricir": -0.317047655582428,
+      "mine_ric": -0.0072531369514763355
+    },
+    {
+      "name": "AttentionImpactCorr_20D",
+      "test_ric": -0.0058195278979837894,
+      "test_ricir": -0.09151604026556015,
+      "mine_ric": -0.0010179716628044844
+    },
+    {
+      "name": "EfficiencyGated_InformedCLV_60D",
+      "test_ric": -0.02496575564146042,
+      "test_ricir": -0.12789571285247803,
+      "mine_ric": 0.0010426718508824706
+    },
+    {
+      "name": "SessionConsistency_VolNormalized_60D",
+      "test_ric": -0.00924441684037447,
+      "test_ricir": -0.07058431208133698,
+      "mine_ric": 0.009454567916691303
+    },
+    {
+      "name": "VolumeSpike_CLVOverextension_5D_60D",
+      "test_ric": -0.008731876499950886,
+      "test_ricir": -0.07397498935461044,
+      "mine_ric": 0.012563328258693218
+    }
+  ]
+}

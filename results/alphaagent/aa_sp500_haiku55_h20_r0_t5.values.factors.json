@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Growth_Return_Correlation_20D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "description": "Measures the 20-day rolling correlation between daily returns and the day-over-day relative change in trading volume. A positive value means price moves are accompanied by rising volume growth (volume-confirmed moves), which the hypothesis associates with accumulation and future outperformance. A negative value means returns move against volume growth (volume-divergent moves), which the hypothesis associates with distribution and weaker future returns.",
+  "decision": false,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily $return and daily $volume is strongly positive will outperform stocks with strongly negative correlation over the next 5 trading days, because volume-confirmed price rises indicate accumulation while volume-unconfirmed or volume-divergent moves indicate distribution or weak conviction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/89c0c876b09a4a2bae0910a88cb6a800",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Return_LogVolume_Correlation_20D",
+  "expression": "TS_COVARIANCE(SIGN($return), LOG($volume + 1e-8), 20) / (TS_STD(SIGN($return), 20) * TS_STD(LOG($volume + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_CORR(SIGN($return), LOG($volume + 1e-8), 20)",
+  "description": "Measures the 20-day rolling correlation between the direction of daily returns (sign only) and the logarithm of trading volume. Using the sign of returns removes magnitude outliers, and the log of volume compresses heavy-tailed volume levels, so the factor captures whether up-days consistently coincide with heavier trading relative to down-days over the recent month.",
+  "decision": false,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily $return and daily $volume is strongly positive will outperform stocks with strongly negative correlation over the next 5 trading days, because volume-confirmed price rises indicate accumulation while volume-unconfirmed or volume-divergent moves indicate distribution or weak conviction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/b9389f2dad6e482faa89383ce6c16f66",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Normalized_Return_Volume_Covariance_20D",
+  "expression": "TS_COVARIANCE($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_COVARIANCE($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Computes the 20-day rolling covariance between daily returns and volume relative to its own 20-day average (turnover intensity), scaled by the 20-day return volatility. This captures how strongly abnormal volume co-moves with returns in magnitude, independent of the absolute volume level, so high-turnover up-moves are distinguished from quiet price drift.",
+  "decision": false,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily $return and daily $volume is strongly positive will outperform stocks with strongly negative correlation over the next 5 trading days, because volume-confirmed price rises indicate accumulation while volume-unconfirmed or volume-divergent moves indicate distribution or weak conviction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/2edf62c1f9994b1f825ff9007fe2c7d5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Ranked_VolGrowth_Return_CORR_5D_Mean_20D",
+  "expression": "TS_MEAN(RANK(TS_CORR($return, RANK(DELTA($volume, 1) / ($volume + 1e-8)), 20)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return, RANK(DELTA($volume, 1) / ($volume + 1e-8)), 20)), 5)",
+  "description": "Measures how strongly each stock's daily returns co-move with its relative volume growth over a 20-day window. Volume growth is cross-sectionally ranked each day, which removes scale differences and clips outliers from near-zero volume denominators. The 20-day correlation is ranked across stocks each day and averaged over the last 5 days to reduce single-day estimation noise.",
+  "decision": true,
+  "hypothesis": "A single factor, the 5-day mean of the cross-sectionally ranked 20-day rolling CORR($return, winsorised volume-growth, 20) per instrument, will show a positive daily cross-sectional IC of at least 0.01 against the 5-day forward return, and a top-minus-bottom quintile spread that is positive and roughly monotonic.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/6b3dc58f40fc4ec49e24e9acabb8e63a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Clipped_VolGrowth_Return_CORR_5D_Median_20D",
+  "expression": "TS_MEDIAN(RANK(TS_CORR($return, MAX(MIN(DELTA($volume, 1) / ($volume + 1e-8), 0.5), -0.5), 20)), 5)",
+  "proposed_expression": "TS_MEDIAN(RANK(TS_CORR($return, MAX(MIN(DELTA($volume, 1) / ($volume + 1e-8), 0.5), -0.5), 20)), 5)",
+  "description": "Measures the 20-day rolling correlation between daily returns and volume growth, where volume growth is clipped to a fixed band so that extreme volume jumps do not dominate. The correlation is cross-sectionally ranked each day and smoothed with a 5-day rolling median, which is less sensitive to outlier days than a mean.",
+  "decision": true,
+  "hypothesis": "A single factor, the 5-day mean of the cross-sectionally ranked 20-day rolling CORR($return, winsorised volume-growth, 20) per instrument, will show a positive daily cross-sectional IC of at least 0.01 against the 5-day forward return, and a top-minus-bottom quintile spread that is positive and roughly monotonic.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/b55a5d7eec2c40f093ea37021f2292bd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VGRC_Clipped_Mean5_Rank_Corr_20D",
+  "expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(TS_PCTCHANGE($volume, 1), 0.5), -0.5), 20)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(TS_PCTCHANGE($volume, 1), 0.5), -0.5), 20)), 5)",
+  "description": "Measures volume-confirmed price co-movement per instrument. It computes the 20-day rolling correlation between daily returns and volume growth clipped to ±0.5, ranks the result cross-sectionally each day, and smooths the ranked signal with a 5-day mean. Lookback window = 20 days, clip band = ±0.5, smoothing window = 5 days, using a mean (not median) aggregation.",
+  "decision": true,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the 20-day rolling CORR($return, clipped volume growth at ±0.5, 20) per instrument, neutralised each day against the cross-sectional rank of log 20-day average dollar volume, will have a daily cross-sectional Spearman IC against the 5-day forward return above 0.01, a positive and roughly monotonic top-minus-bottom quintile spread, and a max drawdown no worse than -0.10 in the same backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/7572ed24a2b740aeb60e5e73addafcf4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VGRC_Clipped_Median5_Rank_Corr_10D",
+  "expression": "TS_MEDIAN(RANK(TS_CORR($return, MAX(MIN(TS_PCTCHANGE($volume, 1), 0.3), -0.3), 10)), 5)",
+  "proposed_expression": "TS_MEDIAN(RANK(TS_CORR($return, MAX(MIN(TS_PCTCHANGE($volume, 1), 0.3), -0.3), 10)), 5)",
+  "description": "Short-horizon variant of the volume-confirmed co-movement signal. It uses a 10-day rolling correlation between daily returns and volume growth clipped more tightly to ±0.3, ranks the result cross-sectionally each day, and applies a 5-day median to reduce the influence of single-day outliers. Lookback window = 10 days, clip band = ±0.3, smoothing window = 5 days, using median aggregation.",
+  "decision": true,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the 20-day rolling CORR($return, clipped volume growth at ±0.5, 20) per instrument, neutralised each day against the cross-sectional rank of log 20-day average dollar volume, will have a daily cross-sectional Spearman IC against the 5-day forward return above 0.01, a positive and roughly monotonic top-minus-bottom quintile spread, and a max drawdown no worse than -0.10 in the same backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/19a2dd6233ca4b379575056d82408a06",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VGRC_Dollar_Volume_Neutral_Rank_Corr_20D",
+  "expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(TS_PCTCHANGE($volume, 1), 0.5), -0.5), 20)) - RANK(LOG(TS_MEAN($close * $volume, 20) + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(TS_PCTCHANGE($volume, 1), 0.5), -0.5), 20)) - RANK(LOG(TS_MEAN($close * $volume, 20) + 1e-8)), 5)",
+  "description": "Liquidity-neutralised version of the volume-confirmed co-movement signal. It computes the 20-day rolling correlation between daily returns and volume growth clipped to ±0.5, subtracts the cross-sectional rank of log 20-day average dollar volume as a size and liquidity proxy, and smooths the result with a 5-day mean. Lookback window = 20 days, clip band = ±0.5, neutralisation proxy = 20-day average dollar volume, smoothing window = 5 days.",
+  "decision": true,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the 20-day rolling CORR($return, clipped volume growth at ±0.5, 20) per instrument, neutralised each day against the cross-sectional rank of log 20-day average dollar volume, will have a daily cross-sectional Spearman IC against the 5-day forward return above 0.01, a positive and roughly monotonic top-minus-bottom quintile spread, and a max drawdown no worse than -0.10 in the same backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/1d509fb1ec09423eb1a666654be0b3f4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VGRC_Clipped_Rev_Rank_Smooth5_20D",
+  "expression": "-RANK(TS_MEAN(TS_CORR($return, MAX(MIN($volume/(DELAY($volume, 1)+1e-8)-1, 0.5), -0.5), 20), 5))",
+  "proposed_expression": "-RANK(TS_MEAN(TS_CORR($return, MAX(MIN($volume/(DELAY($volume, 1)+1e-8)-1, 0.5), -0.5), 20), 5))",
+  "description": "Reversal factor built from the 20-day rolling correlation between daily returns and clipped volume growth (clipped to ±0.5). The 20-day correlation is smoothed with a 5-day mean and cross-sectionally ranked each day, then negated so that stocks with high return-volume co-movement receive low scores. Hyperparameters: correlation window = 20 days, volume-growth clip = ±0.5, smoothing window = 5 days, minimum valid observations = 15 (handled by the TS_CORR implementation).",
+  "decision": false,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the negated 20-day rolling CORR($return, clipped volume growth at ±0.5, 20) per instrument, neutralised each day against the cross-sectional rank of log 20-day average dollar volume, will show a daily cross-sectional Spearman IC above 0.01 against the 5-day forward return on a held-out period, a positive and monotonic top-minus-bottom quintile spread, and a max drawdown no worse than -0.10, with the negative sign fixed as a reversal direction before testing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/1f999981bc1a4f1cb243e3a0d1f28cd4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VGRC_Liquidity_Adj_Rev_Rank_Smooth5_20D",
+  "expression": "-(RANK(TS_MEAN(TS_CORR($return, MAX(MIN($volume/(DELAY($volume, 1)+1e-8)-1, 0.5), -0.5), 20), 5)) - RANK(LOG(TS_MEAN($close*$volume, 20))))",
+  "proposed_expression": "-(RANK(TS_MEAN(TS_CORR($return, MAX(MIN($volume/(DELAY($volume, 1)+1e-8)-1, 0.5), -0.5), 20), 5)) - RANK(LOG(TS_MEAN($close*$volume, 20))))",
+  "description": "Liquidity-adjusted version of the clipped volume-growth/return co-movement reversal signal. It uses the same clipped 20-day correlation smoothed over 5 days and ranked cross-sectionally, then removes the cross-sectional liquidity component by subtracting the cross-sectional rank of log 20-day average dollar volume (approximated by $close*$volume). Because a true cross-sectional regression residual is not expressible with the allowed operators, the neutralisation is implemented as a rank difference, which is a unit-slope approximation of the residual. Hyperparameters: correlation window = 20, clip = ±0.5, smoothing = 5 days (mean), liquidity window = 20 days.",
+  "decision": false,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the negated 20-day rolling CORR($return, clipped volume growth at ±0.5, 20) per instrument, neutralised each day against the cross-sectional rank of log 20-day average dollar volume, will show a daily cross-sectional Spearman IC above 0.01 against the 5-day forward return on a held-out period, a positive and monotonic top-minus-bottom quintile spread, and a max drawdown no worse than -0.10, with the negative sign fixed as a reversal direction before testing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/50cf09529f084ebca7b15ad0b460405e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VGRC_Clipped03_Median5_Rev_Rank_10D",
+  "expression": "-RANK(TS_MEDIAN(TS_CORR($return, MAX(MIN($volume/(DELAY($volume, 1)+1e-8)-1, 0.3), -0.3), 10), 5))",
+  "proposed_expression": "-RANK(TS_MEDIAN(TS_CORR($return, MAX(MIN($volume/(DELAY($volume, 1)+1e-8)-1, 0.3), -0.3), 10), 5))",
+  "description": "Short-window reversal variant of the clipped volume-growth/return co-movement signal. The 10-day rolling correlation between daily returns and volume growth clipped tightly to ±0.3 is smoothed with a 5-day rolling median (to reduce outlier influence) and cross-sectionally ranked each day, then negated. Hyperparameters: correlation window = 10 days, clip = ±0.3, smoothing = 5-day median.",
+  "decision": false,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the negated 20-day rolling CORR($return, clipped volume growth at ±0.5, 20) per instrument, neutralised each day against the cross-sectional rank of log 20-day average dollar volume, will show a daily cross-sectional Spearman IC above 0.01 against the 5-day forward return on a held-out period, a positive and monotonic top-minus-bottom quintile spread, and a max drawdown no worse than -0.10, with the negative sign fixed as a reversal direction before testing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/daee1f78bc8242e891b3f3281e4fe490",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VGLC_Clipped_Corr20_Mean5_Rank",
+  "expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 0.5), -0.5), 20)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 0.5), -0.5), 20)), 5)",
+  "description": "Raw single-factor test of the volume-confirmation hypothesis. Volume growth is computed in log form (log of the ratio of current to prior volume) and clipped to ±0.5 to limit denominator-driven outliers from zero or near-zero prior volume. The 20-day rolling correlation between daily return and clipped log volume growth is ranked cross-sectionally each day and smoothed with a 5-day mean. Higher values indicate stronger return-volume co-movement under the hypothesis's positive-sign convention.",
+  "decision": false,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the 20-day rolling CORR($return, CLIP(volume growth, -0.5, 0.5), 20) per instrument with no neutralisation, has a positive daily Spearman IC against the 5-day forward return in both the first and second halves of daily_pv.h5 (each half mean IC above 0.005), and when the factor is residualised each day against the cross-sectional rank of LOG(MEAN($close*$volume, 20)), the absolute IC falls by at least 50%, which would identify liquidity exposure as the source of the positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/ed70f227990c4773b6f44af71f54990d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VGLC_Clip03_Dollar_Neutral_Rank_Corr20_Mean5",
+  "expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 0.3), -0.3), 20)) - RANK(LOG(TS_SUM($close * $volume, 20))), 5)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 0.3), -0.3), 20)) - RANK(LOG(TS_SUM($close * $volume, 20))), 5)",
+  "description": "Liquidity-neutralised variant of the volume-confirmation signal. Log volume growth is clipped to a tighter ±0.3 band, and the 20-day return-volume correlation is ranked cross-sectionally. The rank of log 20-day dollar volume, computed as the log of the 20-day sum of close times volume, is subtracted as a unit-slope approximation of liquidity residualisation. The result is smoothed with a 5-day mean. This tests whether the signal's predictive content survives removal of the liquidity channel.",
+  "decision": false,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the 20-day rolling CORR($return, CLIP(volume growth, -0.5, 0.5), 20) per instrument with no neutralisation, has a positive daily Spearman IC against the 5-day forward return in both the first and second halves of daily_pv.h5 (each half mean IC above 0.005), and when the factor is residualised each day against the cross-sectional rank of LOG(MEAN($close*$volume, 20)), the absolute IC falls by at least 50%, which would identify liquidity exposure as the source of the positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/115c268b18954f92929c3b72b7f54de7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VGLC_Clip10_Median5_Rank_Corr40",
+  "expression": "TS_MEDIAN(RANK(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 1.0), -1.0), 40)), 5)",
+  "proposed_expression": "TS_MEDIAN(RANK(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 1.0), -1.0), 40)), 5)",
+  "description": "Longer-window robustness variant of the volume-confirmation signal. Log volume growth is clipped to a wider ±1.0 band, the return-volume correlation uses a 40-day window to reduce estimation noise, the cross-sectional rank is taken each day, and a 5-day rolling median replaces the mean to reduce outlier influence on the smoothed signal.",
+  "decision": false,
+  "hypothesis": "A single factor, the 5-day mean of the daily cross-sectional rank of the 20-day rolling CORR($return, CLIP(volume growth, -0.5, 0.5), 20) per instrument with no neutralisation, has a positive daily Spearman IC against the 5-day forward return in both the first and second halves of daily_pv.h5 (each half mean IC above 0.005), and when the factor is residualised each day against the cross-sectional rank of LOG(MEAN($close*$volume, 20)), the absolute IC falls by at least 50%, which would identify liquidity exposure as the source of the positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t5/workspace/b6b563ad0cc44842b06eb852613cf324",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

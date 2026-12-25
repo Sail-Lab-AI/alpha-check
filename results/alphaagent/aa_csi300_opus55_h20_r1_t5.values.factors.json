@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Return_LogVolChg_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "20-day rolling Pearson correlation between daily close-to-close returns and daily log volume changes, negated so that higher values point to higher expected next 1-5 day returns. Strong positive price-volume co-movement suggests crowded, attention-driven trading that tends to reverse, so the raw correlation is expected to predict returns negatively. A constant of 1 is added inside the volume ratio so that zero volume does not produce LOG(0) or division by zero.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (log of $volume / DELAY($volume, 1)) negatively predicts next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/64994cd9e29e4ad980d3c18d1b1ce38b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_Return_LogVolChg_10D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)",
+  "description": "Short-window (10-day) variant of the price-volume crowding factor: the negated rolling correlation between daily returns and daily log volume changes. A shorter window captures more recent herding and retail attention bursts, which theory suggests reverse faster, within 1 to 5 days.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (log of $volume / DELAY($volume, 1)) negatively predicts next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/5ccb619ca1594032b9f778e60122d086",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Level_Corr_Close_VolZ_20D",
+  "expression": "-1 * TS_CORR(TS_ZSCORE($close, 20), TS_ZSCORE(LOG($volume + 1), 20), 20)",
+  "proposed_expression": "-1 * TS_CORR(TS_ZSCORE($close, 20), TS_ZSCORE(LOG($volume + 1), 20), 20)",
+  "description": "Negated 20-day rolling correlation between the time-series z-score of the close price and the time-series z-score of log volume, both measured over 20 days. This is a level-based variant of the price-volume co-movement idea: when prices rise to recent highs alongside elevated volume, crowding is likely, and a reversal is expected. Standardizing each series within its own window removes scale differences across stocks.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and daily volume changes (log of $volume / DELAY($volume, 1)) negatively predicts next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/0f5af4b38fa44c8fb4510e0212d59184",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_Return_VolShock_10D",
+  "expression": "MAX(MIN(-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 10) + 1), 10), 10), 1), -1)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 10) + 1), 10), 10)",
+  "description": "Negated 10-day rank-based (Spearman-style) correlation between daily returns and a normalized volume shock. The volume shock is the one-day change in volume divided by the stock's 10-day average volume, which avoids the previously used log volume ratio. Both series are converted to trailing 10-day time-series ranks before correlating. This limits the influence of news-day volume spikes. High raw correlation signals directional, crowded chasing that tends to reverse within 1-5 days. After negation, higher values mean less crowding, so the factor should show positive IC with forward returns. Values lie in [-1,1], and a full 10-day window is required.",
+  "decision": false,
+  "hypothesis": "A robust, rank-based 10-day price-volume correlation and an abnormal-crowding spread (10-day minus 40-day return-volume correlation) negatively predict next 1-5 day returns, and the reversal comes mainly from directional chasing rather than from attention in general, which a 20-day correlation of absolute returns with z-scored log volume can test as a separate factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/67fb5afb903247798b2baaf2090b50e6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Corr_Spread_AbnVol_10D_40D",
+  "expression": "-1 * (TS_CORR($return, $volume / (DELAY(TS_MEAN($volume, 5), 1) + 1) - 1, 10) - TS_CORR($return, $volume / (DELAY(TS_MEAN($volume, 5), 1) + 1) - 1, 40))",
+  "proposed_expression": "-1 * (TS_CORR($return, $volume / (DELAY(TS_MEAN($volume, 5), 1) + 1) - 1, 10) - TS_CORR($return, $volume / (DELAY(TS_MEAN($volume, 5), 1) + 1) - 1, 40))",
+  "description": "Negated spread between the short-window (10-day) and long-window (40-day) correlation of daily returns with abnormal volume. Abnormal volume is today's volume divided by the 5-day average volume ending yesterday, minus 1. A positive raw spread means price-volume co-movement has risen above the stock's own 40-day baseline. Such a rise signals a fresh attention burst that is likely to reverse. After negation, higher values mean co-movement is falling relative to baseline, so the factor should show positive IC. Values lie in [-2,2], and a 40-day warm-up is required.",
+  "decision": false,
+  "hypothesis": "A robust, rank-based 10-day price-volume correlation and an abnormal-crowding spread (10-day minus 40-day return-volume correlation) negatively predict next 1-5 day returns, and the reversal comes mainly from directional chasing rather than from attention in general, which a 20-day correlation of absolute returns with z-scored log volume can test as a separate factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/2031028ed54a46a49344382b789b5695",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Corr_AbsReturn_RelMedVol_20D",
+  "expression": "-1 * TS_CORR(ABS($return), $volume / (TS_MEDIAN($volume, 20) + 1), 20)",
+  "proposed_expression": "-1 * TS_CORR(ABS($return), $volume / (TS_MEDIAN($volume, 20) + 1), 20)",
+  "description": "Diagnostic factor: the negated 20-day correlation between absolute daily returns and relative volume. Relative volume is today's volume divided by the stock's 20-day median volume, a robust baseline that is less affected by spikes. Absolute returns remove direction, so the factor measures general attention or volatility-driven volume rather than directional chasing. If its IC is materially lower than the signed-return versions, directional herding is the main driver of the reversal. Values lie in [-1,1], and a full 20-day window plus a 20-day median warm-up is required.",
+  "decision": false,
+  "hypothesis": "A robust, rank-based 10-day price-volume correlation and an abnormal-crowding spread (10-day minus 40-day return-volume correlation) negatively predict next 1-5 day returns, and the reversal comes mainly from directional chasing rather than from attention in general, which a 20-day correlation of absolute returns with z-scored log volume can test as a separate factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/223a7fea636a416199ea06735d7041bd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Corr_Return_LogVolZ_20D",
+  "expression": "-1 * TS_CORR($return, (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8), 20)",
+  "description": "Negated 20-day Pearson correlation between daily return and log volume z-scored against its own 20-day baseline. Strong positive co-movement between returns and abnormal attention, measured on a smooth volume-level input rather than noisy day-over-day volume changes, signals crowded, attention-driven trading that tends to reverse over the next 1-5 days. Higher values mean less crowding, so the factor is expected to have positive IC with forward returns. Values lie in [-1, 1], and the factor needs a 40-day warm-up.",
+  "decision": false,
+  "hypothesis": "A smoothed, level-based measure of return-volume co-movement negatively predicts next 1-5 day returns. It uses the 20-day correlation of $return with 20-day z-scored log volume, plus an EMA(5)-smoothed 10-day version, and it adds unique information to the current best factor set. A volatility-scaled, volume-weighted chasing-intensity factor, which needs no correlation estimate, captures the same directional crowding effect more robustly than a spread of two correlations.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/a4e631b59a644acd9ef7d1df92387f27",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Corr_Return_LogVolDev_10D_EMA5",
+  "expression": "-1 * EMA(TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10), 5)",
+  "proposed_expression": "-1 * EMA(TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 10), 5)",
+  "description": "Negated 5-period EMA of the 10-day Pearson correlation between daily return and log volume deviation from its 20-day mean. The 10-day window keeps the signal responsive to fresh crowding episodes. EMA smoothing reduces the large sampling error of a 10-observation correlation (standard error of about 0.33). Higher values mean less directional crowding, so a positive IC with next 1-5 day returns is expected. Values lie in [-1, 1].",
+  "decision": false,
+  "hypothesis": "A smoothed, level-based measure of return-volume co-movement negatively predicts next 1-5 day returns. It uses the 20-day correlation of $return with 20-day z-scored log volume, plus an EMA(5)-smoothed 10-day version, and it adds unique information to the current best factor set. A volatility-scaled, volume-weighted chasing-intensity factor, which needs no correlation estimate, captures the same directional crowding effect more robustly than a spread of two correlations.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/c418c309cdb44d009cb1c1e789b65569",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_VolWeighted_Chasing_10D",
+  "expression": "RANK(-1 * TS_SUM($return * MAX($volume / (TS_MEAN($volume, 20) + 1e-8) - 1, 0), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * MAX($volume / (TS_MEAN($volume, 20) + 1e-8) - 1, 0), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Negated, volatility-scaled, volume-weighted chasing intensity. Over the past 10 days, each daily return is weighted by how far that day's volume exceeded its 20-day average; only above-normal days count. The sum is divided by 20-day return volatility for cross-sectional comparability, and the result is cross-sectionally ranked. The factor measures directional herding without estimating a correlation, giving a low-variance check of the crowding-reversal mechanism. Higher values mean heavy-volume selling, or the absence of heavy-volume buying, so a positive IC with next 1-5 day returns is expected.",
+  "decision": false,
+  "hypothesis": "A smoothed, level-based measure of return-volume co-movement negatively predicts next 1-5 day returns. It uses the 20-day correlation of $return with 20-day z-scored log volume, plus an EMA(5)-smoothed 10-day version, and it adds unique information to the current best factor set. A volatility-scaled, volume-weighted chasing-intensity factor, which needs no correlation estimate, captures the same directional crowding effect more robustly than a spread of two correlations.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/0b1bfca10cdb4fb2816aca80cc872efd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_BuyClimax_MktAdj_5D",
+  "expression": "MAX(MIN(ZSCORE(-1 * TS_SUM(MAX(LOG(($volume + 1) / (DELAY(TS_MEAN($volume + 1, 20), 1) + 1e-8)), 0) * MAX($return - MEAN($return), 0), 5) / (TS_STD($return - MEAN($return), 20) + 1e-8)), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(-1 * TS_SUM(MAX(LOG(($volume + 1) / (DELAY(TS_MEAN($volume + 1, 20), 1) + 1e-8)), 0) * MAX($return - MEAN($return), 0), 5) / (TS_STD($return - MEAN($return), 20) + 1e-8)), 3), -3)",
+  "description": "Measures stock-specific upside buying climaxes over the past 5 days, then negates the result. Each day, the market-adjusted return ($return minus that day's cross-sectional mean return) is clipped at zero so only idiosyncratic up-moves count. That value is weighted by abnormal volume: the log of volume over a prior, non-overlapping 20-day mean volume baseline (lagged 1 day so today's spike does not contaminate its own reference), clipped at zero. The 5-day weighted sum is scaled by the 20-day standard deviation of market-adjusted returns, negated, cross-sectionally z-scored and winsorized at ±3. Higher values mean fewer or weaker recent buying climaxes. The hypothesis expects attention-driven overbuying to reverse, so the factor should show positive IC with next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Stock-specific upside buying climaxes negatively predict next 1-5 day returns, and capitulation selling should be measured as a separate factor because it may behave differently. A buying climax is a recent day with abnormally high volume, measured against a prior non-overlapping 20-day baseline, together with a positive market-adjusted return. Two low-variance factors without correlation estimates capture this better than the noisy correlation variants and add value beyond the SOTA set: the upside one (PV_BuyClimax_MktAdj_5D) and a separate downside one (PV_SellClimax_MktAdj_5D).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/aa4702bd93004c0a8bba2faefe39a98b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_SellClimax_MktAdj_5D",
+  "expression": "MAX(MIN(ZSCORE(-1 * TS_SUM(MAX(LOG(($volume + 1) / (DELAY(TS_MEAN($volume + 1, 20), 1) + 1e-8)), 0) * MIN($return - MEAN($return), 0), 5) / (TS_STD($return - MEAN($return), 20) + 1e-8)), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(-1 * TS_SUM(MAX(LOG(($volume + 1) / (DELAY(TS_MEAN($volume + 1, 20), 1) + 1e-8)), 0) * MIN($return - MEAN($return), 0), 5) / (TS_STD($return - MEAN($return), 20) + 1e-8)), 3), -3)",
+  "description": "The downside counterpart of the buying-climax factor, used to test separately whether capitulation selling reverses, continues or carries no signal. Each day, the market-adjusted return ($return minus the cross-sectional mean return) is clipped from above at zero so only idiosyncratic down-moves count. That value is weighted by the same abnormal-volume measure: the log excess of volume over the 20-day mean volume lagged by 1 day, clipped at zero. The 5-day weighted sum is scaled by the 20-day standard deviation of market-adjusted returns, negated, cross-sectionally z-scored and winsorized at ±3. Higher values mean more intense recent high-volume, stock-specific selling. A positive IC would mean capitulation reverses, and a negative IC would mean it continues.",
+  "decision": false,
+  "hypothesis": "Stock-specific upside buying climaxes negatively predict next 1-5 day returns, and capitulation selling should be measured as a separate factor because it may behave differently. A buying climax is a recent day with abnormally high volume, measured against a prior non-overlapping 20-day baseline, together with a positive market-adjusted return. Two low-variance factors without correlation estimates capture this better than the noisy correlation variants and add value beyond the SOTA set: the upside one (PV_BuyClimax_MktAdj_5D) and a separate downside one (PV_SellClimax_MktAdj_5D).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/064aa2e96bea47df8989aa310c3a0f63",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Corr_CLV_LogVolDiff_20D",
+  "expression": "((TS_STD((($high - $low) > 1e-6) ? ((2 * $close - $high - $low) / ($high - $low)) : (0), 20) > 1e-4) && (TS_STD(DELTA(LOG($volume + 1), 1), 20) > 1e-4)) ? ((ABS(TS_CORR((($high - $low) > 1e-6) ? ((2 * $close - $high - $low) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 20)) <= 1) ? (-1 * TS_CORR((($high - $low) > 1e-6) ? ((2 * $close - $high - $low) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 20)) : (0)) : (0)",
+  "proposed_expression": "-1 * TS_CORR((($high - $low) > 1e-6) ? ((2 * $close - $high - $low) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 20)",
+  "description": "This is the negated 20-day Pearson correlation between the daily close location value (CLV) and the first difference of log volume. CLV lies in [-1,1]. It measures where the close sits within the day's high-low range, and it is set to 0 on one-price days (high equals low) so that limit or suspension days do not create spurious extremes. The volume input is the day-over-day log volume change, written as DELTA(LOG($volume+1),1) rather than as a log ratio. Heavy volume on days that close near the high signals crowded chasing, which tends to reverse. Heavy volume on days that close near the low signals capitulation, which tends to bounce. A higher factor value therefore means less exhaustion-style crowding and is expected to show positive IC against next 1-5 day returns. Parameters: a 20-day correlation window and a 1-day volume difference lag.",
+  "decision": false,
+  "hypothesis": "A single 20-day negated Pearson correlation between the daily close location value, CLV = (2*$close - $high - $low)/($high - $low + 1e-8), and the log volume change LOG(($volume+1)/(DELAY($volume,1)+1)) positively predicts next 1-5 day returns, and it adds value to the SOTA price-volume correlation set. The factor reuses the volume transform, window and estimator that worked in SOTA, and replaces close-to-close return with a bounded intraday exhaustion measure: heavy volume on days that close near the high means crowded chasing, which reverses, while heavy volume on days that close near the low means capitulation, which bounces.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/f22c5be859724360b86a25e78e535803",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Corr_BodyRange_LogVolDiff_20D",
+  "expression": "-1 * TS_CORR((($high - $low) > 1e-6) ? (($close - $open) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 20)",
+  "proposed_expression": "-1 * TS_CORR((($high - $low) > 1e-6) ? (($close - $open) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 20)",
+  "description": "This is the negated 20-day Pearson correlation between the bounded intraday body ratio and the first difference of log volume. The body ratio is (close - open)/(high - low), lies in [-1,1], and is set to 0 on one-price days. It captures whether the session's own buying or selling pressure carried through to the close, independent of the overnight gap. Close-to-close returns mix the gap with intraday action, so this input isolates the intraday chasing or capitulation component. Heavy volume on strong intraday up-bodies signals crowded intraday chasing, which tends to reverse. A higher factor value is expected to predict higher next 1-5 day returns. Parameters: a 20-day correlation window and a 1-day volume difference lag.",
+  "decision": false,
+  "hypothesis": "A single 20-day negated Pearson correlation between the daily close location value, CLV = (2*$close - $high - $low)/($high - $low + 1e-8), and the log volume change LOG(($volume+1)/(DELAY($volume,1)+1)) positively predicts next 1-5 day returns, and it adds value to the SOTA price-volume correlation set. The factor reuses the volume transform, window and estimator that worked in SOTA, and replaces close-to-close return with a bounded intraday exhaustion measure: heavy volume on days that close near the high means crowded chasing, which reverses, while heavy volume on days that close near the low means capitulation, which bounces.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/51bbb6ea70b942acaf0b5ecb2b248b3a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Corr_CLV_LogVolDiff_40D",
+  "expression": "-1 * TS_CORR((($high - $low) > 1e-6) ? ((2 * $close - $high - $low) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 40)",
+  "proposed_expression": "-1 * TS_CORR((($high - $low) > 1e-6) ? ((2 * $close - $high - $low) / ($high - $low)) : (0), DELTA(LOG($volume + 1), 1), 40)",
+  "description": "This is the 40-day version of the negated correlation between the close location value (CLV) and the daily log volume difference. The longer window lowers the sampling error of the correlation (standard error of about 0.16 versus 0.22 at 20 days). It describes a more persistent exhaustion or crowding trait of the stock, giving the model a slower horizon that complements the 20-day version. CLV is set to 0 on one-price days. A higher value means less tendency for heavy volume to cluster on near-high closes, and it is expected to show positive IC against next 1-5 day returns. Parameters: a 40-day correlation window and a 1-day volume difference lag.",
+  "decision": false,
+  "hypothesis": "A single 20-day negated Pearson correlation between the daily close location value, CLV = (2*$close - $high - $low)/($high - $low + 1e-8), and the log volume change LOG(($volume+1)/(DELAY($volume,1)+1)) positively predicts next 1-5 day returns, and it adds value to the SOTA price-volume correlation set. The factor reuses the volume transform, window and estimator that worked in SOTA, and replaces close-to-close return with a bounded intraday exhaustion measure: heavy volume on days that close near the high means crowded chasing, which reverses, while heavy volume on days that close near the low means capitulation, which bounces.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t5/workspace/d10606cbecae4a3e9ce04c1d311a4051",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

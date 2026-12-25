@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20",
+  "expression": "(((TS_STD($close, 20) > 0.000001) && (TS_STD($volume, 20) > 0.000001)) && (ABS(TS_CORR($close, $volume, 20)) <= 1)) ? (-1 * TS_CORR($close, $volume, 20)) : 0",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative of the 20-day rolling Pearson correlation between daily close price and daily trading volume. A high value means price and volume moved apart over the past 20 days, which the hypothesis links to informed trading and continued outperformance. A low value means price and volume moved together, a sign of crowding and attention-driven herding that tends to mean-revert over the next 1-5 days. The window is 20 trading days (t-19 to t), so there is no look-ahead.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close price and daily trading volume negatively predicts the next 5-day return: stocks whose price moves in step with volume (high positive price-volume correlation) are crowded and tend to mean-revert, while stocks whose price and volume move apart tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/283f2ca8349b4f9da678e8589340abb5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_RankCorr_10",
+  "expression": "((TS_STD(TS_RANK($close, 10), 10) > 0.0001) && (TS_STD(TS_RANK($volume, 10), 10) > 0.0001)) ? (-1 * TS_CORR(TS_RANK($close, 10), TS_RANK($volume, 10), 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK($close, 10), TS_RANK($volume, 10), 10)",
+  "description": "Robustness variant of the price-volume correlation factor. Close and volume are each converted to their own 10-day time-series rank, and the negative 10-day correlation between the two rank series is taken. Ranking reduces the effect of heavy-tailed volume spikes and price outliers. The shorter 10-day window tests whether the crowding and reversal effect holds over a shorter horizon.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close price and daily trading volume negatively predicts the next 5-day return: stocks whose price moves in step with volume (high positive price-volume correlation) are crowded and tend to mean-revert, while stocks whose price and volume move apart tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/87b7edd4bf3640c19399715f14d45e91",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Ret_LogVolChg_Corr_20",
+  "expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "description": "Negative of the 20-day correlation between daily return and the daily change in log volume. Correlating price levels with volume levels can mostly pick up shared trends. This variant instead uses stationary changes, testing whether days with up-moves coincide with rising volume (volume-confirmed herding). The log transform reduces volume skew. Higher values mean return and volume changes moved apart, which should predict higher next 5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close price and daily trading volume negatively predicts the next 5-day return: stocks whose price moves in step with volume (high positive price-volume correlation) are crowded and tend to mean-revert, while stocks whose price and volume move apart tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/e73fb21587854a469342d4a5794a9f1e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DirPVCorr_DM_Tanh_10",
+  "expression": "-1 * TS_MEAN(TS_CORR($return - MEAN($return), DELTA(LOG($volume + 1), 1), 10), 3) * (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 10) / (TS_STD($return, 10) * SQRT(10) + 1e-8), 5), -5)) - 1) / (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 10) / (TS_STD($return, 10) * SQRT(10) + 1e-8), 5), -5)) + 1)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR($return - MEAN($return), DELTA(LOG($volume + 1), 1), 10), 3) * (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 10) / (TS_STD($return, 10) * SQRT(10) + 1e-8), 5), -5)) - 1) / (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 10) / (TS_STD($return, 10) * SQRT(10) + 1e-8), 5), -5)) + 1)",
+  "description": "Direction-conditioned price-volume crowding reversal factor using market-demeaned returns and a continuous, bounded rally-strength weight. The 10-day correlation between the market-demeaned daily return and the daily log-volume change is smoothed with a 3-day mean and negated. A high value of this correlation signals attention-driven crowding. The result is multiplied by the hyperbolic tangent of a volatility-scaled t-statistic of the 10-day cumulative demeaned return, which measures relative rally or selloff strength. The t-statistic is clipped to [-5, 5] before tanh for numerical stability. Tanh is built from EXP as (e^{2x}-1)/(e^{2x}+1) because no TANH operator is available. Higher values predict higher next 1-5 day returns. Hyperparameters: correlation window 10, smoothing window 3, cumulative-return window 10, volatility window 10, scaling SQRT(10), clip bound 5.",
+  "decision": true,
+  "hypothesis": "Combining the two refinements that worked separately should strengthen the direction-conditioned price-volume crowding reversal signal. The first refinement is market-demeaned returns. The second is replacing the binary SIGN of the 10-day rally with a continuous, volatility-scaled measure of rally strength. The proposed factor is -TS_MEAN(TS_CORR(R_dm, DELTA(LOG($volume+1),1), 10), 3) * TANH(TS_SUM(R_dm,10) / (TS_STD($return,10)*SQRT(10)+1e-8)), where R_dm = $return - cross-sectional mean of $return. It should predict next 1-5 day returns with higher IC and IR and smaller drawdown than SIGN-conditioned, non-demeaned versions.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/f2f899972f18482bbc43b617d779d75d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DirPVCorr_DM_Sign_10",
+  "expression": "-1 * TS_CORR($return - MEAN($return), DELTA(LOG($volume + 1), 1), 10) * SIGN(TS_SUM($return - MEAN($return), 10))",
+  "proposed_expression": "-1 * TS_CORR($return - MEAN($return), DELTA(LOG($volume + 1), 1), 10) * SIGN(TS_SUM($return - MEAN($return), 10))",
+  "description": "Ablation of the tanh-weighted factor that keeps binary direction conditioning. It computes the negated 10-day correlation between the market-demeaned daily return and the daily log-volume change, with no smoothing, and multiplies it by the sign of the 10-day cumulative market-demeaned return. It isolates the effect of market demeaning alone, so the gain from the continuous tanh weight and the 3-day smoothing can be measured. Higher values predict higher next 1-5 day returns. Hyperparameters: correlation window 10, cumulative-return window 10.",
+  "decision": true,
+  "hypothesis": "Combining the two refinements that worked separately should strengthen the direction-conditioned price-volume crowding reversal signal. The first refinement is market-demeaned returns. The second is replacing the binary SIGN of the 10-day rally with a continuous, volatility-scaled measure of rally strength. The proposed factor is -TS_MEAN(TS_CORR(R_dm, DELTA(LOG($volume+1),1), 10), 3) * TANH(TS_SUM(R_dm,10) / (TS_STD($return,10)*SQRT(10)+1e-8)), where R_dm = $return - cross-sectional mean of $return. It should predict next 1-5 day returns with higher IC and IR and smaller drawdown than SIGN-conditioned, non-demeaned versions.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/ac9b39aac0db4147ac808803b6172d0f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DirPVCorr_DM_Tanh_20",
+  "expression": "-1 * TS_MEAN(TS_CORR($return - MEAN($return), DELTA(LOG($volume + 1), 1), 20), 3) * (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 20) / (TS_STD($return, 20) * SQRT(20) + 1e-8), 5), -5)) - 1) / (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 20) / (TS_STD($return, 20) * SQRT(20) + 1e-8), 5), -5)) + 1)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR($return - MEAN($return), DELTA(LOG($volume + 1), 1), 20), 3) * (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 20) / (TS_STD($return, 20) * SQRT(20) + 1e-8), 5), -5)) - 1) / (EXP(2 * MAX(MIN(TS_SUM($return - MEAN($return), 20) / (TS_STD($return, 20) * SQRT(20) + 1e-8), 5), -5)) + 1)",
+  "description": "Window-sensitivity variant of the tanh-weighted, market-demeaned, direction-conditioned price-volume crowding reversal factor, using 20-day windows. It uses a 20-day correlation between the demeaned return and the log-volume change, smoothed with a 3-day mean and negated. The result is multiplied by the tanh of the 20-day cumulative demeaned return, scaled by 20-day return volatility times SQRT(20) and clipped to [-5, 5]. It tests the hypothesis that the 10-day window beats the 20-day window at the 1-5 day horizon. Higher values predict higher next 1-5 day returns. Hyperparameters: correlation window 20, smoothing window 3, cumulative-return window 20, volatility window 20, scaling SQRT(20), clip bound 5.",
+  "decision": true,
+  "hypothesis": "Combining the two refinements that worked separately should strengthen the direction-conditioned price-volume crowding reversal signal. The first refinement is market-demeaned returns. The second is replacing the binary SIGN of the 10-day rally with a continuous, volatility-scaled measure of rally strength. The proposed factor is -TS_MEAN(TS_CORR(R_dm, DELTA(LOG($volume+1),1), 10), 3) * TANH(TS_SUM(R_dm,10) / (TS_STD($return,10)*SQRT(10)+1e-8)), where R_dm = $return - cross-sectional mean of $return. It should predict next 1-5 day returns with higher IC and IR and smaller drawdown than SIGN-conditioned, non-demeaned versions.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/74f22102215349739d3dd618af69ab14",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DirPVCorr_AbnVol_AttnW_Softsign_10",
+  "expression": "(-1 * TS_MEAN(TS_CORR(TS_RANK($return - MEAN($return), 10), TS_RANK(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1)), 10), 10), 3)) * ((TS_MEAN($return - MEAN($return), 10) * SQRT(10) / (TS_STD($return - MEAN($return), 10) + 1e-8)) / (2 + ABS(TS_MEAN($return - MEAN($return), 10) * SQRT(10) / (TS_STD($return - MEAN($return), 10) + 1e-8)))) * (0.5 + RANK(LOG(TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8))))",
+  "proposed_expression": "(-1 * TS_MEAN(TS_CORR(TS_RANK($return - MEAN($return), 10), TS_RANK(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1)), 10), 10), 3)) * ((TS_MEAN($return - MEAN($return), 10) * SQRT(10) / (TS_STD($return - MEAN($return), 10) + 1e-8)) / (2 + ABS(TS_MEAN($return - MEAN($return), 10) * SQRT(10) / (TS_STD($return - MEAN($return), 10) + 1e-8)))) * (0.5 + RANK(LOG(TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8))))",
+  "description": "Direction-conditioned crowding reversal signal, weighted by attention. The core term is the negative 3-day mean of a 10-day rank correlation between two series: market-demeaned return and abnormal log-volume change (log-volume change minus its cross-sectional mean). The core is multiplied by a rally-strength weight. That weight is a softsign transform, T/(2+|T|), of a 10-day t-statistic of demeaned returns. It is bounded in (-1,1), graded like tanh(t/2), and needs no clipping. The result is then scaled by an attention weight, 0.5 + cross-sectional rank of log(10-day mean volume / 60-day mean volume). Names with an abnormal surge in trading activity get up to 1.5x weight. Names with subdued activity get down to 0.5x. The intent is to concentrate on genuine crowding or capitulation events. Windows: corr 10, ts-rank 10, smoothing 3, rally 10, volatility 10, attention 10/60.",
+  "decision": false,
+  "hypothesis": "The abnormal-volume, rank-correlation, softened-tanh direction-conditioned crowding reversal signal is strongest when the stock's recent trading activity is elevated relative to its own history. Scaling the current SOTA factor by a cross-sectional rank of the 10-day versus 60-day abnormal volume level should raise IC and IR, because it concentrates weight on genuinely crowded or capitulating names. The proposed factor is DirPVCorr_AbnVol_Rank_Tanh2_AttnW_10 = Core_10 * (0.5 + CS_RANK(LOG(TS_MEAN($volume,10)/(TS_MEAN($volume,60)+1e-8)))), where Core_10 = -TS_MEAN(TS_CORR(TS_RANK(R_dm,10), TS_RANK(dLV_dm,10), 10), 3) * TANH(CLIP(TS_SUM(R_dm,10)/(TS_STD($return,10)*SQRT(10)+1e-8), -5, 5)/2).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/8821957938b743a284cb757452752a9b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DirPVCorr_AbnVol_AttnW5_20_RSSTanh_10",
+  "expression": "(-1 * TS_MEAN(TS_CORR(TS_RANK($return - MEAN($return), 10), TS_RANK(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1)), 10), 10), 3)) * ((EXP(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_SUM(POW($return, 2), 10)) + 1e-8)) - 1) / (EXP(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_SUM(POW($return, 2), 10)) + 1e-8)) + 1)) * (0.5 + RANK(LOG(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))))",
+  "proposed_expression": "(-1 * TS_MEAN(TS_CORR(TS_RANK($return - MEAN($return), 10), TS_RANK(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1)), 10), 10), 3)) * ((EXP(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_SUM(POW($return, 2), 10)) + 1e-8)) - 1) / (EXP(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_SUM(POW($return, 2), 10)) + 1e-8)) + 1)) * (0.5 + RANK(LOG(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))))",
+  "description": "Ablation of the attention-weighted crowding reversal factor that uses a shorter 5-day versus 20-day attention ratio. The core is the same: the negative 3-day mean of the 10-day rank correlation between demeaned return and abnormal log-volume change. Rally strength is measured differently. It is the 10-day sum of demeaned returns divided by the root of the 10-day sum of squared raw returns. This sum-to-RSS ratio is naturally bounded near ±sqrt(10), so no clipping is needed. The ratio is then mapped through tanh(x/2) = (e^x - 1)/(e^x + 1). Windows: corr 10, ts-rank 10, smoothing 3, rally 10, attention 5/20.",
+  "decision": false,
+  "hypothesis": "The abnormal-volume, rank-correlation, softened-tanh direction-conditioned crowding reversal signal is strongest when the stock's recent trading activity is elevated relative to its own history. Scaling the current SOTA factor by a cross-sectional rank of the 10-day versus 60-day abnormal volume level should raise IC and IR, because it concentrates weight on genuinely crowded or capitulating names. The proposed factor is DirPVCorr_AbnVol_Rank_Tanh2_AttnW_10 = Core_10 * (0.5 + CS_RANK(LOG(TS_MEAN($volume,10)/(TS_MEAN($volume,60)+1e-8)))), where Core_10 = -TS_MEAN(TS_CORR(TS_RANK(R_dm,10), TS_RANK(dLV_dm,10), 10), 3) * TANH(CLIP(TS_SUM(R_dm,10)/(TS_STD($return,10)*SQRT(10)+1e-8), -5, 5)/2).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/0dc71ff8aaeb45a99ea14bba247b1ec9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DirPVCorr_AbnVol_TurbW_Softsign_10",
+  "expression": "(-1 * TS_MEAN(TS_CORR(TS_RANK($return - MEAN($return), 10), TS_RANK(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1)), 10), 10), 3)) * ((TS_SUM($return - MEAN($return), 10) / (SQRT(10) * TS_STD($return - MEAN($return), 10) + 1e-8)) / (2 + ABS(TS_SUM($return - MEAN($return), 10) / (SQRT(10) * TS_STD($return - MEAN($return), 10) + 1e-8)))) * (0.5 + RANK(TS_MEAN(ABS(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1))), 10)))",
+  "proposed_expression": "(-1 * TS_MEAN(TS_CORR(TS_RANK($return - MEAN($return), 10), TS_RANK(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1)), 10), 10), 3)) * ((TS_SUM($return - MEAN($return), 10) / (SQRT(10) * TS_STD($return - MEAN($return), 10) + 1e-8)) / (2 + ABS(TS_SUM($return - MEAN($return), 10) / (SQRT(10) * TS_STD($return - MEAN($return), 10) + 1e-8)))) * (0.5 + RANK(TS_MEAN(ABS(DELTA(LOG($volume + 1), 1) - MEAN(DELTA(LOG($volume + 1), 1))), 10)))",
+  "description": "Ablation that replaces the volume-level attention ratio with abnormal volume turbulence. The weight is 0.5 + the cross-sectional rank of the 10-day mean absolute abnormal log-volume change, so names with intense, idiosyncratic volume churn get up to 1.5x weight. The core is the negative 3-day mean of the 10-day rank correlation between demeaned return and abnormal log-volume change. Rally strength is the softsign of the volatility-scaled 10-day sum of demeaned returns, S/(2+|S|). Windows: corr 10, ts-rank 10, smoothing 3, rally 10, volatility 10, turbulence 10.",
+  "decision": false,
+  "hypothesis": "The abnormal-volume, rank-correlation, softened-tanh direction-conditioned crowding reversal signal is strongest when the stock's recent trading activity is elevated relative to its own history. Scaling the current SOTA factor by a cross-sectional rank of the 10-day versus 60-day abnormal volume level should raise IC and IR, because it concentrates weight on genuinely crowded or capitulating names. The proposed factor is DirPVCorr_AbnVol_Rank_Tanh2_AttnW_10 = Core_10 * (0.5 + CS_RANK(LOG(TS_MEAN($volume,10)/(TS_MEAN($volume,60)+1e-8)))), where Core_10 = -TS_MEAN(TS_CORR(TS_RANK(R_dm,10), TS_RANK(dLV_dm,10), 10), 3) * TANH(CLIP(TS_SUM(R_dm,10)/(TS_STD($return,10)*SQRT(10)+1e-8), -5, 5)/2).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/f58799deb4134201af44b4043896c9c0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "IntraDirPVCorr_AbnVolRatio_RankTanh2_10",
+  "expression": "-1 * TS_MEAN(TS_CORR(TS_RANK(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10), TS_RANK(LOG(($volume + 1)/(DELAY($volume, 1) + 1)) - MEAN(LOG(($volume + 1)/(DELAY($volume, 1) + 1))), 10), 10), 3) * (EXP(MIN(MAX(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) - 1) / (EXP(MIN(MAX(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) + 1)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR(TS_RANK(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10), TS_RANK(LOG(($volume + 1)/(DELAY($volume, 1) + 1)) - MEAN(LOG(($volume + 1)/(DELAY($volume, 1) + 1))), 10), 10), 3) * (EXP(MIN(MAX((TS_SUM($return, 10) - TS_SUM(MEAN($return), 10)) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) - 1) / (EXP(MIN(MAX((TS_SUM($return, 10) - TS_SUM(MEAN($return), 10)) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) + 1)",
+  "description": "Direction-conditioned crowding-reversal factor that measures co-movement using the market-demeaned intraday (open-to-close) return instead of the close-to-close return. The idea is that attention-driven herding happens during the trading session, while overnight gaps mostly carry news. Steps: (1) Correlate, over 10 days, the 10-day time-series rank of the demeaned intraday return with the 10-day time-series rank of abnormal log-volume growth. Abnormal log-volume growth is the log volume ratio versus the prior day, minus its cross-sectional mean. (2) Smooth the correlation with a 3-day mean and negate it. (3) Multiply by a bounded rally weight, the logistic form (e^t-1)/(e^t+1) = tanh(t/2), where t is the 10-day market-relative cumulative return scaled by 10-day volatility (SQRT(10*variance)) and clipped to [-5, 5]. The rally weight matches the SOTA semantics, but the expression is written in a structurally different way, and no multiplicative attention weight is applied. Windows: ts-rank 10, corr 10, smoothing 3, rally 10, volatility 10, clip ±5.",
+  "decision": false,
+  "hypothesis": "Measuring co-movement with the market-demeaned intraday return ($close/$open-1), instead of the close-to-close return, should strengthen the direction-conditioned crowding-reversal signal, because attention-driven crowding happens during the trading session while overnight gaps mostly reflect news; the proposed factor IntraDirPVCorr_AbnVol_Rank_Tanh2_10 = -TS_MEAN(TS_CORR(TS_RANK(Ri_dm,10), TS_RANK(dLV_dm,10), 10), 3) * TANH(CLIP(TS_SUM(R_dm,10)/(TS_STD($return,10)*SQRT(10)+1e-8), -5, 5)/2) keeps the SOTA rally weight unchanged, swaps only the correlation input, and drops all multiplicative attention weights.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/3ada88461c64419e9c4a6f3d3d14f3fe",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "IntraDirPVCorr_IntraRally_AbnVolRatio_10",
+  "expression": "-1 * TS_MEAN(TS_CORR(TS_RANK(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10), TS_RANK(LOG(($volume + 1)/(DELAY($volume, 1) + 1)) - MEAN(LOG(($volume + 1)/(DELAY($volume, 1) + 1))), 10), 10), 3) * (EXP(MIN(MAX(TS_SUM(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10) / (SQRT(TS_VAR(($close - $open)/($open + 1e-8), 10) * 10) + 1e-8), -5), 5)) - 1) / (EXP(MIN(MAX(TS_SUM(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10) / (SQRT(TS_VAR(($close - $open)/($open + 1e-8), 10) * 10) + 1e-8), -5), 5)) + 1)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR(TS_RANK(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10), TS_RANK(LOG(($volume + 1)/(DELAY($volume, 1) + 1)) - MEAN(LOG(($volume + 1)/(DELAY($volume, 1) + 1))), 10), 10), 3) * (EXP(MIN(MAX(TS_SUM(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10) / (SQRT(TS_VAR(($close - $open)/($open + 1e-8), 10) * 10) + 1e-8), -5), 5)) - 1) / (EXP(MIN(MAX(TS_SUM(($close - $open)/($open + 1e-8) - MEAN(($close - $open)/($open + 1e-8)), 10) / (SQRT(TS_VAR(($close - $open)/($open + 1e-8), 10) * 10) + 1e-8), -5), 5)) + 1)",
+  "description": "Same intraday crowding correlation core as the intraday factor above: 10-day rank correlation of the demeaned open-to-close return with abnormal log-volume growth, smoothed over 3 days and negated. The difference is that the direction and strength weight is also built from the intraday leg. It uses the 10-day sum of market-demeaned intraday returns, scaled by intraday volatility (SQRT(10*Var_10(intraday return))), clipped to ±5, and mapped through (e^t-1)/(e^t+1) = tanh(t/2). This tests whether conditioning on the intraday rally, which is where session crowding accumulates, sharpens the reversal more than conditioning on the close-to-close rally. Windows: ts-rank 10, corr 10, smoothing 3, rally 10, volatility 10, clip ±5.",
+  "decision": false,
+  "hypothesis": "Measuring co-movement with the market-demeaned intraday return ($close/$open-1), instead of the close-to-close return, should strengthen the direction-conditioned crowding-reversal signal, because attention-driven crowding happens during the trading session while overnight gaps mostly reflect news; the proposed factor IntraDirPVCorr_AbnVol_Rank_Tanh2_10 = -TS_MEAN(TS_CORR(TS_RANK(Ri_dm,10), TS_RANK(dLV_dm,10), 10), 3) * TANH(CLIP(TS_SUM(R_dm,10)/(TS_STD($return,10)*SQRT(10)+1e-8), -5, 5)/2) keeps the SOTA rally weight unchanged, swaps only the correlation input, and drops all multiplicative attention weights.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/9fb40095f8584264bec802fd14ec7c39",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "OvernightDirPVCorr_AbnVolRatio_RankTanh2_10",
+  "expression": "-1 * TS_MEAN(TS_CORR(TS_RANK(($open/(DELAY($close, 1) + 1e-8) - 1) - MEAN($open/(DELAY($close, 1) + 1e-8) - 1), 10), TS_RANK(LOG(($volume + 1)/(DELAY($volume, 1) + 1)) - MEAN(LOG(($volume + 1)/(DELAY($volume, 1) + 1))), 10), 10), 3) * (EXP(MIN(MAX(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) - 1) / (EXP(MIN(MAX(TS_SUM($return - MEAN($return), 10) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) + 1)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR(TS_RANK(($open/(DELAY($close, 1) + 1e-8) - 1) - MEAN($open/(DELAY($close, 1) + 1e-8) - 1), 10), TS_RANK(LOG(($volume + 1)/(DELAY($volume, 1) + 1)) - MEAN(LOG(($volume + 1)/(DELAY($volume, 1) + 1))), 10), 10), 3) * (EXP(MIN(MAX((TS_SUM($return, 10) - TS_SUM(MEAN($return), 10)) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) - 1) / (EXP(MIN(MAX((TS_SUM($return, 10) - TS_SUM(MEAN($return), 10)) / (SQRT(TS_VAR($return, 10) * 10) + 1e-8), -5), 5)) + 1)",
+  "description": "Contrast factor for the intraday hypothesis. It is identical to the first intraday factor except that the correlation input is the market-demeaned overnight gap return, open_t/close_{t-1} - 1, instead of the intraday return. Overnight gaps mainly reflect news arrival, which tends to persist, so this version is expected to be weaker or reversed in sign relative to the intraday version. If so, that supports the claim that the crowding-reversal premium lives in the trading session. Windows: ts-rank 10, corr 10, smoothing 3, rally 10, volatility 10, clip ±5.",
+  "decision": false,
+  "hypothesis": "Measuring co-movement with the market-demeaned intraday return ($close/$open-1), instead of the close-to-close return, should strengthen the direction-conditioned crowding-reversal signal, because attention-driven crowding happens during the trading session while overnight gaps mostly reflect news; the proposed factor IntraDirPVCorr_AbnVol_Rank_Tanh2_10 = -TS_MEAN(TS_CORR(TS_RANK(Ri_dm,10), TS_RANK(dLV_dm,10), 10), 3) * TANH(CLIP(TS_SUM(R_dm,10)/(TS_STD($return,10)*SQRT(10)+1e-8), -5, 5)/2) keeps the SOTA rally weight unchanged, swaps only the correlation input, and drops all multiplicative attention weights.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/12b8230804654c9488f71dc71d95dd96",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DirPVCorr_DM_MultiScale_5_10_20",
+  "expression": "(RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 5), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)))/3 - 0.5",
+  "proposed_expression": "(RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 5), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)))/3 - 0.5",
+  "description": "Rank-averaged multi-horizon direction-conditioned crowding-reversal score. It uses the same core at 5, 10 and 20 days. For window w, the core is the negative 3-day mean of the w-day Pearson correlation between the market-demeaned daily return and the daily log-volume change. That correlation is multiplied by the tanh of the volatility-scaled w-day cumulative relative return (a t-statistic, clipped to [-5, 5]). Tanh is built from EXP. Each core is ranked cross-sectionally, the three ranks are averaged, and 0.5 is subtracted. Stocks flagged as crowded or capitulating at all three horizons are pushed to the tails. There is no multiplicative activity or attention weight. Higher values predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Aggregating the confirmed SOTA direction-conditioned crowding-reversal core across 5, 10 and 20-day windows into one rank-averaged score should beat SOTA on IR and annualized return at equal or better IC: names flagged as crowded at all three horizons should show the most reliable reversal, which concentrates predictive power in the tails without any multiplicative weight. Proposed factor: DirPVCorr_DM_MultiScale_5_10_20 = (CS_RANK(Core_5) + CS_RANK(Core_10) + CS_RANK(Core_20))/3 - 0.5, where Core_w = -TS_MEAN(TS_CORR(R_dm, dLV, w), 3) * TANH(TS_SUM(R_dm, w)/(TS_STD($return, w)*SQRT(w)+1e-8)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/6412c3b789c943f18264bfb0aade3979",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DirPVCorr_DM_MultiScale_10_20",
+  "expression": "(RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)))/2 - 0.5",
+  "proposed_expression": "(RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)))/2 - 0.5",
+  "description": "Ablation of the multi-scale ensemble that drops the noisy 5-day leg. It is the cross-sectional rank average of the 10-day and 20-day direction-conditioned crowding-reversal cores, minus 0.5. Each core is the negative 3-day mean of the w-day correlation between the market-demeaned return and the log-volume change, times the tanh of the clipped volatility-scaled w-day cumulative relative return. It tests whether the 5-day horizon adds or dilutes information. Higher values predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Aggregating the confirmed SOTA direction-conditioned crowding-reversal core across 5, 10 and 20-day windows into one rank-averaged score should beat SOTA on IR and annualized return at equal or better IC: names flagged as crowded at all three horizons should show the most reliable reversal, which concentrates predictive power in the tails without any multiplicative weight. Proposed factor: DirPVCorr_DM_MultiScale_5_10_20 = (CS_RANK(Core_5) + CS_RANK(Core_10) + CS_RANK(Core_20))/3 - 0.5, where Core_w = -TS_MEAN(TS_CORR(R_dm, dLV, w), 3) * TANH(TS_SUM(R_dm, w)/(TS_STD($return, w)*SQRT(w)+1e-8)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/a091c6163eea4ca5b760ceb0a0cd55d1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DirPVCorr_DM_Agree_5_10_20",
+  "expression": "((RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 5), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)))/3 - 0.5) * (((-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 5), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))+1)) * (-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) > 0) && ((-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) * (-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)) > 0) ? 1 : 0.5)",
+  "proposed_expression": "((RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 5), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) + RANK(-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)))/3 - 0.5) * (((-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 5), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 5)/(TS_STD($return, 5)*2.2360679775+1e-8), 5), -5))+1)) * (-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) > 0) && ((-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 10), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 10)/(TS_STD($return, 10)*3.16227766+1e-8), 5), -5))+1)) * (-1*TS_MEAN(TS_CORR($return - MEAN($return), LOG($volume+1) - LOG(DELAY($volume,1)+1), 20), 3) * (EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))-1)/(EXP(2*MAX(MIN(TS_SUM($return - MEAN($return), 20)/(TS_STD($return, 20)*4.472135955+1e-8), 5), -5))+1)) > 0) ? 1 : 0.5)",
+  "description": "Consistency-emphasized version of the 5/10/20-day rank-averaged crowding-reversal score. The centered rank average is kept at full weight when the 5-day, 10-day and 20-day cores all have the same sign. Sign agreement is checked as C5*C10 > 0 and C10*C20 > 0. Otherwise the score is halved. This gives a bounded emphasis on cross-horizon agreement without any size or volatility scale. Higher values predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Aggregating the confirmed SOTA direction-conditioned crowding-reversal core across 5, 10 and 20-day windows into one rank-averaged score should beat SOTA on IR and annualized return at equal or better IC: names flagged as crowded at all three horizons should show the most reliable reversal, which concentrates predictive power in the tails without any multiplicative weight. Proposed factor: DirPVCorr_DM_MultiScale_5_10_20 = (CS_RANK(Core_5) + CS_RANK(Core_10) + CS_RANK(Core_20))/3 - 0.5, where Core_w = -TS_MEAN(TS_CORR(R_dm, dLV, w), 3) * TANH(TS_SUM(R_dm, w)/(TS_STD($return, w)*SQRT(w)+1e-8)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t5/workspace/f6307b68662540fd8b2bca32f9b22af2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

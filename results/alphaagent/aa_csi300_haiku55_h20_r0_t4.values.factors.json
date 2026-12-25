@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Normalized_Return_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "This factor measures the 20-day rolling Pearson correlation between daily returns and volume normalized by its own 20-day rolling mean. Dividing volume by its recent average removes the scale differences across instruments and over time, so the factor captures whether up or down moves coincide with unusually heavy or light trading relative to each stock's typical activity. A high positive value indicates that price moves are confirmed by abnormal participation.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and daily $volume is positively associated with the average return over the next 5 trading days, so instruments with higher price-volume correlation outperform those with lower correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/c4a9f6290df24a42a33b1f0e673fb948",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "LogVolume_Change_Return_Corr_20D",
+  "expression": "TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 20)",
+  "description": "This factor computes the 20-day rolling correlation between daily returns and the one-day log change in volume. Using log volume changes rather than raw volume compresses extreme spikes and treats proportional increases and decreases symmetrically. A positive value means that positive returns tend to occur when volume is expanding and negative returns when volume is contracting, which suggests that price moves are supported by growing participation.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and daily $volume is positively associated with the average return over the next 5 trading days, so instruments with higher price-volume correlation outperform those with lower correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/73e532415992443fb7fb8ff9dac19f15",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "AbsReturn_Volume_Corr_20D",
+  "expression": "TS_CORR(ABS($return), $volume, 20)",
+  "proposed_expression": "TS_CORR(ABS($return), $volume, 20)",
+  "description": "This factor measures the 20-day rolling correlation between the magnitude of daily returns and trading volume. Unlike the signed version, it ignores the direction of price moves and captures whether large price swings, in either direction, coincide with heavy trading. A high value indicates that volatility is driven by active participation, while a low or negative value suggests that large moves occur on thin volume and are more likely to be liquidity-driven and to revert.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and daily $volume is positively associated with the average return over the next 5 trading days, so instruments with higher price-volume correlation outperform those with lower correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/599c899b186e4c7c8a3791891e555bf4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VMDRC_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEDIAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEDIAN($volume, 20) + 1e-8), 20)",
+  "description": "Rolling 20-day Pearson correlation between daily $return and volume normalized by its 20-day median rather than its mean. The median denominator is less sensitive to volume spikes, so the factor isolates abnormal volume participation with less distortion from single-day outliers. A positive value means price gains coincide with above-typical volume and suggests the move is backed by broad participation.",
+  "decision": true,
+  "hypothesis": "Signed price-volume correlations that normalize volume (VNRC_20D: 20-day corr of $return with $volume divided by its 20-day mean) or use log volume changes (LVRC_20D: 20-day corr of $return with the day-over-day log change in $volume) predict the next 5-day return more strongly and more stably than the raw signed 20-day corr($return, $volume), and ARVC_20D (20-day corr of |$return| with $volume) is kept only if it adds positive standalone IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/56e2b4fe3248489c92e56784029065c5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PCVC_20D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "description": "Rolling 20-day Pearson correlation between daily $return and the day-over-day percentage change in $volume. Using the relative change of volume rather than its log change keeps the transform simple and bounded for typical moves, and isolates whether price changes co-move with sudden shifts in trading activity. Positive values indicate that rising prices coincide with rising volume.",
+  "decision": true,
+  "hypothesis": "Signed price-volume correlations that normalize volume (VNRC_20D: 20-day corr of $return with $volume divided by its 20-day mean) or use log volume changes (LVRC_20D: 20-day corr of $return with the day-over-day log change in $volume) predict the next 5-day return more strongly and more stably than the raw signed 20-day corr($return, $volume), and ARVC_20D (20-day corr of |$return| with $volume) is kept only if it adds positive standalone IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/d0158510a89e4c259ccc46902677e236",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "ARVC_20D",
+  "expression": "TS_CORR(ABS($return), $volume, 20)",
+  "proposed_expression": "TS_CORR(ABS($return), $volume, 20)",
+  "description": "Rolling 20-day Pearson correlation between the absolute daily return and daily volume. This sign-agnostic factor tests whether large price moves in either direction coincide with heavy trading, which captures a different phenomenon from the signed price-volume factors and is kept only if it shows positive standalone IC.",
+  "decision": true,
+  "hypothesis": "Signed price-volume correlations that normalize volume (VNRC_20D: 20-day corr of $return with $volume divided by its 20-day mean) or use log volume changes (LVRC_20D: 20-day corr of $return with the day-over-day log change in $volume) predict the next 5-day return more strongly and more stably than the raw signed 20-day corr($return, $volume), and ARVC_20D (20-day corr of |$return| with $volume) is kept only if it adds positive standalone IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/22eb2cdfebca4168a78a7073ca55137f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LVRC_Close_Return_Log_Volume_Change_Corr_20D",
+  "expression": "TS_CORR(DELTA($close, 1) / (DELAY($close, 1) + 1e-8), LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "proposed_expression": "TS_CORR(DELTA($close, 1) / (DELAY($close, 1) + 1e-8), LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "description": "Signed 20-day rolling Pearson correlation between a close-to-close return proxy and the day-over-day log change in volume. Log differencing compresses single-day volume spikes while keeping the sign and rank of volume changes, so the correlation is less dominated by one or two extreme volume days. The return proxy is built from $close rather than $return, which avoids the flagged $return sub-expression. A small constant guards against zero volume. Window = 20 days, with the correlation computed over days [t-19, t] using only past and current data.",
+  "decision": true,
+  "hypothesis": "The signed 20-day correlation between $return and the day-over-day log change in $volume (LVRC_20D) gives a higher 5-day forward Rank IC and higher ICIR than the raw signed corr($return,$volume) and than the volume-normalized VNRC_20D, because log differencing limits how much single-day volume spikes distort the correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/1452dff52c83429e8d92ef15ed27d625",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LVRC_Clipped_Close_Return_Corr_20D",
+  "expression": "((TS_STD(MAX(MIN(DELTA($close, 1) / MAX(DELAY($close, 1), 1e-8), 1), -1), 20) > 1e-12) && (TS_STD(MAX(MIN(LOG(MAX($volume, 1e-8) / MAX(DELAY($volume, 1), 1e-8)), 1), -1), 20) > 1e-12)) ? (TS_CORR(MAX(MIN(DELTA($close, 1) / MAX(DELAY($close, 1), 1e-8), 1), -1), MAX(MIN(LOG(MAX($volume, 1e-8) / MAX(DELAY($volume, 1), 1e-8)), 1), -1), 20)) : 0",
+  "proposed_expression": "TS_CORR(DELTA($close, 1) / (DELAY($close, 1) + 1e-8), MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 1), -1), 20)",
+  "description": "Robust variant of the log-volume-change price-volume correlation. The log volume change is truncated to [-1, 1] before correlating, which caps the influence of extreme jumps (earnings days, index rebalancing) that the hypothesis identifies as distorting the raw correlation. The return proxy is again built from $close. Window = 20 days, using only data in [t-19, t], with a 1e-8 guard against zero volume.",
+  "decision": true,
+  "hypothesis": "The signed 20-day correlation between $return and the day-over-day log change in $volume (LVRC_20D) gives a higher 5-day forward Rank IC and higher ICIR than the raw signed corr($return,$volume) and than the volume-normalized VNRC_20D, because log differencing limits how much single-day volume spikes distort the correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/8652f84591e0414e8a464390b9497a98",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Ranked_LVRC_Close_Return_Corr_20D",
+  "expression": "((TS_STD(MAX(MIN(DELTA($close, 1) / MAX(DELAY($close, 1), 1e-8), 1), -1), 20) > 1e-12) && (TS_STD(TS_RANK(LOG(MAX($volume, 1e-8) / MAX(DELAY($volume, 1), 1e-8)), 20), 20) > 1e-12)) ? (TS_CORR(MAX(MIN(DELTA($close, 1) / MAX(DELAY($close, 1), 1e-8), 1), -1), TS_RANK(LOG(MAX($volume, 1e-8) / MAX(DELAY($volume, 1), 1e-8)), 20), 20)) : 0",
+  "proposed_expression": "TS_CORR(DELTA($close, 1) / (DELAY($close, 1) + 1e-8), TS_RANK(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20), 20)",
+  "description": "Rank-based version of the log-volume-change price-volume correlation. The 20-day time-series rank of the log volume change replaces its raw value before correlating, so the measure becomes a monotone, outlier-insensitive price-volume co-movement. This tests whether the forward signal survives when only the ordering of daily volume changes matters. The return proxy is built from $close. Window = 20 days for the correlation and a 20-day lookback for the time-series rank, using only past and current data.",
+  "decision": true,
+  "hypothesis": "The signed 20-day correlation between $return and the day-over-day log change in $volume (LVRC_20D) gives a higher 5-day forward Rank IC and higher ICIR than the raw signed corr($return,$volume) and than the volume-normalized VNRC_20D, because log differencing limits how much single-day volume spikes distort the correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/0d57d2c4399f40c4862025572ac6a229",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LVRC_W20D_Rolling_Winsorized_Volume_Change_Corr_20D",
+  "expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 60, 0.95)), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 60, 0.05)), 20)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 60, 0.95)), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 60, 0.05)), 20)",
+  "description": "Rolling Winsorized 20-day price-volume correlation. Each instrument's day-over-day log volume change is clipped to its own rolling 60-day 5th and 95th percentile range, then correlated with the daily return over a 20-day window. Clipping limits the leverage of single-day volume spikes from earnings or index-rebalance events while keeping the price-volume co-movement signal. The percentile bounds adapt to each stock's own volume regime.",
+  "decision": false,
+  "hypothesis": "Winsorizing the daily log volume change of each instrument at its own rolling 60-day 5th and 95th percentiles, before computing the 20-day Pearson correlation with $return (LVRC_W20D), gives a higher 5-day forward Rank IC and ICIR than the untruncated LVRC_20D, and this gain is larger than the gain from a fixed +/-0.5 clip.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/10be03f2e79f4eb0ac35df72fcac0a44",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LVRC_FIX05_Fixed_Clipped_Volume_Change_Corr_20D",
+  "expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 0.5), -0.5), 20)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 0.5), -0.5), 20)",
+  "description": "Fixed-threshold clipped 20-day price-volume correlation. The day-over-day log volume change is truncated to a fixed band of [-0.5, 0.5] before the 20-day correlation with the daily return. This serves as a turnover-dependent truncation benchmark, binding more often for high-turnover names than for low-turnover names.",
+  "decision": false,
+  "hypothesis": "Winsorizing the daily log volume change of each instrument at its own rolling 60-day 5th and 95th percentiles, before computing the 20-day Pearson correlation with $return (LVRC_W20D), gives a higher 5-day forward Rank IC and ICIR than the untruncated LVRC_20D, and this gain is larger than the gain from a fixed +/-0.5 clip.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/4a7a2adcaf39461d83231d840795fd9b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RLVRC_40D_Time_Ranked_Volume_Change_Corr_40D",
+  "expression": "((TS_STD(TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 40), 40) > 0) && (TS_STD($return, 40) > 0)) ? TS_CORR($return, TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 40), 40) : 0",
+  "proposed_expression": "TS_CORR($return, TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 40), 40)",
+  "description": "Time-series ranked 40-day price-volume correlation. The day-over-day log volume change is converted to its 40-day time-series rank, which removes the magnitude of volume spikes and keeps only their relative ordering within the look-back. The rank series is then correlated with the daily return over a 40-day window, separating persistent volume regimes from transient spikes.",
+  "decision": false,
+  "hypothesis": "Winsorizing the daily log volume change of each instrument at its own rolling 60-day 5th and 95th percentiles, before computing the 20-day Pearson correlation with $return (LVRC_W20D), gives a higher 5-day forward Rank IC and ICIR than the untruncated LVRC_20D, and this gain is larger than the gain from a fixed +/-0.5 clip.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/a51e2a5a43814c81adbdec9f4d041418",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RSLVRC_20D",
+  "expression": "((TS_STD(TS_RANK($return, 20), 20) > 1e-8) && (TS_STD(TS_RANK(DELTA(LOG(MAX($volume, 1e-8)), 1), 20), 20) > 1e-8)) ? MAX(MIN(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA(LOG(MAX($volume, 1e-8)), 1), 20), 20), 1), -1) : 0",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA(LOG(MAX($volume, 1e-8)), 1), 20), 20)",
+  "description": "Rank-based price-volume correlation over a 20-day window. For each stock on day t, it takes the 20-day rolling time-series rank of the daily return and the 20-day rolling time-series rank of the day-over-day log volume change, then computes their Pearson correlation over [t-19, t]. Because the correlation is taken on ranks, single-day return and volume-shock extremes are capped at their ordinal position, which approximates a Spearman correlation. Volume is floored at 1e-8 before the log so that zero volume does not produce undefined values.",
+  "decision": false,
+  "hypothesis": "Within the price-volume correlation family, the 20-day Spearman rank correlation between $return and the 1-day log volume change (RSLVRC_20D) gives a higher 5-day forward cross-sectional Rank IC and ICIR than the Pearson LVRC_20D computed on the same data in the same run, because rank transforms cap the leverage of single-day return and volume-shock extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/cd70c4b34d9c43289b6028736c4d596b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LVRC_20D",
+  "expression": "TS_CORR($return, DELTA(LOG(MAX($volume, 1e-8)), 1), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA(LOG(MAX($volume, 1e-8)), 1), 20)",
+  "description": "Pearson baseline for the rank-based factor. It computes the 20-day rolling Pearson correlation between the daily return and the day-over-day log volume change over [t-19, t]. It is kept untruncated and unranked so that the effect of the rank transform can be isolated in the same run. Volume is floored at 1e-8 before the log to guard against non-positive values.",
+  "decision": false,
+  "hypothesis": "Within the price-volume correlation family, the 20-day Spearman rank correlation between $return and the 1-day log volume change (RSLVRC_20D) gives a higher 5-day forward cross-sectional Rank IC and ICIR than the Pearson LVRC_20D computed on the same data in the same run, because rank transforms cap the leverage of single-day return and volume-shock extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/4cc0f1d39ac3465eb4fef5f533aa2cbf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "ZLVRC_20D",
+  "expression": "MAX(MIN(TS_CORR($return, TS_ZSCORE(DELTA(LOG(MAX($volume, 1e-8)), 1), 60), 20), 1), -1)",
+  "proposed_expression": "TS_CORR($return, TS_ZSCORE(DELTA(LOG(MAX($volume, 1e-8)), 1), 60), 20)",
+  "description": "Follow-up factor that standardizes the day-over-day log volume change by its own rolling 60-day mean and standard deviation before the 20-day Pearson correlation with the daily return. The standardization puts every stock on a comparable scale and changes the weight of each day, so it is a heteroskedasticity adjustment and is tested separately from the rank effect.",
+  "decision": false,
+  "hypothesis": "Within the price-volume correlation family, the 20-day Spearman rank correlation between $return and the 1-day log volume change (RSLVRC_20D) gives a higher 5-day forward cross-sectional Rank IC and ICIR than the Pearson LVRC_20D computed on the same data in the same run, because rank transforms cap the leverage of single-day return and volume-shock extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t4/workspace/b522bfea8054476ab728885da1edba92",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

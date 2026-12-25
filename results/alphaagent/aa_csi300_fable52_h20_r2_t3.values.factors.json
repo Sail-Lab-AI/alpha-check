@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Price_Volume_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "description": "Negated 10-day rolling correlation between close price and volume, ranked cross-sectionally. A strongly positive price-volume correlation signals attention-driven, overheated moves that tend to reverse, while a negative correlation (price rising on shrinking volume or falling on expanding volume) signals a quieter move. The correlation is multiplied by -1 so that higher factor values correspond to higher expected future returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily price changes are negatively correlated with their volume changes over a short lookback (10 to 20 trading days), i.e. prices rise on shrinking volume and fall on expanding volume, will earn higher returns over the next several days than stocks with strongly positive price-volume correlation, because volume-weighted price-volume divergence captures short-term overreaction and liquidity-driven reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/10cd00a532254355a6c15f176e353ba0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, TS_PCTCHANGE($volume, 1), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, TS_PCTCHANGE($volume, 1), 20))",
+  "description": "Negated 20-day rolling correlation between daily return and the daily percentage change of volume, ranked cross-sectionally. Using returns and volume changes instead of levels removes trend effects and measures whether up-days coincide with volume expansion. Stocks with negative return-volume-change correlation receive high factor values and are expected to outperform over the next several days.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily price changes are negatively correlated with their volume changes over a short lookback (10 to 20 trading days), i.e. prices rise on shrinking volume and fall on expanding volume, will earn higher returns over the next several days than stocks with strongly positive price-volume correlation, because volume-weighted price-volume divergence captures short-term overreaction and liquidity-driven reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/c15e6a4b9ee74ca899996ad01fba6997",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Volume_Weighted_Return_Divergence_20D",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)))",
+  "description": "Negated difference between the 20-day volume-weighted average return and the 20-day equal-weighted mean return, ranked cross-sectionally. A positive divergence means gains were concentrated on high-volume days (crowded, sentiment-driven buying prone to reversal), while a negative divergence means losses were concentrated on high-volume days (liquidity-driven selling prone to rebound). The divergence is multiplied by -1 so that higher factor values correspond to higher expected future returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily price changes are negatively correlated with their volume changes over a short lookback (10 to 20 trading days), i.e. prices rise on shrinking volume and fall on expanding volume, will earn higher returns over the next several days than stocks with strongly positive price-volume correlation, because volume-weighted price-volume divergence captures short-term overreaction and liquidity-driven reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/af8f862aca4e472b913061332382d999",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Return_LogVolChange_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG($volume / DELAY($volume, 1)), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG($volume / DELAY($volume, 1)), 20))",
+  "description": "Cross-sectional rank of the negated 20-day Pearson correlation between daily return and the daily log volume change. Log volume change replaces the raw volume percentage change, so volume spikes have less influence on the correlation. The hypothesized direction is that a high value (returns moving against abnormal volume) precedes higher returns over the next several days; this sign is untested and should be checked with the factor's standalone Rank IC. The expression does not mask zero-volume days itself: LOG gives inf or -inf there unless suspended days are already NaN in the data, so inf should be converted to NaN before use. The 10-day version of the same construction is a separate factor and is not included in this batch.",
+  "decision": false,
+  "hypothesis": "Stocks whose returns over the past 10 to 20 trading days are negatively correlated with abnormal volume (log volume change, or volume relative to its 20-day mean), or whose volume was concentrated on down days, will outperform over the next several days, and this signal should be more stable when volume is measured robustly, the divergence is normalized by return volatility, and up-day versus down-day volume asymmetry is measured directly.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/09f73e4662af4712bb6d5e352ea925a3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_VolNorm_VolumeWeighted_Return_Divergence_20D",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 20) / TS_SUM($volume, 20) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 20) / TS_SUM($volume, 20) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the negated 20-day price-volume divergence, normalized by return volatility. The divergence is the volume-weighted mean return minus the equal-weighted mean return over 20 days, which equals Cov(return, volume) / Mean(volume). Dividing by the 20-day standard deviation of returns removes the volatility exposure embedded in the unnormalized version. The hypothesized direction is that a high value (volume concentrated on relatively low-return days) precedes higher returns over the next several days; this sign is untested and should be checked with the factor's standalone Rank IC. If all 20 days have zero volume, the ratio is 0/0 and the factor is missing.",
+  "decision": false,
+  "hypothesis": "Stocks whose returns over the past 10 to 20 trading days are negatively correlated with abnormal volume (log volume change, or volume relative to its 20-day mean), or whose volume was concentrated on down days, will outperform over the next several days, and this signal should be more stable when volume is measured robustly, the divergence is normalized by return volatility, and up-day versus down-day volume asymmetry is measured directly.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/743ddb0dce5c4bc4b1017f230fe9ccb8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Up_Volume_Share_20D",
+  "expression": "RANK(-1 * TS_SUM((($return > 0) ? ($volume) : (0)), 20) / TS_SUM($volume, 20))",
+  "proposed_expression": "RANK(-1 * TS_SUM((($return > 0) ? ($volume) : (0)), 20) / TS_SUM($volume, 20))",
+  "description": "Cross-sectional rank of the negated share of 20-day total volume that traded on positive-return days. It measures the up-day versus down-day volume asymmetry directly, without a short-window correlation estimate. The hypothesized direction is that a high value (volume concentrated on down or flat days, consistent with liquidity-driven selling) precedes a rebound over the next several days; this sign is untested and should be checked with the factor's standalone Rank IC. If all 20 days have zero volume, the ratio is 0/0 and the factor is missing.",
+  "decision": false,
+  "hypothesis": "Stocks whose returns over the past 10 to 20 trading days are negatively correlated with abnormal volume (log volume change, or volume relative to its 20-day mean), or whose volume was concentrated on down days, will outperform over the next several days, and this signal should be more stable when volume is measured robustly, the divergence is normalized by return volatility, and up-day versus down-day volume asymmetry is measured directly.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/bbf47951fde440919059cd9c2564b038",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_Return_AbnormalVolume_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10))",
+  "description": "Cross-sectional rank of the negated 10-day correlation between daily return and abnormal volume (volume divided by its own 20-day mean). A high value means heavy abnormal volume fell on down days and light volume on up days, which the hypothesis links to liquidity-driven selling that rebounds over the next several days. Abnormal volume is a level-type measure, so it avoids the noise and LOG-of-zero problems of day-over-day log volume changes.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence is a short-lived signal: over a 10-trading-day window, stocks whose abnormal volume (volume divided by its own 20-day mean) was concentrated on down days, i.e. whose returns co-move negatively with abnormal volume, will outperform over the next several days, whereas 20-day versions dilute this effect with stale observations.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/a8007106639842329aeb7a23e93ce166",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_AbnormalVolume_Weighted_Return_VolNorm_10D",
+  "expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the negated 10-day sum of daily return weighted by abnormal volume (volume divided by its 20-day mean), scaled by 20-day return volatility. Unlike an up/down indicator, the signed-return weighting keeps the size of the move, so heavy-volume large declines (capitulation) score high and heavy-volume large rallies (crowded buying) score low. Dividing by return volatility removes the embedded volatility exposure.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence is a short-lived signal: over a 10-trading-day window, stocks whose abnormal volume (volume divided by its own 20-day mean) was concentrated on down days, i.e. whose returns co-move negatively with abnormal volume, will outperform over the next several days, whereas 20-day versions dilute this effect with stale observations.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/24d05f66db3c497e911fa94ecb420260",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_Up_Volume_Share_10D",
+  "expression": "RANK(-1 * TS_SUM((($return > 0) ? ($volume) : (0)), 10) / (TS_SUM($volume, 10) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM((($return > 0) ? ($volume) : (0)), 10) / (TS_SUM($volume, 10) + 1e-8))",
+  "description": "Cross-sectional rank of the negated share of total 10-day volume traded on positive-return days. A high value means volume was concentrated on down days. It is the 10-day counterpart of the failed 20-day up-volume share, so comparing the two isolates the window effect from the volume-definition effect.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence is a short-lived signal: over a 10-trading-day window, stocks whose abnormal volume (volume divided by its own 20-day mean) was concentrated on down days, i.e. whose returns co-move negatively with abnormal volume, will outperform over the next several days, whereas 20-day versions dilute this effect with stale observations.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/4812eea1005a4f7f8e6022ac107723e3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Volume_Tilt_Residual_10D",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Abnormal-volume-weighted mean return over the past 10 days minus the equal-weighted 10-day mean return, scaled by 20-day return volatility, negated and cross-sectionally ranked. Abnormal volume is volume divided by a 20-day volume mean lagged by 10 days, so the baseline does not overlap the measurement window. Subtracting the equal-weighted mean removes plain 10-day reversal, leaving only where the abnormal volume fell (equal to Cov(return, AV)/Mean(AV)). High values mean abnormal volume was tilted toward down days, which is hypothesized to predict higher returns over the next several days.",
+  "decision": false,
+  "hypothesis": "The predictive content of price-volume divergence is the part orthogonal to plain short-term reversal, and it is asymmetric and short-lived: stocks whose abnormal volume (volume relative to a lagged, non-overlapping 20-day mean) over the past 5 to 10 trading days was tilted toward down days, measured as abnormal-volume-weighted mean return minus equal-weighted mean return and as the magnitude-weighted down-day share of abnormal volume, will outperform over the next several days, with the effect fading at a 20-day window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/fdd27209e91c420c94813397feca13e5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Magnitude_Weighted_Down_Volume_Share_10D",
+  "expression": "RANK(TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8) * 0.5 * (ABS($return) - $return), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8) * ABS($return), 10) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8) * 0.5 * (ABS($return) - $return), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 10) + 1e-8) * ABS($return), 10) + 1e-8))",
+  "description": "Share of magnitude-weighted abnormal volume that occurred on down days over the past 10 days, cross-sectionally ranked. Each day's abnormal volume (volume over a 20-day volume mean lagged by 10 days) is weighted by the absolute return. The numerator keeps only down days through 0.5 * (ABS(return) - return), which equals ABS(return) when the return is negative and 0 otherwise, so it matches the conditional down-day sum exactly without a ternary. The ratio is bounded in [0, 1], which makes it more robust than a 10-point correlation, and it tests the down-day capitulation side alone. High values are hypothesized to predict higher returns over the next several days.",
+  "decision": false,
+  "hypothesis": "The predictive content of price-volume divergence is the part orthogonal to plain short-term reversal, and it is asymmetric and short-lived: stocks whose abnormal volume (volume relative to a lagged, non-overlapping 20-day mean) over the past 5 to 10 trading days was tilted toward down days, measured as abnormal-volume-weighted mean return minus equal-weighted mean return and as the magnitude-weighted down-day share of abnormal volume, will outperform over the next several days, with the effect fading at a 20-day window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/d3ee6ec9e01b41539936b0abb378afc0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Volume_Tilt_Residual_5D",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5) + 1e-8) - TS_MEAN($return, 5)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5) + 1e-8) - TS_MEAN($return, 5)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "The same volume-tilt residual as the 10-day version, measured over 5 days: abnormal-volume-weighted mean return minus the equal-weighted 5-day mean return, scaled by 20-day return volatility, negated and cross-sectionally ranked. Abnormal volume uses a 20-day volume mean lagged by 5 days as a non-overlapping baseline. With an otherwise identical definition, it gives a controlled window comparison for the claim that the signal is short-lived. High values mean abnormal volume in the past week was tilted toward down days, hypothesized to predict higher returns over the next several days.",
+  "decision": false,
+  "hypothesis": "The predictive content of price-volume divergence is the part orthogonal to plain short-term reversal, and it is asymmetric and short-lived: stocks whose abnormal volume (volume relative to a lagged, non-overlapping 20-day mean) over the past 5 to 10 trading days was tilted toward down days, measured as abnormal-volume-weighted mean return minus equal-weighted mean return and as the magnitude-weighted down-day share of abnormal volume, will outperform over the next several days, with the effect fading at a 20-day window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/307822718cbf478fab4cdbac8bf25277",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Log_Volume_Tilt_Residual_10D",
+  "expression": "RANK(-1 * (TS_SUM($return * LOG(1 + $volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8)), 10) / (TS_SUM(LOG(1 + $volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8)), 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * LOG(1 + $volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8)), 10) / (TS_SUM(LOG(1 + $volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8)), 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "10-day down-day tilt of abnormal volume with spikes dampened and the return-direction component removed. Each day's return is weighted by LOG(1 + abnormal volume), where abnormal volume is volume relative to a non-overlapping baseline (the 20-day mean of volume lagged by 10 days, written as TS_MEAN(DELAY($volume, 10), 20) to avoid the flagged sub-expression). The log-weighted mean return minus the equal-weighted 10-day mean return isolates where the volume fell rather than plain reversal. The residual is scaled by 20-day return volatility, negated and cross-sectionally ranked, so higher values mean abnormal volume fell disproportionately on down days. Hypothesized to relate positively to next several days' returns.",
+  "decision": false,
+  "hypothesis": "The predictive part of price-volume divergence is the down-day tilt of abnormal volume that remains after volume spikes are dampened and the return-direction component is removed: over the past 10 trading days, stocks whose abnormal volume (volume relative to a lagged, non-overlapping 20-day mean) fell disproportionately on down days, beyond what the returns alone imply, will outperform over the next several days, and the same measure over a 20-day window will add little or nothing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/3725980f5e1c449e9703b85a3b0891d7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Excess_Down_Volume_Share_10D",
+  "expression": "RANK(TS_SUM($volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8) * 0.5 * (ABS($return) - $return), 10) / (TS_SUM($volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8) * ABS($return), 10) + 1e-8) - TS_SUM(0.5 * (ABS($return) - $return), 10) / (TS_SUM(ABS($return), 10) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8) * 0.5 * (ABS($return) - $return), 10) / (TS_SUM($volume / (TS_MEAN(DELAY($volume, 10), 20) + 1e-8) * ABS($return), 10) + 1e-8) - TS_SUM(0.5 * (ABS($return) - $return), 10) / (TS_SUM(ABS($return), 10) + 1e-8))",
+  "description": "10-day excess down-volume share. It is the abnormal-volume-weighted share of absolute return that occurred on down days, minus the unweighted down share of absolute return over the same 10 days. The down-side magnitude is 0.5 * (ABS($return) - $return), which equals |return| on down days and 0 otherwise. Subtracting the unweighted share removes the mechanical link to past return direction, so the factor is zero when volume is flat and positive only when abnormal volume was concentrated on down days beyond what returns alone imply. Abnormal volume uses the same non-overlapping baseline (20-day mean of volume lagged by 10 days). Cross-sectionally ranked; hypothesized to relate positively to next several days' returns.",
+  "decision": false,
+  "hypothesis": "The predictive part of price-volume divergence is the down-day tilt of abnormal volume that remains after volume spikes are dampened and the return-direction component is removed: over the past 10 trading days, stocks whose abnormal volume (volume relative to a lagged, non-overlapping 20-day mean) fell disproportionately on down days, beyond what the returns alone imply, will outperform over the next several days, and the same measure over a 20-day window will add little or nothing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/3c6b0e4907f64927ab192f27b0a9ed9f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Log_Volume_Tilt_Residual_20D",
+  "expression": "RANK(-1 * (TS_SUM($return * LOG(1 + $volume / (TS_MEAN(DELAY($volume, 20), 20) + 1e-8)), 20) / (TS_SUM(LOG(1 + $volume / (TS_MEAN(DELAY($volume, 20), 20) + 1e-8)), 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * LOG(1 + $volume / (TS_MEAN(DELAY($volume, 20), 20) + 1e-8)), 20) / (TS_SUM(LOG(1 + $volume / (TS_MEAN(DELAY($volume, 20), 20) + 1e-8)), 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "20-day decay-check counterpart of the log-volume tilt residual. The construction is identical to the 10-day version, but the measurement window is 20 days and the abnormal-volume baseline is the 20-day mean of volume lagged by 20 days, so it does not overlap the window. The log-weighted mean return minus the equal-weighted 20-day mean return is scaled by 20-day return volatility, negated and cross-sectionally ranked. Under the short-lived hypothesis this leg should add little or nothing beyond the 10-day factors.",
+  "decision": false,
+  "hypothesis": "The predictive part of price-volume divergence is the down-day tilt of abnormal volume that remains after volume spikes are dampened and the return-direction component is removed: over the past 10 trading days, stocks whose abnormal volume (volume relative to a lagged, non-overlapping 20-day mean) fell disproportionately on down days, beyond what the returns alone imply, will outperform over the next several days, and the same measure over a 20-day window will add little or nothing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t3/workspace/17dd28bac44d4946b63afebd039661ad",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

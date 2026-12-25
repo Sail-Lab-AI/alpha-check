@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "20-day rolling correlation between daily return and daily relative volume change. A high positive value means price gains have come with expanding volume (attention-driven overreaction), which the hypothesis expects to be followed by short-term reversal. A negative value signals price-volume divergence, which is expected to be followed by better returns. The expected relationship with next-several-day return is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between short-term price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose recent price gains come with rising volume (high positive rolling price-volume correlation over 10-20 days, or large volume-weighted 5-day returns on abnormally high volume relative to the 20-day average) tend to underperform through short-term reversal, while stocks with price-volume divergence or low-volume declines tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/7424619a465344dfab75fb628abdeafe",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abnormal_Volume_Scaled_Return_5D",
+  "expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the 5-day cumulative return multiplied by abnormal volume, defined as the ratio of 5-day mean volume to 20-day mean volume. Large values mark stocks with recent gains on abnormally high volume, which are expected to reverse. Low values mark high-volume declines, which are expected to rebound. The expected relationship with next-several-day return is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between short-term price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose recent price gains come with rising volume (high positive rolling price-volume correlation over 10-20 days, or large volume-weighted 5-day returns on abnormally high volume relative to the 20-day average) tend to underperform through short-term reversal, while stocks with price-volume divergence or low-volume declines tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/7eba6a41a11b4a72853b11bdd3403736",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_Spread_10D",
+  "expression": "(TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 10) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 10) + 1e-8)",
+  "description": "Difference between the 10-day volume-weighted average return and the 10-day equal-weighted average return, normalized by 10-day return volatility. A positive value means the stock's up-days fell on heavier volume than its down-days (volume-confirmed buying pressure, prone to reversal). A negative value means declines fell on heavy volume or gains on light volume. The expected relationship with next-several-day return is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between short-term price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose recent price gains come with rising volume (high positive rolling price-volume correlation over 10-20 days, or large volume-weighted 5-day returns on abnormally high volume relative to the 20-day average) tend to underperform through short-term reversal, while stocks with price-volume divergence or low-volume declines tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/5c32975aa5b9478cac4cbcb73df0c77c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "HighVol_Return_10D",
+  "expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Volatility-scaled sum of daily returns over the last 10 days, counting only days when volume was above the stock's own lagged 20-day average volume (the baseline is delayed by 1 day so it never includes the current day's volume). It isolates price moves made in the high-attention, high-disagreement volume state. Expected relation to next-several-day return is negative (reversal). Dividing by 20-day return volatility stops high-volatility stocks from dominating the extremes.",
+  "decision": true,
+  "hypothesis": "The predictive content of price-volume interaction is volume-state-dependent: volatility-scaled returns accumulated over the last 10 days on abnormally high-volume days (volume above the prior 20-day mean) are expected to reverse over the next several days, returns accumulated on low-volume days are expected to reverse less or persist, and separating returns by volume state should capture this better than multiplying or correlating price and volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/0cda5accad49404980779c9f974cb5c9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Return_10D",
+  "expression": "TS_SUM((($volume <= DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM((($volume <= DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Volatility-scaled sum of daily returns over the last 10 days, counting only days when volume was at or below the stock's own lagged 20-day average volume. It is the complement of HighVol_Return_10D: the two add up to the total volatility-scaled 10-day return, so any difference in their predictive sign or strength isolates the volume-state effect. Low-volume returns are expected to reverse less or persist (weaker negative or positive relation to future return).",
+  "decision": true,
+  "hypothesis": "The predictive content of price-volume interaction is volume-state-dependent: volatility-scaled returns accumulated over the last 10 days on abnormally high-volume days (volume above the prior 20-day mean) are expected to reverse over the next several days, returns accumulated on low-volume days are expected to reverse less or persist, and separating returns by volume state should capture this better than multiplying or correlating price and volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/219f4b83c4c74189a551e19d6eee53d2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_LogVolChange_Corr_10D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "description": "10-day rolling correlation between daily return and the log change in daily volume. The log transform removes the heavy right skew of raw percentage volume changes, so one or two volume spikes no longer dominate a short-window Pearson correlation. A high positive value means gains came with expanding volume and declines with shrinking volume, which is expected to relate negatively to next-several-day return. It serves as the correlation-based benchmark for the volume-state conditional sums.",
+  "decision": true,
+  "hypothesis": "The predictive content of price-volume interaction is volume-state-dependent: volatility-scaled returns accumulated over the last 10 days on abnormally high-volume days (volume above the prior 20-day mean) are expected to reverse over the next several days, returns accumulated on low-volume days are expected to reverse less or persist, and separating returns by volume state should capture this better than multiplying or correlating price and volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/e19335b7347645c39858394a395f6977",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolState_Return_Spread_10D",
+  "expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0 - $return)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0 - $return)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Spread between the 10-day sum of daily returns earned on abnormal-volume days (volume above the lagged 20-day mean volume) and the 10-day sum earned on the remaining normal-volume days, scaled by 20-day return volatility. This is the one direction in the high/low conditional-sum space that the total 10-day volatility-scaled return does not span, so it isolates the volume-state effect from plain 10-day reversal. Expected negative relation to next-several-day return. Hyperparameters: 10-day accumulation window, 20-day volume baseline lagged 1 day, 1.0x threshold, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Beyond plain 10-day reversal, the incremental predictive content of price-volume interaction lies in the spread between volatility-scaled returns earned on abnormal-volume days and those earned on normal-volume days over the last 10 days: a larger spread (gains concentrated on high-volume days) is expected to predict lower next-several-day returns even when the total 10-day volatility-scaled return is controlled for, and this effect is expected to strengthen when the volume state is defined continuously by relative volume or more strictly at 1.5x the lagged 20-day mean volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/fd45b7e4f60a42c983bafa0a516fd95f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RelVolWeighted_Return_Excess_10D",
+  "expression": "(TS_SUM($return * ($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * ($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Continuous, threshold-free version of the volume-state spread. Each daily return over the last 10 days is weighted by relative volume (volume divided by its lagged 20-day mean); the relative-volume-weighted average return minus the equal-weighted 10-day average return is then scaled by 20-day return volatility. Positive values mean gains were concentrated on higher relative-volume days. This removes the arbitrary 1.0x cut and the mix of high-volume-day count with return magnitude. Expected negative relation to next-several-day return. Hyperparameters: 10-day window, 20-day volume baseline lagged 1 day, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Beyond plain 10-day reversal, the incremental predictive content of price-volume interaction lies in the spread between volatility-scaled returns earned on abnormal-volume days and those earned on normal-volume days over the last 10 days: a larger spread (gains concentrated on high-volume days) is expected to predict lower next-several-day returns even when the total 10-day volatility-scaled return is controlled for, and this effect is expected to strengthen when the volume state is defined continuously by relative volume or more strictly at 1.5x the lagged 20-day mean volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/971d7022179646b68756b0b958264141",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "ExtremeVol_Return_10D",
+  "expression": "TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Sum over the last 10 days of daily returns earned only on extreme-volume days (volume above 1.5 times the lagged 20-day mean volume), scaled by 20-day return volatility. It tests the dose-response implication that reversal strengthens as volume becomes more abnormal. Expected negative relation to next-several-day return, stronger than with the 1.0x threshold. Hyperparameters: 10-day accumulation window, 1.5x threshold, 20-day volume baseline lagged 1 day, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Beyond plain 10-day reversal, the incremental predictive content of price-volume interaction lies in the spread between volatility-scaled returns earned on abnormal-volume days and those earned on normal-volume days over the last 10 days: a larger spread (gains concentrated on high-volume days) is expected to predict lower next-several-day returns even when the total 10-day volatility-scaled return is controlled for, and this effect is expected to strengthen when the volume state is defined continuously by relative volume or more strictly at 1.5x the lagged 20-day mean volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/e14a40ba05a845aa95d8420d545ba944",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Reversal_Control_10D",
+  "expression": "TS_SUM($return, 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($return, 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Explicit short-term reversal control. It is the cumulative daily return over the last 10 days divided by the 20-day standard deviation of daily returns. It is included so the model, and any ablation, can separate volume-state information from ordinary 10-day reversal. Expected relation to next-several-day return: negative. Hyperparameters: 10-day return sum, 20-day volatility window.",
+  "decision": true,
+  "hypothesis": "Beyond plain 10-day reversal, the volume-state effect is carried by the within-window co-movement between daily return and relative volume, and it is expected to appear only in bounded, level-neutral measures used alongside an explicit reversal control: a higher 10-day correlation between daily return and relative volume, and a larger share of the window's absolute return earned as gains on above-average-volume days, are expected to predict lower next-several-day returns, and the effect is expected to be asymmetric, with high-volume gains predicting reversal more strongly than high-volume losses predict rebound.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/f173d24242164c28ab55426c1cd9e9de",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RelVol_Return_Corr_10D",
+  "expression": "TS_CORR($return, LOG($volume + DELAY(TS_MEAN($volume, 20), 1) + 1e-8) - LOG(DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + DELAY(TS_MEAN($volume, 20), 1) + 1e-8) - LOG(DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10)",
+  "description": "Bounded, level-neutral measure of within-window co-movement between daily return and relative volume. It is the 10-day Pearson correlation between daily return and log(1 + relative volume), where relative volume is today's volume over the 20-day mean volume lagged by 1 day. The log term is written as LOG(volume + base) - LOG(base), which equals LOG(1 + volume/base), compresses volume spikes and stays finite at zero volume. The factor lies in [-1, 1] and does not depend on return level or volatility ratios. Expected relation to next-several-day return: negative, since gains concentrated on high-relative-volume days should reverse. Hyperparameters: 10-day correlation window, 20-day volume baseline lagged 1 day.",
+  "decision": true,
+  "hypothesis": "Beyond plain 10-day reversal, the volume-state effect is carried by the within-window co-movement between daily return and relative volume, and it is expected to appear only in bounded, level-neutral measures used alongside an explicit reversal control: a higher 10-day correlation between daily return and relative volume, and a larger share of the window's absolute return earned as gains on above-average-volume days, are expected to predict lower next-several-day returns, and the effect is expected to be asymmetric, with high-volume gains predicting reversal more strongly than high-volume losses predict rebound.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/ce268924bac343ef9dc1160e2f072a2d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "HighVol_Up_Share_10D",
+  "expression": "TS_SUM(((($volume > DELAY(TS_MEAN($volume, 20), 1)) && ($return > 0)) ? ($return) : (0)), 10) / (TS_SUM(ABS($return), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM(((($volume > DELAY(TS_MEAN($volume, 20), 1)) && ($return > 0)) ? ($return) : (0)), 10) / (TS_SUM(ABS($return), 10) + 1e-8)",
+  "description": "Share of the 10-day window's total absolute return that was earned as gains on above-average-volume days. The numerator sums positive daily returns on days when volume exceeds the 20-day mean volume lagged by 1 day. The denominator is the 10-day sum of absolute daily returns, so the factor lies in [0, 1] and is neutral to return scale and volatility. It isolates the high-volume-gain side of the hypothesised asymmetry. Expected relation to next-several-day return: negative, as attention-driven buying overshoots and then reverses. Hyperparameters: 10-day accumulation window, 1.0x threshold, 20-day volume baseline lagged 1 day.",
+  "decision": true,
+  "hypothesis": "Beyond plain 10-day reversal, the volume-state effect is carried by the within-window co-movement between daily return and relative volume, and it is expected to appear only in bounded, level-neutral measures used alongside an explicit reversal control: a higher 10-day correlation between daily return and relative volume, and a larger share of the window's absolute return earned as gains on above-average-volume days, are expected to predict lower next-several-day returns, and the effect is expected to be asymmetric, with high-volume gains predicting reversal more strongly than high-volume losses predict rebound.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/4e44234812aa4021b0cfc79b066eaa3f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVol_Gain_Concentration_10D",
+  "expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return + ABS($return)) : (0)), 10) / (TS_SUM($return + ABS($return), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return + ABS($return)) : (0)), 10) / (TS_SUM($return + ABS($return), 10) + 1e-8)",
+  "description": "Share of the last 10 days' total gains that was earned on days with volume above the prior 20-day mean volume (baseline lagged 1 day). Dividing by gains only, not by total absolute return, makes it much less tied to the direction of the 10-day return, and it is bounded in [0,1]. The positive part of the return is written as ($return + ABS($return)), which is twice the gain; the factor 2 cancels in the ratio and the form avoids the duplicated sub-expression. Expected negative relation to next-several-day return: gains concentrated on abnormal-volume days are expected to carry more transient demand pressure.",
+  "decision": false,
+  "hypothesis": "Beyond plain 10-day reversal, the volume-state effect should survive once the direction of the 10-day return is removed and should be asymmetric: a larger share of the window's gains earned on above-average-volume days is expected to predict lower next-several-day returns, while the mirror share of losses on above-average-volume days is expected to predict a weaker rebound, with both effects holding when total 10-day volatility-scaled return and the frequency of high-volume days are controlled for.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/f1cfa29502894816ba7e780a23785878",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVol_Loss_Concentration_10D",
+  "expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (ABS($return) - $return) : (0)), 10) / (TS_SUM(ABS($return) - $return, 10) + 1e-8)",
+  "proposed_expression": "TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (ABS($return) - $return) : (0)), 10) / (TS_SUM(ABS($return) - $return, 10) + 1e-8)",
+  "description": "Mirror of the gain concentration factor: share of the last 10 days' total losses that occurred on days with volume above the prior 20-day mean volume (baseline lagged 1 day). The loss magnitude is written as (ABS($return) - $return), which is twice the loss; the factor 2 cancels in the ratio. It is bounded in [0,1] and built identically to the gain side so the signed ICs of the two factors can be compared directly. Expected positive relation to next-several-day return, weaker in magnitude than the gain side, because high-volume selling mixes capitulation with genuine bad news.",
+  "decision": false,
+  "hypothesis": "Beyond plain 10-day reversal, the volume-state effect should survive once the direction of the 10-day return is removed and should be asymmetric: a larger share of the window's gains earned on above-average-volume days is expected to predict lower next-several-day returns, while the mirror share of losses on above-average-volume days is expected to predict a weaker rebound, with both effects holding when total 10-day volatility-scaled return and the frequency of high-volume days are controlled for.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/e1a68f00de774c7a84c9749038fa666f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVol_Day_Fraction_10D",
+  "expression": "TS_MEAN((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (1) : (0)), 10)",
+  "proposed_expression": "TS_MEAN((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (1) : (0)), 10)",
+  "description": "Control factor: fraction of the last 10 trading days on which volume exceeded its prior 20-day mean volume (baseline lagged 1 day), bounded in [0,1]. The concentration shares rise mechanically with the number of high-volume days in the window, so this factor separates how much abnormal volume there was from where returns sat relative to volume. No sign prior.",
+  "decision": false,
+  "hypothesis": "Beyond plain 10-day reversal, the volume-state effect should survive once the direction of the 10-day return is removed and should be asymmetric: a larger share of the window's gains earned on above-average-volume days is expected to predict lower next-several-day returns, while the mirror share of losses on above-average-volume days is expected to predict a weaker rebound, with both effects holding when total 10-day volatility-scaled return and the frequency of high-volume days are controlled for.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t3/workspace/a77c6732be764cd6b095c74763449a71",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

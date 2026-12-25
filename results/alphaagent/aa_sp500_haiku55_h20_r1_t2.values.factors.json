@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Divergence_10D",
+  "expression": "($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1)",
+  "proposed_expression": "($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1)",
+  "description": "Measures the divergence between 10-day price change and 10-day volume change. A large positive value means the stock's price rose more than its trading volume over the same window, indicating unconfirmed buying pressure that is expected to fade over the next 5 trading days. The hypothesis predicts a negative rank correlation with the 5-day forward return.",
+  "decision": true,
+  "hypothesis": "Over a 10-trading-day window, a stock whose price gain is not confirmed by volume growth (10-day price change minus 10-day volume change, each computed as current value over value 10 days earlier minus 1) will show lower average returns over the next 5 trading days, so the factor FACTOR = ($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1) should have a negative rank correlation with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/3613b2be613141cab5b396c5bde6845b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Divergence_20D",
+  "expression": "($close / (DELAY($close, 20) + 1e-8) - 1) - ($volume / (DELAY($volume, 20) + 1e-8) - 1)",
+  "proposed_expression": "($close / (DELAY($close, 20) + 1e-8) - 1) - ($volume / (DELAY($volume, 20) + 1e-8) - 1)",
+  "description": "Same price-volume divergence signal as the 10-day version, but computed over a 20-day lookback window. It serves as the comparison window specified in the hypothesis to confirm whether the 10-day horizon is the most informative choice.",
+  "decision": true,
+  "hypothesis": "Over a 10-trading-day window, a stock whose price gain is not confirmed by volume growth (10-day price change minus 10-day volume change, each computed as current value over value 10 days earlier minus 1) will show lower average returns over the next 5 trading days, so the factor FACTOR = ($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1) should have a negative rank correlation with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/de2b290578754e0db8d24c9ab3e09d29",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Divergence_Rank_10D",
+  "expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "proposed_expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "description": "Cross-sectionally ranked version of the 10-day price-volume divergence. Ranking removes scale differences and outliers across instruments, making the signal comparable on each day. A low rank indicates that the stock's price gain is weakly confirmed by volume relative to its peers, which the hypothesis links to lower subsequent returns.",
+  "decision": true,
+  "hypothesis": "Over a 10-trading-day window, a stock whose price gain is not confirmed by volume growth (10-day price change minus 10-day volume change, each computed as current value over value 10 days earlier minus 1) will show lower average returns over the next 5 trading days, so the factor FACTOR = ($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1) should have a negative rank correlation with the 5-day forward return.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/2c44f05fc91f4a4bb902b7016de3582c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_LogDiv_Rank_10D",
+  "expression": "RANK(LOG(($close + 1e-8) / (DELAY($close, 10) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)))",
+  "proposed_expression": "RANK(LOG(($close + 1e-8) / (DELAY($close, 10) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)))",
+  "description": "Cross-sectionally ranked 10-day log price-volume divergence. It measures how much the 10-day log price change exceeds the 10-day log volume change, so a large positive value means a price gain that volume does not confirm. Taking the log makes the price and volume changes additive and symmetric, and the cross-sectional rank limits the influence of extreme volume ratios. The hypothesis predicts a negative Spearman rank IC with the 5-day forward return.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the cross-sectional rank of the log price-volume divergence, log($close_t/$close_{t-10}) - log($volume_t/$volume_{t-10}), has a negative Spearman rank IC with the 5-day forward return, and this IC is more negative than the same-transform 20-day version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/80af8b81fb564f099e5528cb4ed6cc9d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_LogDiv_Rank_20D",
+  "expression": "RANK(LOG(($close + 1e-8) / (DELAY($close, 20) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 20) + 1e-8)))",
+  "proposed_expression": "RANK(LOG(($close + 1e-8) / (DELAY($close, 20) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 20) + 1e-8)))",
+  "description": "Cross-sectionally ranked 20-day log price-volume divergence, built with the same transform as the 10-day factor so that the window choice is the only difference. It serves as the comparison window: the hypothesis expects the 10-day IC to be more negative than this 20-day IC.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the cross-sectional rank of the log price-volume divergence, log($close_t/$close_{t-10}) - log($volume_t/$volume_{t-10}), has a negative Spearman rank IC with the 5-day forward return, and this IC is more negative than the same-transform 20-day version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/e5ff38a823f1438faebee5cd9b861e7b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_LogDiv_Winsor_10D",
+  "expression": "MAX(MIN(ZSCORE(LOG(($close + 1e-8) / (DELAY($close, 10) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8))), 2), -2)",
+  "proposed_expression": "MAX(MIN(ZSCORE(LOG(($close + 1e-8) / (DELAY($close, 10) + 1e-8)) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8))), 2), -2)",
+  "description": "Winsorized version of the 10-day log price-volume divergence. The divergence is standardized cross-sectionally each day and clipped at plus or minus 2 standard deviations. This targets the drawdown problem attributed to heavy-tailed daily outliers, while keeping the 10-day window and the signal direction of the rank factor.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the cross-sectional rank of the log price-volume divergence, log($close_t/$close_{t-10}) - log($volume_t/$volume_{t-10}), has a negative Spearman rank IC with the 5-day forward return, and this IC is more negative than the same-transform 20-day version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/918db0a005af4c359cc1542056a8ec62",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Ratio_Rank_10D",
+  "expression": "RANK(($close/(DELAY($close, 10) + 1e-8)) / (($volume/(DELAY($volume, 10) + 1e-8)) + 1e-8))",
+  "proposed_expression": "RANK(($close/(DELAY($close, 10) + 1e-8)) / (($volume/(DELAY($volume, 10) + 1e-8)) + 1e-8))",
+  "description": "Cross-sectional rank of the 10-day price-volume divergence ratio. For each stock, it divides the 10-day close ratio by the 10-day volume ratio, so a high value means price rose much more than volume over the window. Under the hypothesis, high-divergence stocks should have negative Spearman IC with the 5-day forward return. The factor is computed on the raw ratio, not on a log or difference transform, and a small constant guards against zero denominators.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the cross-sectional rank of the price-volume divergence ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman rank IC with the 5-day forward return, and this IC is more negative than the IC of the same ratio computed over a 20-day lookback.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/67b254499f20492086134911b0a0e6cd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Ratio_Rank_20D",
+  "expression": "RANK(($close/(DELAY($close, 20) + 1e-8)) / (($volume/(DELAY($volume, 20) + 1e-8)) + 1e-8))",
+  "proposed_expression": "RANK(($close/(DELAY($close, 20) + 1e-8)) / (($volume/(DELAY($volume, 20) + 1e-8)) + 1e-8))",
+  "description": "Comparison version of the price-volume divergence ratio over a 20-trading-day lookback, using the same raw ratio and cross-sectional rank transform as the 10-day factor. The hypothesis predicts that its negative IC with the 5-day forward return is weaker in magnitude than the 10-day IC, so it isolates the effect of the window choice.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the cross-sectional rank of the price-volume divergence ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman rank IC with the 5-day forward return, and this IC is more negative than the IC of the same ratio computed over a 20-day lookback.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/455efb9974004c5997d6a6d7fa14c692",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Ratio_Rank_10D_Smoothed5D",
+  "expression": "TS_MEAN(RANK(($close/(DELAY($close, 10) + 1e-8)) / (($volume/(DELAY($volume, 10) + 1e-8)) + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(($close/(DELAY($close, 10) + 1e-8)) / (($volume/(DELAY($volume, 10) + 1e-8)) + 1e-8)), 5)",
+  "description": "Smoothed variant of the 10-day price-volume divergence rank. The daily cross-sectional rank of the 10-day raw ratio is averaged over the past 5 trading days to reduce day-to-day noise in the ranking. The hypothesis still predicts a negative Spearman IC with the 5-day forward return, and this variant tests whether persistence in the divergence ranking strengthens the signal.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the cross-sectional rank of the price-volume divergence ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman rank IC with the 5-day forward return, and this IC is more negative than the IC of the same ratio computed over a 20-day lookback.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/bce608422f0544aeabce29d60d8e0998",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Reversal_Rank_10D",
+  "expression": "-RANK(TS_SUM($return, 10) / (TS_MEAN($volume, 10) / (DELAY($volume, 10) + 1e-8) + 1e-8))",
+  "proposed_expression": "-RANK(TS_SUM($return, 10) / (TS_MEAN($volume, 10) / (DELAY($volume, 10) + 1e-8) + 1e-8))",
+  "description": "Sign-flipped, cross-sectionally ranked 10-day price-volume divergence. The numerator is the 10-day cumulative daily return, so it measures price gain over the window. The denominator is the 10-day mean volume divided by the volume 10 days earlier, which measures volume growth relative to a smoothed volume level. Dividing the price gain by the volume growth gives a large value when price rises without matching volume growth, and the leading minus sign with RANK() makes these stocks receive low scores. The factor is therefore expected to have a positive Spearman IC with the 5-day forward return. Small constants guard against division by zero, and the cross-sectional rank limits the influence of extreme volume ratios. Hyperparameters: price window N=10, volume mean window N=10, volume lag 10.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the daily cross-sectional rank of the price-volume ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman rank IC with the 5-day forward return (close at t+5 divided by close at t, minus 1), and the absolute mean IC is larger than for the same ratio computed over a 20-day lookback.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/a7acdeb0be084223806fdbca0fc22e7f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Reversal_Rank_20D",
+  "expression": "-RANK(TS_SUM($return, 20) / (TS_MEAN($volume, 20) / (DELAY($volume, 20) + 1e-8) + 1e-8))",
+  "proposed_expression": "-RANK(TS_SUM($return, 20) / (TS_MEAN($volume, 20) / (DELAY($volume, 20) + 1e-8) + 1e-8))",
+  "description": "Comparison factor with the same structure as PV_Reversal_Rank_10D but with a 20-day lookback. It tests whether a longer window produces a weaker, less negative divergence IC. The factor is sign-flipped so that stocks with a large price gain and little volume growth receive low scores. Hyperparameters: price window N=20, volume mean window N=20, volume lag 20.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the daily cross-sectional rank of the price-volume ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman rank IC with the 5-day forward return (close at t+5 divided by close at t, minus 1), and the absolute mean IC is larger than for the same ratio computed over a 20-day lookback.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/b7676a0b1f854a8da927467173e10289",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Reversal_Median_Rank_10D",
+  "expression": "-RANK(TS_SUM($return, 10) / (TS_MEDIAN($volume, 10) / (DELAY($volume, 10) + 1e-8) + 1e-8))",
+  "proposed_expression": "-RANK(TS_SUM($return, 10) / (TS_MEDIAN($volume, 10) / (DELAY($volume, 10) + 1e-8) + 1e-8))",
+  "description": "Robust variant of PV_Reversal_Rank_10D. It replaces the mean volume level with the 10-day median volume, which is less sensitive to single-day volume spikes. The 10-day cumulative return is divided by the median-based volume growth, the result is ranked cross-sectionally, and the sign is flipped so that high price gain with low volume growth gets a low score. The expected Spearman IC with the 5-day forward return is positive. Hyperparameters: price window N=10, median volume window N=10, volume lag 10.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the daily cross-sectional rank of the price-volume ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman rank IC with the 5-day forward return (close at t+5 divided by close at t, minus 1), and the absolute mean IC is larger than for the same ratio computed over a 20-day lookback.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/59e352d10b984a0a9d0b3772eb8ae8b0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Base60_Rank_10D",
+  "expression": "RANK(($close/DELAY($close,10)) / (($volume/(TS_MEAN($volume,60)+1e-8))+1e-8))",
+  "proposed_expression": "RANK(($close/DELAY($close,10)) / (($volume/(TS_MEAN($volume,60)+1e-8))+1e-8))",
+  "description": "Cross-sectional reversal signal that compares the 10-day price ratio with current volume measured against a 60-day trailing mean volume baseline. The 60-day denominator dampens single-day volume spikes. A high value means price rose far more than volume relative to its normal level, which is expected to predict lower 5-day forward returns, so the raw IC should be negative.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the daily cross-sectional rank of the price-volume ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman IC with the 5-day forward return (close_{t+5}/close_t - 1), and the absolute mean IC is larger than for the same ratio over a 20-day lookback; replacing the single-day volume denominator with a 60-day trailing baseline should keep or strengthen this IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/7b8b8b5b0e3545bcab3b601b192ebebb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Base60_Rank_20D",
+  "expression": "RANK(($close/DELAY($close,20)) / (($volume/(TS_MEAN($volume,60)+1e-8))+1e-8))",
+  "proposed_expression": "RANK(($close/DELAY($close,20)) / (($volume/(TS_MEAN($volume,60)+1e-8))+1e-8))",
+  "description": "Comparison factor with the same 60-day volume baseline but a 20-day price lookback. It measures slower price-volume divergence and is expected to have a weaker (less negative) raw IC than the 10-day version, which allows the window comparison to be tested directly.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the daily cross-sectional rank of the price-volume ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman IC with the 5-day forward return (close_{t+5}/close_t - 1), and the absolute mean IC is larger than for the same ratio over a 20-day lookback; replacing the single-day volume denominator with a 60-day trailing baseline should keep or strengthen this IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/cb4a4291b14c4ba0baf416cad6f194ea",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Base60_Smooth_Zscore_10D",
+  "expression": "MAX(MIN(ZSCORE(DECAYLINEAR(($close/DELAY($close,10)) / (($volume/(TS_MEAN($volume,60)+1e-8))+1e-8), 5)), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE(DECAYLINEAR(($close/DELAY($close,10)) / (($volume/(TS_MEAN($volume,60)+1e-8))+1e-8), 5)), 3), -3)",
+  "description": "Smoothed and winsorized version of the 10-day price-volume divergence against a 60-day volume baseline. The raw ratio is first smoothed over 5 days with linearly decaying weights to reduce noise, then cross-sectionally z-scored, and finally clipped to [-3, 3] to limit the influence of extreme outliers that drive drawdowns. Higher values predict lower 5-day forward returns.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day lookback, the daily cross-sectional rank of the price-volume ratio ($close/DELAY($close,10))/($volume/DELAY($volume,10)) has a negative daily Spearman IC with the 5-day forward return (close_{t+5}/close_t - 1), and the absolute mean IC is larger than for the same ratio over a 20-day lookback; replacing the single-day volume denominator with a 60-day trailing baseline should keep or strengthen this IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t2/workspace/88d50de5069d4425acf73f51e291e6c9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

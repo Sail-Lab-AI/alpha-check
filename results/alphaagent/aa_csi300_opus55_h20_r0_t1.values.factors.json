@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_10D",
+  "expression": "TS_CORR($close / (DELAY($close, 1) + 1e-8) - 1, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "proposed_expression": "TS_CORR($close / (DELAY($close, 1) + 1e-8) - 1, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "description": "Rolling 10-day Pearson correlation between daily close-price percentage changes and daily volume percentage changes for each instrument. High positive values indicate volume-confirmed moves (herding/momentum), while low or negative values indicate moves without volume support, which are expected to mean-revert. The hypothesis predicts a negative relation to next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose short-term price moves are not confirmed by trading volume will mean-revert: the 10-day rolling correlation between daily close-price changes and daily volume changes is negatively related to next-period returns, and a volume-weighted 20-day price reversal also predicts reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/e065ac5119f44b7f9fe83a491cd97439",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VW_Reversal_20D",
+  "expression": "-1 * TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8)",
+  "description": "Volume-weighted 20-day price reversal factor. It is the negative of the 20-day volume-weighted average daily return, computed as the sum of return times volume divided by the sum of volume over 20 days. Stocks with high volume-weighted past returns are expected to reverse, so larger factor values predict higher future returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose short-term price moves are not confirmed by trading volume will mean-revert: the 10-day rolling correlation between daily close-price changes and daily volume changes is negatively related to next-period returns, and a volume-weighted 20-day price reversal also predicts reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/70eb9fcb10a54ca09a045b6746443e6d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Unconfirmed_Move_Reversal_10D",
+  "expression": "RANK(-1 * TS_SUM($return, 10) * (1 - TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10)))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return, 10) * (1 - TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10)))",
+  "description": "Captures price moves lacking volume confirmation. It takes the negative 10-day cumulative return scaled by one minus the 10-day rank correlation proxy between returns and relative volume (volume divided by its 20-day mean). When the 10-day move occurs with low or negative price-volume correlation, the weight is larger, which amplifies the expected reversal. Cross-sectionally ranked for comparability.",
+  "decision": true,
+  "hypothesis": "Stocks whose short-term price moves are not confirmed by trading volume will mean-revert: the 10-day rolling correlation between daily close-price changes and daily volume changes is negatively related to next-period returns, and a volume-weighted 20-day price reversal also predicts reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/f6ccdae6ee584b1c88929f101549cbad",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_LogCorr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "Measures how well price moves are confirmed by volume, in a way that resists volume spikes. It is the 20-day rolling Pearson correlation between the daily return and the daily log-volume change. Taking the log of the volume ratio, with +1 added to both sides, damps the heavy tails of raw volume percentage changes. The 20-day window gives a more stable estimate than the earlier 10-day version. A high value means recent moves were volume-confirmed, so momentum may persist. A low or negative value means the moves were unconfirmed and are likely to revert. The expected relation to future returns is negative.",
+  "decision": false,
+  "hypothesis": "Short-term price moves made on abnormally low relative volume mean-revert more strongly than volume-confirmed moves; a robust, spike-resistant measure of price-volume confirmation (log-volume changes, rank correlation, abnormal volume relative to a 20-day baseline) plus a short 5-day low-volume reversal will raise the predictive IC of the price-volume confirmation family, and low-volume rallies will revert more than low-volume selloffs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/32f760d9798f4e6da44259a6cc3a9750",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Reversal_5D",
+  "expression": "-1 * TS_SUM($return, 5) * TS_MEAN($volume, 20) / (TS_MEAN($volume, 5) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return, 5) * TS_MEAN($volume, 20) / (TS_MEAN($volume, 5) + 1e-8)",
+  "description": "A short-horizon reversal signal that is amplified when the recent move happened on thin volume. It takes the negative of the 5-day cumulative return and multiplies it by the ratio of the 20-day average volume to the 5-day average volume. When the last 5 days traded below the 20-day baseline, the ratio exceeds 1 and the reversal signal is boosted. The idea is that such moves likely reflect a temporary liquidity imbalance that corrects within 1-5 days. The expected relation to future returns is positive.",
+  "decision": false,
+  "hypothesis": "Short-term price moves made on abnormally low relative volume mean-revert more strongly than volume-confirmed moves; a robust, spike-resistant measure of price-volume confirmation (log-volume changes, rank correlation, abnormal volume relative to a 20-day baseline) plus a short 5-day low-volume reversal will raise the predictive IC of the price-volume confirmation family, and low-volume rallies will revert more than low-volume selloffs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/140e24059cff4c5097378cea0754757f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Rally_Reversal_5D",
+  "expression": "-1 * TS_SUM((($return > 0) ? ($return) : (0)), 5) * TS_MEAN($volume, 20) / (TS_MEAN($volume, 5) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((($return > 0) ? ($return) : (0)), 5) * TS_MEAN($volume, 20) / (TS_MEAN($volume, 5) + 1e-8)",
+  "description": "An asymmetric reversal signal that isolates rallies made on thin volume. It sums only the positive daily returns over the past 5 days, takes the negative, and scales the result by the ratio of 20-day to 5-day average volume. Stocks that rose on volume below their baseline score most negative, signalling expected underperformance. This reflects the weak buyer conviction, short-sale constraints and attention-driven buying behind thin-volume rallies. The expected relation to future returns is positive, and stronger than the symmetric 5-day version.",
+  "decision": false,
+  "hypothesis": "Short-term price moves made on abnormally low relative volume mean-revert more strongly than volume-confirmed moves; a robust, spike-resistant measure of price-volume confirmation (log-volume changes, rank correlation, abnormal volume relative to a 20-day baseline) plus a short 5-day low-volume reversal will raise the predictive IC of the price-volume confirmation family, and low-volume rallies will revert more than low-volume selloffs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/30c94e8872914401807787510a7e7016",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LowVolGated_Reversal_5D",
+  "expression": "(-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * (((LOG(TS_MEAN($volume, 20) + 1) - LOG(TS_MEAN($volume, 5) + 1)) > 0) ? (1) : (0))",
+  "proposed_expression": "(-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * (((LOG(TS_MEAN($volume, 20) + 1) - LOG(TS_MEAN($volume, 5) + 1)) > 0) ? (1) : (0))",
+  "description": "Volatility-scaled 5-day reversal that is active only when participation is thin, meaning the 5-day mean volume is below the 20-day mean volume. The return leg is the 5-day cumulative return divided by the 20-day return volatility, so high-volatility names do not dominate. The volume condition is a binary gate built from the log difference of the 20-day and 5-day mean volumes, so it is bounded. This avoids the extreme values that the earlier raw volume ratio produced for illiquid or suspended stocks. Hyperparameters are a 5-day reversal window, a 20-day volatility window and a 20-day volume baseline. A positive value means a recent thin-volume selloff, which is expected to rebound; a negative value means a thin-volume rally, which is expected to fade. Expected IC is positive.",
+  "decision": true,
+  "hypothesis": "Thin-volume price moves mean-revert over the next 1-5 days, but the effect becomes predictive only when the abnormal-volume measure is bounded (log difference of 20-day vs 5-day mean volume, or its cross-sectional rank) and the return leg is scaled by 20-day volatility; net 5-day rallies on below-baseline volume revert more than net selloffs on thin volume, and the absolute-return to log-volume correlation is a cleaner confirmation measure than signed return/volume-change correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/4c6432d96b48483da0296f9af50a2736",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "NetRally_LowVol_Reversal_5D",
+  "expression": "(TS_SUM($return, 5) > 0) ? (-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6) * MAX(LOG(TS_MEAN($volume, 20) + 1) - LOG(TS_MEAN($volume, 5) + 1), 0)) : (0)",
+  "proposed_expression": "(TS_SUM($return, 5) > 0) ? (-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6) * MAX(LOG(TS_MEAN($volume, 20) + 1) - LOG(TS_MEAN($volume, 5) + 1), 0)) : (0)",
+  "description": "Asymmetric thin-volume reversal that is active only when the net 5-day return is positive. Gating on the net 5-day sign, rather than summing only positive days, keeps the factor from acting as an upside-volatility proxy. For net rallies, the factor is the negative volatility-scaled 5-day return multiplied by the positive part of the log difference between 20-day and 5-day mean volume. This is a bounded measure of how far recent participation has fallen below its baseline. The value is zero for net selloffs or when volume is above baseline. Hyperparameters are a 5-day reversal window, a 20-day volatility window and a 20-day volume baseline. Expected IC is positive, and the effect is expected to be stronger than a symmetric selloff counterpart.",
+  "decision": true,
+  "hypothesis": "Thin-volume price moves mean-revert over the next 1-5 days, but the effect becomes predictive only when the abnormal-volume measure is bounded (log difference of 20-day vs 5-day mean volume, or its cross-sectional rank) and the return leg is scaled by 20-day volatility; net 5-day rallies on below-baseline volume revert more than net selloffs on thin volume, and the absolute-return to log-volume correlation is a cleaner confirmation measure than signed return/volume-change correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/99e3a56eeb634640b3eba03a802d57bf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbsRet_LogVol_Corr_20D",
+  "expression": "TS_CORR(ABS($return), LOG($volume + 1), 20)",
+  "proposed_expression": "TS_CORR(ABS($return), LOG($volume + 1), 20)",
+  "description": "Robust price-volume confirmation measure: the 20-day rolling correlation between the absolute daily return and log volume. A high value means large moves in either direction tend to come with heavy volume, so moves are information-backed. A low or negative value means large moves happen on thin participation, so moves are unconfirmed and more likely to revert. It replaces the signed return versus volume-change correlation, which mixes buying and selling pressure and is sensitive to volume spikes. The log transform of volume level further dampens outliers. The correlation window is 20 days. The factor is expected to have low correlation with VW_Reversal_20D and to interact with reversal factors in the tree model, with weaker reversal when the value is high.",
+  "decision": true,
+  "hypothesis": "Thin-volume price moves mean-revert over the next 1-5 days, but the effect becomes predictive only when the abnormal-volume measure is bounded (log difference of 20-day vs 5-day mean volume, or its cross-sectional rank) and the return leg is scaled by 20-day volatility; net 5-day rallies on below-baseline volume revert more than net selloffs on thin volume, and the absolute-return to log-volume correlation is a cleaner confirmation measure than signed return/volume-change correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/7c298ee62927467d90edbfe48ec29fdf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ThinVolRank_Reversal_5D",
+  "expression": "-(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * RANK(TS_MEAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5))",
+  "proposed_expression": "-(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * RANK(TS_MEAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5))",
+  "description": "Continuous thin-volume weighted reversal. The 5-day cumulative return is scaled by its 20-day volatility and negated, so recent losers score high. It is then weighted by the cross-sectional rank of volume thinness. Thinness is the 20-day mean of log volume minus the 5-day mean of log volume. This is a geometric-mean version of the abnormal-volume measure. It is bounded and robust to single-day volume spikes, and it avoids the flagged log-of-mean-volume sub-expression. The continuous rank replaces the binary gate of LowVolGated_Reversal_5D, so the magnitude of thinness is kept and there is no discontinuity at zero. Expected IC is positive. Hyperparameters: 5-day reversal window, 20-day volatility window, 20-day and 5-day log-volume averaging windows.",
+  "decision": false,
+  "hypothesis": "A volatility-scaled 5-day reversal predicts next 1-5 day returns better when it is weighted by a continuous, cross-sectionally ranked volume-thinness measure instead of a binary gate. The reversal is stronger when price-volume confirmation is weak (low 20-day correlation between |return| and log volume), so building that interaction directly into the factor should raise IC while keeping the drawdown benefit. A matched NetSelloff counterpart to NetRally should show that thin-volume rallies revert more than thin-volume selloffs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/6430b6d26f4548b4a814d985676ae2e1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ConfirmAdj_ThinVol_Reversal_5D",
+  "expression": "-(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * RANK(TS_MEAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5)) * (1 - TS_CORR(ABS($return), LOG($volume + 1), 20))",
+  "proposed_expression": "-(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * RANK(TS_MEAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5)) * (1 - TS_CORR(ABS($return), LOG($volume + 1), 20))",
+  "description": "Confirmation-adjusted version of ThinVolRank_Reversal_5D. The volatility-scaled 5-day reversal, weighted by the ranked log-volume thinness, is multiplied by (1 - the 20-day correlation between absolute return and log volume). Stocks whose large moves are habitually volume-backed have high correlation, so their reversal weight is damped toward 0 because their moves are more likely informed. Stocks with weak price-volume confirmation have their reversal amplified, by up to 2x when the correlation is negative. Because the correlation is bounded, the multiplier stays in [0, 2]. The intended interaction is encoded explicitly rather than left for tree splits to discover. Expected IC is positive and higher than ThinVolRank_Reversal_5D. Hyperparameters: 5-day reversal window, 20-day volatility window, 20-day and 5-day log-volume windows, 20-day correlation window.",
+  "decision": false,
+  "hypothesis": "A volatility-scaled 5-day reversal predicts next 1-5 day returns better when it is weighted by a continuous, cross-sectionally ranked volume-thinness measure instead of a binary gate. The reversal is stronger when price-volume confirmation is weak (low 20-day correlation between |return| and log volume), so building that interaction directly into the factor should raise IC while keeping the drawdown benefit. A matched NetSelloff counterpart to NetRally should show that thin-volume rallies revert more than thin-volume selloffs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/854eb8197c5248a2a40f4d7718ee3450",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "NetSelloff_LowVol_Reversal_5D",
+  "expression": "(TS_SUM($return, 5) < 0) ? (-(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * MAX(TS_MEAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5), 0)) : (0)",
+  "proposed_expression": "(TS_SUM($return, 5) < 0) ? (-(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) * MAX(TS_MEAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5), 0)) : (0)",
+  "description": "One-sided selloff counterpart to NetRally_LowVol_Reversal_5D, used to test the rally-versus-selloff asymmetry. When the net 5-day return is negative, the factor equals the negated volatility-scaled 5-day return, which is positive and signals a rebound. This is multiplied by the positive part of the log-volume thinness measure, which is the 20-day mean log volume minus the 5-day mean log volume, floored at 0. Otherwise the factor is 0. The gating logic mirrors NetRally. The thinness measure is the geometric-mean form, which avoids the duplicated sub-expression. Expected IC is positive but smaller in absolute value than NetRally, because thin-volume selloffs should be less fragile than thin-volume rallies. Hyperparameters: 5-day reversal window, 20-day volatility window, 20-day and 5-day log-volume windows.",
+  "decision": false,
+  "hypothesis": "A volatility-scaled 5-day reversal predicts next 1-5 day returns better when it is weighted by a continuous, cross-sectionally ranked volume-thinness measure instead of a binary gate. The reversal is stronger when price-volume confirmation is weak (low 20-day correlation between |return| and log volume), so building that interaction directly into the factor should raise IC while keeping the drawdown benefit. A matched NetSelloff counterpart to NetRally should show that thin-volume rallies revert more than thin-volume selloffs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/3c79537718b24b2688709022f4f76cbf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SignedThinVolMed_Reversal_5D",
+  "expression": "(RANK(-TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) - 0.5) * (RANK(TS_MEDIAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5)) - 0.5)",
+  "proposed_expression": "(RANK(-TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-6)) - 0.5) * (RANK(TS_MEDIAN(LOG($volume + 1), 20) - TS_MEAN(LOG($volume + 1), 5)) - 0.5)",
+  "description": "Signed, two-sided interaction between a volatility-scaled 5-day reversal and volume thinness. Both legs are centered cross-sectional ranks, so the value is bounded in [-0.25, 0.25]. Thinness is the 20-day median of log volume minus the 5-day mean of log volume. The median baseline is more robust to one-off volume spikes than a mean baseline. Positive values flag thin-volume losers (expected to revert up) and heavy-volume winners (expected to persist). Negative values flag thin-volume winners and heavy-volume losers. Expected IC is positive.",
+  "decision": true,
+  "hypothesis": "Thin-volume price moves revert and heavy-volume moves persist, but this volume-conditioned reversal adds IC to the LightGBM model only when its inputs are bounded, two-sided and low-noise. Adding a small set of such features to the current SOTA set (PV_Corr_10D, VW_Reversal_20D, UMR_10D, LowVolGated_Reversal_5D, NetRally_LowVol_Reversal_5D, AbsRet_LogVol_Corr_20D, RankAdd_LowVol_Reversal_5D) should raise IC above 0.0199 while keeping IR at or above 0.832. The three features are (a) a centered-rank reversal × centered-rank thinness interaction, (b) a standalone centered-rank volume-thinness level, and (c) a 60-day absolute-return/log-volume confirmation correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/dee59dc728e74f8fbb39f435c31ea647",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "ThinVol_EMA_CenteredRank_5_20",
+  "expression": "RANK(TS_MEAN(LOG($volume + 1), 20) - EMA(LOG($volume + 1), 5)) - 0.5",
+  "proposed_expression": "RANK(TS_MEAN(LOG($volume + 1), 20) - EMA(LOG($volume + 1), 5)) - 0.5",
+  "description": "Standalone signed volume-thinness level, centered so it lies in [-0.5, 0.5]. It is the cross-sectional rank of the 20-day mean of log volume minus a 5-period EMA of log volume, minus 0.5. The EMA puts more weight on the most recent days, so the measure reacts quickly to participation drying up or surging. Positive values mean recent volume is thin relative to the 20-day baseline. Negative values mean a volume surge. LightGBM can use this clean bounded input to condition the existing reversal features non-linearly, without hand-built interactions.",
+  "decision": true,
+  "hypothesis": "Thin-volume price moves revert and heavy-volume moves persist, but this volume-conditioned reversal adds IC to the LightGBM model only when its inputs are bounded, two-sided and low-noise. Adding a small set of such features to the current SOTA set (PV_Corr_10D, VW_Reversal_20D, UMR_10D, LowVolGated_Reversal_5D, NetRally_LowVol_Reversal_5D, AbsRet_LogVol_Corr_20D, RankAdd_LowVol_Reversal_5D) should raise IC above 0.0199 while keeping IR at or above 0.832. The three features are (a) a centered-rank reversal × centered-rank thinness interaction, (b) a standalone centered-rank volume-thinness level, and (c) a 60-day absolute-return/log-volume confirmation correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/5eebbc7ffb7940e5810520940f57a91b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "AbsRet_LogVol_Corr_60D",
+  "expression": "TS_CORR(ABS($return), LOG($volume + 1), 60)",
+  "proposed_expression": "TS_CORR(ABS($return), LOG($volume + 1), 60)",
+  "description": "A 60-day rolling correlation between absolute daily return and log volume, used as a standalone price-volume confirmation level. The 60-day window reduces sampling noise by roughly a factor of sqrt(3) compared with the 20-day version. A high value means large moves of either direction are habitually backed by volume, so they are more likely information-driven and should revert less. The value is naturally bounded in [-1, 1] and is meant to be read by the tree model as a conditioning input, not used as a multiplier.",
+  "decision": true,
+  "hypothesis": "Thin-volume price moves revert and heavy-volume moves persist, but this volume-conditioned reversal adds IC to the LightGBM model only when its inputs are bounded, two-sided and low-noise. Adding a small set of such features to the current SOTA set (PV_Corr_10D, VW_Reversal_20D, UMR_10D, LowVolGated_Reversal_5D, NetRally_LowVol_Reversal_5D, AbsRet_LogVol_Corr_20D, RankAdd_LowVol_Reversal_5D) should raise IC above 0.0199 while keeping IR at or above 0.832. The three features are (a) a centered-rank reversal × centered-rank thinness interaction, (b) a standalone centered-rank volume-thinness level, and (c) a 60-day absolute-return/log-volume confirmation correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r0_t1/workspace/ad096ac7b9d74d8494900797932fef3d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

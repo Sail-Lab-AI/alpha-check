@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Reversal_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "description": "Negative 20-day rolling time-series correlation between daily return and daily log volume change. High values mean recent price moves came on falling volume, which is expected to predict higher next-day returns. Low values mean moves were confirmed by rising volume, a sign of crowded, attention-driven moves that tend to reverse.",
+  "decision": true,
+  "hypothesis": "The negative 20-day rolling time-series correlation between an instrument's daily return ($return) and its daily log volume change (LOG($volume/DELAY($volume,1))) predicts its return over the next several days: stocks whose price moves have recently been confirmed by rising volume tend to underperform, and stocks whose price moves came on falling volume tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/482e29b4b3b34dcfbd88f3a0e558518b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abs_Return_Volume_Surprise_Corr_20D",
+  "expression": "((TS_STD(ABS($return), 20) > 1e-6) && (TS_STD(LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 10) + 1e-8)), 20) > 1e-6)) ? (MAX(MIN(-1 * TS_CORR(ABS($return), LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 10) + 1e-8)), 20), 1), -1)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(ABS($return), LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 10) + 1e-8)), 20)",
+  "description": "Negative 20-day rolling correlation between the absolute daily return and the volume surprise. Volume surprise is log volume relative to its 10-day median. This captures whether large price moves of either sign coincide with abnormal participation, which is an attention and overreaction signal. Higher values are expected to predict higher future returns.",
+  "decision": true,
+  "hypothesis": "The negative 20-day rolling time-series correlation between an instrument's daily return ($return) and its daily log volume change (LOG($volume/DELAY($volume,1))) predicts its return over the next several days: stocks whose price moves have recently been confirmed by rising volume tend to underperform, and stocks whose price moves came on falling volume tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/07dd9b7416db4d32919b28392f9452a1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Volume_Confirmation_Rank_20D",
+  "expression": "RANK(-1 * TS_MEAN(SIGN($return) * TS_ZSCORE($volume, 20), 20))",
+  "proposed_expression": "RANK(-1 * TS_MEAN(SIGN($return) * TS_ZSCORE($volume, 20), 20))",
+  "description": "Negative of the 20-day mean of signed return multiplied by the volume z-score. The volume z-score is volume relative to its own 20-day distribution. The 20-day mean is then cross-sectionally ranked. It measures how often up moves come on above-normal volume and down moves on below-normal volume, i.e., directional volume confirmation of trend. Stocks with strong confirmation get low values, consistent with the expected reversal of crowded moves.",
+  "decision": true,
+  "hypothesis": "The negative 20-day rolling time-series correlation between an instrument's daily return ($return) and its daily log volume change (LOG($volume/DELAY($volume,1))) predicts its return over the next several days: stocks whose price moves have recently been confirmed by rising volume tend to underperform, and stocks whose price moves came on falling volume tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/f002062fd73b4269a2f26245614801fd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Intraday_RankCorr_Reversal_40D_EMA5",
+  "expression": "RANK(EMA(-1 * TS_CORR(TS_RANK($close / ($open + 1e-8) - 1, 40), TS_RANK(LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20), 40), 40), 5))",
+  "proposed_expression": "RANK(EMA(-1 * TS_CORR(TS_RANK($close / ($open + 1e-8) - 1, 40), TS_RANK(LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20), 40), 40), 5))",
+  "description": "Cross-sectional rank of the 5-day EMA of the negative 40-day correlation between two 40-day time-series ranks: the rank of the intraday (open-to-close) return and the rank of log-volume surprise. Log-volume surprise is log volume minus its 20-day mean of log volume. The factor targets attention-driven, liquidity-demanding flow. When abnormal volume repeatedly lines up with same-direction intraday moves, those moves are expected to over-shoot and later revert. Overnight gaps, which tend to carry information, are excluded. The 5-day EMA reduces whipsaw and turnover. Hyperparameters: rank window 40, correlation window 40, volume baseline 20, EMA span 5, epsilon 1e-8. Higher values are expected to predict higher returns over the next 1-5 days.",
+  "decision": true,
+  "hypothesis": "The rank-based 40-day price-volume confirmation reversal works better when it is built on the intraday (open-to-close) part of the daily return instead of the close-to-close return, and when it is smoothed with a 5-day EMA. Abnormal volume that coincides with intraday price moves mostly reflects attention-driven and liquidity-demanding flows that later revert. Overnight gaps more often carry genuine information. So the intraday version should give a higher IC and a smaller drawdown than the close-to-close rank-correlation factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/08725f50617944799685d85873826e60",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Intraday_RankCorr_Reversal_40D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($close / ($open + 1e-8) - 1, 40), TS_RANK(LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20), 40), 40))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($close / ($open + 1e-8) - 1, 40), TS_RANK(LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20), 40), 40))",
+  "description": "The same intraday rank-correlation construction without the EMA smoothing. It isolates how much of any improvement comes from replacing the close-to-close return with the intraday return, separate from the effect of smoothing. The factor is the cross-sectional rank of the negative 40-day correlation between the 40-day time-series rank of the open-to-close return and the 40-day time-series rank of log volume minus its 20-day mean. Hyperparameters: rank window 40, correlation window 40, volume baseline 20, epsilon 1e-8. Higher values are expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "The rank-based 40-day price-volume confirmation reversal works better when it is built on the intraday (open-to-close) part of the daily return instead of the close-to-close return, and when it is smoothed with a 5-day EMA. Abnormal volume that coincides with intraday price moves mostly reflects attention-driven and liquidity-demanding flows that later revert. Overnight gaps more often carry genuine information. So the intraday version should give a higher IC and a smaller drawdown than the close-to-close rank-correlation factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/5451aee92af4419eb75a5840c3aa698e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Overnight_RankCorr_40D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($open / (DELAY($close, 1) + 1e-8) - 1, 40), TS_RANK(LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20), 40), 40))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($open / (DELAY($close, 1) + 1e-8) - 1, 40), TS_RANK(LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20), 40), 40))",
+  "description": "Contrast factor built on the overnight gap return (open divided by the previous close, minus 1) instead of the intraday return. It is the cross-sectional rank of the negative 40-day correlation between the 40-day time-series rank of the overnight gap and the 40-day time-series rank of log volume minus its 20-day mean. Overnight gaps mainly reflect news, so volume confirmation of gaps should signal weaker reversal or continuation. This factor is expected to show a weaker or opposite-sign IC relative to the intraday version. Hyperparameters: rank window 40, correlation window 40, volume baseline 20, delay 1, epsilon 1e-8.",
+  "decision": true,
+  "hypothesis": "The rank-based 40-day price-volume confirmation reversal works better when it is built on the intraday (open-to-close) part of the daily return instead of the close-to-close return, and when it is smoothed with a 5-day EMA. Abnormal volume that coincides with intraday price moves mostly reflects attention-driven and liquidity-demanding flows that later revert. Overnight gaps more often carry genuine information. So the intraday version should give a higher IC and a smaller drawdown than the close-to-close rank-correlation factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/b97664ec854d472081479678f5d52864",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Spread20_EMA5_AttnCond_MedVS",
+  "expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 20), TS_RANK(LOG($volume/(TS_MEDIAN($volume, 20)+1e-8)), 20), 20) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 20), TS_RANK(LOG($volume/(TS_MEDIAN($volume, 20)+1e-8)), 20), 20), 5) * RANK(LOG((TS_MEAN($volume, 5)+1e-8)/(TS_MEAN($volume, 60)+1e-8))))",
+  "proposed_expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 20), TS_RANK(LOG($volume/(TS_MEDIAN($volume, 20)+1e-8)), 20), 20) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 20), TS_RANK(LOG($volume/(TS_MEDIAN($volume, 20)+1e-8)), 20), 20), 5) * RANK(LOG((TS_MEAN($volume, 5)+1e-8)/(TS_MEAN($volume, 60)+1e-8))))",
+  "description": "Attention-conditioned intraday-minus-overnight price-volume confirmation spread. The spread is the negative 20-day correlation between the 20-day time-series ranks of the intraday return and volume surprise, plus the same correlation for the overnight gap. Volume surprise is defined here as log volume relative to its 20-day median volume, which avoids the duplicated log-minus-mean construction and is more robust to spikes. The spread is smoothed with a 5-day EMA. It is then multiplied by the cross-sectional rank of short-term abnormal participation, measured as the log ratio of 5-day mean volume to 60-day mean volume, so the signal concentrates on stocks in an attention shock. A final cross-sectional rank is applied. Higher values should predict higher returns over the next 1-5 days. Hyperparameters: rank window 20, correlation window 20, volume median baseline 20, EMA span 5, attention short window 5, attention long window 60, delay 1, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "The 20-day intraday-minus-overnight price-volume confirmation spread predicts more strongly when it is conditioned on a recent attention shock. Scaling the EMA5-smoothed spread by the cross-sectional rank of short-term abnormal participation (5-day mean log volume minus 60-day mean log volume) should concentrate the signal on stocks whose current flow is attention-driven. This should raise IC and information ratio and reduce max drawdown relative to the unconditioned spread factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/0cbaf5ae5dce4d33889870d597770c5d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Spread20_EMA5_VolPenalized_ZVS",
+  "expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 20), TS_RANK(TS_ZSCORE(LOG($volume+1e-8), 20), 20), 20) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 20), TS_RANK(TS_ZSCORE(LOG($volume+1e-8), 20), 20), 20), 5)) - 0.5 * RANK(TS_STD($close/$open-1, 20))",
+  "proposed_expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 20), TS_RANK(TS_ZSCORE(LOG($volume+1e-8), 20), 20), 20) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 20), TS_RANK(TS_ZSCORE(LOG($volume+1e-8), 20), 20), 20), 5)) - 0.5 * RANK(TS_STD($close/$open-1, 20))",
+  "description": "Volatility-penalized version of the 20-day intraday-minus-overnight price-volume confirmation spread. Volume surprise is the 20-day time-series z-score of log volume. The spread uses 20-day time-series ranks and a 20-day correlation, and is smoothed with a 5-day EMA. From the cross-sectional rank of the smoothed spread, 0.5 times the cross-sectional rank of 20-day intraday return volatility is subtracted. This tests whether the remaining drawdown comes from illiquid, intraday-volatile names. Hyperparameters: z-score window 20, rank window 20, correlation window 20, EMA span 5, volatility window 20, penalty weight 0.5, delay 1, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "The 20-day intraday-minus-overnight price-volume confirmation spread predicts more strongly when it is conditioned on a recent attention shock. Scaling the EMA5-smoothed spread by the cross-sectional rank of short-term abnormal participation (5-day mean log volume minus 60-day mean log volume) should concentrate the signal on stocks whose current flow is attention-driven. This should raise IC and information ratio and reduce max drawdown relative to the unconditioned spread factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/04906bd4a4e54d2ebf09f4cf4b592a8d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Spread60_EMA5_AttnCond_MeanRatioVS",
+  "expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 60), TS_RANK(LOG($volume/(TS_MEAN($volume, 20)+1e-8)), 60), 60) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 60), TS_RANK(LOG($volume/(TS_MEAN($volume, 20)+1e-8)), 60), 60), 5) * RANK(LOG((TS_MEAN($volume, 5)+1e-8)/(TS_MEAN($volume, 60)+1e-8))))",
+  "proposed_expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 60), TS_RANK(LOG($volume/(TS_MEAN($volume, 20)+1e-8)), 60), 60) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 60), TS_RANK(LOG($volume/(TS_MEAN($volume, 20)+1e-8)), 60), 60), 5) * RANK(LOG((TS_MEAN($volume, 5)+1e-8)/(TS_MEAN($volume, 60)+1e-8))))",
+  "description": "60-day version of the attention-conditioned intraday-minus-overnight price-volume confirmation spread, used to map parameter sensitivity. Volume surprise is log volume divided by its 20-day mean volume. The spread uses 60-day time-series ranks and a 60-day correlation, is smoothed with a 5-day EMA, and is scaled by the cross-sectional rank of the log ratio of 5-day to 60-day mean volume. A final cross-sectional rank is applied. Hyperparameters: rank window 60, correlation window 60, volume mean baseline 20, EMA span 5, attention short window 5, attention long window 60, delay 1, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "The 20-day intraday-minus-overnight price-volume confirmation spread predicts more strongly when it is conditioned on a recent attention shock. Scaling the EMA5-smoothed spread by the cross-sectional rank of short-term abnormal participation (5-day mean log volume minus 60-day mean log volume) should concentrate the signal on stocks whose current flow is attention-driven. This should raise IC and information ratio and reduce max drawdown relative to the unconditioned spread factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/0828ac5f78b645cca9182871ab16c4cc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Spread20_EMA5_LowAttnGate_5D",
+  "expression": "(RANK(EMA(-TS_CORR(TS_RANK(LOG($close/($open+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20) + TS_CORR(TS_RANK(LOG($open/(DELAY($close, 1)+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20), 5)) - 0.5) * (1 - 0.5 * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8)))",
+  "proposed_expression": "(RANK(EMA(-TS_CORR(TS_RANK(LOG($close/($open+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20) + TS_CORR(TS_RANK(LOG($open/(DELAY($close, 1)+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20), 5)) - 0.5) * (1 - 0.5 * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8)))",
+  "description": "Low-attention gated version of the SOTA 20-day intraday-minus-overnight price-volume confirmation spread. The spread is built from two legs. The first is the negative 20-day correlation between the 20-day time-series rank of the intraday log return and the 20-day time-series rank of standardized log-volume surprise. The second is the positive 20-day correlation between the time-series rank of the overnight log gap and the same volume-surprise rank. The spread is smoothed with a 5-day EMA, ranked across stocks and centered at zero, so that 0 means neutral. A bounded gate between 0.5 and 1 then shrinks the conviction of high-attention names toward neutral. Attention is measured as the cross-sectional rank of the ratio of 5-day mean volume to 60-day mean volume. The gate preserves sign and ordering within an attention level. Hyperparameters: TS-rank window 20, correlation window 20, volume-surprise z-score window 20, EMA span 5, attention short window 5, attention long window 60, gate strength 0.5, epsilon 1e-8. Higher values are expected to predict higher returns over the next 1-5 days.",
+  "decision": false,
+  "hypothesis": "The 20-day intraday-minus-overnight price-volume confirmation spread, with its construction kept exactly as in SOTA, predicts next 1-5 day returns more reliably in low-to-normal attention regimes than in attention-shock regimes. A bounded, sign-preserving gate that shrinks the centered spread rank toward neutral for high-attention stocks (5-day versus 60-day mean volume) should raise information ratio and reduce max drawdown versus the ungated spread, and the opposite high-attention gate should underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/7633b74e99684897b7f55e51bec3101d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Spread20_EMA5_HighAttnGate_5D",
+  "expression": "(RANK(EMA(TS_CORR(TS_RANK(LOG($close/($open+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20) - TS_CORR(TS_RANK(LOG($open/(DELAY($close, 1)+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20), 5)) - 0.5) * (0.5 + 0.5 * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8)))",
+  "proposed_expression": "(RANK(EMA(-TS_CORR(TS_RANK(LOG($close/($open+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20) + TS_CORR(TS_RANK(LOG($open/(DELAY($close, 1)+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20), 5)) - 0.5) * (0.5 + 0.5 * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8)))",
+  "description": "Mirror ablation of the low-attention gate. It uses the same centered, EMA5-smoothed, cross-sectionally ranked 20-day intraday-minus-overnight price-volume confirmation spread, built from intraday and overnight log returns and the 20-day z-scored log-volume surprise. The difference is the gate: weight = 0.5 + 0.5 * RANK(5-day mean volume / 60-day mean volume), so conviction is emphasized for attention-shock names and shrunk for quiet names. If the hypothesis holds, this factor should underperform the low-attention gate. Hyperparameters: TS-rank window 20, correlation window 20, volume z-score window 20, EMA span 5, attention short window 5, attention long window 60, gate strength 0.5, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "The 20-day intraday-minus-overnight price-volume confirmation spread, with its construction kept exactly as in SOTA, predicts next 1-5 day returns more reliably in low-to-normal attention regimes than in attention-shock regimes. A bounded, sign-preserving gate that shrinks the centered spread rank toward neutral for high-attention stocks (5-day versus 60-day mean volume) should raise information ratio and reduce max drawdown versus the ungated spread, and the opposite high-attention gate should underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/87084c632cda486fb01161706b9b6b16",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Spread20_EMA5_LowAttnGate_10D",
+  "expression": "(RANK(EMA(TS_CORR(TS_RANK(LOG($close/($open+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20) - TS_CORR(TS_RANK(LOG($open/(DELAY($close, 1)+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20), 5)) - 0.5) * (1 - 0.5 * RANK(TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8)))",
+  "proposed_expression": "(RANK(EMA(-TS_CORR(TS_RANK(LOG($close/($open+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20) + TS_CORR(TS_RANK(LOG($open/(DELAY($close, 1)+1e-8)), 20), TS_RANK(TS_ZSCORE(LOG($volume+1), 20), 20), 20), 5)) - 0.5) * (1 - 0.5 * RANK(TS_MEAN($volume, 10) / (TS_MEAN($volume, 60) + 1e-8)))",
+  "description": "Window-sensitivity ablation of the low-attention gate. The centered, EMA5-smoothed, cross-sectionally ranked 20-day intraday-minus-overnight price-volume confirmation spread is shrunk toward neutral for high-attention stocks. Attention is measured with a 10-day short window: weight = 1 - 0.5 * RANK(10-day mean volume / 60-day mean volume). This tests whether a slightly longer attention-shock definition identifies noisy, event-driven names more robustly. Hyperparameters: TS-rank window 20, correlation window 20, volume z-score window 20, EMA span 5, attention short window 10, attention long window 60, gate strength 0.5, epsilon 1e-8. Higher values are expected to predict higher returns over the next 1-5 days.",
+  "decision": false,
+  "hypothesis": "The 20-day intraday-minus-overnight price-volume confirmation spread, with its construction kept exactly as in SOTA, predicts next 1-5 day returns more reliably in low-to-normal attention regimes than in attention-shock regimes. A bounded, sign-preserving gate that shrinks the centered spread rank toward neutral for high-attention stocks (5-day versus 60-day mean volume) should raise information ratio and reduce max drawdown versus the ungated spread, and the opposite high-attention gate should underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/e98344a49db743b3bdbf1c58b33f560f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Spread10_EMA3_LogRatioVS",
+  "expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 10), TS_RANK(LOG(($volume+1e-8)/(TS_MEAN($volume, 20)+1e-8)), 10), 10) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 10), TS_RANK(LOG(($volume+1e-8)/(TS_MEAN($volume, 20)+1e-8)), 10), 10), 3))",
+  "proposed_expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 10), TS_RANK(LOG(($volume+1e-8)/(TS_MEAN($volume, 20)+1e-8)), 10), 10) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 10), TS_RANK(LOG(($volume+1e-8)/(TS_MEAN($volume, 20)+1e-8)), 10), 10), 3))",
+  "description": "A faster (10-day) version of the SOTA intraday-minus-overnight price-volume confirmation spread, smoothed with a 3-day EMA and cross-sectionally ranked. Volume surprise is the log of today's volume divided by its 20-day arithmetic mean volume. This replaces the duplicated difference-of-log-means form. The intraday leg is the negative 10-day correlation between the 10-day TS-rank of the open-to-close return and the 10-day TS-rank of volume surprise. Volume-confirmed intraday moves reflect attention-driven overreaction that tends to revert. The overnight leg is the positive 10-day correlation between the 10-day TS-rank of the overnight gap and the TS-rank of volume surprise. Volume-confirmed gaps reflect information that tends to persist. The short windows track about two weeks of flow, which fits the 1-5 day prediction horizon and complements the 20-day EMA5 SOTA spread. Higher values should predict higher next 1-5 day returns. Hyperparameters: TS-rank window 10, correlation window 10, volume baseline 20, EMA span 3, overnight delay 1, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "Drop attention conditioning, which failed as both a multiplicative scale and a bounded gate. Instead, a faster version of the intraday-minus-overnight price-volume confirmation spread (10-day TS-rank and correlation windows, EMA3) should add predictive information that is complementary to, and less collinear with, the SOTA 20-day EMA5 spread. Added as one standalone factor, it should raise annualized excess return and information ratio and lower max drawdown, because it captures recent shifts in intraday attention-reversal and overnight information-persistence flow that match the 1-5 day prediction horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/97da958cdba94cfd9c1a560c82d4feae",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Spread10_EMA3_MedianVS",
+  "expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 10), TS_RANK($volume/(TS_MEDIAN($volume, 20)+1e-8), 10), 10) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 10), TS_RANK($volume/(TS_MEDIAN($volume, 20)+1e-8), 10), 10), 3))",
+  "proposed_expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 10), TS_RANK($volume/(TS_MEDIAN($volume, 20)+1e-8), 10), 10) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 10), TS_RANK($volume/(TS_MEDIAN($volume, 20)+1e-8), 10), 10), 3))",
+  "description": "A 10-day intraday-minus-overnight price-volume confirmation spread with EMA3 smoothing. Volume surprise is today's volume relative to its 20-day median volume. The median baseline is robust to the occasional news-day volume spikes that can contaminate a short 10-point correlation. The intraday leg is negated because confirmed attention-driven moves are expected to revert, and the overnight leg is kept positive because confirmed information gaps are expected to persist. The result is cross-sectionally ranked. Higher values should predict higher next 1-5 day returns. Hyperparameters: TS-rank window 10, correlation window 10, median volume baseline 20, EMA span 3, overnight delay 1, epsilon 1e-8.",
+  "decision": false,
+  "hypothesis": "Drop attention conditioning, which failed as both a multiplicative scale and a bounded gate. Instead, a faster version of the intraday-minus-overnight price-volume confirmation spread (10-day TS-rank and correlation windows, EMA3) should add predictive information that is complementary to, and less collinear with, the SOTA 20-day EMA5 spread. Added as one standalone factor, it should raise annualized excess return and information ratio and lower max drawdown, because it captures recent shifts in intraday attention-reversal and overnight information-persistence flow that match the 1-5 day prediction horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/fa3dcec90cc74e2b8e32e1d79e563094",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Spread10_EMA3_ZVolVS",
+  "expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 10), TS_RANK(TS_ZSCORE($volume, 20), 10), 10) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 10), TS_RANK(TS_ZSCORE($volume, 20), 10), 10), 3))",
+  "proposed_expression": "RANK(EMA(-TS_CORR(TS_RANK($close/$open-1, 10), TS_RANK(TS_ZSCORE($volume, 20), 10), 10) + TS_CORR(TS_RANK($open/DELAY($close, 1)-1, 10), TS_RANK(TS_ZSCORE($volume, 20), 10), 10), 3))",
+  "description": "A 10-day intraday-minus-overnight price-volume confirmation spread with EMA3 smoothing. Volume surprise is the 20-day time-series z-score of volume, which measures abnormal participation in units of the stock's own recent volume dispersion. Each leg is a correlation between the 10-day TS-ranks of the return component (intraday open-to-close or overnight gap) and the 10-day TS-rank of the volume z-score. The intraday leg is negated and the overnight leg added. The EMA3-smoothed spread is cross-sectionally ranked. This captures recent shifts in attention-reversal versus information-persistence flow over about two weeks. Higher values should predict higher next 1-5 day returns. Hyperparameters: TS-rank window 10, correlation window 10, volume z-score window 20, EMA span 3, overnight delay 1.",
+  "decision": false,
+  "hypothesis": "Drop attention conditioning, which failed as both a multiplicative scale and a bounded gate. Instead, a faster version of the intraday-minus-overnight price-volume confirmation spread (10-day TS-rank and correlation windows, EMA3) should add predictive information that is complementary to, and less collinear with, the SOTA 20-day EMA5 spread. Added as one standalone factor, it should raise annualized excess return and information ratio and lower max drawdown, because it captures recent shifts in intraday attention-reversal and overnight information-persistence flow that match the 1-5 day prediction horizon.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t3/workspace/9929220671014d449675cc31005a8891",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

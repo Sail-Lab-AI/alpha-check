@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Abnormal_Volume_Lower_Close_Location_Factor_20D",
+  "expression": "((($volume / (TS_MEAN($volume, 20) + 1e-8)) > 1.5) && ((($close - $low - ($high - $close)) / ($high - $low + 1e-8)) < -0.3)) ? (-($volume / (TS_MEAN($volume, 20) + 1e-8)) * ABS(($close - $low - ($high - $close)) / ($high - $low + 1e-8))) : 0",
+  "proposed_expression": "((($volume / (TS_MEAN($volume, 20) + 1e-8)) > 1.5) && ((($close - $low - ($high - $close)) / ($high - $low + 1e-8)) < -0.3)) ? (-($volume / (TS_MEAN($volume, 20) + 1e-8)) * ABS(($close - $low - ($high - $close)) / ($high - $low + 1e-8))) : 0",
+  "description": "This factor identifies days when trading volume is abnormally high relative to its trailing 20-day average and the close sits in the lower half of the day's high-low range, which suggests distribution by sellers. When both conditions hold, the factor takes the negative of the volume ratio multiplied by the absolute close location value, so a larger value signals stronger expected negative forward returns over the next 5 days. Otherwise the factor is 0.",
+  "decision": true,
+  "hypothesis": "For each instrument, when volume on day t is abnormally high relative to its trailing 20-day average volume and the close location value on day t is negative (close in the lower half of the day's high-low range), the instrument's average return over days t+1 to t+5 is lower than for instruments without this pattern.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/2a19ffd71fe647f7a0369e2bd326b792",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Excess_Volume_Bearish_Close_Position_Factor_20D",
+  "expression": "-MAX(($volume / (TS_MEAN($volume, 20) + 1e-8)) - 1, 0) * MAX(-(($close - $low - ($high - $close)) / ($high - $low + 1e-8)), 0)",
+  "proposed_expression": "-MAX(($volume / (TS_MEAN($volume, 20) + 1e-8)) - 1, 0) * MAX(-(($close - $low - ($high - $close)) / ($high - $low + 1e-8)), 0)",
+  "description": "This factor is a continuous version of the volume-location pattern. It measures how far the volume ratio exceeds its 20-day trailing average (above 1) and how far the close location value falls below zero (closer to the low), then multiplies the two with a negative sign. Larger values indicate heavier selling pressure, which is expected to predict lower returns over the next 5 days. The factor is 0 when volume is not above its average or the close is not in the lower half of the range.",
+  "decision": true,
+  "hypothesis": "For each instrument, when volume on day t is abnormally high relative to its trailing 20-day average volume and the close location value on day t is negative (close in the lower half of the day's high-low range), the instrument's average return over days t+1 to t+5 is lower than for instruments without this pattern.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/f10e48d26425430582f148cd60745fcb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Gated_Distribution_Volume_CLV_20D_Thresh2",
+  "expression": "((($volume / (TS_MEAN($volume, 20) + 1e-8)) > 2.0) && (((2 * $close - $high - $low) / ($high - $low + 1e-8)) < -0.3)) ? (($volume / (TS_MEAN($volume, 20) + 1e-8)) * ((2 * $close - $high - $low) / ($high - $low + 1e-8))) : 0",
+  "proposed_expression": "((($volume / (TS_MEAN($volume, 20) + 1e-8)) > 2.0) && (((2 * $close - $high - $low) / ($high - $low + 1e-8)) < -0.3)) ? (($volume / (TS_MEAN($volume, 20) + 1e-8)) * ((2 * $close - $high - $low) / ($high - $low + 1e-8))) : 0",
+  "description": "Thresholded distribution-pressure factor. It is active only on stock-days where volume is more than 2.0 times its trailing 20-day mean and the close sits in the lower part of the daily range (CLV below -0.3). On those days it outputs the product of the volume ratio and the close location value, which is negative and grows in magnitude with both the volume surge and the depth of the bearish close. All other days are set to zero. Lower values are expected to predict lower average returns over days t+1 to t+5. The CLV is written as (2*close - high - low)/(high - low), which equals (close - low - (high - close))/(high - low) but uses a different structure.",
+  "decision": false,
+  "hypothesis": "For each instrument, a high-volume day that closes in the lower part of its daily range (volume ratio above 2.0 against its own 20-day mean volume, CLV below -0.3) predicts lower average returns over days t+1 to t+5, and the cross-sectional rank of the continuous product VR x CLV is a stronger and more stable predictor than the thresholded factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/8e92e10c9bbc41028fba0557b9f889e7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Continuous_Excess_Volume_CLV_20D",
+  "expression": "($volume / (TS_MEAN($volume, 20) + 1e-8)) * ((2 * $close - $high - $low) / ($high - $low + 1e-8))",
+  "proposed_expression": "($volume / (TS_MEAN($volume, 20) + 1e-8)) * ((2 * $close - $high - $low) / ($high - $low + 1e-8))",
+  "description": "Continuous version of the volume and close-location interaction. It multiplies the 20-day relative volume ratio by the close location value at every stock-day, without a threshold. Strongly negative values mark heavy-volume sessions that close near the low, which are associated with distribution and lower forward returns over days t+1 to t+5. Strongly positive values mark heavy-volume sessions that close near the high. The continuous form keeps intensity information that a hard gate discards.",
+  "decision": false,
+  "hypothesis": "For each instrument, a high-volume day that closes in the lower part of its daily range (volume ratio above 2.0 against its own 20-day mean volume, CLV below -0.3) predicts lower average returns over days t+1 to t+5, and the cross-sectional rank of the continuous product VR x CLV is a stronger and more stable predictor than the thresholded factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/cd2906ba92fc40c08f4cb2dc259d4d36",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "CS_Rank_Excess_Volume_CLV_20D",
+  "expression": "RANK(($volume / (TS_MEAN($volume, 20) + 1e-8)) * ((2 * $close - $high - $low) / ($high - $low + 1e-8)))",
+  "proposed_expression": "RANK(($volume / (TS_MEAN($volume, 20) + 1e-8)) * ((2 * $close - $high - $low) / ($high - $low + 1e-8)))",
+  "description": "Cross-sectional rank of the continuous volume and close-location interaction. Each day, the product of the 20-day volume ratio and the close location value is ranked across all instruments and scaled to the range [0, 1]. Ranking removes market-wide volume regimes and differences in price level, so the factor isolates stock-specific distribution pressure. Low ranks indicate stocks with heavy bearish-close volume relative to peers, which are expected to underperform over days t+1 to t+5.",
+  "decision": false,
+  "hypothesis": "For each instrument, a high-volume day that closes in the lower part of its daily range (volume ratio above 2.0 against its own 20-day mean volume, CLV below -0.3) predicts lower average returns over days t+1 to t+5, and the cross-sectional rank of the continuous product VR x CLV is a stronger and more stable predictor than the thresholded factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/34a5f4239a3745df90501165b154cf8b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Robust_LogVolume_Shock_Range_Position_20D",
+  "expression": "((LOG($volume+1) - TS_MEDIAN(DELAY(LOG($volume+1), 1), 20)) / (TS_MAD(DELAY(LOG($volume+1), 1), 20) + 1e-8)) * (($close - $low) / ($high - $low + 1e-8) - 0.5)",
+  "proposed_expression": "((LOG($volume+1) - TS_MEDIAN(DELAY(LOG($volume+1), 1), 20)) / (TS_MAD(DELAY(LOG($volume+1), 1), 20) + 1e-8)) * (($close - $low) / ($high - $low + 1e-8) - 0.5)",
+  "description": "This factor measures a robust, leakage-free abnormal volume shock for each instrument. It z-scores the log of current volume against the median and median absolute deviation of the same instrument's prior 20 days, excluding day t. The shock is multiplied by the centered position of the close within the day's high-low range, so heavy volume closing near the low gives a negative value and heavy volume closing near the high gives a positive value.",
+  "decision": true,
+  "hypothesis": "For each instrument, a leakage-free volume shock, defined as the z-score of LOG($volume+1) against its own prior 20 days excluding day t, multiplied by the close location value CLV, predicts the mean $return over days t+1 to t+5 with a positive cross-sectional IC, and this IC is larger and more stable after residualizing the signal per date against log dollar volume and 20-day return volatility than the unresidualized version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/c795efc9434d4bb78f6b870e05b9e937",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Signed_Volume_Ratio_Candle_Body_10D",
+  "expression": "LOG(($volume + 1) / (TS_MEAN(DELAY($volume, 1), 10) + 1)) * (($close - $open) / ($high - $low + 1e-8))",
+  "proposed_expression": "LOG(($volume + 1) / (TS_MEAN(DELAY($volume, 1), 10) + 1)) * (($close - $open) / ($high - $low + 1e-8))",
+  "description": "This factor measures the intensity of volume relative to the instrument's own prior 10-day average, excluding day t, and multiplies it by the signed candle body scaled by the day's range. High volume on a bearish candle yields a negative value, and high volume on a bullish candle yields a positive value. The log transform compresses the heavy right tail of the volume ratio.",
+  "decision": true,
+  "hypothesis": "For each instrument, a leakage-free volume shock, defined as the z-score of LOG($volume+1) against its own prior 20 days excluding day t, multiplied by the close location value CLV, predicts the mean $return over days t+1 to t+5 with a positive cross-sectional IC, and this IC is larger and more stable after residualizing the signal per date against log dollar volume and 20-day return volatility than the unresidualized version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/3dc762e523de480dbca3be43f3f3f0a8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Compressed_Volume_Shock_Close_Position_60D",
+  "expression": "SIGN((LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1), 1), 60)) / (TS_STD(DELAY(LOG($volume+1), 1), 60) + 1e-8)) * LOG(1 + ABS((LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1), 1), 60)) / (TS_STD(DELAY(LOG($volume+1), 1), 60) + 1e-8))) * (($close - $low) / ($high - $low + 1e-8) - 0.5)",
+  "proposed_expression": "SIGN((LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1), 1), 60)) / (TS_STD(DELAY(LOG($volume+1), 1), 60) + 1e-8)) * LOG(1 + ABS((LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1), 1), 60)) / (TS_STD(DELAY(LOG($volume+1), 1), 60) + 1e-8))) * (($close - $low) / ($high - $low + 1e-8) - 0.5)",
+  "description": "This factor uses a longer 60-day baseline to z-score the log volume of each instrument against its own prior history, excluding day t. The z-score is compressed with a signed log transform to limit the influence of extreme spikes such as earnings or index rebalances, and is then multiplied by the centered close location within the day's range.",
+  "decision": true,
+  "hypothesis": "For each instrument, a leakage-free volume shock, defined as the z-score of LOG($volume+1) against its own prior 20 days excluding day t, multiplied by the close location value CLV, predicts the mean $return over days t+1 to t+5 with a positive cross-sectional IC, and this IC is larger and more stable after residualizing the signal per date against log dollar volume and 20-day return volatility than the unresidualized version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/5ab82aeb00d54340865fc170317cc03f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Residualized_Volume_Shock_CLV_Rank_20D",
+  "expression": "RANK(REGRESI(((LOG($volume+1) - DELAY(TS_MEAN(LOG($volume+1), 20), 1)) / (DELAY(TS_STD(LOG($volume+1), 20), 1) + 1e-8)) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), LOG($close*$volume), 20))",
+  "proposed_expression": "RANK(REGRESI(((LOG($volume+1) - DELAY(TS_MEAN(LOG($volume+1), 20), 1)) / (DELAY(TS_STD(LOG($volume+1), 20), 1) + 1e-8)) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), LOG($close*$volume), 20))",
+  "description": "Measures the abnormal volume shock on day t, using a leakage-free 20-day baseline that excludes day t, multiplied by a midpoint-based close location value. The signal is residualized by time-series regression on log dollar volume with a 20-day window, and the residual is ranked cross-sectionally per date. It targets the 5-day forward mean return.",
+  "decision": false,
+  "hypothesis": "For each instrument, the per-date cross-sectional rank of the residualized volume-shock signal S = Z x CLV, where Z is the 20-day leakage-free z-score of LOG($volume+1) excluding day t and residualization removes the per-date OLS fit on LOG($close*$volume) and 20-day return standard deviation, has a higher mean daily rank IC against the 5-day forward mean return than the per-date rank of the raw S, and its IC mean divided by IC standard deviation (ICIR) is also higher.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/130e592191dc4deba659699750611b3d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Volatility_Residualized_Volume_Shock_CLV_Rank_20D",
+  "expression": "RANK(REGRESI(REGRESI(((LOG($volume+1) - DELAY(TS_MEAN(LOG($volume+1), 20), 1)) / (DELAY(TS_STD(LOG($volume+1), 20), 1) + 1e-8)) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), LOG($close*$volume), 20), TS_STD($return, 20), 20))",
+  "proposed_expression": "RANK(REGRESI(REGRESI(((LOG($volume+1) - DELAY(TS_MEAN(LOG($volume+1), 20), 1)) / (DELAY(TS_STD(LOG($volume+1), 20), 1) + 1e-8)) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)), LOG($close*$volume), 20), TS_STD($return, 20), 20))",
+  "description": "Extends the residualized volume-shock signal by removing both log dollar volume and 20-day return volatility sequentially. The leakage-free volume z-score is multiplied by the midpoint-based close location value, residualized on log dollar volume, then residualized on 20-day return standard deviation, and finally ranked cross-sectionally. It targets the 5-day forward mean return.",
+  "decision": false,
+  "hypothesis": "For each instrument, the per-date cross-sectional rank of the residualized volume-shock signal S = Z x CLV, where Z is the 20-day leakage-free z-score of LOG($volume+1) excluding day t and residualization removes the per-date OLS fit on LOG($close*$volume) and 20-day return standard deviation, has a higher mean daily rank IC against the 5-day forward mean return than the per-date rank of the raw S, and its IC mean divided by IC standard deviation (ICIR) is also higher.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/74f32fa4a9fa4e55ad9032d356c95179",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Raw_Volume_Shock_CLV_Rank_20D",
+  "expression": "RANK(((LOG($volume+1) - DELAY(TS_MEAN(LOG($volume+1), 20), 1)) / (DELAY(TS_STD(LOG($volume+1), 20), 1) + 1e-8)) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)))",
+  "proposed_expression": "RANK(((LOG($volume+1) - DELAY(TS_MEAN(LOG($volume+1), 20), 1)) / (DELAY(TS_STD(LOG($volume+1), 20), 1) + 1e-8)) * (($close - ($high + $low) / 2) / ($high - $low + 1e-8)))",
+  "description": "Raw comparator for the residualized signal. It multiplies the same leakage-free volume z-score by the midpoint-based close location value without any residualization, then ranks cross-sectionally per date. Comparing it with the residualized factors isolates the effect of removing dollar volume and volatility exposure. It targets the 5-day forward mean return.",
+  "decision": false,
+  "hypothesis": "For each instrument, the per-date cross-sectional rank of the residualized volume-shock signal S = Z x CLV, where Z is the 20-day leakage-free z-score of LOG($volume+1) excluding day t and residualization removes the per-date OLS fit on LOG($close*$volume) and 20-day return standard deviation, has a higher mean daily rank IC against the 5-day forward mean return than the per-date rank of the raw S, and its IC mean divided by IC standard deviation (ICIR) is also higher.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/8da291a9ddda4d24bd7c7ac006df9963",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Clipped_Volume_Shock_CLV_STD_Residual_5D",
+  "expression": "TS_MEAN(ZSCORE(MAX(MIN((LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20)) / (TS_STD(DELAY(LOG($volume + 1), 1), 20) + 1e-8), 5), -5) * (2 * $close - $high - $low) / ($high - $low + 1e-8)) - ZSCORE(TS_STD($return, 20)), 5)",
+  "proposed_expression": "TS_MEAN(ZSCORE(MAX(MIN((LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20)) / (TS_STD(DELAY(LOG($volume + 1), 1), 20) + 1e-8), 5), -5) * (2 * $close - $high - $low) / ($high - $low + 1e-8)) - ZSCORE(TS_STD($return, 20)), 5)",
+  "description": "Measures the volume shock on day t, defined as the z-score of log volume against its own prior 20 days excluding day t, clipped to [-5, 5], multiplied by the close location value (CLV). The product is cross-sectionally z-scored, and the cross-sectional z-score of 20-day return standard deviation is subtracted as an approximate volatility control. The result is averaged over 5 days per instrument, including day t. Because the cross-sectional residualization is approximated by subtracting z-scores rather than a per-date OLS fit, this is a proxy for the intended residual. The 1e-8 constant guards against zero-range days.",
+  "decision": true,
+  "hypothesis": "For each instrument, the per-date cross-sectional rank of the volume-shock signal S = Z x CLV, residualized per date against STD($return,20) only (variant b), has a higher daily Spearman rank IC against the 5-day forward mean return than the per-date rank of raw S, and a higher ICIR; a 5-day rolling mean of that rank, rebalanced weekly, yields positive annualized excess return with lower turnover than the daily version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/dedc96bb02af48e0b7110908051384f4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Clipped_Volume_Shock_CLV_DollarVolume_Residual_5D",
+  "expression": "TS_MEAN(ZSCORE(MAX(MIN((LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20)) / (TS_STD(DELAY(LOG($volume + 1), 1), 20) + 1e-8), 5), -5) * (2 * $close - $high - $low) / ($high - $low + 1e-8)) - ZSCORE(LOG($close * $volume)), 5)",
+  "proposed_expression": "TS_MEAN(ZSCORE(MAX(MIN((LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20)) / (TS_STD(DELAY(LOG($volume + 1), 1), 20) + 1e-8), 5), -5) * (2 * $close - $high - $low) / ($high - $low + 1e-8)) - ZSCORE(LOG($close * $volume)), 5)",
+  "description": "Computes the same clipped volume-shock times CLV signal, then removes its cross-sectional z-score association with log dollar volume, LOG($close * $volume), as a liquidity and size control. The result is averaged over 5 days per instrument, including day t. This isolates the trading-behavior component of the shock that is not explained by dollar volume. The 1e-8 constant guards against zero-range days.",
+  "decision": true,
+  "hypothesis": "For each instrument, the per-date cross-sectional rank of the volume-shock signal S = Z x CLV, residualized per date against STD($return,20) only (variant b), has a higher daily Spearman rank IC against the 5-day forward mean return than the per-date rank of raw S, and a higher ICIR; a 5-day rolling mean of that rank, rebalanced weekly, yields positive annualized excess return with lower turnover than the daily version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/da4566c005d94dd9945c424bda867af6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Clipped_Volume_Shock_CLV_Rank_5D",
+  "expression": "TS_MEAN(RANK(MAX(MIN((LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20)) / (TS_STD(DELAY(LOG($volume + 1), 1), 20) + 1e-8), 5), -5) * (2 * $close - $high - $low) / ($high - $low + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(MAX(MIN((LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20)) / (TS_STD(DELAY(LOG($volume + 1), 1), 20) + 1e-8), 5), -5) * (2 * $close - $high - $low) / ($high - $low + 1e-8)), 5)",
+  "description": "Raw comparator for the volume-shock signal. It takes the leakage-free volume z-score clipped to [-5, 5], multiplies it by CLV, takes the cross-sectional rank of the product on each date, and averages over 5 days per instrument, including day t. This is the unresidualized baseline against which the residualized variants are compared.",
+  "decision": true,
+  "hypothesis": "For each instrument, the per-date cross-sectional rank of the volume-shock signal S = Z x CLV, residualized per date against STD($return,20) only (variant b), has a higher daily Spearman rank IC against the 5-day forward mean return than the per-date rank of raw S, and a higher ICIR; a 5-day rolling mean of that rank, rebalanced weekly, yields positive annualized excess return with lower turnover than the daily version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r0_t0/workspace/47babfe0e867480b8a46a7e190f0eee5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

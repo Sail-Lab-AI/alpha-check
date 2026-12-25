@@ -1,0 +1,232 @@
+{
+  "validation": {
+    "ic": 0.017777958884835243,
+    "ic_std": 0.11698435246944427,
+    "icir": 0.15196869076553426,
+    "ric": 0.019924651831388474,
+    "ric_std": 0.11985953152179718,
+    "ricir": 0.16623335314609547,
+    "ret": -0.027621136978268623,
+    "ret_std": 0.002433646470308304,
+    "retir": -0.09458076359645295,
+    "ret_sharpe": -1.5014230012893677,
+    "ret_mdd": 0.23450887203216553
+  },
+  "test": {
+    "ic": 0.03661501780152321,
+    "ic_std": 0.13845868408679962,
+    "icir": 0.26444724679435266,
+    "ric": 0.03856101259589195,
+    "ric_std": 0.14696529507637024,
+    "ricir": 0.26238175874007397,
+    "ret": 0.07652645517373458,
+    "ret_std": 0.0034149191342294216,
+    "retir": 0.09260102771084354,
+    "ret_sharpe": 1.4699958562850952,
+    "ret_mdd": 0.20626623928546906
+  },
+  "n_fallback_days": 0,
+  "n_factors": 33,
+  "n_library": 33,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "AbnVol_Return_Corr_10D",
+      "test_ric": -0.028067773208022118,
+      "test_ricir": -0.23552048206329346,
+      "mine_ric": -0.043703123927116394
+    },
+    {
+      "name": "AbnVol_Return_Corr_10D_LowImpact",
+      "test_ric": -0.02471618540585041,
+      "test_ricir": -0.21504387259483337,
+      "mine_ric": -0.04495654255151749
+    },
+    {
+      "name": "Informed_Momentum_5D",
+      "test_ric": -0.06056404486298561,
+      "test_ricir": -0.5486167669296265,
+      "mine_ric": -0.00226959609426558
+    },
+    {
+      "name": "VW_CloseVWAPDev_20D",
+      "test_ric": -0.04055272415280342,
+      "test_ricir": -0.24580638110637665,
+      "mine_ric": -0.030105935409665108
+    },
+    {
+      "name": "VW_IntradaySkew_20D",
+      "test_ric": -0.04965316504240036,
+      "test_ricir": -0.36086565256118774,
+      "mine_ric": -0.030984658747911453
+    },
+    {
+      "name": "VW_GapShare_20D",
+      "test_ric": -0.0101701645180583,
+      "test_ricir": -0.06609159708023071,
+      "mine_ric": -0.0276228878647089
+    },
+    {
+      "name": "ON_ID_Spread_20D",
+      "test_ric": 0.04618547111749649,
+      "test_ricir": 0.2970309853553772,
+      "mine_ric": 0.033353641629219055
+    },
+    {
+      "name": "CLV_minus_UpperShadow_20D",
+      "test_ric": 0.0019313195953145623,
+      "test_ricir": 0.010515288449823856,
+      "mine_ric": -0.000845473085064441
+    },
+    {
+      "name": "RangeVol_Efficiency_20D",
+      "test_ric": 0.06525473296642303,
+      "test_ricir": 0.5559725761413574,
+      "mine_ric": 0.0015565208159387112
+    },
+    {
+      "name": "InfoDiscreteness_60D",
+      "test_ric": -0.011441851034760475,
+      "test_ricir": -0.19949960708618164,
+      "mine_ric": 0.002405015751719475
+    },
+    {
+      "name": "PathEfficiency_60D",
+      "test_ric": -0.01694943755865097,
+      "test_ricir": -0.08241033554077148,
+      "mine_ric": -0.010420464910566807
+    },
+    {
+      "name": "AnchorEff_Interact_250D_60D",
+      "test_ric": -0.015690702944993973,
+      "test_ricir": -0.08237960934638977,
+      "mine_ric": -0.007407192140817642
+    },
+    {
+      "name": "VolGated_PathReversal_40D",
+      "test_ric": -0.02718169614672661,
+      "test_ricir": -0.24345573782920837,
+      "mine_ric": -0.03739555552601814
+    },
+    {
+      "name": "Unconfirmed_Overextension_250D_40D",
+      "test_ric": -0.06459124386310577,
+      "test_ricir": -0.41691797971725464,
+      "mine_ric": -0.023417221382260323
+    },
+    {
+      "name": "Informed_vs_Noise_Spread_20D",
+      "test_ric": -0.01937692239880562,
+      "test_ricir": -0.23773610591888428,
+      "mine_ric": 0.0012402829015627503
+    },
+    {
+      "name": "RV_ONID_Spread_5_20",
+      "test_ric": -0.040003299713134766,
+      "test_ricir": -0.25408634543418884,
+      "mine_ric": -0.03460947424173355
+    },
+    {
+      "name": "RV_CLV_minus_UpperShadow_20",
+      "test_ric": -0.011294204741716385,
+      "test_ricir": -0.06636140495538712,
+      "mine_ric": -0.008233172819018364
+    },
+    {
+      "name": "RangeEff_Absorption_20",
+      "test_ric": 0.04065527021884918,
+      "test_ricir": 0.24640654027462006,
+      "mine_ric": 0.030455918982625008
+    },
+    {
+      "name": "Intraday_minus_Overnight_20D",
+      "test_ric": -0.002768409438431263,
+      "test_ricir": -0.03944702446460724,
+      "mine_ric": 0.0015865708701312542
+    },
+    {
+      "name": "Shadow_Asymmetry_10D",
+      "test_ric": -0.004650086164474487,
+      "test_ricir": -0.07536616921424866,
+      "mine_ric": 0.003198775928467512
+    },
+    {
+      "name": "Range_vs_CloseVol_20D",
+      "test_ric": -0.12277106940746307,
+      "test_ricir": -0.5126413106918335,
+      "mine_ric": -0.039473216980695724
+    },
+    {
+      "name": "MAX_20",
+      "test_ric": 0.11435764282941818,
+      "test_ricir": 0.5765508413314819,
+      "mine_ric": 0.04154331609606743
+    },
+    {
+      "name": "IVOL_20",
+      "test_ric": 0.1188020408153534,
+      "test_ricir": 0.7790936827659607,
+      "mine_ric": 0.055353015661239624
+    },
+    {
+      "name": "CORRDECAY_60_120",
+      "test_ric": -0.0006773449713364244,
+      "test_ricir": -0.0038272684905678034,
+      "mine_ric": 0.03141726553440094
+    },
+    {
+      "name": "Unconfirmed_MAX_20",
+      "test_ric": -0.02770037204027176,
+      "test_ricir": -0.2500694692134857,
+      "mine_ric": -0.04086347296833992
+    },
+    {
+      "name": "Unconfirmed_IVOL_20",
+      "test_ric": -0.045805953443050385,
+      "test_ricir": -0.33126920461654663,
+      "mine_ric": -0.023272035643458366
+    },
+    {
+      "name": "Confirmed_Momentum_20",
+      "test_ric": -0.0006693225586786866,
+      "test_ricir": -0.011788616888225079,
+      "mine_ric": -0.0018050726503133774
+    },
+    {
+      "name": "OvernightMinusIntraday_RVw_20D",
+      "test_ric": 0.002792428247630596,
+      "test_ricir": 0.03914486989378929,
+      "mine_ric": -0.0011952378554269671
+    },
+    {
+      "name": "ShadowRejection_RVw_10D",
+      "test_ric": 0.0044518704526126385,
+      "test_ricir": 0.07308950275182724,
+      "mine_ric": -0.0037189603317528963
+    },
+    {
+      "name": "ParkinsonRange_to_CloseVol_20D",
+      "test_ric": 0.12277106940746307,
+      "test_ricir": 0.5126413106918335,
+      "mine_ric": 0.03947322070598602
+    },
+    {
+      "name": "TugOfWar_20",
+      "test_ric": -0.03762855380773544,
+      "test_ricir": -0.3085082769393921,
+      "mine_ric": -0.03250002861022949
+    },
+    {
+      "name": "CloseLocation_10",
+      "test_ric": 0.008129691705107689,
+      "test_ricir": 0.0425538532435894,
+      "mine_ric": -0.004174728877842426
+    },
+    {
+      "name": "ShadowAsymmetry_10",
+      "test_ric": 0.010262176394462585,
+      "test_ricir": 0.07029516994953156,
+      "mine_ric": 0.0005184249603189528
+    }
+  ]
+}

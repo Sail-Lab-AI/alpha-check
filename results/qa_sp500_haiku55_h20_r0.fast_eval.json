@@ -1,0 +1,219 @@
+{
+  "validation": {
+    "ic": 0.00101135962177068,
+    "ic_std": 0.10402576625347137,
+    "icir": 0.009722203048294591,
+    "ric": -0.0007819737656973302,
+    "ric_std": 0.11350342631340027,
+    "ricir": -0.006889428725597952,
+    "ret": 0.03213118823866049,
+    "ret_std": 0.001962651265785098,
+    "retir": 0.13062221907455498,
+    "ret_sharpe": 2.073563575744629,
+    "ret_mdd": 0.13027752935886383
+  },
+  "test": {
+    "ic": 0.020191732794046402,
+    "ic_std": 0.06409092992544174,
+    "icir": 0.3150482106834126,
+    "ric": 0.014372311532497406,
+    "ric_std": 0.06372993439435959,
+    "ricir": 0.2255190071836858,
+    "ret": 0.15408021791760498,
+    "ret_std": 0.002258029067888856,
+    "retir": 0.27258294124009697,
+    "ret_sharpe": 4.327120304107666,
+    "ret_mdd": 0.11595053970813751
+  },
+  "n_fallback_days": 0,
+  "n_factors": 30,
+  "n_library": 30,
+  "skipped": [
+    [
+      "CLV_RelVol_Gap_Reversal_Composite_5D_20D",
+      "File  does not exist"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "Divergence_Volume_Weighted_CLV_5D",
+      "test_ric": 0.012005992233753204,
+      "test_ricir": 0.1252766251564026,
+      "mine_ric": 0.00031043472699820995
+    },
+    {
+      "name": "Liquidity_Scaled_Divergence_CLV_5D_20D",
+      "test_ric": 0.012346463277935982,
+      "test_ricir": 0.1422540247440338,
+      "mine_ric": -0.0024897283874452114
+    },
+    {
+      "name": "Unweighted_CLV_Return_Divergence_5D",
+      "test_ric": 0.013516945764422417,
+      "test_ricir": 0.1415710598230362,
+      "mine_ric": 0.0001655619707889855
+    },
+    {
+      "name": "Regime_Conditioned_Up_Volume_Shock_60D",
+      "test_ric": 0.0022297592367976904,
+      "test_ricir": 0.03428828343749046,
+      "mine_ric": -0.006324684713035822
+    },
+    {
+      "name": "Up_Day_Volume_Shock_60D",
+      "test_ric": -0.014372372068464756,
+      "test_ricir": -0.22551985085010529,
+      "mine_ric": -0.006843014620244503
+    },
+    {
+      "name": "Market_Volatility_Regime_Flag_60D",
+      "test_ric": -0.004656646866351366,
+      "test_ricir": -0.09528440237045288,
+      "mine_ric": -0.000954889808781445
+    },
+    {
+      "name": "Gap_Volume_Retrace_Rank_3D",
+      "test_ric": -0.0077171060256659985,
+      "test_ricir": -0.06906843930482864,
+      "mine_ric": -0.00851412396878004
+    },
+    {
+      "name": "Gap_Volume_Surprise_Rank_3D",
+      "test_ric": -0.007973918691277504,
+      "test_ricir": -0.06620694696903229,
+      "mine_ric": -0.0060831597074866295
+    },
+    {
+      "name": "Gap_Retrace_Direction_Rank_3D",
+      "test_ric": -0.0037596223410218954,
+      "test_ricir": -0.03388296440243721,
+      "mine_ric": -0.009850213304162025
+    },
+    {
+      "name": "GS20_Gap_Share_Rank_20D",
+      "test_ric": -0.014110430143773556,
+      "test_ricir": -0.09676513075828552,
+      "mine_ric": 0.007286356296390295
+    },
+    {
+      "name": "GS60_Gap_Share_Rank_60D",
+      "test_ric": 0.00804387778043747,
+      "test_ricir": 0.05653831362724304,
+      "mine_ric": -0.003323460230603814
+    },
+    {
+      "name": "Regime_Gated_Up_Volume_Shock_3D",
+      "test_ric": -0.007502732332795858,
+      "test_ricir": -0.12457836419343948,
+      "mine_ric": -0.0017523426795378327
+    },
+    {
+      "name": "Volatility_Normalized_Gap_Retracement_Volume_Gated_3D",
+      "test_ric": 0.0035605907905846834,
+      "test_ricir": 0.03850296512246132,
+      "mine_ric": 0.007563313003629446
+    },
+    {
+      "name": "RelVol_CLV_Return_Divergence_5D",
+      "test_ric": 0.01193144079297781,
+      "test_ricir": 0.12647056579589844,
+      "mine_ric": 0.0008620483567938209
+    },
+    {
+      "name": "Gap_Gated_5D_Return_Reversal",
+      "test_ric": 0.018855180591344833,
+      "test_ricir": 0.23251625895500183,
+      "mine_ric": 0.008139765821397305
+    },
+    {
+      "name": "Proximity_52W_High_Minus_Skew_Rank_5D",
+      "test_ric": 0.014379026368260384,
+      "test_ricir": 0.10618798434734344,
+      "mine_ric": 0.000972984591498971
+    },
+    {
+      "name": "Proximity_52W_High_Rank_5D",
+      "test_ric": -0.0015830635093152523,
+      "test_ricir": -0.007055607624351978,
+      "mine_ric": -0.00018692751473281533
+    },
+    {
+      "name": "Negative_Return_Skew_Rank_5D",
+      "test_ric": 0.019409561529755592,
+      "test_ricir": 0.16717703640460968,
+      "mine_ric": 0.0046569774858653545
+    },
+    {
+      "name": "CSRank_ER60_Anchor_Continuation_Factor_60D",
+      "test_ric": -0.009113394655287266,
+      "test_ricir": -0.05747490003705025,
+      "mine_ric": -0.00013418530579656363
+    },
+    {
+      "name": "CSRank_ER60_Efficiency_Factor_60D",
+      "test_ric": 0.011825752444565296,
+      "test_ricir": 0.11571208387613297,
+      "mine_ric": 0.007042530458420515
+    },
+    {
+      "name": "CSRank_Close_To_60D_High_Factor_60D",
+      "test_ric": -0.012915919534862041,
+      "test_ricir": -0.06704459339380264,
+      "mine_ric": -0.006557428743690252
+    },
+    {
+      "name": "Far_Below_252D_High_Reversal_Factor",
+      "test_ric": 0.0032432079315185547,
+      "test_ricir": 0.014682870358228683,
+      "mine_ric": 0.001439358340576291
+    },
+    {
+      "name": "CLV_Gated_5D_Reversal_Factor",
+      "test_ric": 0.002425579121336341,
+      "test_ricir": 0.015008500777184963,
+      "mine_ric": 0.012695941142737865
+    },
+    {
+      "name": "Skew_Proxy_60D_Penalty_Factor",
+      "test_ric": -0.006080480758100748,
+      "test_ricir": -0.08511608839035034,
+      "mine_ric": -0.003321052761748433
+    },
+    {
+      "name": "Trend_Quality_Core_ER60_Proximity_60D",
+      "test_ric": -0.009113394655287266,
+      "test_ricir": -0.05747490003705025,
+      "mine_ric": -0.00013418530579656363
+    },
+    {
+      "name": "Volume_Surprise_Overlay_3D",
+      "test_ric": 0.0037930719554424286,
+      "test_ricir": 0.04664456471800804,
+      "mine_ric": -0.004593993071466684
+    },
+    {
+      "name": "Volatility_Normalized_Gap_Retracement_3D",
+      "test_ric": -0.004060343839228153,
+      "test_ricir": -0.04438276216387749,
+      "mine_ric": -3.440373984631151e-05
+    },
+    {
+      "name": "Log_Volume_ZScore_60D",
+      "test_ric": 0.0038578903768211603,
+      "test_ricir": 0.048302166163921356,
+      "mine_ric": -0.002004379639402032
+    },
+    {
+      "name": "Path_Efficiency_Ratio_10D",
+      "test_ric": -0.0006393227959051728,
+      "test_ricir": -0.006258562672883272,
+      "mine_ric": -0.006357507314532995
+    },
+    {
+      "name": "Volume_Absorption_Impact_Interaction_10D",
+      "test_ric": -0.002036522841081023,
+      "test_ricir": -0.025598548352718353,
+      "mine_ric": -0.003013462293893099
+    }
+  ]
+}

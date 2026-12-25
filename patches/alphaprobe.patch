@@ -1,0 +1,330 @@
+diff --git a/.env.example b/.env.example
+index d3d86ac..1952f04 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,11 +1,7 @@
+-# OpenAI API Configuration
+-OPENAI_API_KEY=your_api_key_here
+-OPENAI_BASE_URL=your_base_url_here
+-OPENAI_MODEL_NAME=your_model_name_here
+-
+-# Qlib Data Paths
+-QLIB_PATH_CN=/path/to/.qlib/qlib_data/cn_data
+-QLIB_PATH_SP500=/path/to/data/qlib_data/us_data_qlib
+-
+-# Optional: Embedding Model
+-EMBEDDING_MODEL_NAME=your_embedding_model_name_here
++# Copy to .env (same folder) and fill in the key. .env is git-ignored.
++ANTHROPIC_API_KEY=
++LLM_MODEL=claude-opus-5-5
++# LLM_EFFORT=medium
++QLIB_PATH_CN=/path/to/alpha-check/data/qlib/cn_data
++QLIB_PATH_SP500=/path/to/alpha-check/data/qlib/us_data
++EMBEDDING_MODEL_NAME=/path/to/alpha-check/models/Qwen3-Embedding-4B
+diff --git a/src/alpha_knowledge/alpha_knowledge_trainer.py b/src/alpha_knowledge/alpha_knowledge_trainer.py
+index 8d93173..b342583 100644
+--- a/src/alpha_knowledge/alpha_knowledge_trainer.py
++++ b/src/alpha_knowledge/alpha_knowledge_trainer.py
+@@ -407,8 +407,8 @@ class AlphaKnowledgeLogger:
+         tgt_test = tgt_tensor[start_day + data_valid.n_days :, :, 0]
+         
+         # Calculate metrics
+-        valid_results, _ = get_tensor_metrics(pred_valid.cuda(), tgt_valid.cuda(), 0, self.args)
+-        test_results, ret_s = get_tensor_metrics(pred_test.cuda(), tgt_test.cuda(), 0, self.args)
++        valid_results, _ = get_tensor_metrics(pred_valid.to(data_all.device), tgt_valid.to(data_all.device), 0, self.args)
++        test_results, ret_s = get_tensor_metrics(pred_test.to(data_all.device), tgt_test.to(data_all.device), 0, self.args)
+         ret_s = ret_s.cpu().numpy()
+         # Format and print results
+         results_df = pd.DataFrame([valid_results, test_results], index=['Validation', 'Test'])
+@@ -433,6 +433,8 @@ class AlphaKnowledgeLogger:
+         pool_path = os.path.join(self.log_dir, f'pool_{iteration}.json')
+         with open(pool_path, 'w') as f:
+             json.dump(pool.to_dict(), f, indent=4)
++        if getattr(self.args, 'skip_eval', False):
++            return
+         state = pool.state
+         exprs = state.get('exprs', [])
+         target_test = pool._normalize_by_day(self.target.evaluate(self.test_data))
+@@ -469,6 +471,49 @@ class AlphaKnowledgeLogger:
+ 
+     
+ 
++PROMPT_NAIVE = """
++Your task is to propose new alpha factor expressions for predicting 20-day forward stock returns, such that:
++1. Each new expression is valid (syntactically correct) and dimensionless (i.e. Dim(expr) = 0).
++2. You can only use the features, constants and operators given above in the (FEATURES AND OPERATORS DEFINITIONS). DO NOT MODIFY the name of any features or operators. The number and type of arguments must be the same as defined.
++3. As for constants, when you use one in rolling calculations, it should be an integer annotated by %d; when you use one in arithmetic calculations, it should be a float number listed in 0.0001 0.01, 0.0, 1.0, 2.0. Do NOT use other constants. DO NOT use scientific notation.
++4. Besides the Ref() operator, the constants used in rolling calculations should be the same, use "%d" for all of them.
++5. Below are the best factors found so far, with the absolute IC and ICIR of each on the training data. Propose {num} new expressions that are different from all of them and from each other.
++6. A new expression is kept only if its IC is high enough and it is not highly correlated with the factors already kept.
++You should ONLY and STRICTLY output a JSON object which contains the following contents:
++{{
++  "expressions": ["the newly generated expressions as a string list, of length {num}"],
++  "explanations": ["a brief explanation of each new expression, of length {num}, in the same order"]
++}}
++Best factors so far:
++{factors}
++Do not output anything else other than the JSON object, including code block markers like ``` or ```json.
++"""
++
++# Component variants of the naive loop (--naive_variant). Each adds or removes ONE thing relative to 'base'.
++NAIVE_ITEM5_BASE = 'Below are the best factors found so far, with the absolute IC and ICIR of each on the training data. Propose {num} new expressions that are different from all of them and from each other.'
++NAIVE_ITEM5_NOFEEDBACK = 'Below are some factors found so far. Propose {num} new expressions that are different from all of them and from each other.'
++NAIVE_ITEM5_PARENT = 'Below is one factor found so far, with its absolute IC and ICIR on the training data. Propose {num} new expressions that refine or modify this factor; they must be different from it and from each other.'
++NAIVE_MEMORY_BLOCK = """Recently proposed expressions that were NOT kept, with the reason (do not propose them again, and learn from them):
++{rejected}
++"""
++NAIVE_HYP_JSON = '"hypothesis": "one or two sentences: the market behaviour you expect to predict 20-day returns, written BEFORE the expressions",\n  "expressions"'
++
++def build_naive_prompt(variant: str, num: int, factors: str, rejected: str = "") -> str:
++    """'base' returns exactly PROMPT_NAIVE.format(...)."""
++    text = PROMPT_NAIVE
++    if variant == 'nofeedback':
++        text = text.replace(NAIVE_ITEM5_BASE, NAIVE_ITEM5_NOFEEDBACK).replace('Best factors so far:', 'Factors so far:')
++    elif variant == 'parent':
++        text = text.replace(NAIVE_ITEM5_BASE, NAIVE_ITEM5_PARENT).replace('Best factors so far:', 'Factor to refine:')
++    elif variant == 'memory':
++        text = text.replace('Do not output anything else', NAIVE_MEMORY_BLOCK + 'Do not output anything else')
++    elif variant == 'hypothesis':
++        text = text.replace('"expressions"', NAIVE_HYP_JSON, 1)
++    assert variant == 'base' or text != PROMPT_NAIVE, variant
++    if variant == 'memory':
++        return text.format(num=num, factors=factors, rejected=rejected or "(none yet)")
++    return text.format(num=num, factors=factors)
++
+ class AlphaKnowledgeTrainer:
+     def __init__(self, pool: AlphaKnowledgePool, initial_expressions: List[Tuple[str, str, str]], test_data:StockData, target:exp_module.Expression, args: Any):
+         self.pool = pool
+@@ -492,20 +537,30 @@ class AlphaKnowledgeTrainer:
+                     # if node is not None:
+                     #     self.pool.register_expression_node(node)
+         ##TODO: set your model name
+-        model_name = "your_model_name"
++        model_name = os.getenv("LLM_MODEL", "claude-opus-5-5")
+         log_dir = os.path.join(
+         'data/knowledge_logs',
+         f'pool_{args.pool_capacity}',
+         f'kg_dag_and_bayesian_icir_and_mutl_new_no_decay_{model_name}_{args.generate_num}_{args.instruments}_{args.temp}_{args.depth_limit}_{args.max_length}_{args.ic_mut_threshold}_{args.pool_capacity}_{args.search_time}_{args.ic_threshold}_{args.use_res_correlation}_{args.use_semantic_similarity}_{args.use_edit_distance}_{args.separate_leaf_non_leaf}_{args.icir_decay_threshold}_{args.times_decay}_{args.depth_decay}')
+ 
++        run_tag = getattr(args, 'run_tag', '')
++        if run_tag:
++            log_dir = os.path.join('data/knowledge_logs', f'pool_{args.pool_capacity}', run_tag)
+         os.makedirs(log_dir, exist_ok=True)
+         self.logger = AlphaKnowledgeLogger(test_data, target, log_dir, args)
+         ## TODO: set your api key and base url in environment variables
+-        self.client = OpenAI(
+-            api_key=os.getenv("OPENAI_API_KEY", ""),
+-            base_url=os.getenv("OPENAI_BASE_URL", "")
+-        )
+-        self.model = OpenAIModel(model_name,"", 400000)
++        if model_name.startswith("claude"):
++            from utils.claude_llm import ClaudeModel, make_claude_client
++            self.client = make_claude_client()
++            self.model = ClaudeModel(model_name, effort=os.getenv("LLM_EFFORT") or None,
++                                     usage_log=os.path.join(log_dir, "llm_usage.jsonl"))
++        else:
++            self.client = OpenAI(
++                api_key=os.getenv("OPENAI_API_KEY", ""),
++                base_url=os.getenv("OPENAI_BASE_URL", "")
++            )
++            self.model = OpenAIModel(model_name,"", 400000)
++            self.model.usage_log = os.path.join(log_dir, "llm_usage.jsonl")
+     
+ 
+ ## qwen3-235b-a22b-thinking-2507 deepseek-r1
+@@ -624,6 +679,85 @@ class AlphaKnowledgeTrainer:
+                             print(f"Inserted new expression {str(expr_obj)} with sufficient lower MutIC {np.max(np.abs(mut_ics)):.4f} than parent expression mutic . Current ic {ic:.4f}, parent IC {parent_ic:.4f}. Current icir {icir:.4f}, parent ICIR {parent_icir:.4f}.")
+                             self.graph.insert(expression_node=expression_node, parent_node=node)
+ 
++    # ------------------------------------------------------------------ naive loop baseline
++    # Local addition (not part of the official code). Same pool, same validity checks,
++    # same number of LLM calls per round and expressions per call as the full method, but
++    # no graph retrieval, no parent expression, no generation trace and no topic: every
++    # call shows the current best pool factors with their training IC and asks for new ones.
++    def _train_one_iteration_naive(self, step: int, args: Any):
++        if not hasattr(self, '_naive_seen'):
++            self._naive_seen = set()
++            self._naive_rej = []                                   # used by --naive_variant memory
++            self._naive_rng = np.random.default_rng(args.seed)     # used by nofeedback / parent
++        for call in tqdm(range(args.top_k), desc=f"naive step {step}"):
++            n = self.pool.size
++            variant = getattr(args, 'naive_variant', 'base')
++            order = np.argsort(-np.abs(np.array(self.pool.single_ics[:n])))[:args.naive_show]
++            if variant == 'nofeedback':      # no performance information: random pool factors, no numbers
++                order = self._naive_rng.permutation(n)[:args.naive_show]
++                lines = [f"{k + 1}. {str(self.pool.exprs[i])}" for k, i in enumerate(order)]
++            else:
++                if variant == 'parent':      # one randomly chosen pool factor to refine
++                    order = self._naive_rng.permutation(n)[:1]
++                lines = [f"{k + 1}. {str(self.pool.exprs[i])}  (IC {abs(float(self.pool.single_ics[i])):.4f}, ICIR {abs(float(self.pool.icir[i])):.4f})"
++                         for k, i in enumerate(order)]
++            if variant == 'base':
++                prompt = PROMPT_FEATURES_AND_OPERATORS + PROMPT_NAIVE.format(num=args.generate_num, factors="\n".join(lines))
++            else:
++                prompt = PROMPT_FEATURES_AND_OPERATORS + build_naive_prompt(variant, args.generate_num, "\n".join(lines), "\n".join(self._naive_rej[-10:]))
++            res, _ = self.model.chat_generate(self.client, system_prompt=PROMPT_HEAD, user_prompt=prompt, temperature=args.temp)
++            json_res = None
++            try:
++                json_res = json.loads(res)
++            except json.JSONDecodeError:
++                m = re.search(r'\{[\s\S]*\}', res)
++                if m:
++                    try:
++                        json_res = json.loads(m.group(0))
++                    except json.JSONDecodeError:
++                        pass
++            if not isinstance(json_res, dict) or not isinstance(json_res.get("expressions"), list):
++                print(f"[naive] could not read the response of call {call}")
++                continue
++            exprs = json_res["expressions"][:args.generate_num]
++            expls = json_res.get("explanations") or []
++            for i, raw_expr in enumerate(exprs):
++                if not isinstance(raw_expr, str):
++                    continue
++                raw_expr = raw_expr.strip()
++                explanation = expls[i] if i < len(expls) and isinstance(expls[i], str) else ""
++                if raw_expr in self._naive_seen:
++                    print(f"Expression {raw_expr} was already proposed, skipping.")
++                    continue
++                self._naive_seen.add(raw_expr)
++                candidates = [raw_expr.replace("%d", str(w)) for w in [5, 10, 20, 30]] if "%d" in raw_expr else [raw_expr]
++                best, best_ic = None, -1.0
++                for e in candidates:
++                    try:
++                        obj = self.parser.parse(e)
++                        ic = self.pool.get_ic(obj)
++                    except (InvalidExpressionException, ValueError) as exc:
++                        print(f"Expression {e} is invalid: {exc}")
++                        continue
++                    if ic is not None and np.abs(ic) > best_ic:
++                        best, best_ic = obj, float(np.abs(ic))
++                if best is None:
++                    self._naive_rej.append(f"- {raw_expr}  (invalid expression)")
++                    continue
++                ic, icir, _ = self.pool.get_ic_icir_mutics(best)
++                # same length / dimension check as the full method
++                if self.graph.build_expression_node(raw_expr, "", explanation, args.max_length, np.abs(ic), np.abs(icir)) is None:
++                    print(f"Generated expression {raw_expr} is invalid, skipping.")
++                    self._naive_rej.append(f"- {raw_expr}  (too long or not dimensionless)")
++                    continue
++                if ic is not None and np.abs(ic) > args.ic_threshold:
++                    if self.pool.try_new_expr(best, "", explanation, None):
++                        print(f"Inserted new expression {str(best)} with IC {ic:.4f}, ICIR {icir:.4f} (naive loop).")
++                    else:
++                        self._naive_rej.append(f"- {str(best)}  (IC {abs(float(ic)):.4f}; not kept: too correlated with kept factors or weaker than all of them)")
++                else:
++                    self._naive_rej.append(f"- {str(best)}  (IC {abs(float(ic)) if ic is not None else 0.0:.4f}; not kept: IC too low)")
++
+     def _log_status(self, iteration: int, args: Any):
+         self.logger.log(self.pool, self.graph, iteration)
+     
+@@ -631,6 +765,15 @@ class AlphaKnowledgeTrainer:
+         iter_times = args.search_time
+         for it in range(iter_times):
+             print(f"=== Iteration {it+1}/{iter_times} ===")
+-            self._train_one_iteration(step=it + 1, args=args)
++            try:
++                if getattr(args, 'naive', False):
++                    self._train_one_iteration_naive(step=it + 1, args=args)
++                else:
++                    self._train_one_iteration(step=it + 1, args=args)
++            except Exception as exc:
++                import time, traceback
++                print(f"[run-guard] iteration {it+1} aborted: {type(exc).__name__}: {exc}")
++                traceback.print_exc()
++                time.sleep(60)
+             if (it + 1) % args.log_freq == 0 or it == iter_times - 1:
+                 self._log_status(it + 1, args)   
+diff --git a/src/alpha_knowledge/alpha_pool.py b/src/alpha_knowledge/alpha_pool.py
+index f036d0b..9d5d820 100644
+--- a/src/alpha_knowledge/alpha_pool.py
++++ b/src/alpha_knowledge/alpha_pool.py
+@@ -43,7 +43,7 @@ class AlphaKnowledgePool(AlphaPool):
+ 
+         self.use_res_correlation = use_res_correlation
+         if use_semantic_similarity:
+-            self.embedding_model = SentenceTransformer(embedding_model_name, model_kwargs={"device_map": device},
++            self.embedding_model = SentenceTransformer(embedding_model_name, device=device,
+     tokenizer_kwargs={"padding_side": "left"})
+             self.use_semantic_similarity = use_semantic_similarity
+         else:
+diff --git a/src/alphagen_qlib/stock_data.py b/src/alphagen_qlib/stock_data.py
+index 2180869..00d049a 100644
+--- a/src/alphagen_qlib/stock_data.py
++++ b/src/alphagen_qlib/stock_data.py
+@@ -46,7 +46,7 @@ class StockData:
+                  max_backtrack_days: int = 100,
+                  max_future_days: int = 30,
+                  features: Optional[List[FeatureType]] = None,
+-                 device: torch.device = torch.device('cuda:0'),
++                 device: torch.device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu'),
+                  raw:bool = False,
+                  qlib_path:Union[str,Dict] = "",
+                  freq:str = 'day',
+diff --git a/src/utils/llm.py b/src/utils/llm.py
+index 1b82da9..d7e2434 100644
+--- a/src/utils/llm.py
++++ b/src/utils/llm.py
+@@ -65,6 +65,14 @@ class OpenAIModel:
+         )
+         generated_text = response.choices[0].message.content.strip()
+         finish_reason = response.choices[0].finish_reason
++        usage_log = getattr(self, "usage_log", None)
++        if usage_log and getattr(response, "usage", None):  # added: same usage log as the Claude backend
++            import json, time
++            with open(usage_log, "a") as f:
++                f.write(json.dumps({"time": time.time(), "id": response.id, "model": response.model,
++                                    "stop_reason": finish_reason,
++                                    "input_tokens": response.usage.prompt_tokens,
++                                    "output_tokens": response.usage.completion_tokens}) + "\n")
+         return generated_text, finish_reason
+ 
+     def generate(self, client, input_string, temperature = 0.0):
+diff --git a/train_new_work.py b/train_new_work.py
+index 1052316..a8ecfcf 100644
+--- a/train_new_work.py
++++ b/train_new_work.py
+@@ -6,6 +6,7 @@ from alphagen.data.expression import *
+ from alphagen_generic.features import *
+ from alphagen_qlib.stock_data import StockData
+ from alphagen.data.tree import ExpressionParser
++import torch
+ import argparse
+ import os
+ from dotenv import load_dotenv
+@@ -58,7 +59,7 @@ def train(args):
+     else:
+         QLIB_PATH = os.getenv('QLIB_PATH_CN', 'PATH/TO/.qlib/qlib_data/cn_data')
+     # Initialize StockData and target expression
+-    data = StockData(instrument=args.instruments, start_time='2014-01-01', end_time='2020-12-31', qlib_path=QLIB_PATH)
++    data = StockData(instrument=args.instruments, start_time=args.train_start, end_time='2020-12-31', qlib_path=QLIB_PATH)
+     data_test = StockData(instrument=args.instruments, start_time='2022-07-01', end_time='2025-06-30', qlib_path=QLIB_PATH)
+     close = Feature(FeatureType.CLOSE)
+     target = Ref(close, -20) / close - 1
+@@ -72,10 +73,10 @@ def train(args):
+         depth_decay= args.depth_decay,
+         embedding_model_name=args.embedding_model_name,
+         use_res_correlation=args.use_res_correlation,
+-        use_semantic_similarity=args.use_semantic_similarity,
++        use_semantic_similarity=args.use_semantic_similarity and not args.naive,  # the naive loop never retrieves, so no embedding model
+         use_edit_distance=args.use_edit_distance,
+         separate_leaf_non_leaf=args.separate_leaf_non_leaf,
+-        device = "cuda:0"
++        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+     )
+     trainer = AlphaKnowledgeTrainer(pool = pool, initial_expressions= INITIAL_EXPR, test_data= data_test, target= target, args=args)
+     trainer.train(args)
+@@ -83,6 +84,13 @@ def train(args):
+ if __name__ == '__main__':
+     parser = argparse.ArgumentParser()
+     parser.add_argument('--seed', type=int, default=0)
++    parser.add_argument('--train_start', type=str, default='2014-01-01', help='first day of the mining data; the paper states 2010-01-01')
++    parser.add_argument('--run_tag', type=str, default='', help='if set, logs go to data/knowledge_logs/pool_<cap>/<run_tag>')
++    parser.add_argument('--naive', action='store_true', help='naive loop baseline: no graph retrieval, parent, trace or topic')
++    parser.add_argument('--naive_show', type=int, default=10, help='naive loop: how many of the best pool factors each call shows')
++    parser.add_argument('--naive_variant', type=str, default='base', choices=['base', 'nofeedback', 'parent', 'memory', 'hypothesis'],
++                        help='naive loop with one component changed: nofeedback = random pool factors without IC numbers; parent = one random pool factor to refine; memory = also shows the last 10 rejected expressions; hypothesis = a written hypothesis before the expressions')
++    parser.add_argument('--skip_eval', action='store_true', help='only save the pool at each log step')
+     parser.add_argument('--cuda', type=int, default=1)
+     parser.add_argument('--instruments', type=str, default='csi300')
+     parser.add_argument('--temp', type=float, default=0.5)

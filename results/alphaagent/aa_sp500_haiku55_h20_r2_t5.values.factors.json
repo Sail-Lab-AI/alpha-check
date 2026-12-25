@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Price_Volume_Pct_Change_Correlation_20D",
+  "expression": "TS_CORR($return, TS_PCTCHANGE($volume, 1), 20)",
+  "proposed_expression": "TS_CORR($return, TS_PCTCHANGE($volume, 1), 20)",
+  "description": "This factor measures the 20-day rolling Pearson correlation between daily returns and the 1-day percentage change in trading volume for each instrument. It replaces raw volume with its relative change, so the correlation reflects whether price moves coincide with abnormal volume expansion or contraction rather than with volume level.",
+  "decision": true,
+  "hypothesis": "For each instrument, a 20-day rolling Pearson correlation between daily $return and $volume (price-volume co-movement) is positively related to the instrument's average daily return over the next 5 trading days, so instruments with higher values should rank higher in the predicted return ranking.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/0624ffc4e3734b8ab5e90794ee0fdcb8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_Based_Price_Volume_Correlation_20D",
+  "expression": "((TS_STD(TS_RANK($return, 20), 20)>0)&&(TS_STD(TS_RANK($volume, 20), 20)>0))?(MIN(MAX(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20), -1), 1)):(0)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20)",
+  "description": "This factor computes a rank-based (Spearman-style) price-volume co-movement measure for each instrument. Returns and volume are converted to their 20-day time-series ranks before taking the 20-day rolling correlation, which reduces the influence of extreme return and volume outliers on the signal.",
+  "decision": true,
+  "hypothesis": "For each instrument, a 20-day rolling Pearson correlation between daily $return and $volume (price-volume co-movement) is positively related to the instrument's average daily return over the next 5 trading days, so instruments with higher values should rank higher in the predicted return ranking.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/f3a64d7cd41f4392bbd9754fbb0bb39f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_LogVolume_Change_Correlation_20D",
+  "expression": "TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 20)",
+  "description": "This factor measures the 20-day rolling correlation between daily returns and the day-over-day change in the log of trading volume. Using log-volume changes dampens the impact of large volume spikes, so the factor captures the persistence of the link between price moves and proportional shifts in market participation.",
+  "decision": true,
+  "hypothesis": "For each instrument, a 20-day rolling Pearson correlation between daily $return and $volume (price-volume co-movement) is positively related to the instrument's average daily return over the next 5 trading days, so instruments with higher values should rank higher in the predicted return ranking.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/afa8037a3ad1474fb7c4bd3714594571",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RLVC_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)",
+  "description": "Per-instrument 20-day rolling Pearson correlation between the daily return and the 1-day log change of volume. Positive co-movement between price returns and volume changes over the past month is hypothesized to signal informed or institutional participation, which tends to persist over the next 5 trading days. The log-ratio form is bounded for large volume jumps and avoids division by a zero prior volume. Window=20 and min_periods=20; the 1e-8 constants guard against zero volume.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log change of $volume (RLVC_20D), cross-sectionally ranked each day, is positively related to the instrument's average $return over the next 5 trading days, and it achieves a higher 5-day-forward IC and a smaller max drawdown than the raw pct-change version (PVPC_20D).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/c01f3cd874204f148f1de504ed5ca481",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RLVC_RANK_20D",
+  "expression": "RANK(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20))",
+  "description": "Cross-sectionally ranked version of the 20-day rolling correlation between daily return and 1-day log volume change. Each day, instruments are ranked by their RLVC_20D value, which removes market-wide co-movement that does not differ across instruments and makes the signal comparable across the universe. Window=20 and min_periods=20.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log change of $volume (RLVC_20D), cross-sectionally ranked each day, is positively related to the instrument's average $return over the next 5 trading days, and it achieves a higher 5-day-forward IC and a smaller max drawdown than the raw pct-change version (PVPC_20D).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/cba24a40d2af4be98975a723a6183123",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RLVC_60D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 60)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 60)",
+  "description": "Per-instrument 60-day rolling Pearson correlation between the daily return and the 1-day log change of volume. This is a distinct static window variant of RLVC_20D, testing whether a longer quarter-scale co-movement window yields a more stable price-volume persistence signal and lower max drawdown. Window=60 and min_periods=60; the 1e-8 constants guard against zero volume.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log change of $volume (RLVC_20D), cross-sectionally ranked each day, is positively related to the instrument's average $return over the next 5 trading days, and it achieves a higher 5-day-forward IC and a smaller max drawdown than the raw pct-change version (PVPC_20D).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/5f8bce5362fd47459c25bef471ce66be",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RLVC_W20D_Winsorized_Log_Volume_Change_Correlation_20D",
+  "expression": "TS_CORR($return, MIN(MAX(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), PERCENTILE(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 0.01)), PERCENTILE(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 0.99)), 20)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), PERCENTILE(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 0.99)), PERCENTILE(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 0.01)), 20)",
+  "description": "Measures 20-day rolling Pearson co-movement between daily returns and the 1-day log volume change. Each day, the log volume change is winsorized cross-sectionally at the 1st and 99th percentiles across instruments before the correlation is computed, so a few extreme volume spikes (index rebalances, earnings, halts) cannot dominate the window. Window=20, min_periods=20, epsilon=1e-8, lower quantile=0.01, upper quantile=0.99.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change, where the log volume change is winsorized cross-sectionally each day at the 1st and 99th percentiles (RLVC_W20D), is positively related to the instrument's average $return over the next 5 trading days, and it yields a shallower max drawdown than the unwinsorized RLVC_20D control with an IC no lower than the control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/6b773c88673a47e28ee960aedf1656f0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.08090908144270328
+  }
+ },
+ {
+  "round": 2,
+  "name": "RLVC_MADW20D_Median_Std_Clipped_Log_Volume_Correlation_20D",
+  "expression": "TS_CORR($return, ((((LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + (MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))) - ABS((LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) - (MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))))) / 2) + (MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) - 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))) + ABS(((((LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + (MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))) - ABS((LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) - (MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))))) / 2) - (MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) - 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))))) / 2), 20)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) + 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))), MEDIAN(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1)) - 3 * STD(LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1))), 20)",
+  "description": "Measures 20-day rolling Pearson co-movement between daily returns and the 1-day log volume change, after a cross-sectional outlier clip each day. The log volume change is limited to the cross-sectional median plus or minus 3 cross-sectional standard deviations, which is a moment-based alternative to percentile winsorization and keeps the same 20-day window. Window=20, min_periods=20, epsilon=1e-8, clip multiplier=3.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change, where the log volume change is winsorized cross-sectionally each day at the 1st and 99th percentiles (RLVC_W20D), is positively related to the instrument's average $return over the next 5 trading days, and it yields a shallower max drawdown than the unwinsorized RLVC_20D control with an IC no lower than the control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/6605e79625d142d28fc7bef621558720",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RLVC_RelVol_CSR20D",
+  "expression": "RANK(TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20)) - 0.5",
+  "proposed_expression": "RANK(TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20)) - 0.5",
+  "description": "Cross-sectional percentile rank, each day, of the 20-day rolling Pearson correlation between daily return and the log of today's volume relative to its 20-day average volume. The rank is mapped to [-0.5, 0.5]. The volume input is a level-relative measure rather than a day-over-day change, so the factor is structurally distinct from the log-volume-change variants.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change LOG($volume / DELAY($volume, 1)) (RLVC_20D), converted to a cross-sectional percentile rank each day (RLVC_CSR20D), is positively related to the instrument's average $return over the next 5 trading days, and it yields a max drawdown shallower than the raw RLVC_20D control (-0.326) with an IC no lower than the control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/137c5d42589e44ffaea19b2c71132d39",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RLVC_WinRelVol_20D",
+  "expression": "((TS_STD(MAX(MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 3), 0.33), 20) > 1e-8) && (TS_STD($return, 20) > 1e-8)) ? (TS_CORR($return, MAX(MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 3), 0.33), 20)) : (0)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN($volume / (TS_MEAN($volume, 20) + 1e-8), 3), 0.33), 20)",
+  "description": "20-day rolling Pearson correlation between daily return and today's volume relative to its 20-day average volume, with that relative-volume input clipped to [0.33, 3] to limit the influence of extreme volume spikes. This is a raw (non-ranked) factor that serves as a winsorized control for the relative-volume construction.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change LOG($volume / DELAY($volume, 1)) (RLVC_20D), converted to a cross-sectional percentile rank each day (RLVC_CSR20D), is positively related to the instrument's average $return over the next 5 trading days, and it yields a max drawdown shallower than the raw RLVC_20D control (-0.326) with an IC no lower than the control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/5de128dfe73d4035bfe64db03712945f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RSGNVC_CSR20D",
+  "expression": "RANK(TS_CORR($return, SIGN(DELTA($volume, 1)), 20)) - 0.5",
+  "proposed_expression": "RANK(TS_CORR($return, SIGN(DELTA($volume, 1)), 20)) - 0.5",
+  "description": "Cross-sectional percentile rank, each day, of the 20-day rolling Pearson correlation between daily return and the sign of the 1-day change in volume. The sign transform keeps only the direction of volume movement, so the factor is insensitive to the magnitude of volume spikes. The rank is mapped to [-0.5, 0.5].",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change LOG($volume / DELAY($volume, 1)) (RLVC_20D), converted to a cross-sectional percentile rank each day (RLVC_CSR20D), is positively related to the instrument's average $return over the next 5 trading days, and it yields a max drawdown shallower than the raw RLVC_20D control (-0.326) with an IC no lower than the control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/98a62f67adcb4bd79ac5c3080b3f9fa8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RLVC_CSR20D_TSMEAN5",
+  "expression": "TS_MEAN(RANK(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 20)) - 0.5, 5)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 20)) - 0.5, 5)",
+  "description": "Smoothed cross-sectional rank of the 20-day rolling Pearson correlation between daily return and the 1-day log volume change. Each day, the 20-day correlation is ranked across instruments, mapped to the range (-0.5, 0.5], and then averaged over the past 5 days to reduce day-to-day rank churn and turnover.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change LOG($volume / DELAY($volume, 1)) (RLVC_CSR20D), converted to a cross-sectional percentile rank each day and then smoothed by a 5-day rolling mean (RLVC_CSR20D_EMA5), is positively related to the instrument's average $return over the next 5 trading days, and relative to the unsmoothed RLVC_CSR20D control it yields higher annualized return and information ratio, lower turnover, and a max drawdown shallower than -0.326 with an IC no lower than 0.0094.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/344e6f99cada46f6b4ce0ff5ea15f54e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RLVC_CSR20D_CONTROL",
+  "expression": "RANK(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 20)) - 0.5",
+  "proposed_expression": "RANK(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 20)) - 0.5",
+  "description": "Unsmoothed control for RLVC_CSR20D_TSMEAN5. It is the cross-sectional percentile rank, mapped to (-0.5, 0.5], of the 20-day rolling Pearson correlation between daily return and the 1-day log volume change, with no time-series smoothing.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change LOG($volume / DELAY($volume, 1)) (RLVC_CSR20D), converted to a cross-sectional percentile rank each day and then smoothed by a 5-day rolling mean (RLVC_CSR20D_EMA5), is positively related to the instrument's average $return over the next 5 trading days, and relative to the unsmoothed RLVC_CSR20D control it yields higher annualized return and information ratio, lower turnover, and a max drawdown shallower than -0.326 with an IC no lower than 0.0094.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/ca15d95398d249989677d3b66210ebab",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RLVC_CSR20D_TSMEDIAN5",
+  "expression": "TS_MEDIAN(RANK(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 20)) - 0.5, 5)",
+  "proposed_expression": "TS_MEDIAN(RANK(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 20)) - 0.5, 5)",
+  "description": "Median-smoothed variant of the cross-sectionally ranked 20-day return and log-volume-change correlation. A 5-day rolling median of the rank-mapped correlation is used in place of the mean, so single-day rank jumps have less influence on the smoothed signal.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Pearson correlation between daily $return and the 1-day log volume change LOG($volume / DELAY($volume, 1)) (RLVC_CSR20D), converted to a cross-sectional percentile rank each day and then smoothed by a 5-day rolling mean (RLVC_CSR20D_EMA5), is positively related to the instrument's average $return over the next 5 trading days, and relative to the unsmoothed RLVC_CSR20D control it yields higher annualized return and information ratio, lower turnover, and a max drawdown shallower than -0.326 with an IC no lower than 0.0094.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t5/workspace/1afbeaa311ee47af86364f56e799f068",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

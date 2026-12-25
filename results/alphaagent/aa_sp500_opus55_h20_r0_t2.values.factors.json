@@ -1,0 +1,182 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "((TS_STD($close, 20) > 1e-6) && (TS_STD($volume, 20) > 1e-6)) ? (-1 * TS_COVARIANCE($close, $volume, 20) / (TS_STD($close, 20) * TS_STD($volume, 20) + 1e-8)) : 0",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative of the rolling 20-day Pearson correlation between daily close price and daily volume for each instrument. A high positive price-volume co-movement suggests crowded, attention-driven trading that tends to reverse, so the sign is flipped to give an expected positive IC with next 1-5 day returns. Window: 20 trading days.",
+  "decision": false,
+  "hypothesis": "Over a 20-day lookback, the rolling Pearson correlation between daily close price and daily volume negatively predicts the next 1-5 day cross-sectional return, because price moves that come with rising volume reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/a8faad273b384fd3ad94fd5d0bab871a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_RankCorr_10D",
+  "expression": "((TS_STD(RANK($open), 10) > 1e-4) && (TS_STD(RANK($volume), 10) > 1e-4)) ? (-1 * TS_CORR(RANK($open), RANK($volume), 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(RANK($open), RANK($volume), 10)",
+  "description": "Negative of the rolling 10-day correlation between the cross-sectional rank of the open price and the cross-sectional rank of volume, in the Alpha101 style. Rank-transforming both inputs removes scale differences across instruments and reduces the influence of outliers. A strong positive rank co-movement signals overreaction and is expected to reverse. Window: 10 trading days.",
+  "decision": false,
+  "hypothesis": "Over a 20-day lookback, the rolling Pearson correlation between daily close price and daily volume negatively predicts the next 1-5 day cross-sectional return, because price moves that come with rising volume reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/b8f3eee4c02f49e4afa62c04f513f4ba",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "VolConfirmed_Ret_5D",
+  "expression": "TS_SUM($return, 5) * ($volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "TS_SUM($return, 5) * ($volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Sum of daily returns over the past 5 days, scaled by today's volume relative to its 20-day mean volume. It tests whether short-term moves confirmed by abnormally high volume tend to reverse. The expected IC with forward 1-5 day returns is negative. Windows: 5-day return sum and 20-day volume mean.",
+  "decision": false,
+  "hypothesis": "Over a 20-day lookback, the rolling Pearson correlation between daily close price and daily volume negatively predicts the next 1-5 day cross-sectional return, because price moves that come with rising volume reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/3f640aaae1834fdcb6c5e42a984566e6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RetAbVolCorr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20))",
+  "description": "Primary crowding-reversal factor. For each stock, compute the 20-day rolling Pearson correlation between the daily return and abnormal log-volume. Abnormal log-volume is the log of today's volume divided by its own 20-day mean volume. Negate the correlation, then rank it cross-sectionally. A high value means the stock's heavy-volume days tend to be down days (capitulation selling, expected to rebound). A low value means up days coincide with unusually heavy trading (sentiment-driven crowding, expected to reverse). Both inputs are stationary daily quantities, so the correlation captures day-to-day co-movement rather than a shared trend. Small constants guard the log ratio against zero volume. Hyperparameters: volume-mean window = 20 days, correlation window = 20 days.",
+  "decision": false,
+  "hypothesis": "Over a 20-day lookback, the negative rolling time-series correlation between daily return and abnormal log-volume, defined as LOG($volume / TS_MEAN($volume, 20)), and then cross-sectionally ranked, positively predicts next 1-5 day cross-sectional returns, because stocks whose up days repeatedly coincide with unusually heavy trading are crowded by sentiment-driven buyers and tend to reverse, while stocks whose heavy-volume days are down days have capitulation selling that tends to rebound.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/30110b0429534bfdbf6a6a3d226f3a84",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RetAbVolRankCorr_20D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return, 20), TS_RANK(LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return, 20), TS_RANK(LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 20), 20))",
+  "description": "Spearman-like robustness variant of the primary factor. Daily return and abnormal log-volume are each first converted to their 20-day time-series ranks. Abnormal log-volume is log of volume over its 20-day mean volume. The factor is the 20-day correlation of these two rank series, negated and then ranked cross-sectionally. Using ranks bounds the influence of single-day news shocks, limit moves and volume bursts, which should make the crowding-reversal signal more stable across regimes. Hyperparameters: volume-mean window = 20 days, time-series rank window = 20 days, correlation window = 20 days.",
+  "decision": false,
+  "hypothesis": "Over a 20-day lookback, the negative rolling time-series correlation between daily return and abnormal log-volume, defined as LOG($volume / TS_MEAN($volume, 20)), and then cross-sectionally ranked, positively predicts next 1-5 day cross-sectional returns, because stocks whose up days repeatedly coincide with unusually heavy trading are crowded by sentiment-driven buyers and tend to reverse, while stocks whose heavy-volume days are down days have capitulation selling that tends to rebound.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/2d7067a6cd6e49dfaa4e5f7f02592994",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RetAbVolCorr_40D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 40))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEAN($volume, 20) + 1e-8)), 40))",
+  "description": "Window-sensitivity variant of the primary factor. It uses a 40-day rolling Pearson correlation between daily return and abnormal log-volume, while keeping the volume-mean normalization window fixed at 20 days. The correlation is negated and ranked cross-sectionally. The longer window should produce a more persistent estimate of whether a stock's heavy-volume days tend to be up days (crowding, expected reversal) or down days (capitulation, expected rebound), and should be less noisy than the 20-day version. Hyperparameters: volume-mean window = 20 days, correlation window = 40 days.",
+  "decision": false,
+  "hypothesis": "Over a 20-day lookback, the negative rolling time-series correlation between daily return and abnormal log-volume, defined as LOG($volume / TS_MEAN($volume, 20)), and then cross-sectionally ranked, positively predicts next 1-5 day cross-sectional returns, because stocks whose up days repeatedly coincide with unusually heavy trading are crowded by sentiment-driven buyers and tend to reverse, while stocks whose heavy-volume days are down days have capitulation selling that tends to rebound.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/b5a99f0fb8c84e05ac8c15bc0a991f9c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_MktAdjRetSurpVolCorr_20D",
+  "expression": "RANK(-1 * TS_CORR($return - MEAN($return), LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - MEAN(LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8))), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return - MEAN($return), LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - MEAN(LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8))), 20))",
+  "description": "Primary factor. It is the cross-sectional rank of the negative 20-day time-series Pearson correlation between two inputs: (1) the market-adjusted daily return, which is the stock return minus the same-day cross-sectional mean return; (2) the market-adjusted surprise log-volume, which is the log of today's volume over the 20-day mean volume lagged by 1 day, minus its same-day cross-sectional mean. Demeaning both inputs removes market-wide sell-off and volume regimes. Lagging the baseline keeps today's spike out of its own reference. A high value means the stock's idiosyncratic heavy-volume days tend to be idiosyncratic down days (capitulation, expected to rebound) rather than up days (crowding, expected to reverse). Expected positive IC with next 1-5 day returns. Hyperparameters: volume baseline window 20 days lagged 1 day; correlation window 20 days.",
+  "decision": true,
+  "hypothesis": "Over a 20-day lookback, the negative time-series correlation between market-adjusted daily return ($return minus its same-day cross-sectional mean) and market-adjusted surprise log-volume (LOG($volume over the 20-day mean volume lagged 1 day), minus its same-day cross-sectional mean), ranked cross-sectionally, positively predicts next 1-5 day returns, because stock-specific heavy-volume up days signal idiosyncratic crowding that reverses and stock-specific heavy-volume down days signal idiosyncratic capitulation that rebounds; an asymmetric companion that compares market-adjusted surprise volume on idiosyncratic up days against idiosyncratic down days separates the two mechanisms.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/43ac766bca4a4f91a49639a4c4f7577a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_UpDownSurpVolGap_20D",
+  "expression": "RANK(-1 * (TS_SUM((($return - MEAN($return)) > 0) ? (LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - MEAN(LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)))) : (0), 20) / (TS_SUM((($return - MEAN($return)) > 0) ? (1) : (0), 20) + 1e-8) - TS_SUM((($return - MEAN($return)) < 0) ? (LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - MEAN(LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)))) : (0), 20) / (TS_SUM((($return - MEAN($return)) < 0) ? (1) : (0), 20) + 1e-8)))",
+  "proposed_expression": "RANK(-1 * (TS_SUM((($return - MEAN($return)) > 0) ? (LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - MEAN(LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)))) : (0), 20) / (TS_SUM((($return - MEAN($return)) > 0) ? (1) : (0), 20) + 1e-8) - TS_SUM((($return - MEAN($return)) < 0) ? (LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) - MEAN(LOG(($volume + 1e-8) / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)))) : (0), 20) / (TS_SUM((($return - MEAN($return)) < 0) ? (1) : (0), 20) + 1e-8)))",
+  "description": "Asymmetric companion factor. Over the past 20 days, it takes the average market-adjusted surprise log-volume on idiosyncratic up days (market-adjusted return > 0) and subtracts the average on idiosyncratic down days (market-adjusted return < 0). The gap is negated and ranked cross-sectionally. A high value means stock-specific volume surprises concentrate on idiosyncratic down days (capitulation, expected to rebound) rather than on idiosyncratic up days (crowding, expected to reverse). Conditional means are more robust than a 20-point Pearson correlation and show which mechanism carries the alpha. Expected positive IC with next 1-5 day returns. Hyperparameters: volume baseline window 20 days lagged 1 day; conditional-mean window 20 days.",
+  "decision": true,
+  "hypothesis": "Over a 20-day lookback, the negative time-series correlation between market-adjusted daily return ($return minus its same-day cross-sectional mean) and market-adjusted surprise log-volume (LOG($volume over the 20-day mean volume lagged 1 day), minus its same-day cross-sectional mean), ranked cross-sectionally, positively predicts next 1-5 day returns, because stock-specific heavy-volume up days signal idiosyncratic crowding that reverses and stock-specific heavy-volume down days signal idiosyncratic capitulation that rebounds; an asymmetric companion that compares market-adjusted surprise volume on idiosyncratic up days against idiosyncratic down days separates the two mechanisms.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/cad3cde75b7548c880eb2b9b702629d4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_IdioCapitulationSurpVol_40D",
+  "expression": "RANK(TS_SUM(MAX(MIN(ZSCORE(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)), 3), -3) * MAX(MEDIAN($return) - $return, 0), 40) / (TS_SUM(MAX(MEDIAN($return) - $return, 0), 40) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM(MAX(MIN(ZSCORE(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)), 3), -3) * MAX(MEDIAN($return) - $return, 0), 40) / (TS_SUM(MAX(MEDIAN($return) - $return, 0), 40) + 1e-8))",
+  "description": "Capitulation leg. Over a 40-day window, this is the downside-magnitude-weighted average of market-adjusted surprise log-volume. Surprise log-volume is today's log volume minus the 1-day-lagged 20-day mean of log volume, which is a geometric-mean baseline that excludes today. It is market-adjusted by a same-day cross-sectional z-score and winsorized at +/-3. Each day's weight is how far the stock underperformed the cross-sectional median return, MAX(MEDIAN($return) - $return, 0). The sum is normalized by the leg's own total weight, so the factor measures how abnormal volume was on large idiosyncratic down days. It does not measure how many down days there were, which avoids loading on momentum. Heavy idiosyncratic volume on large idiosyncratic down days signals forced or panic selling that exhausts liquidity. Expected positive IC with next 1-5 day returns (rebound). Hyperparameters: log-volume baseline of 20 days lagged 1 day, winsorization at +/-3, aggregation window of 40 days.",
+  "decision": false,
+  "hypothesis": "Over a 40-day lookback, the magnitude-weighted average of market-adjusted surprise log-volume on idiosyncratic down days (a capitulation leg, expected to predict a rebound) and on idiosyncratic up days (a crowding leg, negated, expected to predict a reversal) carries the cross-sectional predictive content of the return/volume interaction. Built as two separate, cross-sectionally ranked factors, these legs should keep the portfolio gains of the netted 20-day correlation and gap factors while raising IC and reducing drawdown, because they focus on economically meaningful extreme idiosyncratic days rather than noisy sign-based or full-sample co-movement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/1f68a1f37c344ce397beb8fa80079eb9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_IdioCrowdingSurpVol_40D",
+  "expression": "RANK(-1 * TS_SUM(MAX(MIN(ZSCORE(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)), 3), -3) * MAX($return - MEDIAN($return), 0), 40) / (TS_SUM(MAX($return - MEDIAN($return), 0), 40) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM(MAX(MIN(ZSCORE(LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)), 3), -3) * MAX($return - MEDIAN($return), 0), 40) / (TS_SUM(MAX($return - MEDIAN($return), 0), 40) + 1e-8))",
+  "description": "Crowding leg, negated. Over a 40-day window, this is the upside-magnitude-weighted average of market-adjusted surprise log-volume. Surprise log-volume is today's log volume minus the 1-day-lagged 20-day mean of log volume. It is cross-sectionally z-scored and winsorized at +/-3. Each day's weight is how far the stock outperformed the cross-sectional median return, MAX($return - MEDIAN($return), 0). The sum is normalized by the leg's own total weight. Heavy idiosyncratic volume on large idiosyncratic up days signals attention-driven crowding and temporary price pressure that tends to reverse. The value is negated so that a higher factor value means less crowding. Expected positive IC with next 1-5 day returns. Hyperparameters: log-volume baseline of 20 days lagged 1 day, winsorization at +/-3, aggregation window of 40 days.",
+  "decision": false,
+  "hypothesis": "Over a 40-day lookback, the magnitude-weighted average of market-adjusted surprise log-volume on idiosyncratic down days (a capitulation leg, expected to predict a rebound) and on idiosyncratic up days (a crowding leg, negated, expected to predict a reversal) carries the cross-sectional predictive content of the return/volume interaction. Built as two separate, cross-sectionally ranked factors, these legs should keep the portfolio gains of the netted 20-day correlation and gap factors while raising IC and reducing drawdown, because they focus on economically meaningful extreme idiosyncratic days rather than noisy sign-based or full-sample co-movement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/e2dbb660919c4d7686ab6d17535ec8c9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CapitulationExhaustion_10D",
+  "expression": "RANK(EMA(MAX(MEDIAN($return) - $return, 0) * (($high > $low) ? ((2 * $close - $high - $low) / ($high - $low)) : 0) * MAX(MIN(ZSCORE(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1))), 3), -3), 9) / (EMA(MAX(MEDIAN($return) - $return, 0), 9) + MEDIAN(EMA(MAX(MEDIAN($return) - $return, 0), 9)) + 1e-8))",
+  "proposed_expression": "RANK(EMA(MAX(MEDIAN($return) - $return, 0) * (($high > $low) ? ((2 * $close - $high - $low) / ($high - $low)) : 0) * MAX(MIN(ZSCORE(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1))), 3), -3), 9) / (EMA(MAX(MEDIAN($return) - $return, 0), 9) + MEDIAN(EMA(MAX(MEDIAN($return) - $return, 0), 9)) + 1e-8))",
+  "description": "Capitulation-exhaustion factor. It takes the exponentially decayed sum (EMA span 9, decay about 0.2 per day, half-life about 3 days, effective lookback about 10 days) of three terms multiplied together: (a) the idiosyncratic downside magnitude, measured against the cross-sectional median return; (b) the signed intraday close location (2*CLV-1), which is +1 at a close on the high and -1 at a close on the low, and is set to 0 on limit-locked days where high equals low; and (c) the cross-sectional z-score of surprise log-volume, winsorized at ±3. Surprise log-volume is the log ratio of today's volume to the 1-day-lagged 20-day median volume. The sum is divided by a shrinkage denominator: the decayed downside weight plus its cross-sectional median. This stops stocks with a single extreme day from dominating the ranks. The result is ranked cross-sectionally. A high value means heavy-volume idiosyncratic sell-offs that recovered intraday, which marks exhausted selling. Expected IC with next 1-5 day returns is positive.",
+  "decision": true,
+  "hypothesis": "Within a 10-day exponentially decayed lookback (half-life 3 days), cross-sectionally z-scored surprise log-volume on large idiosyncratic down days, signed by intraday close-location (2*CLV-1, where CLV = ($close-$low)/($high-$low)), positively predicts next 1-5 day returns (PV_CapitulationExhaustion_10D). Heavy-volume idiosyncratic sell-offs that close near the high mark exhausted selling that rebounds, while those that close near the low mark informed selling that continues. The mirrored up-day term, negated (PV_CrowdingExhaustion_10D), also predicts positively: heavy-volume idiosyncratic rallies that close near the low mark exhausted crowding that reverses. Using a short decayed window, a median-shrinkage denominator and CLV signing should turn the failed 40-day magnitude-weighted legs into a stable signal that adds to the SOTA market-adjusted correlation and gap factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/323dc61b93d7456f993b07e1f5e22b45",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CrowdingExhaustion_10D",
+  "expression": "RANK(-1 * EMA(MAX($return - MEDIAN($return), 0) * (($high > $low) ? (($high + $low - 2 * $close) / ($high - $low)) : 0) * MAX(MIN(ZSCORE(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1))), 3), -3), 9) / (EMA(MAX($return - MEDIAN($return), 0), 9) + MEDIAN(EMA(MAX($return - MEDIAN($return), 0), 9)) + 1e-8))",
+  "proposed_expression": "RANK(-1 * EMA(MAX($return - MEDIAN($return), 0) * (($high > $low) ? (($high + $low - 2 * $close) / ($high - $low)) : 0) * MAX(MIN(ZSCORE(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1))), 3), -3), 9) / (EMA(MAX($return - MEDIAN($return), 0), 9) + MEDIAN(EMA(MAX($return - MEDIAN($return), 0), 9)) + 1e-8))",
+  "description": "Crowding-exhaustion factor, the mirror of the capitulation factor on idiosyncratic up days. It takes the exponentially decayed sum (EMA span 9, half-life about 3 days, effective lookback about 10 days) of three terms multiplied together: (a) the idiosyncratic upside magnitude, measured against the cross-sectional median return; (b) the inverted close location (1-2*CLV), which is +1 at a close on the low and is set to 0 when high equals low; and (c) the winsorized cross-sectional z-score of surprise log-volume, measured against the 1-day-lagged 20-day median volume. The sum is divided by the decayed upside weight plus its cross-sectional median for shrinkage. The result is negated and then ranked cross-sectionally. A low raw value (high factor value) means rallies that held near the high. A high raw value (low factor value) means heavy-volume rallies that faded into the close, which marks exhausted crowding that should reverse. Expected IC after negation is positive.",
+  "decision": true,
+  "hypothesis": "Within a 10-day exponentially decayed lookback (half-life 3 days), cross-sectionally z-scored surprise log-volume on large idiosyncratic down days, signed by intraday close-location (2*CLV-1, where CLV = ($close-$low)/($high-$low)), positively predicts next 1-5 day returns (PV_CapitulationExhaustion_10D). Heavy-volume idiosyncratic sell-offs that close near the high mark exhausted selling that rebounds, while those that close near the low mark informed selling that continues. The mirrored up-day term, negated (PV_CrowdingExhaustion_10D), also predicts positively: heavy-volume idiosyncratic rallies that close near the low mark exhausted crowding that reverses. Using a short decayed window, a median-shrinkage denominator and CLV signing should turn the failed 40-day magnitude-weighted legs into a stable signal that adds to the SOTA market-adjusted correlation and gap factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t2/workspace/082578f8dd3f4d4db3259c59ea6969e7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,217 @@
+[
+ {
+  "round": 0,
+  "name": "PVC10_Raw_Price_Volume_Confirmation_10D",
+  "expression": "($close/DELAY($close, 10) - 1) * ($volume/(DELAY($volume, 10) + 1e-8) - 1)",
+  "proposed_expression": "($close/DELAY($close, 10) - 1) * ($volume/(DELAY($volume, 10) + 1e-8) - 1)",
+  "description": "Measures whether the 10-day price change and the 10-day volume change move in the same direction, weighted by their magnitudes. Positive values indicate price moves confirmed by participation (same-direction changes), and negative values indicate price-volume divergence. A small constant guards against zero lagged volume. Based on the hypothesis that confirmed trends tend to persist over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, the price-volume confirmation factor PVC10 = ($close/DELAY($close,10)-1)*($volume/DELAY($volume,10)-1) is positively related to the next 5-day return: stocks whose price and volume move in the same direction (confirmed trends) outperform, while stocks with price up and volume down (or price down and volume up) underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/b9ad7cbd84924c2db10a1978d2a6eb44",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PVC10_Sign_Agreement_10D",
+  "expression": "SIGN($close/DELAY($close, 10) - 1) * SIGN($volume/(DELAY($volume, 10) + 1e-8) - 1)",
+  "proposed_expression": "SIGN($close/DELAY($close, 10) - 1) * SIGN($volume/(DELAY($volume, 10) + 1e-8) - 1)",
+  "description": "Directional version of the 10-day price-volume confirmation. It takes the sign of the 10-day price change and the sign of the 10-day volume change and multiplies them, giving +1 when price and volume move in the same direction (confirmed move), -1 when they diverge, and 0 when either change is zero. This removes magnitude effects and reduces sensitivity to extreme volume spikes.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, the price-volume confirmation factor PVC10 = ($close/DELAY($close,10)-1)*($volume/DELAY($volume,10)-1) is positively related to the next 5-day return: stocks whose price and volume move in the same direction (confirmed trends) outperform, while stocks with price up and volume down (or price down and volume up) underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/fe53cf635bf04310a442c1a0a6fda9b7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PVC_Smoothed_Median_10D",
+  "expression": "TS_MEDIAN(($close/DELAY($close, 1) - 1) * ($volume/(DELAY($volume, 1) + 1e-8) - 1), 10)",
+  "proposed_expression": "TS_MEDIAN(($close/DELAY($close, 1) - 1) * ($volume/(DELAY($volume, 1) + 1e-8) - 1), 10)",
+  "description": "Robust, smoothed price-volume confirmation. It computes the one-day price-volume product, where each day's price return and volume change are measured against the previous day, and then takes the 10-day rolling median of this series. The median reduces the influence of single-day volume outliers while retaining the persistence of confirmed moves over the lookback window.",
+  "decision": true,
+  "hypothesis": "Over a 10-day lookback, the price-volume confirmation factor PVC10 = ($close/DELAY($close,10)-1)*($volume/DELAY($volume,10)-1) is positively related to the next 5-day return: stocks whose price and volume move in the same direction (confirmed trends) outperform, while stocks with price up and volume down (or price down and volume up) underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/e931ea5aa6fd43a5a113c6c261226aa6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Winsorized_Ranked_PV_Product_1D_Median10D",
+  "expression": "TS_MEDIAN(RANK(MAX(MIN($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.99)), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.01))), 10)",
+  "proposed_expression": "TS_MEDIAN(RANK(MAX(MIN($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.99)), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.01))), 10)",
+  "description": "This factor applies the one-day price-volume product, winsorizes it at the 1st and 99th cross-sectional percentiles each day, converts the clipped values to cross-sectional ranks, and smooths the ranks with a 10-day rolling median per instrument. The product uses the daily return and the relative change in volume, so the same-direction confirmation idea of PVC10 is kept while the magnitude of volume spikes and near-zero prior volume is bounded.",
+  "decision": false,
+  "hypothesis": "For the daily_pv.h5 universe, a factor built from the one-day price-volume product, winsorized at the 1st and 99th cross-sectional percentiles each day, converted to daily cross-sectional percentile ranks, then smoothed with a 10-day rolling median per instrument, is positively correlated with the next 5-day return and has a smaller maximum drawdown in the Qlib long-short backtest than the raw PVC10 factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/77a2e15da2444891bf0611c7556e9415",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.10739856801909309
+  }
+ },
+ {
+  "round": 1,
+  "name": "Winsorized_Ranked_PV_Product_1D_NoSmoothing",
+  "expression": "RANK(MAX(MIN($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.99)), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.01)))",
+  "proposed_expression": "RANK(MAX(MIN($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.99)), PERCENTILE($return * DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.01)))",
+  "description": "This control factor uses the same one-day price-volume product, winsorized at the cross-sectional 1st and 99th percentiles and converted to daily cross-sectional ranks, but without the 10-day rolling median. Comparing it with the smoothed factor isolates whether the time-series smoothing, rather than winsorization and ranking, changes IC and drawdown.",
+  "decision": false,
+  "hypothesis": "For the daily_pv.h5 universe, a factor built from the one-day price-volume product, winsorized at the 1st and 99th cross-sectional percentiles each day, converted to daily cross-sectional percentile ranks, then smoothed with a 10-day rolling median per instrument, is positively correlated with the next 5-day return and has a smaller maximum drawdown in the Qlib long-short backtest than the raw PVC10 factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/c53a98fa547b4ed88a9b273da66c5d32",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.24064171122994654
+  }
+ },
+ {
+  "round": 1,
+  "name": "Sign_Agreement_Sum_5D",
+  "expression": "TS_SUM(SIGN($return) * SIGN(DELTA($volume, 1)), 5)",
+  "proposed_expression": "TS_SUM(SIGN($return) * SIGN(DELTA($volume, 1)), 5)",
+  "description": "This factor counts the directional agreement between daily returns and daily volume changes over a 5-day window. Each day contributes +1 when price and volume move in the same direction, -1 when they diverge, and 0 when either is flat. The sum over 5 days measures short-horizon price-volume confirmation without any magnitude effects.",
+  "decision": false,
+  "hypothesis": "For the daily_pv.h5 universe, a factor built from the one-day price-volume product, winsorized at the 1st and 99th cross-sectional percentiles each day, converted to daily cross-sectional percentile ranks, then smoothed with a 10-day rolling median per instrument, is positively correlated with the next 5-day return and has a smaller maximum drawdown in the Qlib long-short backtest than the raw PVC10 factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/dc5e4329c637423996b5ee4026d804c2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_VolumeChange_Confirmation_Mean3D_SizeNeutral_20D",
+  "expression": null,
+  "proposed_expression": "REGRESI(TS_MEAN(MAX(MIN(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.99)), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.01)), 3), LOG($close * $volume), 20)",
+  "description": "Tests the one-day price-volume confirmation hypothesis with tail control and size neutralization. The one-day confirmation score is the daily return times the relative volume change, written as return times DELTA(volume)/lagged volume so that it is structurally distinct from the previously flagged product. Each day's cross-section is winsorized at the 1st and 99th percentiles, keeping magnitudes with no cross-sectional rank. The winsorized score is then smoothed with a 3-day rolling mean. Finally, the smoothed score is regressed on the log dollver-volume size proxy LOG(close*volume) over a 20-period window and the residuals are used as the factor. Note: the expression uses a 20-period regression window as the closest available approximation of a daily cross-sectional OLS, and the 3-day mean is applied without the min_periods=2 setting, which the expression language cannot express.",
+  "decision": false,
+  "hypothesis": "For daily_pv.h5, a factor built from the one-day price-volume confirmation product d_t = (close_t/close_{t-1}-1)*(volume_t/(volume_{t-1}+1e-8)-1), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept (no cross-sectional rank), smoothed with a 3-day rolling mean per instrument (min_periods=2), and neutralized against a daily log dollar-volume size proxy via cross-sectional OLS residuals, is positively correlated with the next 5-day return and achieves an IC above the raw PVC10 IC of 0.0086 with max drawdown less severe than -0.251 in the Qlib long-short backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/a33289e0454e47d0a7a9b77aaf77c3b7"
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_VolumeChange_Confirmation_Raw_NoSmooth",
+  "expression": null,
+  "proposed_expression": "MAX(MIN(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.99)), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.01))",
+  "description": "Winsorization-only control for the one-day price-volume confirmation score. The score is return times relative volume change, winsorized per day at the 1st and 99th cross-sectional percentiles with magnitudes kept and no cross-sectional ranking. There is no time-series smoothing and no size neutralization, which isolates the effect of tail control on the raw one-day signal.",
+  "decision": false,
+  "hypothesis": "For daily_pv.h5, a factor built from the one-day price-volume confirmation product d_t = (close_t/close_{t-1}-1)*(volume_t/(volume_{t-1}+1e-8)-1), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept (no cross-sectional rank), smoothed with a 3-day rolling mean per instrument (min_periods=2), and neutralized against a daily log dollar-volume size proxy via cross-sectional OLS residuals, is positively correlated with the next 5-day return and achieves an IC above the raw PVC10 IC of 0.0086 with max drawdown less severe than -0.251 in the Qlib long-short backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/be03b86878e146638547dede3b1e72fd"
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_VolumeChange_Confirmation_Mean3D_NoNeutral",
+  "expression": "TS_MEAN(MAX(MIN(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.99)), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.01)), 3)",
+  "proposed_expression": "TS_MEAN(MAX(MIN(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.99)), PERCENTILE(($return * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8))), 0.01)), 3)",
+  "description": "No-neutralization control for the main factor. The one-day confirmation score is winsorized per day at the 1st and 99th cross-sectional percentiles, without cross-sectional ranking, and then smoothed with a 3-day rolling mean. The size-neutralization step is omitted, so attribution of any change in IC or drawdown can be assigned to neutralization.",
+  "decision": false,
+  "hypothesis": "For daily_pv.h5, a factor built from the one-day price-volume confirmation product d_t = (close_t/close_{t-1}-1)*(volume_t/(volume_{t-1}+1e-8)-1), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept (no cross-sectional rank), smoothed with a 3-day rolling mean per instrument (min_periods=2), and neutralized against a daily log dollar-volume size proxy via cross-sectional OLS residuals, is positively correlated with the next 5-day return and achieves an IC above the raw PVC10 IC of 0.0086 with max drawdown less severe than -0.251 in the Qlib long-short backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/1a3fc088ff9347fd88e81a19d65c1d27",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 136.86619606567578
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVC10L_Clipped_Product_10D",
+  "expression": "MAX(MIN(ZSCORE(TS_PCTCHANGE($close, 10) * DELTA(LOG($volume + 1e-8), 10)), 2.5), -2.5)",
+  "proposed_expression": "MAX(MIN(ZSCORE(TS_PCTCHANGE($close, 10) * DELTA(LOG($volume + 1e-8), 10)), 2.5), -2.5)",
+  "description": "Log-volume version of the 10-day price-volume confirmation factor. It multiplies the 10-day percentage price change by the 10-day change in log volume, which is bounded for small prior volume. The cross-sectional z-score of the product is clipped at plus or minus 2.5 standard deviations to limit tail-driven drawdowns while keeping the magnitude ordering. This is an approximate cross-sectional winsorization, since the expression interface has no percentile clipping.",
+  "decision": true,
+  "hypothesis": "For daily_pv.h5, the 10-day price-volume confirmation factor PVC10L = ($close/DELAY($close,10)-1)*(LOG($volume)-LOG(DELAY($volume,10))), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept and no smoothing, is positively correlated with the next 5-day return and achieves an IC above 0.0086 with max drawdown magnitude below 0.251 in the Qlib long-short backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/62bb4aa4de39410cafb08d10ab2c2376",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVC10Z_Standardized_Product_10D",
+  "expression": "MAX(MIN(ZSCORE(TS_PCTCHANGE($close, 10)) * ZSCORE(DELTA(LOG($volume + 1e-8), 10)), 2.5), -2.5)",
+  "proposed_expression": "MAX(MIN(ZSCORE(TS_PCTCHANGE($close, 10)) * ZSCORE(DELTA(LOG($volume + 1e-8), 10)), 2.5), -2.5)",
+  "description": "Component-standardized price-volume confirmation factor. Both the 10-day price change and the 10-day log-volume change are converted to cross-sectional z-scores before multiplication, so neither component dominates through scale. The product is then clipped at plus or minus 2.5 to damp extreme confirmation scores. It tests whether equalizing the two components changes the IC relative to the unstandardized product.",
+  "decision": true,
+  "hypothesis": "For daily_pv.h5, the 10-day price-volume confirmation factor PVC10L = ($close/DELAY($close,10)-1)*(LOG($volume)-LOG(DELAY($volume,10))), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept and no smoothing, is positively correlated with the next 5-day return and achieves an IC above 0.0086 with max drawdown magnitude below 0.251 in the Qlib long-short backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/cd5f8d63fccf4c288c772683f0a8438f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LogVolumeChange_Only_10D",
+  "expression": "MAX(MIN(ZSCORE(DELTA(LOG($volume + 1e-8), 10)), 2.5), -2.5)",
+  "proposed_expression": "MAX(MIN(ZSCORE(DELTA(LOG($volume + 1e-8), 10)), 2.5), -2.5)",
+  "description": "Log-volume-only component of the 10-day price-volume confirmation signal. It isolates the 10-day change in log volume, cross-sectionally z-scored and clipped at plus or minus 2.5, to test whether the predictive content comes from participation changes alone rather than from the joint price-volume product.",
+  "decision": true,
+  "hypothesis": "For daily_pv.h5, the 10-day price-volume confirmation factor PVC10L = ($close/DELAY($close,10)-1)*(LOG($volume)-LOG(DELAY($volume,10))), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept and no smoothing, is positively correlated with the next 5-day return and achieves an IC above 0.0086 with max drawdown magnitude below 0.251 in the Qlib long-short backtest.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/4b3f329b17614ee1a73d940e03058d71",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVC5L_Winsorized_Percentile_Factor",
+  "expression": "MAX(MIN(($close/DELAY($close, 5) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 5) + 1e-8)), PERCENTILE(($close/DELAY($close, 5) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 5) + 1e-8)), 0.99)), PERCENTILE(($close/DELAY($close, 5) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 5) + 1e-8)), 0.01))",
+  "proposed_expression": "MAX(MIN(($close/DELAY($close, 5) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 5) + 1e-8)), PERCENTILE(($close/DELAY($close, 5) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 5) + 1e-8)), 0.99)), PERCENTILE(($close/DELAY($close, 5) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 5) + 1e-8)), 0.01))",
+  "description": "Five-day price-volume confirmation factor. It multiplies the 5-day price change by the 5-day change in log volume, so the score is large and positive when price and participation move together over the past week. The cross-sectional tails are clipped at the 1st and 99th percentiles of each day's distribution, and the magnitude is kept without smoothing or ranking. This is the short-lookback member of the 5/10/20-day sweep.",
+  "decision": false,
+  "hypothesis": "For daily_pv.h5, the price-volume confirmation factor PVCkL_t = ($close_t/$close_{t-k}-1)*(LOG($volume_t)-LOG($volume_{t-k})), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept and no smoothing, is positively correlated with the next 5-day return; the k=10 variant achieves IC above 0.01055 and an information ratio above 0.667 with max drawdown magnitude below 0.230 in the Qlib backtest, and k=5 and k=20 variants are tested as separate factors to determine whether the 10-day lookback is the best-performing window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/ab8fd6188c3d4ab1ac9fe5f6801ea0bc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.16628080923602045
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVC10L_Winsorized_Percentile_Factor",
+  "expression": "MAX(MIN(($close/DELAY($close, 10) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)), PERCENTILE(($close/DELAY($close, 10) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)), 0.99)), PERCENTILE(($close/DELAY($close, 10) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)), 0.01))",
+  "proposed_expression": "MAX(MIN(($close/DELAY($close, 10) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)), PERCENTILE(($close/DELAY($close, 10) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)), 0.99)), PERCENTILE(($close/DELAY($close, 10) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)), 0.01))",
+  "description": "Ten-day price-volume confirmation factor. It multiplies the 10-day price change by the 10-day change in log volume, so the score is large and positive when a 10-day price move is backed by a same-direction change in participation. Each day's cross-section is winsorized at the exact 1st and 99th percentiles, which replaces the ±2.5 z-score clip used previously. Magnitudes are kept, with no smoothing or rank transform. This is the reference window of the sweep.",
+  "decision": false,
+  "hypothesis": "For daily_pv.h5, the price-volume confirmation factor PVCkL_t = ($close_t/$close_{t-k}-1)*(LOG($volume_t)-LOG($volume_{t-k})), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept and no smoothing, is positively correlated with the next 5-day return; the k=10 variant achieves IC above 0.01055 and an information ratio above 0.667 with max drawdown magnitude below 0.230 in the Qlib backtest, and k=5 and k=20 variants are tested as separate factors to determine whether the 10-day lookback is the best-performing window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/ad6df4a144b245dba69f57f29d502a2d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.2720633853062767
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVC20L_Winsorized_Percentile_Factor",
+  "expression": "MAX(MIN(($close/DELAY($close, 20) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 20) + 1e-8)), PERCENTILE(($close/DELAY($close, 20) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 20) + 1e-8)), 0.99)), PERCENTILE(($close/DELAY($close, 20) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 20) + 1e-8)), 0.01))",
+  "proposed_expression": "MAX(MIN(($close/DELAY($close, 20) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 20) + 1e-8)), PERCENTILE(($close/DELAY($close, 20) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 20) + 1e-8)), 0.99)), PERCENTILE(($close/DELAY($close, 20) - 1) * (LOG($volume + 1e-8) - LOG(DELAY($volume, 20) + 1e-8)), 0.01))",
+  "description": "Twenty-day price-volume confirmation factor. It multiplies the 20-day price change by the 20-day change in log volume, so it captures a slower, monthly-scale confirmation of price moves by participation. Per-date 1st and 99th percentile winsorization bounds the tails, and magnitudes are kept without smoothing or ranking. This is the long-lookback member of the sweep and tests whether a longer window adds information beyond the 10-day window.",
+  "decision": false,
+  "hypothesis": "For daily_pv.h5, the price-volume confirmation factor PVCkL_t = ($close_t/$close_{t-k}-1)*(LOG($volume_t)-LOG($volume_{t-k})), winsorized per datetime at the 1st and 99th cross-sectional percentiles with magnitudes kept and no smoothing, is positively correlated with the next 5-day return; the k=10 variant achieves IC above 0.01055 and an information ratio above 0.667 with max drawdown magnitude below 0.230 in the Qlib backtest, and k=5 and k=20 variants are tested as separate factors to determine whether the 10-day lookback is the best-performing window.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t4/workspace/3263ddf9dfc4420da52caadb215ee3e0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.7774250222186805
+  }
+ }
+]

@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Close_Volume_Corr_10D",
+  "expression": "-1 * TS_COVARIANCE($close, $volume, 10) / (TS_STD($close, 10) * TS_STD($volume, 10) + 1e-8)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative 10-day rolling correlation between the close price and trading volume. A strongly positive price-volume co-movement indicates attention-driven or liquidity-demanding buying that tends to overshoot and partially reverse, so the correlation is negated to make the factor positively related to the next several days' returns. The correlation is naturally bounded in [-1, 1], making it comparable across instruments.",
+  "decision": true,
+  "hypothesis": "Short-horizon price moves that coincide with abnormally high volume tend to partially reverse over the next several days, so stocks with a strongly positive recent price-volume co-movement (e.g., a high 10- or 20-day rolling correlation between $close or $return and $volume, or a high abnormal-volume-weighted 5-day return) will underperform cross-sectionally, while stocks with negative price-volume co-movement will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/560d508addf84877b3592f627ec83d2b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_20D",
+  "expression": "-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "description": "Negative 20-day rolling correlation between the daily return and the daily percentage change of volume. When up-days systematically coincide with volume surges (positive correlation), the move is likely to contain a transitory liquidity-demand component that later reverses. When returns and volume changes are negatively related (rising on shrinking volume or falling on volume spikes, i.e. capitulation), selling pressure is exhausted and subsequent returns tend to be higher.",
+  "decision": true,
+  "hypothesis": "Short-horizon price moves that coincide with abnormally high volume tend to partially reverse over the next several days, so stocks with a strongly positive recent price-volume co-movement (e.g., a high 10- or 20-day rolling correlation between $close or $return and $volume, or a high abnormal-volume-weighted 5-day return) will underperform cross-sectionally, while stocks with negative price-volume co-movement will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/649cfb24ceea40a28b2248f2f85dc361",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_AbnVolume_Weighted_Return_5D",
+  "expression": "-1 * TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "-1 * TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Negative 5-day cumulative return scaled by abnormal volume, where abnormal volume is the 5-day mean volume divided by the 20-day mean volume. Recent price moves accompanied by abnormally high volume are amplified, while moves on normal or low volume are dampened. The sign is flipped so that stocks with large high-volume gains (expected to reverse downward) get low values and stocks with large high-volume losses (capitulation, expected to rebound) get high values.",
+  "decision": true,
+  "hypothesis": "Short-horizon price moves that coincide with abnormally high volume tend to partially reverse over the next several days, so stocks with a strongly positive recent price-volume co-movement (e.g., a high 10- or 20-day rolling correlation between $close or $return and $volume, or a high abnormal-volume-weighted 5-day return) will underperform cross-sectionally, while stocks with negative price-volume co-movement will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/b7963d56351d40cc9e0d6b4de27314f8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_VW_minus_EW_Return_5D",
+  "expression": "TS_MEAN($return, 5) - TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8)",
+  "proposed_expression": "TS_MEAN($return, 5) - TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8)",
+  "description": "Negated gap between the 5-day volume-weighted mean return and the 5-day equal-weighted mean return. The gap equals the 5-day return-volume covariance divided by mean volume, so it measures whether recent gains were earned mainly on high-volume days while being insensitive to the level of the average 5-day return (the plain reversal component). A positive gap suggests attention-driven or liquidity-demanding buying that tends to reverse, so the factor is written as equal-weighted minus volume-weighted return and is expected to relate positively to next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The short-horizon reversal is concentrated in the part of recent returns earned on abnormally high-volume days, not in recent returns in general. Factors that isolate this volume-conditioned component (5-day volume-weighted minus equal-weighted return, per-day abnormal-volume-weighted return against a lagged 20-day volume baseline), use log or rank transforms of volume, and scale by 20-day return volatility should, after negation, predict next-several-day returns with higher IC and a shallower drawdown than raw price-volume correlation factors, and should add predictive power beyond a plain 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/33cadddebdee4d20984df930391bc719",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_DailyAbnVol_Weighted_Return_5D_VolAdj",
+  "expression": "(0 - TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(0 - TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8), 5)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Negated 5-day sum of daily returns, each weighted by that day's abnormal volume, scaled by 20-day return volatility. Abnormal volume is the day's volume divided by a 20-day mean volume lagged by 5 days, so no day in the recent window contaminates its own benchmark. Dividing by the 20-day standard deviation of returns keeps high-volatility stocks from dominating the cross-section, which targets the deeper drawdown seen earlier. Higher values (losses concentrated on abnormally high-volume days) are expected to precede higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The short-horizon reversal is concentrated in the part of recent returns earned on abnormally high-volume days, not in recent returns in general. Factors that isolate this volume-conditioned component (5-day volume-weighted minus equal-weighted return, per-day abnormal-volume-weighted return against a lagged 20-day volume baseline), use log or rank transforms of volume, and scale by 20-day return volatility should, after negation, predict next-several-day returns with higher IC and a shallower drawdown than raw price-volume correlation factors, and should add predictive power beyond a plain 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/6a0904ece5d64d0eac29a5bcab77afc1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Return_LogVolChange_Corr_20D",
+  "expression": "0 - TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "0 - TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "Negated 20-day rolling correlation between daily return and the daily log change in volume. The log change replaces the right-skewed percentage change so that a single volume spike or a near-zero prior volume does not dominate the correlation, and the +1 offset keeps the logarithm defined when volume is zero. A strongly positive correlation means price rises coincide with volume expansion, which is expected to reverse, so after negation the factor is expected to relate positively to next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The short-horizon reversal is concentrated in the part of recent returns earned on abnormally high-volume days, not in recent returns in general. Factors that isolate this volume-conditioned component (5-day volume-weighted minus equal-weighted return, per-day abnormal-volume-weighted return against a lagged 20-day volume baseline), use log or rank transforms of volume, and scale by 20-day return volatility should, after negation, predict next-several-day returns with higher IC and a shallower drawdown than raw price-volume correlation factors, and should add predictive power beyond a plain 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/e1a651b21c484baa948fdc6877b19751",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_ReturnVolume_Cov_Gap_5D_VolAdj",
+  "expression": "-1 * TS_COVARIANCE($return, $volume, 5) / ((TS_MEAN($volume, 5) + 1e-8) * (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "-1 * TS_COVARIANCE($return, $volume, 5) / ((TS_MEAN($volume, 5) + 1e-8) * (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-scaled, negated 5-day gap between volume-weighted and equal-weighted mean return, written in its covariance form to avoid the flagged duplicated sub-expression. The gap equals the 5-day return-volume covariance divided by 5-day mean volume, so it depends only on how returns line up with volume inside the window and excludes the plain reversal component. If TS_COVARIANCE uses the sample (n-1) convention, the value differs from the exact gap by a constant factor of 1.25, which does not change cross-sectional ordering. Dividing by 20-day return volatility keeps high-volatility stocks from dominating. A high value means recent gains came on low-volume days or losses on high-volume days, and is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned part of short-horizon reversal predicts next-several-day cross-sectional returns only when the plain reversal component is explicitly removed and the signal is scaled by 20-day return volatility: stocks whose 5- or 10-day gains were earned disproportionately on abnormally high-volume days (volume-weighted mean return above equal-weighted mean return, or positive excess-abnormal-volume-weighted return) should underperform, and this effect should add predictive power beyond a volatility-scaled plain 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/0350599540e541cc852c8d05c4b7b74d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_ExcessAbnVol_Return_5D_VolAdj",
+  "expression": "-1 * TS_SUM($return * ($volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8) - 1), 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * ($volume / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8) - 1), 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Negated 5-day sum of daily returns, each weighted by that day's excess abnormal volume (volume divided by the 20-day mean volume lagged 5 days, minus 1), scaled by 20-day return volatility. Subtracting 1 centres the weight, so normal-volume days contribute about zero and the unit-weight plain reversal term is removed. The lagged baseline keeps each day out of its own benchmark. A high value means recent gains were not earned on abnormally high-volume days, or losses were, and is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned part of short-horizon reversal predicts next-several-day cross-sectional returns only when the plain reversal component is explicitly removed and the signal is scaled by 20-day return volatility: stocks whose 5- or 10-day gains were earned disproportionately on abnormally high-volume days (volume-weighted mean return above equal-weighted mean return, or positive excess-abnormal-volume-weighted return) should underperform, and this effect should add predictive power beyond a volatility-scaled plain 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/fffd85d9b8d944199c3ee4cb3ed4e5ce",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_Return_5D_VolAdj_Control",
+  "expression": "-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Control factor: plain 5-day reversal scaled by 20-day return volatility, with no volume information. It is the benchmark for judging whether the volume-conditioned factors add predictive power beyond ordinary short-term reversal. A high value means the stock fell over the last 5 days relative to its own volatility.",
+  "decision": false,
+  "hypothesis": "The volume-conditioned part of short-horizon reversal predicts next-several-day cross-sectional returns only when the plain reversal component is explicitly removed and the signal is scaled by 20-day return volatility: stocks whose 5- or 10-day gains were earned disproportionately on abnormally high-volume days (volume-weighted mean return above equal-weighted mean return, or positive excess-abnormal-volume-weighted return) should underperform, and this effect should add predictive power beyond a volatility-scaled plain 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/80df8f0f78eb444984778128ba514b3b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_Return_10D_VolAdj",
+  "expression": "(-1 * TS_SUM($return, 10)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(-1 * TS_SUM($return, 10)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Control factor: plain 10-day reversal scaled by 20-day return volatility. It is the negated 10-day cumulative return divided by the 20-day standard deviation of daily returns, and contains no volume information. It is the baseline for the ablation (control alone, then control plus one volume-conditioned factor). Higher values (recent losers per unit of volatility) are expected to precede higher cross-sectional returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Over a 10-day window, stocks whose returns line up positively with volume (10-day volume-weighted mean return above the equal-weighted mean return, scaled by 20-day return volatility) will underperform cross-sectionally over the next several days. This negated return-volume covariance gap, or its scale-free variant the negated 10-day return-volume correlation, should raise both IC and information ratio when added to a volatility-scaled plain 10-day reversal control, shown by ablation and not by a single combined run.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/8bab40e636274e30824d6e7fe6c3416f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_ReturnVolume_CovGap_10D_VolAdj",
+  "expression": "(TS_MEAN($return, 10) - TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_MEAN($return, 10) - TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Negated 10-day return-volume covariance gap scaled by 20-day return volatility. It is the 10-day equal-weighted mean return minus the 10-day volume-weighted mean return, divided by the 20-day standard deviation of daily returns. The gap equals the negated within-window covariance between return and volume divided by mean volume, so it is insensitive to the average return level (plain reversal) and to the overall volume level. Positive values mean returns were earned mainly on low-volume days, or losses fell on high-volume days, and are expected to precede higher cross-sectional returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Over a 10-day window, stocks whose returns line up positively with volume (10-day volume-weighted mean return above the equal-weighted mean return, scaled by 20-day return volatility) will underperform cross-sectionally over the next several days. This negated return-volume covariance gap, or its scale-free variant the negated 10-day return-volume correlation, should raise both IC and information ratio when added to a volatility-scaled plain 10-day reversal control, shown by ablation and not by a single combined run.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/eaedb64063864587ac545f79f7ccf6ca",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_Return_Volume_Corr_10D",
+  "expression": "-1 * TS_CORR($return, $volume, 10)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume, 10)",
+  "description": "Scale-free variant of the covariance gap: the negated 10-day rolling Pearson correlation between daily return and daily volume. It measures only how returns align with volume within the window, without the size of volume shocks or the return volatility level, so it is less dominated by a single volume spike. Higher values (returns negatively aligned with volume) are expected to precede higher cross-sectional returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Over a 10-day window, stocks whose returns line up positively with volume (10-day volume-weighted mean return above the equal-weighted mean return, scaled by 20-day return volatility) will underperform cross-sectionally over the next several days. This negated return-volume covariance gap, or its scale-free variant the negated 10-day return-volume correlation, should raise both IC and information ratio when added to a volatility-scaled plain 10-day reversal control, shown by ablation and not by a single combined run.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/276428d3edf14dbfb4010dfefe60e190",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Neg_Return_10D_VolAdj",
+  "expression": "0 - TS_SUM($return, 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "0 - TS_SUM($return, 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Control factor: negated 10-day cumulative return scaled by 20-day return volatility. It captures plain short-horizon reversal with no volume information. Run it alone as experiment (A) so that the gain from each alignment factor (B: control + correlation, C: control + covariance gap) can be isolated. Expected to relate positively to next-several-day cross-sectional returns.",
+  "decision": false,
+  "hypothesis": "Over a 20-day window, stocks whose daily returns line up positively with abnormal volume ($volume divided by its 60-day mean) will underperform cross-sectionally over the next several days; the negated 20-day return/abnormal-volume correlation, or alternatively the negated 20-day abnormal-volume-weighted minus equal-weighted mean return scaled by 20-day return volatility, should each raise both IC and information ratio when added alone to the volatility-scaled 10-day reversal control Neg_Return_10D_VolAdj, judged by a control-only run and two control-plus-one-factor runs and not by a single combined run.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/99c42f7103c945d99efafb0c380aba1a"
+ },
+ {
+  "round": 4,
+  "name": "Neg_Return_AbnVolume_Corr_20D",
+  "expression": "0 - TS_CORR($return, $volume / (TS_MEAN($volume, 60) + 1e-8), 20)",
+  "proposed_expression": "0 - TS_CORR($return, $volume / (TS_MEAN($volume, 60) + 1e-8), 20)",
+  "description": "Negated 20-day rolling Pearson correlation between daily return and abnormal volume, where abnormal volume is the day's volume divided by its 60-day mean. A stock whose gains fall on unusually heavy-volume days has a positive correlation and is expected to underperform, so the negated value should relate positively to next-several-day cross-sectional returns. The 20-day window reduces estimation noise relative to the earlier 10-day version, and the 60-day normalization removes volume level and slow-trend effects. Add it alone to the control as experiment (B).",
+  "decision": false,
+  "hypothesis": "Over a 20-day window, stocks whose daily returns line up positively with abnormal volume ($volume divided by its 60-day mean) will underperform cross-sectionally over the next several days; the negated 20-day return/abnormal-volume correlation, or alternatively the negated 20-day abnormal-volume-weighted minus equal-weighted mean return scaled by 20-day return volatility, should each raise both IC and information ratio when added alone to the volatility-scaled 10-day reversal control Neg_Return_10D_VolAdj, judged by a control-only run and two control-plus-one-factor runs and not by a single combined run.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/9ba1b5533a7440578ee2dc5436d2cb31",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Neg_AbnVol_CovGap_20D_VolAdj",
+  "expression": "(TS_MEAN($return, 20) - TS_SUM($return * $volume / (TS_MEAN($volume, 60) + 1e-8), 20) / (TS_SUM($volume / (TS_MEAN($volume, 60) + 1e-8), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_MEAN($return, 20) - TS_SUM($return * $volume / (TS_MEAN($volume, 60) + 1e-8), 20) / (TS_SUM($volume / (TS_MEAN($volume, 60) + 1e-8), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Negated 20-day gap between the abnormal-volume-weighted mean return and the equal-weighted mean return, scaled by 20-day return volatility. Abnormal volume (volume divided by its 60-day mean) is applied explicitly as the daily weight. The gap equals the within-window covariance of return and abnormal volume divided by mean abnormal volume, so it does not depend on the average return level and separates return-volume alignment from plain reversal. A positive value means gains were earned mainly on normal or light-volume days, or losses on heavy-volume days, and is expected to precede cross-sectional outperformance. Add it alone to the control as experiment (C), and do not combine it with the correlation factor because the two are near-collinear.",
+  "decision": false,
+  "hypothesis": "Over a 20-day window, stocks whose daily returns line up positively with abnormal volume ($volume divided by its 60-day mean) will underperform cross-sectionally over the next several days; the negated 20-day return/abnormal-volume correlation, or alternatively the negated 20-day abnormal-volume-weighted minus equal-weighted mean return scaled by 20-day return volatility, should each raise both IC and information ratio when added alone to the volatility-scaled 10-day reversal control Neg_Return_10D_VolAdj, judged by a control-only run and two control-plus-one-factor runs and not by a single combined run.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r1_t5/workspace/bfe216b3a4c945b7810069ca0a747932",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

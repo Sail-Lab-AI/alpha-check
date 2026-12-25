@@ -1,0 +1,182 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_10D",
+  "expression": "((TS_STD($close, 10) > 1e-6) && (TS_STD($volume, 10) > 1e-6)) ? (-1 * TS_CORR($close, $volume, 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative 10-day rolling time-series correlation between daily close price and trading volume. Positive values indicate price-volume divergence (price rising on light volume or falling on heavy volume), which is hypothesized to predict higher future returns. Negative values indicate crowded, attention-driven price-volume co-movement, which is expected to mean-revert. Window size: 10 trading days.",
+  "decision": true,
+  "hypothesis": "The 10-day rolling correlation between daily close price and trading volume, CORR($close, $volume, 10), is negatively related to the next several days' returns: stocks whose price rises on heavy volume, or falls on light volume, tend to underperform afterwards, and stocks showing price-volume divergence tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/6420e03451634e0e8ab5efe5b4221542",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Ret_VolRatio_Corr_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Negative 20-day rolling correlation between the daily return and relative volume. Relative volume is today's volume divided by its 20-day time-series mean. Using returns and relative volume removes the trend effects of price and volume levels, so the factor isolates whether up days come with abnormally heavy volume. Positive values indicate that big up days occur on light relative volume or big down days on heavy volume, which signals fading selling pressure. Windows: 20 days for the volume mean and 20 days for the correlation.",
+  "decision": true,
+  "hypothesis": "The 10-day rolling correlation between daily close price and trading volume, CORR($close, $volume, 10), is negatively related to the next several days' returns: stocks whose price rises on heavy volume, or falls on light volume, tend to underperform afterwards, and stocks showing price-volume divergence tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/74f9103f1e8b43b3abcd6d811b6219bf",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "((TS_STD($close, 20) > 1e-6) && (TS_STD($volume, 20) > 1e-6)) ? (-1 * TS_CORR($close, $volume, 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative 20-day rolling time-series correlation between daily close price and trading volume. This is a longer-window variant of the base price-volume divergence signal. It is smoother and less noisy than the 10-day version, but it reacts more slowly to shifts in crowding. Window size: 20 trading days.",
+  "decision": true,
+  "hypothesis": "The 10-day rolling correlation between daily close price and trading volume, CORR($close, $volume, 10), is negatively related to the next several days' returns: stocks whose price rises on heavy volume, or falls on light volume, tend to underperform afterwards, and stocks showing price-volume divergence tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/78b578b1e82d4a32b7a88c00cf12c89b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankRet_LogRelVol_Corr_40D_Smooth5",
+  "expression": "-1 * TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 40), 5)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 40), 5)",
+  "description": "Rank-based, stationary price-volume divergence with a 40-day correlation window. The input series are the daily return and log relative volume (log of volume over its 20-day mean). Each is time-series ranked over 20 days, correlated over 40 days, negated, and smoothed with a 5-day mean. Positive values mean up-moves on light relative volume or down-moves on heavy relative volume, which is expected to predict higher 1-5 day forward returns. The longer window should lower estimation noise and drawdown compared with the 20-day baseline.",
+  "decision": false,
+  "hypothesis": "Rank-based, stationary price-volume divergence predicts returns, and its predictive power and drawdown control improve further with a longer 40-day correlation window, exponential rather than simple smoothing, and an asymmetric trend gate that keeps the divergence signal only in 20-day downtrends (quiet accumulation and selling exhaustion) instead of flipping its sign in uptrends; the factor -Corr(TS_Rank($return), TS_Rank(log relative volume)) should rank positively with 1- to 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/ef4a7dc626d34f8b94cb2a57a9dda776",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankRet_LogRelVol_Corr_20D_EMA10",
+  "expression": "-1 * EMA(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 20), 10)",
+  "proposed_expression": "-1 * EMA(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 20), 10)",
+  "description": "Rank-based, stationary price-volume divergence with a 20-day correlation window. It uses the same 20-day time-series ranks of return and log relative volume, negates the correlation, and smooths it with a 10-period exponential moving average instead of a simple mean. The EMA weights recent divergence more heavily while still limiting turnover and whipsaw.",
+  "decision": false,
+  "hypothesis": "Rank-based, stationary price-volume divergence predicts returns, and its predictive power and drawdown control improve further with a longer 40-day correlation window, exponential rather than simple smoothing, and an asymmetric trend gate that keeps the divergence signal only in 20-day downtrends (quiet accumulation and selling exhaustion) instead of flipping its sign in uptrends; the factor -Corr(TS_Rank($return), TS_Rank(log relative volume)) should rank positively with 1- to 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/b3a34bfabacb4394a550485dda8a661c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Downtrend_Gated_PV_Divergence_20D",
+  "expression": "(TS_SUM($return, 20) < 0) ? (-1 * TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 20), 5)) : (0)",
+  "proposed_expression": "(TS_SUM($return, 20) < 0) ? (-1 * TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20), 20), 5)) : (0)",
+  "description": "Asymmetric trend-gated price-volume divergence. When the 20-day cumulative return is negative, the factor equals the negated 20-day rank correlation between return and log relative volume, smoothed with a 5-day mean. Otherwise it is zero. This keeps the signal only in downtrends, where divergence plausibly marks selling exhaustion or quiet accumulation. It avoids the symmetric sign flip in uptrends used by the earlier Sign(Sum20(return)) version.",
+  "decision": false,
+  "hypothesis": "Rank-based, stationary price-volume divergence predicts returns, and its predictive power and drawdown control improve further with a longer 40-day correlation window, exponential rather than simple smoothing, and an asymmetric trend gate that keeps the divergence signal only in 20-day downtrends (quiet accumulation and selling exhaustion) instead of flipping its sign in uptrends; the factor -Corr(TS_Rank($return), TS_Rank(log relative volume)) should rank positively with 1- to 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/ed564e18578e4310ab90c3535cb8da16",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SoftTrend_Weighted_PV_Divergence_20D",
+  "expression": "TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20), 5) * (MAX(MIN(1.5 - TS_RANK(TS_SUM($return, 20), 60), 1.5), 0.5) * (-1))",
+  "proposed_expression": "TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20), 5) * (MAX(MIN(1.5 - TS_RANK(TS_SUM($return, 20), 60), 1.5), 0.5) * (-1))",
+  "description": "Rank-based, stationary price-volume divergence with a continuous, bounded trend weight. The core signal is the 20-day correlation between the 20-day time-series rank of daily return and the 20-day time-series rank of log relative volume. Log relative volume is written as the difference of logs, log(volume+1) - log(Mean20(volume)+1), so it stays stationary and avoids duplicated sub-expressions. The correlation is smoothed with a 5-day simple mean and negated, so that divergence gives positive values. The result is multiplied by a soft trend weight, 1.5 - TS_Rank60(Sum20(return)), clipped to [0.5, 1.5]. The weight is about 1.5 in the deepest relative downtrend, where selling exhaustion and quiet accumulation are most likely, and about 0.5 in the strongest relative uptrend. Uptrend information is down-weighted but never zeroed, which keeps the feature dense for LightGBM and top-k ranking. Hyperparameters: rank window 20, volume mean window 20, correlation window 20, smoothing SMA 5, trend sum window 20, trend rank window 60, weight bounds [0.5, 1.5].",
+  "decision": false,
+  "hypothesis": "Within the rank-based stationary price-volume divergence framework, keeping the 20-day correlation window and short smoothing while replacing the hard downtrend gate with a continuous, bounded trend weight (about 1.5 in the deepest relative downtrend, about 0.5 in the strongest relative uptrend) will restore short-horizon alpha and beat the prior best annualized excess return (3.29%) and IR (0.376), while keeping drawdown shallower than -18.9%. Two single-change companion factors, a 30-day window with SMA5 and a 20-day window with EMA5, will locate the window and smoothing optimum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/7e39b1d8fc194fe38729dd41b6bb149a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RankRet_LogDiffRelVol_Corr_30D_Smooth5",
+  "expression": "TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 30), 5) * (-1)",
+  "proposed_expression": "TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 30), 5) * (-1)",
+  "description": "Window-sensitivity companion factor. It uses the same rank-stationary divergence construction but changes only the correlation window, from 20 to 30 days, to test whether the window optimum lies between the validated 20-day baseline and the lagging 40-day variant. Inputs are the 20-day time-series rank of return and the 20-day time-series rank of log relative volume, computed as log(volume+1) - log(Mean20(volume)+1). The correlation is smoothed with a 5-day simple mean and negated, so price-volume divergence produces positive values that are expected to predict higher short-horizon returns. Hyperparameters: rank window 20, volume mean window 20, correlation window 30, smoothing SMA 5.",
+  "decision": false,
+  "hypothesis": "Within the rank-based stationary price-volume divergence framework, keeping the 20-day correlation window and short smoothing while replacing the hard downtrend gate with a continuous, bounded trend weight (about 1.5 in the deepest relative downtrend, about 0.5 in the strongest relative uptrend) will restore short-horizon alpha and beat the prior best annualized excess return (3.29%) and IR (0.376), while keeping drawdown shallower than -18.9%. Two single-change companion factors, a 30-day window with SMA5 and a 20-day window with EMA5, will locate the window and smoothing optimum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/449b133165d24d2895f7042e6a80d5c7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RankRet_LogDiffRelVol_Corr_20D_EMA5",
+  "expression": "EMA(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20), 5) * (-1)",
+  "proposed_expression": "EMA(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 20), 20), 5) * (-1)",
+  "description": "Smoothing-kernel companion factor. It keeps the 20-day correlation window of the baseline and changes only the smoothing, from a 5-day simple mean to a 5-period EMA (decay 2/6). This isolates whether exponential weighting of recent divergence improves responsiveness without the long memory tail of EMA10. Inputs are the 20-day time-series rank of return and the 20-day time-series rank of log relative volume, computed as log(volume+1) - log(Mean20(volume)+1). The smoothed correlation is negated, so divergence gives positive values. Hyperparameters: rank window 20, volume mean window 20, correlation window 20, EMA span 5.",
+  "decision": false,
+  "hypothesis": "Within the rank-based stationary price-volume divergence framework, keeping the 20-day correlation window and short smoothing while replacing the hard downtrend gate with a continuous, bounded trend weight (about 1.5 in the deepest relative downtrend, about 0.5 in the strongest relative uptrend) will restore short-horizon alpha and beat the prior best annualized excess return (3.29%) and IR (0.376), while keeping drawdown shallower than -18.9%. Two single-change companion factors, a 30-day window with SMA5 and a 20-day window with EMA5, will locate the window and smoothing optimum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/e85564f0f77641d9b782e3d8c011afd2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Idio_Ret_LogRelVol_Corr_10D",
+  "expression": "-1 * TS_CORR($return - MEAN($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10)",
+  "proposed_expression": "-1 * TS_CORR($return - MEAN($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10)",
+  "description": "Idiosyncratic price-volume divergence factor. Each day, the stock's return is cross-sectionally demeaned by subtracting that day's mean return across all instruments. This removes market-wide moves, such as index-wide sell-offs on heavy volume, which inflate raw return-volume correlations uniformly and carry no ranking information. Volume is converted to a stationary log relative volume: log of (volume+1) over (20-day mean volume+1), where the +1 dampens spikes and avoids division by zero. The factor is the negative 10-day rolling Pearson correlation between idiosyncratic return and log relative volume. It uses no smoothing, no trend gate and no time-series ranking, to keep the short-horizon responsiveness of the only successful round. High values mean stock-specific up-moves came on below-normal volume and stock-specific down-moves on above-normal volume. This pattern points to quiet accumulation or selling exhaustion, so these stocks are expected to outperform over the next 1-5 days. Low values mean idiosyncratic moves were confirmed by abnormal, attention-driven participation that tends to reverse. Hyperparameters: volume mean window = 20 days, correlation window = 10 days. The value is NaN when fewer than 10 valid points exist or when either series has zero variance in the window.",
+  "decision": true,
+  "hypothesis": "Within the price-volume divergence framework, a single fast, ungated, unsmoothed factor built on market-neutral inputs will add incremental alpha to the current SOTA feature set (annualized excess return 3.29%, IR 0.376): Idio_Ret_LogRelVol_Corr_10D = -CORR($return - CS_MEAN($return), LOG(($volume+1)/(MEAN($volume,20)+1)), 10), where stocks whose idiosyncratic up-moves come on below-normal volume and idiosyncratic down-moves come on above-normal volume should outperform over the next 1 to 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/5a14e2deed694e6badd23c7c5a151a55",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Idio_Intraday_IdioLogVolDev_Corr_10D",
+  "expression": "-1 * TS_CORR(($close / $open - 1) - MEAN($close / $open - 1), (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) - MEAN(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 10)",
+  "proposed_expression": "-1 * TS_CORR(($close / $open - 1) - MEAN($close / $open - 1), (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) - MEAN(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)), 10)",
+  "description": "Primary test of the hypothesis. It is a market-neutral price-volume divergence factor that keeps only the open-to-close (intraday) return. The overnight gap is excluded because it happens before most of the day's volume trades. The return leg is the intraday return minus that day's cross-sectional mean intraday return. The volume leg is log(volume+1) minus its own 20-day mean of log(volume+1), which is a geometric-mean baseline. That deviation is then demeaned cross-sectionally, which removes market-wide volume surges. The factor is the negative 10-day rolling correlation of the two legs. High values mean stock-specific intraday gains came on light idiosyncratic volume and stock-specific intraday losses came on heavy idiosyncratic volume, a pattern of absorption or accumulation expected to outperform over the next 1-5 days. Hyperparameters: intraday return = close/open - 1; volume baseline = 20 days (mean of log volume); correlation window = 10 days; no smoothing, no time-series rank, no trend gate. The volume leg avoids the flagged LOG(ratio) sub-expression by differencing log volume against a rolling mean of log volume.",
+  "decision": false,
+  "hypothesis": "Within the fully market-neutral price-volume divergence framework, correlating idiosyncratic volume with only the idiosyncratic intraday (open-to-close) return will beat the current SOTA factor Idio_Ret_IdioRelVol_Corr_10D. The factor is Idio_Intraday_IdioRelVol_Corr_10D = -CORR(($close/$open-1) - CS_MEAN($close/$open-1), LOG(($volume+1)/(MEAN($volume,20)+1)) - CS_MEAN(LOG(($volume+1)/(MEAN($volume,20)+1))), 10). Stocks whose stock-specific intraday gains come on abnormally light volume and whose stock-specific intraday losses come on abnormally heavy volume should outperform over the next 1-5 days, because daily volume is generated during the session while overnight gaps are news-driven and add noise to the price-volume pairing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/c65985c346b04818abbc9afff1881306",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Idio_LogIntraday_IdioMedVol_Corr_10D",
+  "expression": "-1 * TS_CORR(LOG(($close + 1e-8) / ($open + 1e-8)) - MEAN(LOG(($close + 1e-8) / ($open + 1e-8))), (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) - MEAN(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)), 10)",
+  "proposed_expression": "-1 * TS_CORR(LOG(($close + 1e-8) / ($open + 1e-8)) - MEAN(LOG(($close + 1e-8) / ($open + 1e-8))), (LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)) - MEAN(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1)), 10)",
+  "description": "Robustness companion to the primary factor. It is meant for a separate run, not to be added in the same round, so the two collinear features do not split LightGBM importance. The intraday return is measured as the log open-to-close return, demeaned cross-sectionally. Relative volume is measured against a 20-day rolling median rather than a mean, which makes the baseline less sensitive to single news or earnings volume spikes. That log deviation is also demeaned cross-sectionally. The factor is the negative 10-day correlation of the two legs. High values flag stocks whose stock-specific intraday moves diverge from stock-specific participation, which predicts a positive 1-5 day return. Hyperparameters: log intraday return; volume baseline = 20-day median; correlation window = 10 days; no smoothing or gating.",
+  "decision": false,
+  "hypothesis": "Within the fully market-neutral price-volume divergence framework, correlating idiosyncratic volume with only the idiosyncratic intraday (open-to-close) return will beat the current SOTA factor Idio_Ret_IdioRelVol_Corr_10D. The factor is Idio_Intraday_IdioRelVol_Corr_10D = -CORR(($close/$open-1) - CS_MEAN($close/$open-1), LOG(($volume+1)/(MEAN($volume,20)+1)) - CS_MEAN(LOG(($volume+1)/(MEAN($volume,20)+1))), 10). Stocks whose stock-specific intraday gains come on abnormally light volume and whose stock-specific intraday losses come on abnormally heavy volume should outperform over the next 1-5 days, because daily volume is generated during the session while overnight gaps are news-driven and add noise to the price-volume pairing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t5/workspace/7fe42871245d47a2a4e92ccd2e31d37e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,83 @@
+[
+ {
+  "tag": "fable52_paper_emb4b_r0",
+  "saved_order": 4.1473302990198135,
+  "shuffled_mean": 4.8844668082892895,
+  "shuffled_sd": 0.6563229218337975,
+  "shuffled_min": 3.430062159895897,
+  "shuffled_max": 5.874365940690041,
+  "all_factors": 4.632611945271492
+ },
+ {
+  "tag": "fable52_paper_emb4b_r1",
+  "saved_order": 6.236265227198601,
+  "shuffled_mean": 4.754967819899321,
+  "shuffled_sd": 0.6822829636254432,
+  "shuffled_min": 3.324691206216812,
+  "shuffled_max": 5.663032084703445,
+  "all_factors": 4.926097393035889
+ },
+ {
+  "tag": "fable52_paper_emb4b_r2",
+  "saved_order": 4.36609722673893,
+  "shuffled_mean": 4.9668907187879086,
+  "shuffled_sd": 0.6963131142517077,
+  "shuffled_min": 3.278122842311859,
+  "shuffled_max": 5.974074453115463,
+  "all_factors": 4.98032383620739
+ },
+ {
+  "tag": "haiku55_paper_emb4b_r0",
+  "saved_order": 5.9212300926446915,
+  "shuffled_mean": 5.267563126981258,
+  "shuffled_sd": 0.4430821717646766,
+  "shuffled_min": 4.563406854867935,
+  "shuffled_max": 6.157854571938515,
+  "all_factors": 4.597195237874985
+ },
+ {
+  "tag": "haiku55_paper_emb4b_r1",
+  "saved_order": 5.52791990339756,
+  "shuffled_mean": 5.372218172997236,
+  "shuffled_sd": 0.47875511872806503,
+  "shuffled_min": 4.40433993935585,
+  "shuffled_max": 6.040729954838753,
+  "all_factors": 4.782255366444588
+ },
+ {
+  "tag": "haiku55_paper_emb4b_r2",
+  "saved_order": 4.948862642049789,
+  "shuffled_mean": 4.855276849120855,
+  "shuffled_sd": 0.4717650599140859,
+  "shuffled_min": 3.844982013106346,
+  "shuffled_max": 5.661357566714287,
+  "all_factors": 3.8532115519046783
+ },
+ {
+  "tag": "opus55_paper_emb4b_r0",
+  "saved_order": 5.734001845121384,
+  "shuffled_mean": 5.3223963640630245,
+  "shuffled_sd": 0.5422566788684459,
+  "shuffled_min": 4.182720929384232,
+  "shuffled_max": 6.20487779378891,
+  "all_factors": 5.247977748513222
+ },
+ {
+  "tag": "opus55_paper_emb4b_r1",
+  "saved_order": 5.1852308213710785,
+  "shuffled_mean": 4.827066361904144,
+  "shuffled_sd": 0.6519717036620604,
+  "shuffled_min": 3.473898023366928,
+  "shuffled_max": 6.101083010435104,
+  "all_factors": 5.5563583970069885
+ },
+ {
+  "tag": "opus55_paper_emb4b_r2",
+  "saved_order": 5.127330124378204,
+  "shuffled_mean": 5.437977593392134,
+  "shuffled_sd": 0.48203563974912117,
+  "shuffled_min": 4.588023200631142,
+  "shuffled_max": 6.187578663229942,
+  "all_factors": 5.730501189827919
+ }
+]

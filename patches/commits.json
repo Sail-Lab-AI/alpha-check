@@ -1,0 +1,14 @@
+{
+ "AlphaPROBE": {
+  "url": "https://github.com/gta0804/AlphaPROBE",
+  "commit": "872299dc9841f3c3096a2786fe976a2e2e1ad23f"
+ },
+ "QuantaAlpha": {
+  "url": "https://github.com/QuantaAlpha/QuantaAlpha.git",
+  "commit": "b7ceb27b1001261d7a95b209a963664ae1f8ab23"
+ },
+ "AlphaAgent": {
+  "url": "https://github.com/RndmVariableQ/AlphaAgent.git",
+  "commit": "1da96e94a06a925c3997899f1848899440585efe"
+ }
+}

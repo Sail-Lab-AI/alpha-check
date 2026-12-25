@@ -1,0 +1,118 @@
+{
+  "validation": {
+    "ic": 2.8452123501665483e-07,
+    "ic_std": 4.459185220184736e-06,
+    "icir": 0.06380565528625151,
+    "ric": 0.006866675801575184,
+    "ric_std": 0.05894794315099716,
+    "ricir": 0.11648711446955766,
+    "ret": -0.07370289182290435,
+    "ret_std": 0.002459517680108547,
+    "retir": -0.2497200041122547,
+    "ret_sharpe": -3.964182138442993,
+    "ret_mdd": 0.3577832877635956
+  },
+  "test": {
+    "ic": -0.01742018759250641,
+    "ic_std": 0.06284800916910172,
+    "icir": -0.27717962466615065,
+    "ric": 0.03137742355465889,
+    "ric_std": 0.12539488077163696,
+    "ricir": 0.25022890377639834,
+    "ret": 0.05984687962336466,
+    "ret_std": 0.002873483346775174,
+    "retir": 0.08606319425723759,
+    "ret_sharpe": 1.3662108182907104,
+    "ret_mdd": 0.1634974330663681
+  },
+  "n_fallback_days": 0,
+  "n_factors": 14,
+  "n_library": 14,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Abnormal_Volume_Lower_Close_Location_Factor_20D",
+      "test_ric": 0.007896224036812782,
+      "test_ricir": 0.0980549156665802,
+      "mine_ric": 0.007712774444371462
+    },
+    {
+      "name": "Excess_Volume_Bearish_Close_Position_Factor_20D",
+      "test_ric": 0.003653828054666519,
+      "test_ricir": 0.03343529254198074,
+      "mine_ric": 0.0010037554893642664
+    },
+    {
+      "name": "Gated_Distribution_Volume_CLV_20D_Thresh2",
+      "test_ric": 0.0063294838182628155,
+      "test_ricir": 0.10078892856836319,
+      "mine_ric": 0.00901744607836008
+    },
+    {
+      "name": "Continuous_Excess_Volume_CLV_20D",
+      "test_ric": 0.00274908565916121,
+      "test_ricir": 0.01731591485440731,
+      "mine_ric": -0.00813294667750597
+    },
+    {
+      "name": "CS_Rank_Excess_Volume_CLV_20D",
+      "test_ric": 0.00274919206276536,
+      "test_ricir": 0.017316585406661034,
+      "mine_ric": -0.008132967166602612
+    },
+    {
+      "name": "Robust_LogVolume_Shock_Range_Position_20D",
+      "test_ric": -0.0008986182510852814,
+      "test_ricir": -0.008156181313097477,
+      "mine_ric": -0.006917010061442852
+    },
+    {
+      "name": "Signed_Volume_Ratio_Candle_Body_10D",
+      "test_ric": 0.0012967842631042004,
+      "test_ricir": 0.007424670271575451,
+      "mine_ric": -0.003910236991941929
+    },
+    {
+      "name": "Compressed_Volume_Shock_Close_Position_60D",
+      "test_ric": 0.0006630914285778999,
+      "test_ricir": 0.005945026874542236,
+      "mine_ric": -0.006532789673656225
+    },
+    {
+      "name": "Residualized_Volume_Shock_CLV_Rank_20D",
+      "test_ric": 0.006024051923304796,
+      "test_ricir": 0.05433244630694389,
+      "mine_ric": 0.00344734825193882
+    },
+    {
+      "name": "Volatility_Residualized_Volume_Shock_CLV_Rank_20D",
+      "test_ric": 0.002895333571359515,
+      "test_ricir": 0.027930064126849174,
+      "mine_ric": -0.003759064245969057
+    },
+    {
+      "name": "Raw_Volume_Shock_CLV_Rank_20D",
+      "test_ric": -0.0009576652082614601,
+      "test_ricir": -0.008538548834621906,
+      "mine_ric": -0.0071107191033661366
+    },
+    {
+      "name": "Clipped_Volume_Shock_CLV_STD_Residual_5D",
+      "test_ric": 0.03233436867594719,
+      "test_ricir": 0.3030050992965698,
+      "mine_ric": -0.008513079024851322
+    },
+    {
+      "name": "Clipped_Volume_Shock_CLV_DollarVolume_Residual_5D",
+      "test_ric": 0.05142703652381897,
+      "test_ricir": 0.383396714925766,
+      "mine_ric": 0.017063407227396965
+    },
+    {
+      "name": "Clipped_Volume_Shock_CLV_Rank_5D",
+      "test_ric": -0.01437433622777462,
+      "test_ricir": -0.1368890255689621,
+      "mine_ric": -0.00971013680100441
+    }
+  ]
+}

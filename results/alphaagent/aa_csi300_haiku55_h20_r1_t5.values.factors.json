@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Correlation_10D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "description": "Measures the 10-day rolling Pearson correlation between the daily return and the relative daily volume change. A high positive value indicates volume surges concentrated on up-days and fades on down-days, which the hypothesis associates with crowded buying and a subsequent 5-day reversal. The 1e-8 constant prevents division by zero on zero-volume days.",
+  "decision": true,
+  "hypothesis": "A stock's 10-day rolling Pearson correlation between its daily $return and its daily relative volume change (volume_t / volume_{t-1} - 1) is negatively related to its next 5-day forward return: instruments where volume surges on up-days and fades on down-days (high positive correlation) tend to underperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/e606e6512a404457ba3e246a67bb1b63",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Clipped_Return_VolumeChange_Correlation_10D",
+  "expression": "TS_CORR($return, MAX(MIN($volume / (DELAY($volume, 1) + 1e-8) - 1, 5), -0.9), 10)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN($volume / (DELAY($volume, 1) + 1e-8) - 1, 5), -0.9), 10)",
+  "description": "A robust variant of the 10-day return-volume change correlation. The relative volume change is winsorized to the fixed range [-0.9, 5] before the correlation is computed, which limits the influence of extreme volume spikes and near-zero prior volume on the co-movement measure.",
+  "decision": true,
+  "hypothesis": "A stock's 10-day rolling Pearson correlation between its daily $return and its daily relative volume change (volume_t / volume_{t-1} - 1) is negatively related to its next 5-day forward return: instruments where volume surges on up-days and fades on down-days (high positive correlation) tend to underperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/86d6fc0c217943508f7e7dc6694dbfae",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolumeDirection_Correlation_10D",
+  "expression": "TS_CORR($return, SIGN($volume - DELAY($volume, 1)), 10)",
+  "proposed_expression": "TS_CORR($return, SIGN($volume - DELAY($volume, 1)), 10)",
+  "description": "Measures the 10-day rolling correlation between the daily return and the sign of the day-over-day volume change. This discards the magnitude of volume changes and keeps only whether volume rose or fell, capturing whether rising-volume days coincide with up-moves, which the hypothesis links to attention-driven overreaction.",
+  "decision": true,
+  "hypothesis": "A stock's 10-day rolling Pearson correlation between its daily $return and its daily relative volume change (volume_t / volume_{t-1} - 1) is negatively related to its next 5-day forward return: instruments where volume surges on up-days and fades on down-days (high positive correlation) tend to underperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/9e30977a75fe4a6a8d1e27046488d7ef",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Return_Corr_Raw_10D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "description": "Ten-day rolling Pearson correlation between daily returns and unclipped relative volume changes. A positive value indicates that volume rises with price on up-moves and falls on down-moves, which the hypothesis associates with informed or speculative flow and short-horizon continuation over the following 5 days. This is the unclipped baseline variant for ablation against the clipped version.",
+  "decision": true,
+  "hypothesis": "A stock's 10-day rolling Pearson correlation between its daily $return and its daily relative volume change, computed on cross-sectionally winsorized volume changes, is positively related to its next 5-day forward return: instruments whose volume rises with price on up-moves and falls on down-moves continue to outperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/0dc01e681c804128bf6b52999a62ab3a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Return_Corr_Clipped_10D",
+  "expression": "TS_CORR($return, MIN(MAX((DELAY($volume, 1) > 0) ? (DELTA($volume, 1) / DELAY($volume, 1)) : 0, PERCENTILE((DELAY($volume, 1) > 0) ? (DELTA($volume, 1) / DELAY($volume, 1)) : 0, 0.01)), PERCENTILE((DELAY($volume, 1) > 0) ? (DELTA($volume, 1) / DELAY($volume, 1)) : 0, 0.99)), 10)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), PERCENTILE(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.99)), PERCENTILE(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 0.01)), 10)",
+  "description": "Ten-day rolling Pearson correlation between daily returns and relative volume changes that are winsorized cross-sectionally at the 1st and 99th percentiles each day. Clipping limits the influence of extreme volume spikes and near-zero prior volumes, so the correlation reflects the typical co-movement of volume and price. A positive value is expected to predict higher next 5-day returns, following the volume-confirmation continuation hypothesis.",
+  "decision": true,
+  "hypothesis": "A stock's 10-day rolling Pearson correlation between its daily $return and its daily relative volume change, computed on cross-sectionally winsorized volume changes, is positively related to its next 5-day forward return: instruments whose volume rises with price on up-moves and falls on down-moves continue to outperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/cc961d05b6a9436287dd116b1fcc4a11",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.6077767521549698
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Direction_Return_Corr_10D",
+  "expression": "TS_CORR($return, SIGN(DELTA($volume, 1)), 10)",
+  "proposed_expression": "TS_CORR($return, SIGN(DELTA($volume, 1)), 10)",
+  "description": "Ten-day rolling Pearson correlation between daily returns and the sign of the one-day volume change. This sign-based variant removes magnitude effects entirely and measures whether volume goes up or down together with price. A positive value indicates volume-confirmed directional moves, which the hypothesis expects to continue over the next 5 trading days.",
+  "decision": true,
+  "hypothesis": "A stock's 10-day rolling Pearson correlation between its daily $return and its daily relative volume change, computed on cross-sectionally winsorized volume changes, is positively related to its next 5-day forward return: instruments whose volume rises with price on up-moves and falls on down-moves continue to outperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/9851702ef889497a8c05e3cc19a6cce7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_LogVolume_Return_Corr_20D",
+  "expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 1), -1), 20)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 1), -1), 20)",
+  "description": "Measures the 20-day rolling Pearson correlation between daily returns and the clipped one-day log change in volume. Log differencing compresses extreme volume spikes, and the fixed clip at ±1 log unit limits the influence of near-zero prior volumes. A positive value indicates that price moves are accompanied by volume expansion on up-moves and contraction on down-moves, which is consistent with volume-confirmed continuation over the next 5 days.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its cross-sectionally clipped relative volume change (volume_t / volume_{t-1} - 1, clipped each day at the 1st and 99th percentiles) is positively related to its next 5-day forward return, so instruments with stronger volume-confirmed price moves continue to outperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/7044b84e2959437e87454279bda5df98",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SignedVolumeChange_Return_Corr_20D",
+  "expression": "TS_CORR($return, SIGN(DELTA($volume, 1)), 20)",
+  "proposed_expression": "TS_CORR($return, SIGN(DELTA($volume, 1)), 20)",
+  "description": "Measures the 20-day rolling correlation between daily returns and the sign of the one-day change in volume. Using only the direction of the volume change removes magnitude effects and makes the factor robust to outliers. A strongly positive value indicates that up-moves coincide with volume increases and down-moves with volume decreases, a pattern associated with continuation over the following 5 days.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its cross-sectionally clipped relative volume change (volume_t / volume_{t-1} - 1, clipped each day at the 1st and 99th percentiles) is positively related to its next 5-day forward return, so instruments with stronger volume-confirmed price moves continue to outperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/124acacfee8a49738734199ee7e1e4a9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolumeSurprise_Return_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Measures the 20-day rolling correlation between daily returns and the volume level relative to its own 20-day average. This captures whether abnormally high trading activity coincides with price moves in the same direction. Unlike the one-day volume change, the level-based surprise is a smoother measure of attention and should be less sensitive to noise in the prior day's volume. A positive correlation is interpreted as continuation of volume-confirmed price moves.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its cross-sectionally clipped relative volume change (volume_t / volume_{t-1} - 1, clipped each day at the 1st and 99th percentiles) is positively related to its next 5-day forward return, so instruments with stronger volume-confirmed price moves continue to outperform over the following 5 trading days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/49154a0e315542e1bb97f4c014df2b14",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_VolChange_Return_Corr_20D_EMA14_Rank",
+  "expression": "RANK(EMA(TS_CORR($return, RANK($volume / (DELAY($volume, 1) + 1e-8)), 20), 14))",
+  "proposed_expression": "RANK(EMA(TS_CORR($return, RANK($volume / (DELAY($volume, 1) + 1e-8)), 20), 14))",
+  "description": "Measures the 20-day rolling Pearson correlation between daily return and the cross-sectionally ranked relative volume change ($volume_t / $volume_{t-1}). Cross-sectional ranking bounds the volume-change input, so near-zero prior volumes and extreme spikes cannot dominate the correlation. The correlation is then smoothed with an EMA (n=14, decay alpha = 2/15 ≈ 0.133, which approximates a 5-day half-life) and cross-sectionally ranked to [0,1]. Higher values indicate volume-confirmed price moves that persist, which the hypothesis predicts will continue over the next 5 trading days.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its per-day cross-sectionally clipped relative volume change, exponentially smoothed with a 5-day half-life and then cross-sectionally ranked, is positively related to its next 5-day forward return, so instruments with persistently volume-confirmed price moves continue to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/d3a0d94b54474c0ebe2a11ad95c46950",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Sign_VolChange_Return_Corr_20D_EMA14_Rank",
+  "expression": "RANK(EMA(TS_CORR($return, SIGN($volume - DELAY($volume, 1)), 20), 14))",
+  "proposed_expression": "RANK(EMA(TS_CORR($return, SIGN($volume - DELAY($volume, 1)), 20), 14))",
+  "description": "Measures the 20-day rolling Pearson correlation between daily return and the sign of the day-over-day volume change. The sign transform discards volume magnitude, so the signal reflects only whether volume rose or fell on each day, making it fully robust to outliers and zero-volume days. The correlation is smoothed with an EMA (n=14, approximately a 5-day half-life) and cross-sectionally ranked to [0,1]. Higher values indicate that volume tends to expand on up-moves and contract on down-moves, consistent with continuation.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its per-day cross-sectionally clipped relative volume change, exponentially smoothed with a 5-day half-life and then cross-sectionally ranked, is positively related to its next 5-day forward return, so instruments with persistently volume-confirmed price moves continue to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/bac54e9c2d4c401d9847c577bdbd3f5d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LogVol_Clipped_Return_Corr_20D_EMA14_Rank",
+  "expression": "RANK(EMA(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 1), -1), 20), 14))",
+  "proposed_expression": "RANK(EMA(TS_CORR($return, MAX(MIN(LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 1), -1), 20), 14))",
+  "description": "Measures the 20-day rolling Pearson correlation between daily return and a log relative volume change clipped at a fixed bound of ±1. The log ratio is symmetric in volume growth and decline, and the hard clip at ±1 limits the influence of extreme spikes without relying on per-day percentiles. The correlation is smoothed with an EMA (n=14, approximately a 5-day half-life) and cross-sectionally ranked to [0,1]. Higher values indicate persistent volume-confirmed moves that are expected to continue over the next 5 trading days.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its per-day cross-sectionally clipped relative volume change, exponentially smoothed with a 5-day half-life and then cross-sectionally ranked, is positively related to its next 5-day forward return, so instruments with persistently volume-confirmed price moves continue to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/e366eec442d94e629fc0b698338cb713",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Baseline20_Clipped_VolChange_Return_Corr_20D",
+  "expression": "TS_CORR($return, MIN(MAX(((TS_MEAN(DELAY($volume, 1), 20)) > 0)?(($volume / TS_MEAN(DELAY($volume, 1), 20)) - 1):(0), PERCENTILE(((TS_MEAN(DELAY($volume, 1), 20)) > 0)?(($volume / TS_MEAN(DELAY($volume, 1), 20)) - 1):(0), 0.01)), PERCENTILE(((TS_MEAN(DELAY($volume, 1), 20)) > 0)?(($volume / TS_MEAN(DELAY($volume, 1), 20)) - 1):(0), 0.99)), 20)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.99)), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.01)), 20)",
+  "description": "Measures the 20-day rolling Pearson correlation between daily returns and a baseline-normalized volume change. The volume change is today's volume divided by the mean volume over the prior 20 trading days (t-20 to t-1), minus one. Each day, this volume change is clipped cross-sectionally at the 1st and 99th percentiles to limit the influence of extreme spikes and near-zero baselines. A positive value indicates volume expands on up-moves and contracts on down-moves, which is hypothesized to predict continuation over the next 5 trading days.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its 20-day-baseline-normalized volume change (V_t / mean(V_{t-20..t-1}) - 1, clipped per day at the cross-sectional 1st and 99th percentiles) is positively related to its next 5-day forward return, and this positive rank IC persists after cross-sectionally neutralizing the factor against each stock's 20-day return volatility.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/d1b9c3d6e86e444a8be0082265fbaccb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 18,
+   "max_abs_diff": Infinity
+  }
+ },
+ {
+  "round": 4,
+  "name": "Baseline20_Clipped_VolChange_Return_Corr_20D_VolNeutral",
+  "expression": "TS_CORR($return, MAX(MIN(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.99)), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.01)), 20) - TS_MEAN(TS_CORR($return, MAX(MIN(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.99)), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.01)), 20), 20) - (TS_COVARIANCE(TS_CORR($return, MAX(MIN(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.99)), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.01)), 20), TS_STD($return, 20), 20) / (TS_VAR(TS_STD($return, 20), 20) + 1e-8)) * (TS_STD($return, 20) - TS_MEAN(TS_STD($return, 20), 20))",
+  "proposed_expression": "REGRESI(TS_CORR($return, MAX(MIN(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.99)), PERCENTILE(($volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1), 0.01)), 20), TS_STD($return, 20), 20)",
+  "description": "Volatility-neutral variant of the clipped, baseline-normalized 20-day return-volume correlation. The 20-day correlation is residualized against the 20-day standard deviation of daily returns, so that the remaining signal is not merely a proxy for return volatility. Because the library's REGRESI operates on a rolling time-series window, this implementation removes the volatility-explained component using a 20-day rolling regression as an approximation of the daily cross-sectional neutralization described in the specification. A positive value indicates a volume-confirmed continuation signal that is independent of volatility.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its 20-day-baseline-normalized volume change (V_t / mean(V_{t-20..t-1}) - 1, clipped per day at the cross-sectional 1st and 99th percentiles) is positively related to its next 5-day forward return, and this positive rank IC persists after cross-sectionally neutralizing the factor against each stock's 20-day return volatility.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/12bf345fcec5449ebe9d53c7c26cd911",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 83,
+   "max_abs_diff": Infinity
+  }
+ },
+ {
+  "round": 4,
+  "name": "Baseline20_Raw_VolChange_Return_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8) - 1, 20)",
+  "description": "Unclipped control variant of the 20-day return-volume correlation, with the volume change normalized by the prior 20-day mean volume rather than the single prior day. It isolates the effect of cross-sectional clipping from the effect of the 20-day baseline denominator. A positive value indicates volume expands on up-moves and contracts on down-moves, which is hypothesized to predict continuation over the next 5 trading days.",
+  "decision": false,
+  "hypothesis": "A stock's 20-day rolling Pearson correlation between its daily $return and its 20-day-baseline-normalized volume change (V_t / mean(V_{t-20..t-1}) - 1, clipped per day at the cross-sectional 1st and 99th percentiles) is positively related to its next 5-day forward return, and this positive rank IC persists after cross-sectionally neutralizing the factor against each stock's 20-day return volatility.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t5/workspace/dcd92af3e6e74f8bae680e6adb127b8f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

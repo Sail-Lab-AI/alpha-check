@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Divergence_Rank_10D",
+  "expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "proposed_expression": "RANK(($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "description": "Measures price-volume divergence over a 10-day look-back by subtracting the 10-day relative volume change from the 10-day close-price momentum, then rank-normalizing cross-sectionally each day. High values indicate price rising on relatively weak volume growth, which the hypothesis associates with subsequent reversal.",
+  "decision": true,
+  "hypothesis": "Price-volume divergence over a short look-back window predicts next-period returns: when a stock's close price trend over the last 10 days is positive while its volume trend is negative (or vice versa), the subsequent 5-day return moves opposite to the price trend, so the factor is defined as the rank-normalized difference between 10-day price momentum and 10-day volume change.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/9da55b6ab57b4c3cb24d02980642352b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Divergence_Sign_10D",
+  "expression": "RANK(SIGN($close / (DELAY($close, 10) + 1e-8) - 1) - SIGN($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "proposed_expression": "RANK(SIGN($close / (DELAY($close, 10) + 1e-8) - 1) - SIGN($volume / (DELAY($volume, 10) + 1e-8) - 1))",
+  "description": "Sign-based version of the 10-day price-volume divergence. It takes the sign of the 10-day close-price change and the sign of the 10-day volume change separately, reducing sensitivity to extreme magnitudes. The cross-sectional rank of the sign difference captures whether price and volume trends agree or disagree.",
+  "decision": true,
+  "hypothesis": "Price-volume divergence over a short look-back window predicts next-period returns: when a stock's close price trend over the last 10 days is positive while its volume trend is negative (or vice versa), the subsequent 5-day return moves opposite to the price trend, so the factor is defined as the rank-normalized difference between 10-day price momentum and 10-day volume change.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/d59673af39364509986805d9888271b3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Divergence_Smoothed_10D_5D",
+  "expression": "RANK(TS_MEAN(($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1), 5))",
+  "proposed_expression": "RANK(TS_MEAN(($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1), 5))",
+  "description": "Smoothed version of the 10-day price-volume divergence. The daily divergence between 10-day close-price momentum and 10-day volume change is averaged over the last 5 days to reduce high-frequency noise, then rank-normalized cross-sectionally.",
+  "decision": true,
+  "hypothesis": "Price-volume divergence over a short look-back window predicts next-period returns: when a stock's close price trend over the last 10 days is positive while its volume trend is negative (or vice versa), the subsequent 5-day return moves opposite to the price trend, so the factor is defined as the rank-normalized difference between 10-day price momentum and 10-day volume change.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/ecdc937cf38245feabe71f4a32527711",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_LogVol_Divergence_Smooth3D",
+  "expression": "TS_MEAN(($close / TS_MEAN($close, 10) - 1) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)), 3)",
+  "proposed_expression": "TS_MEAN(($close / TS_MEAN($close, 10) - 1) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)), 3)",
+  "description": "Smoothed price-volume divergence using the deviation of the close from its 10-day mean (price trend) minus the 10-day log-volume change. The raw signal is averaged over 3 days to reduce day-level noise while keeping a short horizon. The sign is applied afterward from the training-period raw rank IC.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 10-day volume ratio with a 10-day log-volume change, LOG($volume/DELAY($volume,10)), and smoothing the price-volume difference with a 3-day moving average yields a higher absolute rank IC against 5-day forward returns than the raw ratio, with the sign fixed from the raw rank IC measured on the training period and held constant on validation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/5ef15133afe6462a8966d64d2dd7702c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_LogVol_Divergence_Smooth5D",
+  "expression": "TS_MEAN(($close / TS_MEAN($close, 10) - 1) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(($close / TS_MEAN($close, 10) - 1) - LOG(($volume + 1e-8) / (DELAY($volume, 10) + 1e-8)), 5)",
+  "description": "Same price-volume divergence as the 3-day variant, but smoothed over 5 days. Comparing the 3-day and 5-day windows separates noise reduction from any horizon effect tied to the 5-day forward return.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 10-day volume ratio with a 10-day log-volume change, LOG($volume/DELAY($volume,10)), and smoothing the price-volume difference with a 3-day moving average yields a higher absolute rank IC against 5-day forward returns than the raw ratio, with the sign fixed from the raw rank IC measured on the training period and held constant on validation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/c663c9439e604a69bfdf3436bd3468e7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_ZVol_Divergence_Raw_10D",
+  "expression": "($close / (TS_MEAN($close, 10) + 1e-8) - 1) - TS_ZSCORE($volume, 10)",
+  "proposed_expression": "($close / (TS_MEAN($close, 10) + 1e-8) - 1) - TS_ZSCORE($volume, 10)",
+  "description": "Unsmoothed price-volume divergence that replaces the raw volume ratio with a 10-day time-series z-score of volume. The z-score limits the influence of volume spikes, and the price trend is measured as deviation from the 10-day mean close. This tests whether a standardized volume measure ranks better than the log change without any smoothing.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 10-day volume ratio with a 10-day log-volume change, LOG($volume/DELAY($volume,10)), and smoothing the price-volume difference with a 3-day moving average yields a higher absolute rank IC against 5-day forward returns than the raw ratio, with the sign fixed from the raw rank IC measured on the training period and held constant on validation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/c4ed9de27a3243df9e24d920dc5bca79",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVD_Sqrt_Volume_Ratio_Smooth3D",
+  "expression": "TS_MEAN(($close/DELAY($close,10)-1) - (SQRT($volume/(DELAY($volume,10)+1e-8)) - 1), 3)",
+  "proposed_expression": "TS_MEAN(($close/DELAY($close,10)-1) - (SQRT($volume/(DELAY($volume,10)+1e-8)) - 1), 3)",
+  "description": "Price-volume divergence over a 10-day look-back, where the volume leg is a square-root transform of the 10-day volume ratio rather than a log transform. The square root compresses right-tail volume spikes more gently than a log, and the 3-day moving average suppresses day-level noise while keeping the 5-day forward horizon in view. The factor is intended to be compared against the raw-ratio divergence, with its sign set by the training-period rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, MEAN over 3 days of the daily divergence PVD_log = (close/DELAY(close,10)-1) - LOG(volume/DELAY(volume,10)) has a larger absolute cross-sectional 5-day rank IC than the unsmoothed raw-ratio divergence PVD_raw = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1), and this ordering holds on both the training and validation periods with the same sign.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/bfd7f0ce4ea14d1cb13cf44c752eaf9d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVD_CrossRank_Divergence_Smooth3D",
+  "expression": "TS_MEAN(RANK($close/DELAY($close,10)-1) - RANK($volume/(DELAY($volume,10)+1e-8)), 3)",
+  "proposed_expression": "TS_MEAN(RANK($close/DELAY($close,10)-1) - RANK($volume/(DELAY($volume,10)+1e-8)), 3)",
+  "description": "Cross-sectional rank-based price-volume divergence. Each day, the 10-day price change and the 10-day volume ratio are each converted to cross-sectional ranks, and their rank difference is smoothed over 3 days. Ranking removes the influence of volume magnitude and tail outliers entirely, so the factor measures relative divergence between stocks rather than absolute size of the volume shock.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, MEAN over 3 days of the daily divergence PVD_log = (close/DELAY(close,10)-1) - LOG(volume/DELAY(volume,10)) has a larger absolute cross-sectional 5-day rank IC than the unsmoothed raw-ratio divergence PVD_raw = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1), and this ordering holds on both the training and validation periods with the same sign.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/26284169ac034da195a69328eb94d7aa",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVD_TSZScore_Volume_Smooth3D",
+  "expression": "TS_MEAN(($close/DELAY($close,10)-1) - TS_ZSCORE($volume,10), 3)",
+  "proposed_expression": "TS_MEAN(($close/DELAY($close,10)-1) - TS_ZSCORE($volume,10), 3)",
+  "description": "Price-volume divergence where the volume leg is the 10-day time-series z-score of volume instead of a change ratio. The z-score measures how unusual today's volume is relative to its own recent distribution, which standardizes volume across stocks with different liquidity levels. The 10-day price change is subtracted and the result is averaged over 3 days to reduce single-day shocks.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, MEAN over 3 days of the daily divergence PVD_log = (close/DELAY(close,10)-1) - LOG(volume/DELAY(volume,10)) has a larger absolute cross-sectional 5-day rank IC than the unsmoothed raw-ratio divergence PVD_raw = (close/DELAY(close,10)-1) - (volume/DELAY(volume,10)-1), and this ordering holds on both the training and validation periods with the same sign.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/788d411496ca4cb185d0f601716e35b7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVD_Rank_Smooth3D_10D",
+  "expression": "TS_MEAN(RANK(DELTA($close, 10) / DELAY($close, 10)) - RANK(DELTA(LOG($volume), 10)), 3)",
+  "proposed_expression": "TS_MEAN(RANK(DELTA($close, 10) / DELAY($close, 10)) - RANK(DELTA(LOG($volume), 10)), 3)",
+  "description": "Rank-normalized price-volume divergence with a 10-day look-back and 3-day smoothing. Each day, the 10-day price change and the 10-day log-volume change are each cross-sectionally ranked (pct) so both legs share a common [0,1] scale. Their difference is then averaged over the past 3 days. This targets the scale mismatch between the heavy-tailed volume leg and the price leg, so the signal reflects relative price-volume disagreement across stocks rather than volume outliers. Hyperparameters: look-back n = 10 days for both legs, smoothing window = 3 days.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally rank-normalizing each day's 10-day price change and 10-day log-volume change before differencing, then averaging over 3 days (PVD_rank_3D), gives a higher absolute 5-day rank IC than the raw-ratio (PVD_raw_3D) and log-volume (PVD_log_3D) divergences on both training and validation, with each sign fixed on training.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/f78019d9630c41b5aeb6885069556156",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVD_Log_Smooth3D_10D",
+  "expression": "TS_MEAN(DELTA($close, 10) / DELAY($close, 10) - DELTA(LOG($volume), 10), 3)",
+  "proposed_expression": "TS_MEAN(DELTA($close, 10) / DELAY($close, 10) - DELTA(LOG($volume), 10), 3)",
+  "description": "Smoothed log-volume price-volume divergence with a 10-day look-back. The daily divergence is the 10-day price return minus the 10-day log-volume change, LOG(volume_t/volume_{t-10}), written as DELTA(LOG(volume),10). The log transform keeps single high-volume days (earnings, index rebalancing) from dominating the cross-section. The 3-day mean limits day-level shocks while keeping the 5-day forward horizon intact. Hyperparameters: look-back n = 10 days, smoothing window = 3 days.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally rank-normalizing each day's 10-day price change and 10-day log-volume change before differencing, then averaging over 3 days (PVD_rank_3D), gives a higher absolute 5-day rank IC than the raw-ratio (PVD_raw_3D) and log-volume (PVD_log_3D) divergences on both training and validation, with each sign fixed on training.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/72be3aafa8e54e428f27f589537551b5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVD_Raw_Smooth3D_10D",
+  "expression": "TS_MEAN(DELTA($close, 10) / DELAY($close, 10) - DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8), 3)",
+  "proposed_expression": "TS_MEAN(DELTA($close, 10) / DELAY($close, 10) - DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8), 3)",
+  "description": "Smoothed raw-ratio price-volume divergence baseline with a 10-day look-back. The daily divergence is the 10-day price return minus the 10-day raw volume change, volume_t/volume_{t-10}-1, with a small constant in the denominator for numerical stability. The 3-day mean reduces day-level noise. This serves as the untransformed reference for comparing against the log and rank variants. Hyperparameters: look-back n = 10 days, smoothing window = 3 days, stability constant 1e-8.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally rank-normalizing each day's 10-day price change and 10-day log-volume change before differencing, then averaging over 3 days (PVD_rank_3D), gives a higher absolute 5-day rank IC than the raw-ratio (PVD_raw_3D) and log-volume (PVD_log_3D) divergences on both training and validation, with each sign fixed on training.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/82ecf7549668424ab24eb63ddb20ea22",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVD_ClipQ95_60D_Smooth3D",
+  "expression": "TS_MEAN(($close/DELAY($close,10)-1) - MIN(MAX($volume/DELAY($volume,10)-1, -TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.95)), TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.95)), 3)",
+  "proposed_expression": "TS_MEAN(($close/DELAY($close,10)-1) - MIN(MAX($volume/DELAY($volume,10)-1, -TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.95)), TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.95)), 3)",
+  "description": "Clipped price-volume divergence. The 10-day volume change is winsorized at a per-instrument rolling 95th percentile of its absolute value, estimated over the past 60 trading days (no look-ahead). The clipped volume leg is then subtracted from the 10-day close return, and the result is averaged over 3 days. The rolling bound replaces the fixed training-split constant c, so the expression stays self-contained. Clipping limits the influence of single-day volume spikes, such as earnings or index-rebalance days, while preserving the ordering of ordinary price-volume disagreement.",
+  "decision": false,
+  "hypothesis": "Clipping the 10-day volume-change leg at a fixed bound c, set on the training split, before differencing it with the 10-day price return and averaging over 3 days (PVD_clip_3D) gives a 5-day rank IC on validation at least as large in absolute value as the unclipped raw divergence (PVD_raw_3D), and a shallower max drawdown for its long-short portfolio, with each sign fixed on training.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/a0284346c7094dbca5407c5d1dfc3cbf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVD_Raw_Smooth3D_10D",
+  "expression": "TS_MEAN(($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1), 3)",
+  "proposed_expression": "TS_MEAN(($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1), 3)",
+  "description": "Unclipped baseline for the clipping hypothesis. It averages over 3 days the difference between the 10-day close return and the raw 10-day volume change, with no winsorization. It serves as the reference for judging whether clipping the volume leg changes the 5-day rank IC and the drawdown of the long-short portfolio.",
+  "decision": false,
+  "hypothesis": "Clipping the 10-day volume-change leg at a fixed bound c, set on the training split, before differencing it with the 10-day price return and averaging over 3 days (PVD_clip_3D) gives a 5-day rank IC on validation at least as large in absolute value as the unclipped raw divergence (PVD_raw_3D), and a shallower max drawdown for its long-short portfolio, with each sign fixed on training.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/4f372437457241f2b05b8f803d9f90e9"
+ },
+ {
+  "round": 4,
+  "name": "PVD_ClipQ90_60D_Smooth3D",
+  "expression": "TS_MEAN(($close/DELAY($close,10)-1) - MIN(MAX($volume/DELAY($volume,10)-1, -TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.9)), TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.9)), 3)",
+  "proposed_expression": "TS_MEAN(($close/DELAY($close,10)-1) - MIN(MAX($volume/DELAY($volume,10)-1, -TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.9)), TS_QUANTILE(ABS($volume/DELAY($volume,10)-1), 60, 0.9)), 3)",
+  "description": "Sensitivity variant of the clipped divergence. The volume leg is clipped more tightly, at a per-instrument rolling 90th percentile of its absolute value over 60 days, and the result is averaged over 3 days. Comparing this factor with the 95th-percentile version shows how sensitive the rank IC and drawdown are to the clipping threshold.",
+  "decision": false,
+  "hypothesis": "Clipping the 10-day volume-change leg at a fixed bound c, set on the training split, before differencing it with the 10-day price return and averaging over 3 days (PVD_clip_3D) gives a 5-day rank IC on validation at least as large in absolute value as the unclipped raw divergence (PVD_raw_3D), and a shallower max drawdown for its long-short portfolio, with each sign fixed on training.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t4/workspace/56332f279f4a4ba59802e05e2b679bf1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

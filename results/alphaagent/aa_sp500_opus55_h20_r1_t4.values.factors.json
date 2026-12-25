@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Return_VolChg_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Core hypothesis factor: 20-day rolling Pearson correlation between daily stock returns and daily percentage changes in trading volume. High positive values indicate price moves consistently confirmed by volume surges (crowded, attention-driven trading), which are expected to reverse. Low or negative values suggest quiet accumulation or exhausted selling. The sign is flipped so that higher factor values correspond to expected higher next-5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily price returns and daily volume changes (price-volume correlation) negatively predicts next 5-day stock returns, because strongly positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse, while weak or negative correlation indicates quiet accumulation or exhausted selling that precedes recovery.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/67023a6c516946efb1e3b07fb72005c3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_AbsRet_LogVolume_20D",
+  "expression": "((TS_STD(RANK(ABS($return)), 20) > 0.001) && (TS_STD(RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1))), 20) > 0.001) && (ABS(TS_CORR(RANK(ABS($return)), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1))), 20)) <= 1)) ? (-1 * TS_CORR(RANK(ABS($return)), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1))), 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(RANK(ABS($return)), RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1))), 20)",
+  "description": "Robust crowding variant: 20-day rolling correlation between the cross-sectional rank of absolute daily return and the cross-sectional rank of log volume relative to its own 20-day median. It measures whether large price moves (in either direction) consistently coincide with abnormal volume, a hallmark of attention-driven herding. Ranking reduces the effect of outliers and volume scale differences. The result is negated so that higher values imply expected higher future returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily price returns and daily volume changes (price-volume correlation) negatively predicts next 5-day stock returns, because strongly positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse, while weak or negative correlation indicates quiet accumulation or exhausted selling that precedes recovery.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/a547c0d2d09d475ca40a409647d653e1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Smoothed_Intraday_PV_Covariance_Z_20D",
+  "expression": "-1 * ZSCORE(DECAYLINEAR(TS_COVARIANCE($close / ($open + 1e-8) - 1, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20) / (TS_STD($close / ($open + 1e-8) - 1, 20) * TS_STD(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20) + 1e-8), 5))",
+  "proposed_expression": "-1 * ZSCORE(DECAYLINEAR(TS_COVARIANCE($close / ($open + 1e-8) - 1, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20) / (TS_STD($close / ($open + 1e-8) - 1, 20) * TS_STD(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20) + 1e-8), 5))",
+  "description": "Intraday price-volume co-movement factor: the 20-day rolling covariance between the intraday body return (close/open - 1) and the log volume change, normalized by the product of their 20-day standard deviations, smoothed with a 5-day linear decay to reduce noise, and then cross-sectionally z-scored. This uses intraday rather than close-to-close returns to isolate in-session herding pressure, giving a structurally different estimate of crowding. The sign is negated to align with the expected negative relationship to next-5-day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily price returns and daily volume changes (price-volume correlation) negatively predicts next 5-day stock returns, because strongly positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse, while weak or negative correlation indicates quiet accumulation or exhausted selling that precedes recovery.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/b3bbe723d10d4ef5907b931a44f7d001",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AsymSpread_CoMoment_20D",
+  "expression": "ZSCORE(SUMIF(TS_ZSCORE(ABS($return), 20) * TS_ZSCORE(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20, $return < 0) / (COUNT($return < 0, 20) + 1e-8) - SUMIF(TS_ZSCORE($return, 20) * TS_ZSCORE(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8))",
+  "proposed_expression": "ZSCORE(SUMIF(TS_ZSCORE(ABS($return), 20) * TS_ZSCORE(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20, $return < 0) / (COUNT($return < 0, 20) + 1e-8) - SUMIF(TS_ZSCORE($return, 20) * TS_ZSCORE(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8))",
+  "description": "Directional asymmetry spread of price-volume co-movement over 20 days. Abnormal log volume is LOG(($volume+1)/(TS_MEAN($volume,20)+1)). Both the price input and the abnormal volume are time-series z-scored over 20 days, which removes each stock's own volatility and liquidity scale. The down-day component averages the product of z-scored |return| and z-scored abnormal volume over days with $return<0 (capitulation selling). The up-day component averages the product of z-scored return and z-scored abnormal volume over days with $return>0 (crowded buying). The factor is the down-day component minus the up-day component, cross-sectionally z-scored. Higher values mean capitulation-dominated rather than crowding-dominated trading, so the expected relation with next 5-day returns is positive.",
+  "decision": true,
+  "hypothesis": "A directional asymmetry spread of price-volume correlation, conditioned on recent price extension and neutralized against both volatility and liquidity, predicts next 5-day returns better than the separate up-day and down-day correlations. Specifically, the spread is the down-day correlation of |return| with abnormal log volume minus the up-day correlation of return with abnormal log volume. It should be positively related to future returns, and the up-day crowding signal should be strongest when a stock has already rallied over the past 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/bdc532fad40a4a1ca277d09367ae7df8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_UpCrowd_Extension_20D",
+  "expression": "ZSCORE(-1 * (SUMIF(TS_ZSCORE($return, 20) * TS_ZSCORE(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8)) * RANK(TS_SUM($return, 20)))",
+  "proposed_expression": "ZSCORE(-1 * (SUMIF(TS_ZSCORE($return, 20) * TS_ZSCORE(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8)) * RANK(TS_SUM($return, 20)))",
+  "description": "Up-day crowding conditioned on recent price extension. The up-day co-moment between z-scored return and z-scored abnormal log volume over 20 days, averaged over days with $return>0, is negated and multiplied by the cross-sectional rank of the 20-day cumulative return. Stocks that are both crowded (strong volume-confirmed rallies) and already extended score lowest. The expected relation with next 5-day returns is positive. The result is cross-sectionally z-scored.",
+  "decision": true,
+  "hypothesis": "A directional asymmetry spread of price-volume correlation, conditioned on recent price extension and neutralized against both volatility and liquidity, predicts next 5-day returns better than the separate up-day and down-day correlations. Specifically, the spread is the down-day correlation of |return| with abnormal log volume minus the up-day correlation of return with abnormal log volume. It should be positively related to future returns, and the up-day crowding signal should be strongest when a stock has already rallied over the past 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/5ec34f487ec847d1bf6f8eb5f70e48aa",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AsymSpread_RankComoment_40D",
+  "expression": "ZSCORE(((COUNT($return > 0, 40) >= 12) && (COUNT($return < 0, 40) >= 12)) ? (SUMIF(TS_ZSCORE(TS_RANK(ABS($return), 40), 40) * TS_ZSCORE(TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40), 40), 40, $return < 0) / (COUNT($return < 0, 40) + 1e-8) - SUMIF(TS_ZSCORE(TS_RANK($return, 40), 40) * TS_ZSCORE(TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40), 40), 40, $return > 0) / (COUNT($return > 0, 40) + 1e-8)) : (0))",
+  "proposed_expression": "ZSCORE(((COUNT($return > 0, 40) >= 12) && (COUNT($return < 0, 40) >= 12)) ? (SUMIF(TS_ZSCORE(TS_RANK(ABS($return), 40), 40) * TS_ZSCORE(TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40), 40), 40, $return < 0) / (COUNT($return < 0, 40) + 1e-8) - SUMIF(TS_ZSCORE(TS_RANK($return, 40), 40) * TS_ZSCORE(TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40), 40), 40, $return > 0) / (COUNT($return > 0, 40) + 1e-8)) : (0))",
+  "description": "Horizon-sensitivity check: a Spearman-like version of the down-minus-up price-volume spread over 40 days. Return, |return| and abnormal log volume are first converted to 40-day time-series ranks and then standardized, which makes the estimate robust to volume spikes and return outliers. The down-day rank co-moment (|return| versus abnormal volume on $return<0 days) minus the up-day rank co-moment (return versus abnormal volume on $return>0 days) is kept only when both up days and down days have at least 12 observations in the window. Otherwise the value is set to 0 (neutral). The result is cross-sectionally z-scored, and the expected relation with next 5-day returns is positive.",
+  "decision": true,
+  "hypothesis": "A directional asymmetry spread of price-volume correlation, conditioned on recent price extension and neutralized against both volatility and liquidity, predicts next 5-day returns better than the separate up-day and down-day correlations. Specifically, the spread is the down-day correlation of |return| with abnormal log volume minus the up-day correlation of return with abnormal log volume. It should be positively related to future returns, and the up-day crowding signal should be strongest when a stock has already rallied over the past 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/2cd57b93fa7346a69610937c1785e314",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_AsymSpread_ExtRet_LogDev_VolNeut_20D",
+  "expression": "ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)))):(0))-MEAN(ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)))):(0))*ZSCORE(TS_STD($return,20)))*ZSCORE(TS_STD($return,20))",
+  "proposed_expression": "ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)))):(0))-MEAN(ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)))):(0))*ZSCORE(TS_STD($return,20)))*ZSCORE(TS_STD($return,20))",
+  "description": "Extension-conditioned down-minus-up price-volume asymmetry spread, orthogonalized cross-sectionally against 20-day volatility. Abnormal volume is the 20D-standardized deviation of log volume from its own 20D mean, (LOG(V+1)-TS_MEAN(LOG(V+1),20))/TS_STD(LOG(V+1),20). This replaces the ratio-to-mean and ratio-to-median definitions used before. Price legs are scaled by 20D return volatility. The down leg averages |r|/sigma times abnormal volume over down days (capitulation). The up leg averages r/sigma times abnormal volume over up days (crowded buying). Each leg is normalized by MAX(count,1). The up-leg penalty is scaled by (0.5 + RANK of the 20D cumulative return), so crowded and extended names score lowest. The factor is set to 0 unless there are at least 8 up days and at least 8 down days in the 20D window. The cross-sectional z-score is then orthogonalized against ZSCORE(TS_STD($return,20)) by subtracting its cross-sectional covariance times that control. Expected sign: positive versus next 5-day return.",
+  "decision": false,
+  "hypothesis": "An extension-conditioned and explicitly cross-sectionally neutralized down-minus-up price-volume asymmetry spread predicts next 5-day returns better than the unconditioned spread or the standalone up-crowding interaction. Its expected sign is positive. The spread scales the up-day crowding penalty by how far a stock has already run up, measured either as its 20-day cumulative return or as its proximity to the 20-day high. Residualizing against 20-day volatility, log dollar volume and 5-day return should keep the IC gain while reducing the regime-driven drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/a54c1112ddaf4883b54f5f2b6a8c559e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_AsymSpread_ExtHigh_LogVolZ_DollarVolNeut_20D",
+  "expression": "ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(-1*$return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK($close/(TS_MAX($high,20)+1e-8)-1))):(0))-MEAN(ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(-1*$return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK($close/(TS_MAX($high,20)+1e-8)-1))):(0))*ZSCORE(LOG(TS_MEAN($volume*$close,20)+1)))*ZSCORE(LOG(TS_MEAN($volume*$close,20)+1))",
+  "proposed_expression": "ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(-1*$return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK($close/(TS_MAX($high,20)+1e-8)-1))):(0))-MEAN(ZSCORE(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(-1*$return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_MEAN(ABS($return),20)+1e-8)*TS_ZSCORE(LOG($volume+1),20),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK($close/(TS_MAX($high,20)+1e-8)-1))):(0))*ZSCORE(LOG(TS_MEAN($volume*$close,20)+1)))*ZSCORE(LOG(TS_MEAN($volume*$close,20)+1))",
+  "description": "Down-minus-up price-volume asymmetry spread conditioned on proximity to the 20-day high, orthogonalized cross-sectionally against log 20D average dollar volume (a size/liquidity proxy). Abnormal volume is the 20D time-series z-score of log volume. Returns are scaled by the 20D mean absolute return, a robust volatility unit. The down leg uses -r on down days, which equals |r| there. The up-leg crowding penalty is multiplied by (0.5 + RANK($close/TS_MAX($high,20)-1)), so stocks trading near their 20D high receive the largest penalty. The factor is set to 0 unless there are at least 8 up days and at least 8 down days in the 20D window. Expected sign: positive versus next 5-day return.",
+  "decision": false,
+  "hypothesis": "An extension-conditioned and explicitly cross-sectionally neutralized down-minus-up price-volume asymmetry spread predicts next 5-day returns better than the unconditioned spread or the standalone up-crowding interaction. Its expected sign is positive. The spread scales the up-day crowding penalty by how far a stock has already run up, measured either as its 20-day cumulative return or as its proximity to the 20-day high. Residualizing against 20-day volatility, log dollar volume and 5-day return should keep the IC gain while reducing the regime-driven drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/478b94f2e25849aca3f153c67df762cd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_AsymSpread_ExtSharpe_Smooth5_RevNeut_20D",
+  "expression": "ZSCORE(TS_MEAN(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)/(TS_STD($return,20)*SQRT(20)+1e-8)))):(0),5))-MEAN(ZSCORE(TS_MEAN(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)/(TS_STD($return,20)*SQRT(20)+1e-8)))):(0),5))*ZSCORE(TS_SUM($return,5)))*ZSCORE(TS_SUM($return,5))",
+  "proposed_expression": "ZSCORE(TS_MEAN(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)/(TS_STD($return,20)*SQRT(20)+1e-8)))):(0),5))-MEAN(ZSCORE(TS_MEAN(((COUNT($return>0,20)>=8)&&(COUNT($return<0,20)>=8))?(SUMIF(ABS($return)/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return<0)/MAX(COUNT($return<0,20),1)-SUMIF($return/(TS_STD($return,20)+1e-8)*(LOG($volume+1)-TS_MEAN(LOG($volume+1),20))/(TS_STD(LOG($volume+1),20)+1e-8),20,$return>0)/MAX(COUNT($return>0,20),1)*(0.5+RANK(TS_SUM($return,20)/(TS_STD($return,20)*SQRT(20)+1e-8)))):(0),5))*ZSCORE(TS_SUM($return,5)))*ZSCORE(TS_SUM($return,5))",
+  "description": "Five-day smoothed version of the extension-conditioned down-minus-up asymmetry spread, orthogonalized cross-sectionally against the 5-day return. This separates the crowding and capitulation mechanism from plain short-term reversal. Extension is risk-adjusted: the 20D cumulative return divided by (20D volatility times SQRT(20)), so high-volatility names do not dominate the extension rank. The co-moment legs use volatility-scaled returns and standardized log-volume deviation. The factor is set to 0 unless there are at least 8 up days and at least 8 down days in the 20D window. TS_MEAN over 5 days reduces noise and turnover. Expected sign: positive versus next 5-day return.",
+  "decision": false,
+  "hypothesis": "An extension-conditioned and explicitly cross-sectionally neutralized down-minus-up price-volume asymmetry spread predicts next 5-day returns better than the unconditioned spread or the standalone up-crowding interaction. Its expected sign is positive. The spread scales the up-day crowding penalty by how far a stock has already run up, measured either as its 20-day cumulative return or as its proximity to the 20-day high. Residualizing against 20-day volatility, log dollar volume and 5-day return should keep the IC gain while reducing the regime-driven drawdown.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/3a79bc82aa2449af94ad34cd0b76b419",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_AsymSpread_VR_20",
+  "expression": "ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1))",
+  "proposed_expression": "ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1))",
+  "description": "Unconditioned control factor, a restoration of the SOTA down-minus-up price-volume asymmetry spread. It uses a 20-day window, a strictly positive abnormal-volume ratio (volume / 20D mean volume, clipped to [0.2, 5]) and volatility-scaled returns. The down leg is the mean, over down days, of |return|/20D vol times the volume ratio. It captures volume-confirmed capitulation. The up leg is the mean, over up days, of return/20D vol times the volume ratio. It captures volume-confirmed crowded buying. The spread is multiplied by a soft reliability weight MIN(MIN(N_up, N_down)/10, 1) instead of a hard day-count gate, then cross-sectionally z-scored. There is no neutralization and no smoothing. The expected relation with next 5-day returns is positive.",
+  "decision": false,
+  "hypothesis": "A down-minus-up price-volume asymmetry spread, conditioned on 20-day extension, positively predicts next 5-day returns, but only when it is built from a strictly positive abnormal-volume ratio (volume / 20D mean volume, clipped to [0.2, 5]), volatility-scaled returns, a soft reliability weight (MIN(N_up, N_down)/10, capped at 1) instead of a hard day-count gate, and no full cross-sectional residualization; in that form the extension multiplier should add IC over the unconditioned spread, and halving the volatility exposure should cut drawdown with only limited IC loss.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/a69fed8529314c35bf32b2bf74d8a32a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_AsymSpread_VR_ExtRet_20",
+  "expression": "ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - (TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * (RANK(TS_SUM($return,20)) + 0.5)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1))",
+  "proposed_expression": "ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - (TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * (RANK(TS_SUM($return,20)) + 0.5)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1))",
+  "description": "Extension-conditioned version of the down-minus-up price-volume asymmetry spread. It is built the same way as the control: 20D window, clipped positive volume ratio [0.2, 5], volatility-scaled returns and the soft reliability weight MIN(MIN(N_up, N_down)/10, 1). The only change is that the up-day crowding leg is scaled by (cross-sectional rank of the 20D cumulative return + 0.5). This multiplier ranges from 0.5 to 1.5, so volume-confirmed buying is penalized more in stocks that have already run up. It is penalized less, but never zeroed, in unextended stocks. The result is cross-sectionally z-scored with no neutralization. The expected relation with next 5-day returns is positive, and its IC should exceed that of the unconditioned control.",
+  "decision": false,
+  "hypothesis": "A down-minus-up price-volume asymmetry spread, conditioned on 20-day extension, positively predicts next 5-day returns, but only when it is built from a strictly positive abnormal-volume ratio (volume / 20D mean volume, clipped to [0.2, 5]), volatility-scaled returns, a soft reliability weight (MIN(N_up, N_down)/10, capped at 1) instead of a hard day-count gate, and no full cross-sectional residualization; in that form the extension multiplier should add IC over the unconditioned spread, and halving the volatility exposure should cut drawdown with only limited IC loss.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/e98bf751f67d45b99c2377c22f473087",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_AsymSpread_VR_ExtRet_20_HalfVolNeut",
+  "expression": "ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - (TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * (RANK(TS_SUM($return,20)) + 0.5)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1)) - 0.5 * MEAN(ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - (TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * (RANK(TS_SUM($return,20)) + 0.5)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1)) * ZSCORE(TS_STD($return,20))) * ZSCORE(TS_STD($return,20))",
+  "proposed_expression": "ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - (TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * (RANK(TS_SUM($return,20)) + 0.5)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1)) - 0.5 * MEAN(ZSCORE((TS_SUM((($return<0)?((ABS($return)/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return<0,20),1) - (TS_SUM((($return>0)?(($return/(TS_STD($return,20)+1e-8))*MAX(MIN($volume/(TS_MEAN($volume,20)+1e-8),5),0.2)):(0)),20)/MAX(COUNT($return>0,20),1)) * (RANK(TS_SUM($return,20)) + 0.5)) * MIN(MIN(COUNT($return>0,20),COUNT($return<0,20))/10,1)) * ZSCORE(TS_STD($return,20))) * ZSCORE(TS_STD($return,20))",
+  "description": "Half-strength volatility-neutralized variant of the extension-conditioned spread. G is the cross-sectionally z-scored extension-conditioned spread, and Z is the cross-sectional z-score of 20D return volatility. Because Z has unit cross-sectional variance, the daily cross-sectional OLS beta of G on Z equals MEAN(G*Z). The factor subtracts only half of that projection: G - 0.5*MEAN(G*Z)*Z. This keeps half of the spread's low-volatility loading and tests whether drawdown can fall below -20% while IC stays at or above 0.012. The expected relation with next 5-day returns is positive.",
+  "decision": false,
+  "hypothesis": "A down-minus-up price-volume asymmetry spread, conditioned on 20-day extension, positively predicts next 5-day returns, but only when it is built from a strictly positive abnormal-volume ratio (volume / 20D mean volume, clipped to [0.2, 5]), volatility-scaled returns, a soft reliability weight (MIN(N_up, N_down)/10, capped at 1) instead of a hard day-count gate, and no full cross-sectional residualization; in that form the extension multiplier should add IC over the unconditioned spread, and halving the volatility exposure should cut drawdown with only limited IC loss.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/b5f7bf5e89a84fee8b3ab9a8f74fbc50",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_AsymSpread_LogDiffZ_20_G5",
+  "expression": "ZSCORE(MAX(MIN(ZSCORE(((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/TS_SUM(($return<0)?1:0,20)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/TS_SUM(($return>0)?1:0,20)):(SQRT(0*$close-1))),3),0-3))",
+  "proposed_expression": "ZSCORE(MAX(MIN((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1))),MEAN((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1))))+3*STD((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1))))),MEAN((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1))))-3*STD((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1))))))",
+  "description": "Gated control that restores the SOTA build of the 20-day down-minus-up price-volume co-moment spread. Abnormal volume is the log-difference between today's volume and its 20-day mean, which equals the log of the ratio but is written in a different structural form. Returns, absolute returns and abnormal volume are each time-series z-scored over 20 days. The down leg is the average co-moment of z(|return|) and z(abnormal volume) over down days. The up leg is the average co-moment of z(return) and z(abnormal volume) over up days. Each leg uses a conditional TS_SUM with an explicit day-count denominator. A hard reliability gate sets the factor to NaN unless the window has at least 5 up days and at least 5 down days. The spread is clipped cross-sectionally at mean ± 3 std as a winsorization proxy, then z-scored. There is no smoothing and no volatility, size or reversal neutralization. Expected sign with next 5-day returns is positive: capitulation selling on heavy volume rebounds, and crowded buying on heavy volume reverses.",
+  "decision": false,
+  "hypothesis": "A re-anchored 20-day down-minus-up price-volume asymmetry spread keeps its SOTA-level predictive power (IC around 0.015, positive sign with next 5-day returns) only when three conditions hold: it uses the original SOTA leg construction (time-series z-score co-moments of return or |return| with log abnormal volume), it applies a hard reliability gate (NaN unless both up-day and down-day counts are at least 5 in the window), and it keeps full volatility and reversal exposure. Extension information adds incremental IC only as a separate, orthogonalized factor: an up-day crowding term active only in the top 20-day-return tercile and residualized on the spread. It does not add IC as a multiplier applied to every stock.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/502e1e46c51d4b75ab5db40cf3d964f8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_ExtCrowd_Top3_Orth_20",
+  "expression": "ZSCORE(ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(-1*TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)*((RANK(TS_SUM($return,20))>0.67)?1:0)):(SQRT(0*$close-1))))-MEAN(ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(-1*TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)*((RANK(TS_SUM($return,20))>0.67)?1:0)):(SQRT(0*$close-1))))*ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1)))))*ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1)))))",
+  "proposed_expression": "ZSCORE(ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(-1*TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)*((RANK(TS_SUM($return,20))>0.67)?1:0)):(SQRT(0*$close-1))))-MEAN(ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(-1*TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)*((RANK(TS_SUM($return,20))>0.67)?1:0)):(SQRT(0*$close-1))))*ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1)))))*ZSCORE((((TS_SUM(($return>0)?1:0,20)>=5)&&(TS_SUM(($return<0)?1:0,20)>=5))?(TS_SUM(($return<0)?(TS_ZSCORE(ABS($return),20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return<0)?1:0,20)+1e-8)-TS_SUM(($return>0)?(TS_ZSCORE($return,20)*TS_ZSCORE(LOG($volume+1)-LOG(TS_MEAN($volume,20)+1),20)):0,20)/(TS_SUM(($return>0)?1:0,20)+1e-8)):(SQRT(0*$close-1)))))",
+  "description": "Orthogonal extension-crowding increment. The negated 20-day up-day co-moment of z(return) and z(abnormal log volume) is kept only for stocks in the top tercile of 20-day cumulative return (cross-sectional rank > 0.67) and set to zero elsewhere. The same hard gate applies: NaN unless the window has at least 5 up days and at least 5 down days. The term is cross-sectionally z-scored. It is then residualized each day on the z-scored gated down-minus-up spread by univariate OLS; because both inputs are z-scored, the slope equals MEAN(Ez*Fz). The residual is z-scored again. Expected sign is positive: heavy-volume buying in names that have already run up signals crowding fragility and predicts lower returns. Residualizing on the spread makes this term carry only information the spread lacks, which keeps it low-collinear with the control. No volatility, size or reversal neutralization is applied.",
+  "decision": false,
+  "hypothesis": "A re-anchored 20-day down-minus-up price-volume asymmetry spread keeps its SOTA-level predictive power (IC around 0.015, positive sign with next 5-day returns) only when three conditions hold: it uses the original SOTA leg construction (time-series z-score co-moments of return or |return| with log abnormal volume), it applies a hard reliability gate (NaN unless both up-day and down-day counts are at least 5 in the window), and it keeps full volatility and reversal exposure. Extension information adds incremental IC only as a separate, orthogonalized factor: an up-day crowding term active only in the top 20-day-return tercile and residualized on the spread. It does not add IC as a multiplier applied to every stock.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t4/workspace/441e848be3d2457799fc9a8a3d025caa",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

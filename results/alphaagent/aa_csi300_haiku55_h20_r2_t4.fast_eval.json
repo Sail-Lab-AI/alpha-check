@@ -1,0 +1,123 @@
+{
+  "validation": {
+    "ic": -0.0074255275540053844,
+    "ic_std": 0.08496206253767014,
+    "icir": -0.08739815550867876,
+    "ric": 0.031137792393565178,
+    "ric_std": 0.13117806613445282,
+    "ricir": 0.23737041802133335,
+    "ret": -0.018073611427098513,
+    "ret_std": 0.002466841833665967,
+    "retir": -0.06105516231469452,
+    "ret_sharpe": -0.9692206382751465,
+    "ret_mdd": 0.20613206923007965
+  },
+  "test": {
+    "ic": 0.01931191422045231,
+    "ic_std": 0.1492200791835785,
+    "icir": 0.1294190053115691,
+    "ric": 0.022241687402129173,
+    "ric_std": 0.15544632077217102,
+    "ricir": 0.14308275224299177,
+    "ret": 0.037897421658271924,
+    "ret_std": 0.003165531437844038,
+    "retir": 0.049470655723428625,
+    "ret_sharpe": 0.7853223085403442,
+    "ret_mdd": 0.26343435049057007
+  },
+  "n_fallback_days": 0,
+  "n_factors": 14,
+  "n_library": 14,
+  "skipped": [
+    [
+      "PVD_Raw_Smooth3D_10D",
+      "duplicate factor name"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "PV_Divergence_Rank_10D",
+      "test_ric": -0.005938382353633642,
+      "test_ricir": -0.05067894235253334,
+      "mine_ric": 0.0012273936299607158
+    },
+    {
+      "name": "PV_Divergence_Sign_10D",
+      "test_ric": -0.011743324808776379,
+      "test_ricir": -0.09603246301412582,
+      "mine_ric": -0.0037165225949138403
+    },
+    {
+      "name": "PV_Divergence_Smoothed_10D_5D",
+      "test_ric": -0.004591481760144234,
+      "test_ricir": -0.03749607503414154,
+      "mine_ric": 0.002175202127546072
+    },
+    {
+      "name": "PV_LogVol_Divergence_Smooth3D",
+      "test_ric": -0.006212202832102776,
+      "test_ricir": -0.051182959228754044,
+      "mine_ric": 0.00047496677143499255
+    },
+    {
+      "name": "PV_LogVol_Divergence_Smooth5D",
+      "test_ric": -0.004668711218982935,
+      "test_ricir": -0.03814353793859482,
+      "mine_ric": 0.0014657379360869527
+    },
+    {
+      "name": "PV_ZVol_Divergence_Raw_10D",
+      "test_ric": -0.0036864951252937317,
+      "test_ricir": -0.031485844403505325,
+      "mine_ric": 0.0036009531468153
+    },
+    {
+      "name": "PVD_Sqrt_Volume_Ratio_Smooth3D",
+      "test_ric": -0.012909667566418648,
+      "test_ricir": -0.10847848653793335,
+      "mine_ric": -0.004560580011457205
+    },
+    {
+      "name": "PVD_CrossRank_Divergence_Smooth3D",
+      "test_ric": -0.022242596372961998,
+      "test_ricir": -0.1430886834859848,
+      "mine_ric": -0.01650618575513363
+    },
+    {
+      "name": "PVD_TSZScore_Volume_Smooth3D",
+      "test_ric": -0.005374579224735498,
+      "test_ricir": -0.044578686356544495,
+      "mine_ric": -0.001730580348521471
+    },
+    {
+      "name": "PVD_Rank_Smooth3D_10D",
+      "test_ric": -0.02224188670516014,
+      "test_ricir": -0.14308415353298187,
+      "mine_ric": -0.01650642231106758
+    },
+    {
+      "name": "PVD_Log_Smooth3D_10D",
+      "test_ric": -0.007971934042870998,
+      "test_ricir": -0.0666150450706482,
+      "mine_ric": -0.0013897160533815622
+    },
+    {
+      "name": "PVD_Raw_Smooth3D_10D",
+      "test_ric": -0.006880663800984621,
+      "test_ricir": -0.05666690692305565,
+      "mine_ric": 0.0015545615460723639
+    },
+    {
+      "name": "PVD_ClipQ95_60D_Smooth3D",
+      "test_ric": -0.007304192055016756,
+      "test_ricir": -0.060359079390764236,
+      "mine_ric": 0.00012048928329022601
+    },
+    {
+      "name": "PVD_ClipQ90_60D_Smooth3D",
+      "test_ric": -0.007717342581599951,
+      "test_ricir": -0.06409874558448792,
+      "mine_ric": -0.0009427826153114438
+    }
+  ]
+}

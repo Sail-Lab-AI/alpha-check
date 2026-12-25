@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Return_Volume_Corr_20D",
+  "expression": "-TS_CORR($return, $volume, 20)",
+  "proposed_expression": "-TS_CORR($return, $volume, 20)",
+  "description": "Measures the negative of the 20-day rolling Pearson correlation between daily stock returns and trading volume. Stocks whose price gains coincide with rising volume (high positive correlation) receive low factor values, and stocks whose returns move opposite to volume receive high values. Per the hypothesis, high factor values are expected to predict higher next-5-day returns. The 20-day window matches the hypothesis, and the minimum of 15 valid observations is a data-handling requirement, not part of the expression.",
+  "decision": true,
+  "hypothesis": "Over a 20-day rolling window, the 20-day Pearson correlation between daily $return and $volume is negatively related to the next 5-day forward return: stocks whose price gains coincide with rising volume (positive correlation) underperform, and stocks whose correlation is negative outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/be9d339f22c34693b8525a3d85efb749",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Median_Smoothed_Neg_Return_Volume_Corr_20D_5D",
+  "expression": "-TS_MEDIAN(TS_CORR($return, $volume, 20), 5)",
+  "proposed_expression": "-TS_MEDIAN(TS_CORR($return, $volume, 20), 5)",
+  "description": "A smoothed version of the negative 20-day return-volume correlation. A 5-day rolling median of the 20-day correlation is taken to reduce day-to-day noise in the correlation estimate, which the hypothesis's robustness considerations favor. The sign is flipped so that stocks with a negative return-volume correlation receive high values.",
+  "decision": true,
+  "hypothesis": "Over a 20-day rolling window, the 20-day Pearson correlation between daily $return and $volume is negatively related to the next 5-day forward return: stocks whose price gains coincide with rising volume (positive correlation) underperform, and stocks whose correlation is negative outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/a4ca45d2c40148b997042cb9611719e4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_Relative_Volume_Change_Corr_20D",
+  "expression": "-TS_CORR($return, DELTA($volume, 1) / ($volume + 1e-8), 20)",
+  "proposed_expression": "-TS_CORR($return, DELTA($volume, 1) / ($volume + 1e-8), 20)",
+  "description": "Variant of the hypothesis factor that correlates daily returns with the day-over-day relative change in volume rather than the volume level. This isolates attention shocks (sudden volume jumps) from persistent volume levels, and the factor is the negative of that 20-day correlation. High values indicate that returns tend to move against volume surprises, which the hypothesis associates with a weaker overreaction and higher subsequent returns.",
+  "decision": true,
+  "hypothesis": "Over a 20-day rolling window, the 20-day Pearson correlation between daily $return and $volume is negatively related to the next 5-day forward return: stocks whose price gains coincide with rising volume (positive correlation) underperform, and stocks whose correlation is negative outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/1fc2813a69ce4a969ec18a3b12143d8c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DLOG_VOL_Corr_Median5_20D",
+  "expression": "-TS_MEDIAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 20), 5)",
+  "proposed_expression": "-TS_MEDIAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 20), 5)",
+  "description": "Negative 5-day median of the 20-day rolling correlation between daily returns and the log-difference of volume (log(volume + 1) minus its one-day lag). The log transform compresses extreme volume spikes, and differencing measures the abnormal volume shock relative to the prior day. The 5-day median removes single-day noise from the correlation estimate. Higher values indicate a more negative return-volume shock correlation, which is expected to predict higher next-5-day returns.",
+  "decision": true,
+  "hypothesis": "Over a 20-day rolling window, factor = -MEDIAN_5(CORR($return, DLOG_VOL, 20)), where DLOG_VOL = log(volume_t + 1) - log(volume_{t-1} + 1) and MEDIAN_5 is a 5-day rolling median of the correlation series, predicts the next 5-day forward return cross-sectionally: stocks with higher factor values (more negative return and volume-shock correlation) outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/840e88344d4b4f98ae3020f95c77d4d3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DLOG_VOL_Corr_Median5_10D",
+  "expression": "-TS_MEDIAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 10), 5)",
+  "proposed_expression": "-TS_MEDIAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 10), 5)",
+  "description": "Negative 5-day median of the 10-day rolling correlation between daily returns and the log-difference of volume. This is the short-horizon variant of the same return-volume shock correlation signal, testing whether the predictive relationship is specific to a shorter correlation window. Higher values indicate a more negative return-volume shock correlation, which is expected to predict higher next-5-day returns.",
+  "decision": true,
+  "hypothesis": "Over a 20-day rolling window, factor = -MEDIAN_5(CORR($return, DLOG_VOL, 20)), where DLOG_VOL = log(volume_t + 1) - log(volume_{t-1} + 1) and MEDIAN_5 is a 5-day rolling median of the correlation series, predicts the next 5-day forward return cross-sectionally: stocks with higher factor values (more negative return and volume-shock correlation) outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/3451a6522ae74e6f80b9015f1fa73294",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "DLOG_VOL_Corr_Median5_40D",
+  "expression": "-TS_MEDIAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 40), 5)",
+  "proposed_expression": "-TS_MEDIAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 40), 5)",
+  "description": "Negative 5-day median of the 40-day rolling correlation between daily returns and the log-difference of volume. This is the long-horizon variant of the return-volume shock correlation signal, testing whether a longer correlation window gives a more stable and predictive estimate. Higher values indicate a more negative return-volume shock correlation, which is expected to predict higher next-5-day returns.",
+  "decision": true,
+  "hypothesis": "Over a 20-day rolling window, factor = -MEDIAN_5(CORR($return, DLOG_VOL, 20)), where DLOG_VOL = log(volume_t + 1) - log(volume_{t-1} + 1) and MEDIAN_5 is a 5-day rolling median of the correlation series, predicts the next 5-day forward return cross-sectionally: stocks with higher factor values (more negative return and volume-shock correlation) outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/6a6aa6df19bf43d7aba96f75e23e1c4f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Median_Smoothed_LogRatio_Volume_Return_Corr_10D",
+  "expression": "RANK(-1 * TS_MEDIAN(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 5))",
+  "proposed_expression": "RANK(-1 * TS_MEDIAN(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 5))",
+  "description": "Measures the 10-day rolling correlation between the daily return and a log-ratio volume shock, log((volume_t + 1) / (volume_{t-1} + 1)). The correlation series is smoothed with a 5-day rolling median and negated, then ranked cross-sectionally each day. Higher values indicate stocks where the return and abnormal volume shock are negatively co-moving, which is hypothesized to predict higher next-5-day returns.",
+  "decision": false,
+  "hypothesis": "Averaging the cross-sectional percentile ranks of factor_w = -MEDIAN_5(CORR($return, DLOG_VOL, w)) over w = 10 and w = 20, where DLOG_VOL = log(volume_t + 1) - log(volume_{t-1} + 1), predicts the next 5-day forward return: instruments with a higher averaged rank (more negative return and volume-shock correlation) outperform in the cross-section, with IC above 0.0025.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/2e9fbe0327aa4bc2a38df70686b6adc1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Median_Smoothed_PctChange_Volume_Return_Corr_20D",
+  "expression": "RANK(-1 * TS_MEDIAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20), 5))",
+  "proposed_expression": "RANK(-1 * TS_MEDIAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20), 5))",
+  "description": "Measures the 20-day rolling correlation between the daily return and the one-day percentage change in volume, (volume_t - volume_{t-1}) / (volume_{t-1} + 1e-8). The correlation is smoothed with a 5-day rolling median, negated, and ranked cross-sectionally each day. A higher rank corresponds to a more negative return-volume shock correlation, which is hypothesized to predict higher forward returns.",
+  "decision": false,
+  "hypothesis": "Averaging the cross-sectional percentile ranks of factor_w = -MEDIAN_5(CORR($return, DLOG_VOL, w)) over w = 10 and w = 20, where DLOG_VOL = log(volume_t + 1) - log(volume_{t-1} + 1), predicts the next 5-day forward return: instruments with a higher averaged rank (more negative return and volume-shock correlation) outperform in the cross-section, with IC above 0.0025.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/0f4d3c941f3745f2b31b5f3e955ade3d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Median_Smoothed_PctChange_Volume_Return_Corr_40D",
+  "expression": "RANK(-1 * TS_MEDIAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 40), 5))",
+  "proposed_expression": "RANK(-1 * TS_MEDIAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 40), 5))",
+  "description": "Single-variant test of the return-volume shock correlation over a longer 40-day window. The shock is the one-day percentage change in volume, the correlation is smoothed with a 5-day rolling median, negated, and ranked cross-sectionally each day. The longer window captures slower-moving attention regimes that may differ from the 10-day and 20-day horizons.",
+  "decision": false,
+  "hypothesis": "Averaging the cross-sectional percentile ranks of factor_w = -MEDIAN_5(CORR($return, DLOG_VOL, w)) over w = 10 and w = 20, where DLOG_VOL = log(volume_t + 1) - log(volume_{t-1} + 1), predicts the next 5-day forward return: instruments with a higher averaged rank (more negative return and volume-shock correlation) outperform in the cross-section, with IC above 0.0025.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/0022c7c8b2a447a99a98cf6a3700fee6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Residualized_DLogVol_Corr_Ensemble_10D_20D",
+  "expression": "REGRESI((RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 10), 5)) + RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 20), 5))) / 2, LOG(TS_MEAN($close * $volume, 20) + 1), 20)",
+  "proposed_expression": "REGRESI((RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 10), 5)) + RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 20), 5))) / 2, LOG(TS_MEAN($close * $volume, 20) + 1), 20)",
+  "description": "Residualized version of the 10D/20D return-volume-shock ensemble. Each window's signal is the negated 5-day rolling median of the 10-day or 20-day correlation between daily return and the daily log-change in volume (log(volume+1)). Each signal is converted to cross-sectional ranks, the two ranks are averaged, and the average is regressed on the log of the 20-day mean dollar volume (log(close*volume)) over a 20-day window. The residual isolates the shock-correlation information that is not explained by liquidity or size.",
+  "decision": false,
+  "hypothesis": "Residualizing the cross-sectional average percentile rank of factor_w = -MEDIAN_5(CORR($return, DLOG_VOL, w)) for w in {10, 20} against log 20-day average dollar volume (log of mean($close*$volume) over 20 days) each day will keep Pearson IC above 0.0025 and raise annualized return to at least 0.092, with max drawdown no worse than -0.191.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/b17aa0b1b3ab4674b65865451b8ea44e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Residualized_DLogVol_Corr_10D",
+  "expression": "REGRESI(RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 10), 5)), LOG(TS_MEAN($close * $volume, 20) + 1), 20)",
+  "proposed_expression": "REGRESI(RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 10), 5)), LOG(TS_MEAN($close * $volume, 20) + 1), 20)",
+  "description": "Residualized 10-day return-volume-shock factor. The raw signal is the negated 5-day rolling median of the 10-day correlation between daily return and the daily log-change in volume. It is cross-sectionally ranked and then residualized against the log of the 20-day mean dollar volume, so that the test isolates the 10-day shock signal net of a liquidity/size component.",
+  "decision": false,
+  "hypothesis": "Residualizing the cross-sectional average percentile rank of factor_w = -MEDIAN_5(CORR($return, DLOG_VOL, w)) for w in {10, 20} against log 20-day average dollar volume (log of mean($close*$volume) over 20 days) each day will keep Pearson IC above 0.0025 and raise annualized return to at least 0.092, with max drawdown no worse than -0.191.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/80c290a5ed1a448b92383814b94a3507",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Residualized_DLogVol_Corr_40D",
+  "expression": "REGRESI(RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 40), 5)), LOG(TS_MEAN($close * $volume, 20) + 1), 20)",
+  "proposed_expression": "REGRESI(RANK(-TS_MEDIAN(TS_CORR($return, DELTA(LOG($volume + 1), 1), 40), 5)), LOG(TS_MEAN($close * $volume, 20) + 1), 20)",
+  "description": "Residualized 40-day return-volume-shock factor, tested as a separate single-window variant. The raw signal is the negated 5-day rolling median of the 40-day correlation between daily return and the daily log-change in volume. It is cross-sectionally ranked and residualized against the log of the 20-day mean dollar volume to check whether the longer-memory signal retains predictive content once liquidity/size exposure is removed.",
+  "decision": false,
+  "hypothesis": "Residualizing the cross-sectional average percentile rank of factor_w = -MEDIAN_5(CORR($return, DLOG_VOL, w)) for w in {10, 20} against log 20-day average dollar volume (log of mean($close*$volume) over 20 days) each day will keep Pearson IC above 0.0025 and raise annualized return to at least 0.092, with max drawdown no worse than -0.191.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/57e345c876b6406382f0dfa7c5d41920",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Liquidity_Blend_VolZ_Ensemble_10_20_L025",
+  "expression": "0.75 * RANK((RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8), 10), 5)) + RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8), 20), 5))) / 2) + 0.25 * RANK(REGRESI((RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8), 10), 5)) + RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8), 20), 5))) / 2, LOG(EMA($close * $volume, 20) + 1), 20))",
+  "proposed_expression": "0.75 * RANK((RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8), 10), 5)) + RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8), 20), 5))) / 2) + 0.25 * RANK(REGRESI((RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 10)) / (TS_STD($volume, 10) + 1e-8), 10), 5)) + RANK(-TS_MEDIAN(TS_CORR($return, ($volume - TS_MEAN($volume, 20)) / (TS_STD($volume, 20) + 1e-8), 20), 5))) / 2, LOG(EMA($close * $volume, 20) + 1), 20))",
+  "description": "Blends the cross-sectional rank of a 10D/20D ensemble of negated 5-day-median return-volume correlations with the rank of its residual after regressing on log 20-day EMA dollar volume. Volume is standardized over each window, and the blend weight on the liquidity residual is λ = 0.25.",
+  "decision": true,
+  "hypothesis": "Blending the 10D/20D ensemble with its liquidity residual, F_blend = (1 - λ)·RANK(F_raw) + λ·RANK(RES), where F_raw is the averaged winsorized percentile rank of -MEDIAN_5(CORR($return, DLOG_VOL, w)) for w in {10, 20}, RES is the daily cross-sectional regression residual of F_raw on log(20-day mean of $close*$volume + 1), and λ in {0.25, 0.5, 0.75}, will keep Pearson IC above 0.0025, reach annualized return of at least 0.0585 (the Hypothesis 3 level), and keep max drawdown no worse than -0.1908 (the SOTA level), with an interior λ outperforming both λ = 0 (Hypothesis 3) and λ = 1 (Hypothesis 4) on the combined criteria.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/ed2a5042e9634c71990b27694165a400",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Liquidity_Residual_VolZ_40D_Mean_Smoothed_L050",
+  "expression": "0.5 * RANK(-TS_MEAN(TS_CORR($return, ($volume - TS_MEAN($volume, 40)) / (TS_STD($volume, 40) + 1e-8), 40), 5)) + 0.5 * RANK(REGRESI(-TS_MEAN(TS_CORR($return, ($volume - TS_MEAN($volume, 40)) / (TS_STD($volume, 40) + 1e-8), 40), 5), LOG(EMA($close * $volume, 20) + 1), 20))",
+  "proposed_expression": "0.5 * RANK(-TS_MEAN(TS_CORR($return, ($volume - TS_MEAN($volume, 40)) / (TS_STD($volume, 40) + 1e-8), 40), 5)) + 0.5 * RANK(REGRESI(-TS_MEAN(TS_CORR($return, ($volume - TS_MEAN($volume, 40)) / (TS_STD($volume, 40) + 1e-8), 40), 5), LOG(EMA($close * $volume, 20) + 1), 20))",
+  "description": "A single 40-day window variant that uses a 5-day rolling mean, instead of a median, to smooth the negated correlation between returns and standardized volume shocks. The result is blended equally in rank space with the rank of its residual after regressing on log 20-day EMA dollar volume (λ = 0.5).",
+  "decision": true,
+  "hypothesis": "Blending the 10D/20D ensemble with its liquidity residual, F_blend = (1 - λ)·RANK(F_raw) + λ·RANK(RES), where F_raw is the averaged winsorized percentile rank of -MEDIAN_5(CORR($return, DLOG_VOL, w)) for w in {10, 20}, RES is the daily cross-sectional regression residual of F_raw on log(20-day mean of $close*$volume + 1), and λ in {0.25, 0.5, 0.75}, will keep Pearson IC above 0.0025, reach annualized return of at least 0.0585 (the Hypothesis 3 level), and keep max drawdown no worse than -0.1908 (the SOTA level), with an interior λ outperforming both λ = 0 (Hypothesis 3) and λ = 1 (Hypothesis 4) on the combined criteria.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/7fdbdd65b4534a6991c77e787e798df1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Liquidity_Residual_LogRelVol_20D_L075",
+  "expression": "0.25 * RANK(-TS_MEDIAN(TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20)) + 0.75 * RANK(REGRESI(-TS_MEDIAN(TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 20), LOG(TS_MEAN($close * $volume, 40) + 1), 20))",
+  "proposed_expression": "0.25 * RANK(-TS_MEDIAN(TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 5)) + 0.75 * RANK(REGRESI(-TS_MEDIAN(TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20), 5), LOG(TS_MEAN($close * $volume, 40) + 1), 20))",
+  "description": "Uses the 20-day median-smoothed negated correlation between returns and the log ratio of volume to its 20-day mean, which measures relative volume without differencing. The rank is blended with the rank of its residual after regressing on log 40-day dollar volume, with a heavy weight on the residual (λ = 0.75).",
+  "decision": true,
+  "hypothesis": "Blending the 10D/20D ensemble with its liquidity residual, F_blend = (1 - λ)·RANK(F_raw) + λ·RANK(RES), where F_raw is the averaged winsorized percentile rank of -MEDIAN_5(CORR($return, DLOG_VOL, w)) for w in {10, 20}, RES is the daily cross-sectional regression residual of F_raw on log(20-day mean of $close*$volume + 1), and λ in {0.25, 0.5, 0.75}, will keep Pearson IC above 0.0025, reach annualized return of at least 0.0585 (the Hypothesis 3 level), and keep max drawdown no worse than -0.1908 (the SOTA level), with an interior λ outperforming both λ = 0 (Hypothesis 3) and λ = 1 (Hypothesis 4) on the combined criteria.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t2/workspace/9af1a34998f04491b6c367623bffbc64",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

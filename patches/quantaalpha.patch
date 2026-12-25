@@ -1,0 +1,173 @@
+diff --git a/quantaalpha/factors/coder/factor_ast.py b/quantaalpha/factors/coder/factor_ast.py
+index d50bc33..f37500e 100644
+--- a/quantaalpha/factors/coder/factor_ast.py
++++ b/quantaalpha/factors/coder/factor_ast.py
+@@ -557,6 +557,10 @@ def count_nodes(node: Node) -> int:
+         return 1 + (count_nodes(node.condition) + 
+                     count_nodes(node.true_expr) + 
+                     count_nodes(node.false_expr))
++    elif isinstance(node, UnaryOpNode):
++        # Local fix (not in the official code): without this branch an expression that starts
++        # with a unary minus counts 0 nodes and is always rejected as "Expression has no nodes".
++        return 1 + count_nodes(node.operand)
+     return 0
+ 
+ 
+diff --git a/quantaalpha/factors/factor_template/conf_baseline.yaml b/quantaalpha/factors/factor_template/conf_baseline.yaml
+index c267ef8..172cdf9 100644
+--- a/quantaalpha/factors/factor_template/conf_baseline.yaml
++++ b/quantaalpha/factors/factor_template/conf_baseline.yaml
+@@ -13,8 +13,8 @@ market: &market csi300
+ benchmark: &benchmark SH000300
+ 
+ data_handler_config: &data_handler_config
+-    start_time: 2016-01-01
+-    end_time: 2025-12-26
++    start_time: 2010-01-01
++    end_time: 2020-12-31
+     instruments: *market
+     data_loader:
+         class: qlib.contrib.data.loader.QlibDataLoader
+@@ -24,7 +24,7 @@ data_handler_config: &data_handler_config
+                     - ["($close-$open)/$open", "$volume/Mean($volume, 20)", "($high-$low)/Ref($close, 1)", "$close/Ref($close, 1)-1"]
+                     - ["OPEN_RET", "VOL_RATIO", "RANGE_RET", "CLOSE_RET"]
+                 label:
+-                    - ["Ref($close, -2)/Ref($close, -1) - 1"]
++                    - ["Ref($close, -21)/Ref($close, -1) - 1"]
+                     - ["LABEL0"]
+ 
+     learn_processors:
+@@ -59,8 +59,8 @@ port_analysis_config: &port_analysis_config
+             topk: 50
+             n_drop: 5
+     backtest:
+-        start_time: 2021-01-01
+-        end_time: 2021-12-31
++        start_time: 2019-01-01
++        end_time: 2020-12-31
+         account: 100000000
+         benchmark: *benchmark
+         exchange_kwargs:
+@@ -84,7 +84,7 @@ task:
+             lambda_l2: 580.9768
+             max_depth: 8
+             num_leaves: 210
+-            num_threads: 20
++            num_threads: 8
+             early_stopping_round: 50
+             num_boost_round: 500
+ 
+@@ -97,9 +97,9 @@ task:
+                 module_path: qlib.contrib.data.handler
+                 kwargs: *data_handler_config
+             segments:
+-                train: [2016-01-01, 2019-12-31]
+-                valid: [2020-01-01, 2020-12-31]
+-                test: [2021-01-01, 2021-12-31]
++                train: [2010-01-01, 2017-12-31]
++                valid: [2018-01-01, 2018-12-31]
++                test: [2019-01-01, 2020-12-31]
+ 
+     record:
+         - class: SignalRecord
+diff --git a/quantaalpha/factors/factor_template/conf_combined_factors.yaml b/quantaalpha/factors/factor_template/conf_combined_factors.yaml
+index 6c51a40..47bc2a2 100644
+--- a/quantaalpha/factors/factor_template/conf_combined_factors.yaml
++++ b/quantaalpha/factors/factor_template/conf_combined_factors.yaml
+@@ -14,8 +14,8 @@ market: &market csi300
+ benchmark: &benchmark SH000300
+ 
+ data_handler_config: &data_handler_config
+-    start_time: 2016-01-01
+-    end_time: 2025-12-26
++    start_time: 2010-01-01
++    end_time: 2020-12-31
+     instruments: *market
+     data_loader:
+         class: NestedDataLoader
+@@ -28,7 +28,7 @@ data_handler_config: &data_handler_config
+                             - ["($close-$open)/$open", "$volume/Mean($volume, 20)", "($high-$low)/Ref($close, 1)", "$close/Ref($close, 1)-1"]
+                             - ["OPEN_RET", "VOL_RATIO", "RANGE_RET", "CLOSE_RET"]
+                         label:
+-                            - ["Ref($close, -2)/Ref($close, -1) - 1"]
++                            - ["Ref($close, -21)/Ref($close, -1) - 1"]
+                             - ["LABEL0"]
+                 - class: qlib.data.dataset.loader.StaticDataLoader
+                   kwargs:
+@@ -66,8 +66,8 @@ port_analysis_config: &port_analysis_config
+             topk: 50
+             n_drop: 5
+     backtest:
+-        start_time: 2021-01-01
+-        end_time: 2021-12-31
++        start_time: 2019-01-01
++        end_time: 2020-12-31
+         account: 100000000
+         benchmark: *benchmark
+         exchange_kwargs:
+@@ -91,7 +91,7 @@ task:
+             lambda_l2: 580.9768
+             max_depth: 8
+             num_leaves: 210
+-            num_threads: 20
++            num_threads: 8
+             early_stopping_round: 50
+             num_boost_round: 500
+ 
+@@ -104,9 +104,9 @@ task:
+                 module_path: qlib.contrib.data.handler
+                 kwargs: *data_handler_config
+             segments:
+-                train: [2016-01-01, 2019-12-31]
+-                valid: [2020-01-01, 2020-12-31]
+-                test: [2021-01-01, 2021-12-31]
++                train: [2010-01-01, 2017-12-31]
++                valid: [2018-01-01, 2018-12-31]
++                test: [2019-01-01, 2020-12-31]
+ 
+     record:
+         - class: SignalRecord
+diff --git a/quantaalpha/llm/client.py b/quantaalpha/llm/client.py
+index 09de466..9047923 100644
+--- a/quantaalpha/llm/client.py
++++ b/quantaalpha/llm/client.py
+@@ -838,6 +838,39 @@ class APIBackend:
+             resp = json.loads(response.read().decode())["output"]
+             if LLM_SETTINGS.log_llm_chat_content:
+                 logger.info(f"{LogColors.CYAN}Response:{resp}{LogColors.END}", tag="llm_messages")
++        elif str(model).startswith("claude"):
++            # Local addition (not part of the official code): Claude through the Anthropic SDK.
++            # Sampling parameters (temperature, seed, penalties) and response_format are not sent:
++            # current Claude models reject sampling parameters. Usage goes to LLM_USAGE_LOG.
++            import anthropic, time as _time
++            if not hasattr(self, "_claude_client"):
++                self._claude_client = anthropic.Anthropic(max_retries=5, timeout=900.0)
++            system_text = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
++            turns = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]
++            if json_mode and add_json_in_prompt and turns:
++                turns[-1] = dict(turns[-1], content=turns[-1]["content"] + "\nPlease respond in json format.")
++            ckw = dict(model=model, max_tokens=max(int(max_tokens or 0), 16000), messages=turns)
++            if system_text:
++                ckw["system"] = system_text
++            try:
++                response = self._claude_client.messages.create(**ckw)
++            except anthropic.RateLimitError:
++                _time.sleep(30)
++                response = self._claude_client.messages.create(**ckw)
++            resp = "".join(b.text for b in response.content if b.type == "text").strip()
++            finish_reason = "length" if response.stop_reason == "max_tokens" else "stop"
++            usage_log = os.environ.get("LLM_USAGE_LOG")
++            if usage_log:
++                with open(usage_log, "a") as _f:
++                    _f.write(json.dumps({"time": _time.time(), "tag": tag, "model": response.model,
++                                         "stop_reason": response.stop_reason,
++                                         "input_tokens": response.usage.input_tokens,
++                                         "output_tokens": response.usage.output_tokens}) + "\n")
++            if json_mode or reasoning_flag:
++                json_start = resp.find('{')
++                json_end = resp.rfind('}') + 1
++                if json_start >= 0 and json_end > json_start:
++                    resp = resp[json_start:json_end]
+         else:
+             kwargs = dict(
+                 model=model,

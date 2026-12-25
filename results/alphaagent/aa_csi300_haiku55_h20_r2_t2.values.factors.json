@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Price_Volume_Divergence_10D",
+  "expression": "-((($close / (DELAY($close, 10) + 1e-8)) - 1) * (($volume / (DELAY($volume, 10) + 1e-8)) - 1))",
+  "proposed_expression": "-((($close / (DELAY($close, 10) + 1e-8)) - 1) * (($volume / (DELAY($volume, 10) + 1e-8)) - 1))",
+  "description": "Measures the disagreement between 10-day price change and 10-day volume change. The product of the two relative changes is negated, so a larger value indicates stronger price-volume divergence (price up on shrinking volume, or price down on rising volume), which is hypothesized to predict higher next-5-day returns through mean reversion. A 1e-8 constant guards against division by zero when the lagged close or volume is zero.",
+  "decision": true,
+  "hypothesis": "Instruments whose 10-day price change and 10-day volume change move in opposite directions (price up on shrinking volume, or price down on rising volume) will show lower next-5-day returns than instruments where price and volume move together, so the negated product of the two 10-day changes should predict forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/930ce8cca85e472aab9b73781d1f9b66",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Price_Volume_Divergence_Sign_10D",
+  "expression": "-(SIGN($close - DELAY($close, 10)) * SIGN($volume - DELAY($volume, 10)))",
+  "proposed_expression": "-(SIGN($close - DELAY($close, 10)) * SIGN($volume - DELAY($volume, 10)))",
+  "description": "Sign-based version of the 10-day price-volume divergence. It takes the sign of the 10-day close change and the sign of the 10-day volume change, multiplies them, and negates the result. This is +1 when price and volume move in opposite directions over 10 days and -1 when they move together, which reduces the influence of extreme magnitudes.",
+  "decision": true,
+  "hypothesis": "Instruments whose 10-day price change and 10-day volume change move in opposite directions (price up on shrinking volume, or price down on rising volume) will show lower next-5-day returns than instruments where price and volume move together, so the negated product of the two 10-day changes should predict forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/54d3406ebc344d39a9f2c918ee578272",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Price_Volume_Divergence_Median5D_10D",
+  "expression": "TS_MEDIAN(-((($close / (DELAY($close, 10) + 1e-8)) - 1) * (($volume / (DELAY($volume, 10) + 1e-8)) - 1)), 5)",
+  "proposed_expression": "TS_MEDIAN(-((($close / (DELAY($close, 10) + 1e-8)) - 1) * (($volume / (DELAY($volume, 10) + 1e-8)) - 1)), 5)",
+  "description": "Robust, smoothed version of the 10-day price-volume divergence. It computes the negated product of the 10-day relative close and volume changes each day, then takes the 5-day time-series median to suppress single-day outliers while preserving the divergence signal. A 1e-8 constant guards against division by zero.",
+  "decision": true,
+  "hypothesis": "Instruments whose 10-day price change and 10-day volume change move in opposite directions (price up on shrinking volume, or price down on rising volume) will show lower next-5-day returns than instruments where price and volume move together, so the negated product of the two 10-day changes should predict forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/95669e6f6ffa44c0bc6e988d787d564c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVD_RankProduct_Median5_10D",
+  "expression": "TS_MEDIAN(-(RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5), 5)",
+  "proposed_expression": "TS_MEDIAN(-(RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5), 5)",
+  "description": "A cross-sectional price-volume divergence factor built from the cross-sectional ranks of 10-day price and volume percentage changes rather than their raw product. Each rank is centered at 0.5, so the product is negative when price and volume move in opposite directions. The negated product is positive for divergence, which predicts higher next-5-day returns under the mean-reversion reading. A 5-day time-series median then suppresses single-day noise.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 10-day price-volume divergence factor with its 5-day rolling median, computed per instrument from -((($close/DELAY($close,10))-1)*(($volume/DELAY($volume,10))-1)), produces a higher cross-sectional IC with the next-5-day return than the raw 10-day factor, because median smoothing suppresses single-day volume spikes from events and data noise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/811323e9ddd449f6aa84f47296a39550",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVD_TSCorr_Price_Volume_20D",
+  "expression": "-TS_CORR(TS_PCTCHANGE($close, 10), TS_PCTCHANGE($volume, 10), 20)",
+  "proposed_expression": "-TS_CORR(TS_PCTCHANGE($close, 10), TS_PCTCHANGE($volume, 10), 20)",
+  "description": "A price-volume divergence factor measured as the negated rolling correlation, over 20 days, between the 10-day percentage changes of close and volume. A persistently negative correlation indicates that price trends are not confirmed by volume, which is treated as a mean-reversion signal with a positive predictive sign for next-5-day returns. The correlation is computed on the 10-day change series, so it differs from the raw product construction.",
+  "decision": true,
+  "hypothesis": "Replacing the raw 10-day price-volume divergence factor with its 5-day rolling median, computed per instrument from -((($close/DELAY($close,10))-1)*(($volume/DELAY($volume,10))-1)), produces a higher cross-sectional IC with the next-5-day return than the raw 10-day factor, because median smoothing suppresses single-day volume spikes from events and data noise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/8aa2dd54cf614354afb5aeaeb4da8da2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVD_CenteredRank_10D",
+  "expression": "-((RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - 0.5) * (RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8)) - 0.5))",
+  "proposed_expression": "-((RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - 0.5) * (RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8)) - 0.5))",
+  "description": "Unsmoothed control factor for the centered cross-sectional rank price-volume divergence. Each day, the 10-day price change and 10-day volume change are converted to cross-sectional percentile ranks and centered at 0.5. Their product is negated so that larger values indicate stronger divergence, where price and volume move in opposite directions relative to peers. Under the mean-reversion reading, larger values should predict higher next-5-day returns. The factor has no temporal smoothing, which isolates the effect of the rank transform.",
+  "decision": false,
+  "hypothesis": "Replacing the raw 10-day price-volume divergence product with a centered cross-sectional rank divergence, -((rank_cs($close/DELAY($close,10)-1)-0.5)*(rank_cs($volume/DELAY($volume,10)-1)-0.5)), gives a higher next-5-day rank IC than the raw product, and a further 5-day rolling median of this rank divergence adds a smaller, positive IC gain, so the rank step, not the temporal median, is the main source of improvement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/28dd083f79e5430b9ff3304d10ef2769",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVD_CenteredRank_Median5_10D",
+  "expression": "-TS_MEDIAN((RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - 0.5) * (RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8)) - 0.5), 5)",
+  "proposed_expression": "-TS_MEDIAN((RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - 0.5) * (RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8)) - 0.5), 5)",
+  "description": "Centered cross-sectional rank price-volume divergence with a 5-day per-instrument rolling median applied to the daily signal. The cross-sectional step removes outlier scale in both the price and volume components, and the temporal median then suppresses single-day jitter. This factor tests the combined construction where the rank transform is expected to be the main driver and the 5-day median a smaller, additional gain.",
+  "decision": false,
+  "hypothesis": "Replacing the raw 10-day price-volume divergence product with a centered cross-sectional rank divergence, -((rank_cs($close/DELAY($close,10)-1)-0.5)*(rank_cs($volume/DELAY($volume,10)-1)-0.5)), gives a higher next-5-day rank IC than the raw product, and a further 5-day rolling median of this rank divergence adds a smaller, positive IC gain, so the rank step, not the temporal median, is the main source of improvement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/3df79ef78f304628a75b9361c887f29d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PVD_CenteredRank_Median10_10D",
+  "expression": "-TS_MEDIAN((RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - 0.5) * (RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8)) - 0.5), 10)",
+  "proposed_expression": "-TS_MEDIAN((RANK(DELTA($close, 10) / (DELAY($close, 10) + 1e-8)) - 0.5) * (RANK(DELTA($volume, 10) / (DELAY($volume, 10) + 1e-8)) - 0.5), 10)",
+  "description": "Centered cross-sectional rank price-volume divergence with a 10-day per-instrument rolling median. This is the longer-smoothing variant in the 3/5/10-day median comparison. A 10-day median is expected to give more stability but may lag the 5-day forward return target, so comparing it with the 5-day version tests whether the optimal median window is short or long.",
+  "decision": false,
+  "hypothesis": "Replacing the raw 10-day price-volume divergence product with a centered cross-sectional rank divergence, -((rank_cs($close/DELAY($close,10)-1)-0.5)*(rank_cs($volume/DELAY($volume,10)-1)-0.5)), gives a higher next-5-day rank IC than the raw product, and a further 5-day rolling median of this rank divergence adds a smaller, positive IC gain, so the rank step, not the temporal median, is the main source of improvement.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/5d02798c52824d3ea29e22e213832786",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVD_LogRank_Centered_10D",
+  "expression": "-((RANK(LOG($close) - LOG(DELAY($close, 10))) - 0.5) * (RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)) - 0.5))",
+  "proposed_expression": "-((RANK(LOG($close) - LOG(DELAY($close, 10))) - 0.5) * (RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)) - 0.5))",
+  "description": "Centered cross-sectional rank divergence between 10-day log price change and 10-day log volume change. Each component is converted to a cross-sectional percentile rank, centered at 0.5, and multiplied. The negated product is positive when price and volume disagree relative to peers, which is the divergence direction hypothesized to predict higher next-5-day returns through mean reversion. Log differences replace simple ratios to reduce heavy-tailed scale effects.",
+  "decision": false,
+  "hypothesis": "On a 5-day forward return label (close_{t+5}/close_t - 1), the centered cross-sectional rank price-volume divergence -((rank_cs(r_p)-0.5)*(rank_cs(r_v)-0.5)), with r_p = $close/DELAY($close,10)-1 and r_v = $volume/DELAY($volume,10)-1, has positive daily Spearman IC, and a 5-day per-instrument rolling median of this factor gives higher IC than the unsmoothed centered factor, while the uncentered rank product's IC advantage over the raw product comes mainly from a price-level (short-term reversal) component rather than from divergence.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/89fe83c0d58747d183e5eb817cb818fb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVD_LogRank_Centered_Median5_10D",
+  "expression": "TS_MEDIAN(-((RANK(LOG($close) - LOG(DELAY($close, 10))) - 0.5) * (RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)) - 0.5)), 5)",
+  "proposed_expression": "TS_MEDIAN(-((RANK(LOG($close) - LOG(DELAY($close, 10))) - 0.5) * (RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)) - 0.5)), 5)",
+  "description": "Per-instrument 5-day rolling median of the centered cross-sectional rank divergence built from 10-day log price and log volume changes. The temporal median suppresses single-day volume spikes from events or data errors while keeping the mean-reversion direction of the divergence signal.",
+  "decision": false,
+  "hypothesis": "On a 5-day forward return label (close_{t+5}/close_t - 1), the centered cross-sectional rank price-volume divergence -((rank_cs(r_p)-0.5)*(rank_cs(r_v)-0.5)), with r_p = $close/DELAY($close,10)-1 and r_v = $volume/DELAY($volume,10)-1, has positive daily Spearman IC, and a 5-day per-instrument rolling median of this factor gives higher IC than the unsmoothed centered factor, while the uncentered rank product's IC advantage over the raw product comes mainly from a price-level (short-term reversal) component rather than from divergence.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/c2cae977549e4db5a907ae18b73ab146",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVD_RankGap_Abs_10D",
+  "expression": "ABS(RANK(LOG($close) - LOG(DELAY($close, 10))) - RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)))",
+  "proposed_expression": "ABS(RANK(LOG($close) - LOG(DELAY($close, 10))) - RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 10) + 1e-8)))",
+  "description": "Absolute cross-sectional rank gap between 10-day log price change and 10-day log volume change. A large gap means the stock's price move ranks very differently from its volume move among peers, which indicates price-volume divergence in magnitude without imposing a sign. This tests whether divergence magnitude alone carries forward-return information, separately from the centered product.",
+  "decision": false,
+  "hypothesis": "On a 5-day forward return label (close_{t+5}/close_t - 1), the centered cross-sectional rank price-volume divergence -((rank_cs(r_p)-0.5)*(rank_cs(r_v)-0.5)), with r_p = $close/DELAY($close,10)-1 and r_v = $volume/DELAY($volume,10)-1, has positive daily Spearman IC, and a 5-day per-instrument rolling median of this factor gives higher IC than the unsmoothed centered factor, while the uncentered rank product's IC advantage over the raw product comes mainly from a price-level (short-term reversal) component rather than from divergence.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/a5c66626f5894e889700b315b698b3eb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVD_ResidCenteredRank_Median5_10D",
+  "expression": "TS_MEDIAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) - ((MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) * (-RANK(TS_PCTCHANGE($close, 10)))) - MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5)))) * MEAN((-RANK(TS_PCTCHANGE($close, 10))))) / (MEAN(RANK(TS_PCTCHANGE($close, 10)) * RANK(TS_PCTCHANGE($close, 10))) - MEAN(RANK(TS_PCTCHANGE($close, 10))) * MEAN(RANK(TS_PCTCHANGE($close, 10))) + 1e-8)) * (-RANK(TS_PCTCHANGE($close, 10))), 5)",
+  "proposed_expression": "TS_MEDIAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) - ((MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) * (-RANK(TS_PCTCHANGE($close, 10)))) - MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5)))) * MEAN((-RANK(TS_PCTCHANGE($close, 10))))) / (MEAN(RANK(TS_PCTCHANGE($close, 10)) * RANK(TS_PCTCHANGE($close, 10))) - MEAN(RANK(TS_PCTCHANGE($close, 10))) * MEAN(RANK(TS_PCTCHANGE($close, 10))) + 1e-8)) * (-RANK(TS_PCTCHANGE($close, 10))), 5)",
+  "description": "Residualized, centered cross-sectional rank price-volume divergence smoothed by a 5-day per-instrument rolling median. Each day, the centered rank divergence D = -((RANK(r_p)-0.5)*(RANK(r_v)-0.5)) is orthogonalized against the 10-day short-term reversal rank R = -RANK(r_p) using a cross-sectional least-squares slope computed from cross-sectional means (REGRESI is time-series, so the cross-sectional regression is written explicitly). The residual isolates price-volume disagreement that is not explained by reversal. The 5-day TS_MEDIAN suppresses single-day volume-spike noise. RANK is assumed to return a cross-sectional percentile in [0,1]. The 10-day window is applied through TS_PCTCHANGE, which is undefined when the lagged value is zero or missing, so those rows should be excluded by the evaluation pipeline.",
+  "decision": false,
+  "hypothesis": "A residualized centered cross-sectional rank price-volume divergence, built on a 10-day window and orthogonalized each day against a 10-day short-term reversal rank, has positive 5-day Spearman rank IC, and its 5-day per-instrument rolling median gives higher IC and ICIR than the unsmoothed residual and than the pure reversal factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/c0117f3e310f4e3c9bfa4064f8514233",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVD_ResidCenteredRank_10D",
+  "expression": "(-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) - ((MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) * (-RANK(TS_PCTCHANGE($close, 10)))) - MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5)))) * MEAN((-RANK(TS_PCTCHANGE($close, 10))))) / (MEAN(RANK(TS_PCTCHANGE($close, 10)) * RANK(TS_PCTCHANGE($close, 10))) - MEAN(RANK(TS_PCTCHANGE($close, 10))) * MEAN(RANK(TS_PCTCHANGE($close, 10))) + 1e-8)) * (-RANK(TS_PCTCHANGE($close, 10)))",
+  "proposed_expression": "(-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) - ((MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5))) * (-RANK(TS_PCTCHANGE($close, 10)))) - MEAN((-((RANK(TS_PCTCHANGE($close, 10)) - 0.5) * (RANK(TS_PCTCHANGE($volume, 10)) - 0.5)))) * MEAN((-RANK(TS_PCTCHANGE($close, 10))))) / (MEAN(RANK(TS_PCTCHANGE($close, 10)) * RANK(TS_PCTCHANGE($close, 10))) - MEAN(RANK(TS_PCTCHANGE($close, 10))) * MEAN(RANK(TS_PCTCHANGE($close, 10))) + 1e-8)) * (-RANK(TS_PCTCHANGE($close, 10)))",
+  "description": "Unsmoothed control for PVD_ResidCenteredRank_Median5_10D. It is the same residual of the centered cross-sectional rank price-volume divergence on the 10-day short-term reversal rank, computed each day without any temporal smoothing. Comparing it with the smoothed version isolates the effect of the 5-day median, and comparing it with the pure reversal factor tests whether any remaining signal is divergence rather than relabeled reversal.",
+  "decision": false,
+  "hypothesis": "A residualized centered cross-sectional rank price-volume divergence, built on a 10-day window and orthogonalized each day against a 10-day short-term reversal rank, has positive 5-day Spearman rank IC, and its 5-day per-instrument rolling median gives higher IC and ICIR than the unsmoothed residual and than the pure reversal factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/72147d6f5072416990bb102f094492c3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "STR_RankReversal_Median5_10D",
+  "expression": "TS_MEDIAN(-RANK(TS_PCTCHANGE($close, 10)), 5)",
+  "proposed_expression": "TS_MEDIAN(-RANK(TS_PCTCHANGE($close, 10)), 5)",
+  "description": "Pure 10-day short-term reversal baseline, smoothed by a 5-day per-instrument rolling median. It ranks the 10-day price change cross-sectionally and negates it, so stocks with the largest recent 10-day declines get the highest values. It serves as the control that the residualized divergence factors must beat on the same 5-day label to show that their information is not a relabeled reversal effect.",
+  "decision": false,
+  "hypothesis": "A residualized centered cross-sectional rank price-volume divergence, built on a 10-day window and orthogonalized each day against a 10-day short-term reversal rank, has positive 5-day Spearman rank IC, and its 5-day per-instrument rolling median gives higher IC and ICIR than the unsmoothed residual and than the pure reversal factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r2_t2/workspace/42d388be34154934b2f99568cc3db4d3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

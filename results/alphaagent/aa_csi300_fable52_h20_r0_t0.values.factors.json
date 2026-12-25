@@ -1,0 +1,217 @@
+[
+ {
+  "round": 0,
+  "name": "Price_Volume_Correlation_10D",
+  "expression": "RANK(TS_CORR($close, $volume, 10))",
+  "proposed_expression": "RANK(TS_CORR($close, $volume, 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between close price and trading volume. A strongly positive value means prices have been rising on rising volume (crowded, attention-driven buying), which the hypothesis expects to precede weaker subsequent returns, so the expected relationship with future returns is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between short-term price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose recent returns come with abnormally high relative volume (volume-confirmed moves) behave differently from stocks whose returns come on shrinking volume (unconfirmed moves), and a strongly positive rolling price-volume correlation (prices rising on rising volume, a sign of crowded attention) predicts lower subsequent returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/647d846ed88f42f8b136fc4e82c5fc51",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_Premium_20D",
+  "expression": "RANK(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20))",
+  "description": "Difference between the 20-day volume-weighted average daily return and the 20-day simple mean daily return, ranked cross-sectionally. A positive value means the stock's gains were concentrated on high-volume days (volume-confirmed moves), while a negative value means its gains came on low-volume days or its losses on high-volume days. The sign of the predictive relationship is to be established empirically.",
+  "decision": true,
+  "hypothesis": "The interaction between short-term price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose recent returns come with abnormally high relative volume (volume-confirmed moves) behave differently from stocks whose returns come on shrinking volume (unconfirmed moves), and a strongly positive rolling price-volume correlation (prices rising on rising volume, a sign of crowded attention) predicts lower subsequent returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/9d1d2a72fa7340e793151a5b5cc1b644",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Return_5D",
+  "expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "5-day cumulative return multiplied by the ratio of 5-day mean volume to 20-day mean volume, ranked cross-sectionally. The ratio amplifies recent moves made on abnormally high relative volume (confirmed moves) and dampens moves made on shrinking volume (unconfirmed moves). The sign of the predictive relationship is to be established empirically.",
+  "decision": true,
+  "hypothesis": "The interaction between short-term price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose recent returns come with abnormally high relative volume (volume-confirmed moves) behave differently from stocks whose returns come on shrinking volume (unconfirmed moves), and a strongly positive rolling price-volume correlation (prices rising on rising volume, a sign of crowded attention) predicts lower subsequent returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/e970561b99174ebd8ce37929d668d598",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_RelVolume_Corr_10D",
+  "expression": "RANK(TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10))",
+  "proposed_expression": "RANK(TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between daily returns and relative volume (volume divided by its own 20-day mean). It replaces the earlier correlation on price levels and raw volume with stationary inputs, so it measures day-by-day co-movement of returns and abnormal volume instead of shared drift. The tentative expectation is a negative relation with next-several-day returns, but the sign is left to be tested.",
+  "decision": false,
+  "hypothesis": "The predictive content of short-term price-volume interaction comes from the volume conditioning itself, not from plain short-term reversal: returns realised on abnormally high-volume days and returns realised on low-volume days over the last 5 days carry different, separable information about next-several-day cross-sectional returns, and co-movement between daily returns and relative volume (volume over its 20-day mean) is a cleaner predictor than correlation between price levels and raw volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/fe1da968f1384947a34182194ee8081a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "High_Volume_Return_5D",
+  "expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "proposed_expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "description": "Cross-sectional rank of the sum, over the last 5 days, of daily returns realised only on days when volume was above its own 20-day mean (other days contribute zero). This is the volume-confirmed leg of the 5-day return. Before ranking, this leg plus the low-volume leg equals the plain 5-day return, so the pair lets the model give each leg its own sign. The sign of this leg is left empirical.",
+  "decision": false,
+  "hypothesis": "The predictive content of short-term price-volume interaction comes from the volume conditioning itself, not from plain short-term reversal: returns realised on abnormally high-volume days and returns realised on low-volume days over the last 5 days carry different, separable information about next-several-day cross-sectional returns, and co-movement between daily returns and relative volume (volume over its 20-day mean) is a cleaner predictor than correlation between price levels and raw volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/f052c21109da40d391b8834c050b775a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Low_Volume_Return_5D",
+  "expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "proposed_expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "description": "Cross-sectional rank of the sum, over the last 5 days, of daily returns realised only on days when volume was at or below its own 20-day mean (other days contribute zero). This is the unconfirmed leg of the 5-day return, hypothesised to reflect liquidity noise that reverts. The tentative expectation is a negative relation with next-several-day returns, to be tested alongside the high-volume leg.",
+  "decision": false,
+  "hypothesis": "The predictive content of short-term price-volume interaction comes from the volume conditioning itself, not from plain short-term reversal: returns realised on abnormally high-volume days and returns realised on low-volume days over the last 5 days carry different, separable information about next-several-day cross-sectional returns, and co-movement between daily returns and relative volume (volume over its 20-day mean) is a cleaner predictor than correlation between price levels and raw volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/f7829141abe04c859f42aec7154fe1f2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolWeighted_Excess_Return_10D",
+  "expression": "RANK(TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) / (TS_SUM($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10))",
+  "description": "Cross-sectional rank of the gap between the relative-volume-weighted mean return and the equal-weighted mean return over the last 10 days. Relative volume is the day's volume divided by the 20-day mean volume lagged by one day, so the current day's volume does not dampen its own abnormal-volume measure. The gap equals Cov(return, relative volume) / Mean(relative volume) over the window, so it is positive when returns were earned mainly on abnormally high-volume days and negative when they were earned on quiet days. Subtracting the equal-weighted mean makes it roughly orthogonal to plain 10-day reversal. The sign is left empirical, with a tentative negative expectation if high-volume gains reflect attention-driven overreaction.",
+  "decision": false,
+  "hypothesis": "A continuous, longer-window measure of volume conditioning predicts next-several-day cross-sectional returns better than a binary 5-day high/low-volume split: the gap between the relative-volume-weighted return and the equal-weighted return over the last 10 days, with relative volume measured against the previous day's 20-day mean volume, carries information beyond plain 10-day reversal, and co-movement between daily returns and relative volume is only stable enough to be useful when estimated over 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/5803f29fcd094d57877d79317ecff7fa",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Return_RelVolume_Corr_20D",
+  "expression": "RANK(TS_CORR($return, $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 20))",
+  "description": "Cross-sectional rank of the 20-day rolling Pearson correlation between daily returns and relative volume, where relative volume is the day's volume divided by the 20-day mean volume lagged by one day. Both inputs are stationary, which avoids the shared-drift problem of correlating price levels with raw volume. The 20-day window is used because a 10-observation correlation is dominated by one or two extreme days. A high value means the stock tended to rise on abnormally high volume and fall on low volume. The sign is left empirical, with a tentative negative expectation (crowded attention).",
+  "decision": false,
+  "hypothesis": "A continuous, longer-window measure of volume conditioning predicts next-several-day cross-sectional returns better than a binary 5-day high/low-volume split: the gap between the relative-volume-weighted return and the equal-weighted return over the last 10 days, with relative volume measured against the previous day's 20-day mean volume, carries information beyond plain 10-day reversal, and co-movement between daily returns and relative volume is only stable enough to be useful when estimated over 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/77981a557aeb44a38035e7486b0acbba",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Plain_Return_10D",
+  "expression": "RANK(TS_SUM($return, 10))",
+  "proposed_expression": "RANK(TS_SUM($return, 10))",
+  "description": "Control factor: cross-sectional rank of the plain 10-day cumulative return (sum of daily returns over the last 10 days), with no volume conditioning. It captures ordinary short-term reversal or momentum, so the volume-conditioned factors can be judged on what they add beyond it, for example by leave-one-out ablation.",
+  "decision": false,
+  "hypothesis": "A continuous, longer-window measure of volume conditioning predicts next-several-day cross-sectional returns better than a binary 5-day high/low-volume split: the gap between the relative-volume-weighted return and the equal-weighted return over the last 10 days, with relative volume measured against the previous day's 20-day mean volume, carries information beyond plain 10-day reversal, and co-movement between daily returns and relative volume is only stable enough to be useful when estimated over 20 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/03372cf6d6ad42228df436fd4e25b996",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LogRV_Return_Corr_20D",
+  "expression": "RANK(TS_CORR($return, (($volume > 0) ? (LOG($volume + 1e-8) - DELAY(LOG(TS_MEAN($volume, 20) + 1e-8), 1)) : 0), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, (($volume > 0) ? (LOG($volume + 1e-8) - DELAY(LOG(TS_MEAN($volume, 20) + 1e-8), 1)) : 0), 20))",
+  "description": "20-day Pearson correlation between daily returns and log relative volume, cross-sectionally ranked. Log relative volume is today's log volume minus the log of the 20-day mean volume lagged one day, so the current day does not dampen its own baseline. The log compresses the right tail of relative volume so one spike day cannot dominate the 20-observation estimate. Zero-volume days are set to a neutral value of 0 instead of an extreme negative log. A high value means the stock tended to rise on heavy volume and fall on light volume; the sign is left empirical, with a tentative negative expectation (attention-driven overreaction).",
+  "decision": false,
+  "hypothesis": "Return/volume co-movement predicts next-several-day cross-sectional returns more reliably when relative volume is log-transformed, i.e. LOG($volume / DELAY(TS_MEAN($volume, 20), 1)), because this bounds the influence of single volume-spike days: the 20-day correlation of daily returns with log relative volume, and the 20-day gap between mean log relative volume on up days and on down days, carry information beyond plain 10-day reversal, and the 20-day correlation is more predictive than its 10-day counterpart.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/c1084f43fd9148b8933e4657b0686d1b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpDown_LogRV_Asymmetry_20D",
+  "expression": "RANK(TS_SUM(((($return > 0) && ($volume > 0)) ? (LOG($volume + 1e-8) - DELAY(LOG(TS_MEAN($volume, 20) + 1e-8), 1)) : 0), 20) / (TS_SUM(((($return > 0) && ($volume > 0)) ? 1 : 0), 20) + 1e-8) - TS_SUM(((($return < 0) && ($volume > 0)) ? (LOG($volume + 1e-8) - DELAY(LOG(TS_MEAN($volume, 20) + 1e-8), 1)) : 0), 20) / (TS_SUM(((($return < 0) && ($volume > 0)) ? 1 : 0), 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM(((($return > 0) && ($volume > 0)) ? (LOG($volume + 1e-8) - DELAY(LOG(TS_MEAN($volume, 20) + 1e-8), 1)) : 0), 20) / (TS_SUM(((($return > 0) && ($volume > 0)) ? 1 : 0), 20) + 1e-8) - TS_SUM(((($return < 0) && ($volume > 0)) ? (LOG($volume + 1e-8) - DELAY(LOG(TS_MEAN($volume, 20) + 1e-8), 1)) : 0), 20) / (TS_SUM(((($return < 0) && ($volume > 0)) ? 1 : 0), 20) + 1e-8))",
+  "description": "Gap between the mean log relative volume on up days and on down days over the last 20 days, cross-sectionally ranked. It uses only the sign of the daily return, not its magnitude, so it measures accumulation versus distribution and is a different construction from the return-volume covariance or correlation. Log relative volume is log volume minus the lagged log 20-day mean volume. Zero-volume days are excluded from both sums and counts, so they are treated as missing. A positive value means volume was heavier on up days than on down days.",
+  "decision": false,
+  "hypothesis": "Return/volume co-movement predicts next-several-day cross-sectional returns more reliably when relative volume is log-transformed, i.e. LOG($volume / DELAY(TS_MEAN($volume, 20), 1)), because this bounds the influence of single volume-spike days: the 20-day correlation of daily returns with log relative volume, and the 20-day gap between mean log relative volume on up days and on down days, carry information beyond plain 10-day reversal, and the 20-day correlation is more predictive than its 10-day counterpart.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/0cc8162620ad4d4cae33d02245446c4d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Plain_Return_10D",
+  "expression": "RANK(TS_SUM($return, 10))",
+  "proposed_expression": "RANK(TS_SUM($return, 10))",
+  "description": "Control factor: cross-sectional rank of the cumulative daily return over the last 10 days, with no volume conditioning. It captures plain short-term reversal or momentum, so the log-relative-volume factors can be judged by what they add beyond it through leave-one-out or per-factor comparison.",
+  "decision": false,
+  "hypothesis": "Return/volume co-movement predicts next-several-day cross-sectional returns more reliably when relative volume is log-transformed, i.e. LOG($volume / DELAY(TS_MEAN($volume, 20), 1)), because this bounds the influence of single volume-spike days: the 20-day correlation of daily returns with log relative volume, and the 20-day gap between mean log relative volume on up days and on down days, carry information beyond plain 10-day reversal, and the 20-day correlation is more predictive than its 10-day counterpart.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/285d873d03024d43b8ea2f6998742b49"
+ },
+ {
+  "round": 4,
+  "name": "LogRV_Return_Corr_20D",
+  "expression": "RANK(TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 3), -3), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 3), -3), 20))",
+  "description": "Cross-sectional rank of the 20-day Pearson correlation between daily returns and log relative volume, where log relative volume is log volume minus the log of the previous day's 20-day mean volume. This is the reference factor of the diagnostic set: the transform comparison (log vs raw) and the window comparison (20 vs 10 days) are both measured against it. Log relative volume is written as a difference of logs (mathematically identical to the log of the ratio) and clipped to [-3, 3], i.e. 0.05x to 20x normal volume, so that zero-volume or resumption days cannot dominate the window; the clip almost never binds on ordinary days. Sign is left empirical, with a tentative negative expectation if gains on heavy volume reflect attention-driven overreaction. Note: this output is limited to three factors, so the Plain_Return_10D control, RANK(TS_SUM($return, 10)), is not included here. It must be carried over from the previous runs into the same experiment for the beyond-reversal claim to be tested.",
+  "decision": false,
+  "hypothesis": "Within the return/volume co-movement framework, the 20-day correlation between daily returns and log relative volume, LOG($volume / DELAY(TS_MEAN($volume, 20), 1)), predicts next-several-day cross-sectional returns better than (a) the same 20-day correlation computed on raw relative volume and (b) the same log-relative-volume correlation computed over 10 days, and it adds information beyond plain 10-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/67de48df2ff640e697c5ef5b26de7aaf"
+ },
+ {
+  "round": 4,
+  "name": "RawRV_Return_Corr_20D",
+  "expression": "RANK(TS_CORR($return, $volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, $volume / (TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 20))",
+  "description": "Cross-sectional rank of the 20-day Pearson correlation between daily returns and raw (untransformed) relative volume, i.e. volume divided by the previous day's 20-day mean volume. It is the transform comparison for LogRV_Return_Corr_20D: the window (20 days) and the lagged 20-day volume baseline are the same, and only the log transform is removed. If the right skew of raw relative volume lets one or two spike days set the correlation, this factor should show a lower absolute per-factor rank IC, or a smaller leave-one-out loss, than the log version. The baseline is written as the 20-day mean of one-day-lagged volume, which is numerically identical to the lagged 20-day mean.",
+  "decision": false,
+  "hypothesis": "Within the return/volume co-movement framework, the 20-day correlation between daily returns and log relative volume, LOG($volume / DELAY(TS_MEAN($volume, 20), 1)), predicts next-several-day cross-sectional returns better than (a) the same 20-day correlation computed on raw relative volume and (b) the same log-relative-volume correlation computed over 10 days, and it adds information beyond plain 10-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/7a92845c78074a11b52381353c262f3c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LogRV_Return_Corr_10D",
+  "expression": "RANK(TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 3), -3), 10))",
+  "proposed_expression": "RANK(TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(TS_MEAN(DELAY($volume, 1), 20) + 1e-8), 3), -3), 10))",
+  "description": "Cross-sectional rank of the 10-day Pearson correlation between daily returns and log relative volume. It is the window comparison for LogRV_Return_Corr_20D: the log relative volume input is identical (log volume minus log of the previous day's 20-day mean volume, clipped to [-3, 3]), and only the correlation window is cut from 20 to 10 days. With half the observations the standard error of the correlation rises by roughly 40 percent, so this factor should rank stocks less reliably than the 20-day version unless the signal decays quickly.",
+  "decision": false,
+  "hypothesis": "Within the return/volume co-movement framework, the 20-day correlation between daily returns and log relative volume, LOG($volume / DELAY(TS_MEAN($volume, 20), 1)), predicts next-several-day cross-sectional returns better than (a) the same 20-day correlation computed on raw relative volume and (b) the same log-relative-volume correlation computed over 10 days, and it adds information beyond plain 10-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t0/workspace/fa7160ad4d674c1eb96307792e197a3c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

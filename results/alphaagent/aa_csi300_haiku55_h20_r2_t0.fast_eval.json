@@ -1,0 +1,121 @@
+{
+  "validation": {
+    "ic": 0.03276459872722626,
+    "ic_std": 0.1040215939283371,
+    "icir": 0.31497881824228297,
+    "ric": 0.04005485773086548,
+    "ric_std": 0.10833054035902023,
+    "ricir": 0.36974668083551454,
+    "ret": -0.021734900074079633,
+    "ret_std": 0.002153553068637848,
+    "retir": -0.08410480796675258,
+    "ret_sharpe": -1.3351224660873413,
+    "ret_mdd": 0.1900375485420227
+  },
+  "test": {
+    "ic": 0.03547424077987671,
+    "ic_std": 0.11991237103939056,
+    "icir": 0.2958347038957608,
+    "ric": 0.04415779560804367,
+    "ric_std": 0.11790783703327179,
+    "ricir": 0.3745111157927782,
+    "ret": 0.06627738132374361,
+    "ret_std": 0.002689982997253537,
+    "retir": 0.10181234484530903,
+    "ret_sharpe": 1.6162209510803223,
+    "ret_mdd": 0.18509815633296967
+  },
+  "n_fallback_days": 0,
+  "n_factors": 13,
+  "n_library": 13,
+  "skipped": [
+    [
+      "PV_RankCorr_10D",
+      "duplicate factor name"
+    ],
+    [
+      "PV_RankCorr_10D",
+      "duplicate factor name"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "PV_RankCorr_10D",
+      "test_ric": -0.033377550542354584,
+      "test_ricir": -0.3001794219017029,
+      "mine_ric": -0.03971057012677193
+    },
+    {
+      "name": "PV_VolChangeCorr_10D",
+      "test_ric": -0.011104699224233627,
+      "test_ricir": -0.12574979662895203,
+      "mine_ric": -0.01483737863600254
+    },
+    {
+      "name": "PV_CandlePosVolCorr_10D",
+      "test_ric": -0.0134489880874753,
+      "test_ricir": -0.1186019778251648,
+      "mine_ric": -0.0038749619852751493
+    },
+    {
+      "name": "PV_RankCorr_20D",
+      "test_ric": -0.042978547513484955,
+      "test_ricir": -0.3784075081348419,
+      "mine_ric": -0.04641493037343025
+    },
+    {
+      "name": "PV_SignAlign_10D",
+      "test_ric": 0.00672526378184557,
+      "test_ricir": 0.08614029735326767,
+      "mine_ric": -0.006223062518984079
+    },
+    {
+      "name": "SIGN_ALIGN_COUNT_10D",
+      "test_ric": 0.006703493185341358,
+      "test_ricir": 0.0858382135629654,
+      "mine_ric": -0.006456607952713966
+    },
+    {
+      "name": "VOLSHOCK_ABS_10D",
+      "test_ric": -0.00766728026792407,
+      "test_ricir": -0.08031226694583893,
+      "mine_ric": -0.015872029587626457
+    },
+    {
+      "name": "SA_W_10D_Standardized_Directional_Volume_Alignment",
+      "test_ric": 0.003532002680003643,
+      "test_ricir": 0.04764239117503166,
+      "mine_ric": -0.004996525589376688
+    },
+    {
+      "name": "VOLSHOCK_ABS_10D_Volume_Shock_Magnitude_Control",
+      "test_ric": -0.00766728026792407,
+      "test_ricir": -0.08031226694583893,
+      "mine_ric": -0.015872029587626457
+    },
+    {
+      "name": "SA_W_20D_Standardized_Directional_Volume_Alignment_Window20",
+      "test_ric": -0.0042250752449035645,
+      "test_ricir": -0.056489311158657074,
+      "mine_ric": -0.0071164341643452644
+    },
+    {
+      "name": "SA_WZ_LogVol_RankClip_10D",
+      "test_ric": 0.0044829752296209335,
+      "test_ricir": 0.05353865399956703,
+      "mine_ric": -0.005026307888329029
+    },
+    {
+      "name": "SA_WZ_VolRatio_RankClip_10D",
+      "test_ric": 0.0014869299484416842,
+      "test_ricir": 0.01789049431681633,
+      "mine_ric": -0.004676276817917824
+    },
+    {
+      "name": "SA_WZ_LogVol_RankClip_5D",
+      "test_ric": 0.0038679211866110563,
+      "test_ricir": 0.0470016710460186,
+      "mine_ric": -0.0033737802878022194
+    }
+  ]
+}

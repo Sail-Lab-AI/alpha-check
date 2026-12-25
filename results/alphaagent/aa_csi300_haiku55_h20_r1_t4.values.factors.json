@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Close_Location_Volume_Ratio_MA5",
+  "expression": "-TS_MEAN((($close - $low) / ($high - $low + 0.001)) * ($volume / (DELAY($volume, 5) + 1e-8)), 5)",
+  "proposed_expression": "-TS_MEAN((($close - $low) / ($high - $low + 0.001)) * ($volume / (DELAY($volume, 5) + 1e-8)), 5)",
+  "description": "Measures the average intraday close location, weighted by the 5-day volume ratio, over the past 5 days. Low close locations (close near the day's low) combined with rising volume relative to 5 days earlier signal informed selling pressure. The factor is negated so that higher values predict higher forward returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily close location is weak (close in the lower part of the day's high-low range) while volume is expanding relative to 5 days earlier will underperform over the next 5 trading days, so a factor equal to the negative of the 5-day average of (close-low)/(high-low) multiplied by (volume/DELAY(volume,5)) should predict forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/ed36bfeb259e44a4a80272e689a13d03",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Close_Location_Volume_Ratio_MED5",
+  "expression": "-TS_MEDIAN((($close - $low) / ($high - $low + 0.001)) * ($volume / (DELAY($volume, 5) + 1e-8)), 5)",
+  "proposed_expression": "-TS_MEDIAN((($close - $low) / ($high - $low + 0.001)) * ($volume / (DELAY($volume, 5) + 1e-8)), 5)",
+  "description": "Robust variant of the close-location and volume-expansion divergence signal. It uses the 5-day rolling median instead of the mean to reduce the impact of single-day outliers in volume spikes or extreme intraday ranges. The factor is negated so that higher values predict higher forward returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily close location is weak (close in the lower part of the day's high-low range) while volume is expanding relative to 5 days earlier will underperform over the next 5 trading days, so a factor equal to the negative of the 5-day average of (close-low)/(high-low) multiplied by (volume/DELAY(volume,5)) should predict forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/eb662ebec7e74de2820e4c33818dd682",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Close_Location_Volume_Change_MA5",
+  "expression": "-TS_MEAN((($close - $low) / ($high - $low + 0.001)) * (DELTA($volume, 5) / (DELAY($volume, 5) + 1e-8)), 5)",
+  "proposed_expression": "-TS_MEAN((($close - $low) / ($high - $low + 0.001)) * (DELTA($volume, 5) / (DELAY($volume, 5) + 1e-8)), 5)",
+  "description": "Combines the intraday close location with the 5-day relative change in volume (volume minus its value 5 days earlier, scaled by the lagged volume). Averaging over 5 days captures persistent weak-close, volume-expansion episodes. The factor is negated so that higher values predict higher forward returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily close location is weak (close in the lower part of the day's high-low range) while volume is expanding relative to 5 days earlier will underperform over the next 5 trading days, so a factor equal to the negative of the 5-day average of (close-low)/(high-low) multiplied by (volume/DELAY(volume,5)) should predict forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/ea30f24e609442c7841d6c85fcbaac9b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Centered_Close_Location_Volume_Log_Ratio_Mean_3D",
+  "expression": "RANK(-TS_MEAN(((2 * $close - $high - $low) / ($high - $low + 0.001)) * LOG(($volume + 1) / (DELAY($volume, 5) + 1)), 3))",
+  "proposed_expression": "RANK(-TS_MEAN(((2 * $close - $high - $low) / ($high - $low + 0.001)) * LOG(($volume + 1) / (DELAY($volume, 5) + 1)), 3))",
+  "description": "Measures the 3-day average of a centered close-location score (close relative to the daily range, mapped to [-1, 1]) weighted by the log volume change over 5 days, then cross-sectionally ranks it. Weak closes near the daily low on expanding volume yield high factor values, testing a short-term liquidity-driven reversal. Uses a 3-day window to capture faster reversal than the 5-day baseline.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day average close location is weak (close near the day's low) while volume is expanding relative to 5 days earlier will outperform over the next 5 trading days, so the factor F = -MEAN_5[((close-low)/(high-low+0.001)) * LOG((volume+1)/(DELAY(volume,5)+1))] will predict forward 5-day returns with a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/29f39fe57c4d40048917e3a29886627a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Centered_Close_Location_Relative_Volume_Change_EMA_10D",
+  "expression": "RANK(-EMA(((2 * $close - $high - $low) / ($high - $low + 0.001)) * (DELTA($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)), 10))",
+  "proposed_expression": "RANK(-EMA(((2 * $close - $high - $low) / ($high - $low + 0.001)) * (DELTA($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)), 10))",
+  "description": "Applies an exponential moving average over 10 days to a centered close-location score multiplied by the 5-day volume change scaled by its 20-day average level, then cross-sectionally ranks the negated result. The EMA reduces daily turnover, and scaling by the 20-day average volume avoids the unbounded raw ratio. High values indicate weak closes with expanding volume relative to recent norms.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day average close location is weak (close near the day's low) while volume is expanding relative to 5 days earlier will outperform over the next 5 trading days, so the factor F = -MEAN_5[((close-low)/(high-low+0.001)) * LOG((volume+1)/(DELAY(volume,5)+1))] will predict forward 5-day returns with a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/52ae6f15801b43b79c284302966615c7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Centered_Close_Location_Log_Volume_Ratio_Median_20D",
+  "expression": "-TS_MEDIAN(((2 * $close - $high - $low) / ($high - $low + 0.001)) * LOG(($volume + 1) / (DELAY($volume, 5) + 1)), 20)",
+  "proposed_expression": "-TS_MEDIAN(((2 * $close - $high - $low) / ($high - $low + 0.001)) * LOG(($volume + 1) / (DELAY($volume, 5) + 1)), 20)",
+  "description": "Takes the 20-day rolling median of a centered close-location score multiplied by the log 5-day volume ratio, then negates it. The median reduces sensitivity to extreme volume spikes and single-day outliers, testing whether the reversal relationship persists over a longer, more robust window.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day average close location is weak (close near the day's low) while volume is expanding relative to 5 days earlier will outperform over the next 5 trading days, so the factor F = -MEAN_5[((close-low)/(high-low+0.001)) * LOG((volume+1)/(DELAY(volume,5)+1))] will predict forward 5-day returns with a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/b05a3f4461ad4da4ae9a0fd2c2db4539",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Body_Location_Volume_Shock_5D",
+  "expression": "-TS_MEAN((($close - $open) / ($high - $low + 0.001)) * ($volume / (TS_MEAN($volume, 10) + 1)), 5)",
+  "proposed_expression": "-TS_MEAN((($close - $open) / ($high - $low + 0.001)) * ($volume / (TS_MEAN($volume, 10) + 1)), 5)",
+  "description": "Measures the 5-day average of the intraday candle body direction, scaled by the daily range, weighted by a 10-day relative volume shock. Bearish candles (close below open) that occur on heavy volume are treated as liquidity-driven selling, and the negated average is expected to predict positive forward 5-day returns through short-term reversal. The factor is independent of the CLV and LOG volume-ratio sub-expressions used in previous factors.",
+  "decision": true,
+  "hypothesis": "Stocks whose 5-day mean unscaled close location, CLV=(close-low)/(high-low+0.001), is low while the 5-day log volume change LOG((volume+1)/(DELAY(volume,5)+1)) is positive will outperform over the next 5 trading days, so the factor F=-MEAN_5[CLV*LOG((volume+1)/(DELAY(volume,5)+1))] will show a positive 5-day forward IC above the prior best of 0.0126.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/76caa138b3aa4694a8e5e81a6d481bda",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Range_Position_Volume_ZScore_5D",
+  "expression": "-TS_MEDIAN(($close - TS_MIN($low, 5)) / (TS_MAX($high, 5) - TS_MIN($low, 5) + 0.001) * TS_ZSCORE($volume, 20), 5)",
+  "proposed_expression": "-TS_MEDIAN(($close - TS_MIN($low, 5)) / (TS_MAX($high, 5) - TS_MIN($low, 5) + 0.001) * TS_ZSCORE($volume, 20), 5)",
+  "description": "Places the current close inside the trailing 5-day high-low channel, producing a 5-day range position in [0, 1] that is unaffected by single-day candle geometry. This position is multiplied by a 20-day time-series z-score of volume to separate heavy-volume weakness from quiet drift. The factor is negated and smoothed with a 5-day rolling median, so that stocks at the bottom of their recent range on abnormally high volume receive high scores.",
+  "decision": true,
+  "hypothesis": "Stocks whose 5-day mean unscaled close location, CLV=(close-low)/(high-low+0.001), is low while the 5-day log volume change LOG((volume+1)/(DELAY(volume,5)+1)) is positive will outperform over the next 5 trading days, so the factor F=-MEAN_5[CLV*LOG((volume+1)/(DELAY(volume,5)+1))] will show a positive 5-day forward IC above the prior best of 0.0126.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/0b3df108c1d445f4b51575da39ef4d8e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Upper_Shadow_Volume_Shock_EMA5",
+  "expression": "EMA((($high - $close) / ($high - $low + 0.001)) * ($volume / (TS_MEAN($volume, 20) + 1)), 5)",
+  "proposed_expression": "EMA((($high - $close) / ($high - $low + 0.001)) * ($volume / (TS_MEAN($volume, 20) + 1)), 5)",
+  "description": "Uses the fraction of the daily range lying above the close, (high-close)/(high-low), which is the complement of the close location and is structurally distinct from the close-minus-low form. It is scaled by a volume shock defined as volume relative to its 20-day mean, and the product is smoothed by a 5-period exponential moving average. High values indicate closes pinned to the day's low on expanding volume, which are expected to be followed by short-term reversal and positive forward 5-day returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose 5-day mean unscaled close location, CLV=(close-low)/(high-low+0.001), is low while the 5-day log volume change LOG((volume+1)/(DELAY(volume,5)+1)) is positive will outperform over the next 5 trading days, so the factor F=-MEAN_5[CLV*LOG((volume+1)/(DELAY(volume,5)+1))] will show a positive 5-day forward IC above the prior best of 0.0126.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/7619317bb8464d4f97d8882e1f5e0706",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Upper_Distance_Volume_Rank_Shock_5D",
+  "expression": "TS_MEAN(RANK(($volume - DELAY($volume, 5)) / (DELAY($volume, 5) + 1e-8)) * ($high - $close) / ($high - $low + 0.001), 5)",
+  "proposed_expression": "TS_MEAN(RANK(($volume - DELAY($volume, 5)) / (DELAY($volume, 5) + 1e-8)) * ($high - $close) / ($high - $low + 0.001), 5)",
+  "description": "This factor measures how often a stock closes in the lower part of its daily range (far from the high) while its volume is expanding relative to 5 days earlier. The 5-day volume change is cross-sectionally ranked each day to limit the influence of extreme volume spikes. The ranked shock is multiplied by the upper-distance location, which equals one minus the close location within the range, and the product is averaged over 5 days. A higher value signals liquidity-driven selling absorbed by liquidity providers, which is expected to precede a higher next 5-day return.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day mean unscaled close location CLV=(close-low)/(high-low+0.001) is low while volume is expanding versus 5 days earlier will outperform over the next 5 trading days, so F=-MEAN_5[CLV*LOG((volume+1)/(DELAY(volume,5)+1))] will show a positive 5-day forward IC above 0.0269 and an IR above 2.19 when the signal is evaluated in isolation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/6b6b67edb2c349deadb4cde6c6129fa3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Upper_Distance_Volume_TSRank_10D",
+  "expression": "TS_MEAN(TS_RANK($volume, 10) * ($high - $close) / ($high - $low + 0.001), 5)",
+  "proposed_expression": "TS_MEAN(TS_RANK($volume, 10) * ($high - $close) / ($high - $low + 0.001), 5)",
+  "description": "This factor combines the upper-distance location of the close within the daily range with the time-series rank of today's volume over the past 10 days. A high time-series rank means volume is unusually heavy relative to recent history. Multiplying this by the close being far from the daily high and averaging over 5 days captures heavy-volume, low-close-location days. Such days are expected to reflect capitulative selling, which tends to be followed by a partial reversal over the next 5 trading days.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day mean unscaled close location CLV=(close-low)/(high-low+0.001) is low while volume is expanding versus 5 days earlier will outperform over the next 5 trading days, so F=-MEAN_5[CLV*LOG((volume+1)/(DELAY(volume,5)+1))] will show a positive 5-day forward IC above 0.0269 and an IR above 2.19 when the signal is evaluated in isolation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/665f746b75ce48e2bfceaae87e83e566",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Upper_Distance_Volume_Direction_DecayLinear_5D",
+  "expression": "DECAYLINEAR(SIGN($volume - DELAY($volume, 1)) * ($high - $close) / ($high - $low + 0.001), 5)",
+  "proposed_expression": "DECAYLINEAR(SIGN($volume - DELAY($volume, 1)) * ($high - $close) / ($high - $low + 0.001), 5)",
+  "description": "This factor takes the sign of the 1-day volume change, which indicates whether volume is expanding or contracting versus the prior day, and multiplies it by the upper-distance location of the close within the daily range. The product is smoothed with a linearly decaying weighted average over 5 days, so recent days receive higher weight. Persistent expansion-day closes near the low are expected to reflect liquidity-driven selling that reverts over the following week, while contracting-volume closes near the low are weaker reversal candidates.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day mean unscaled close location CLV=(close-low)/(high-low+0.001) is low while volume is expanding versus 5 days earlier will outperform over the next 5 trading days, so F=-MEAN_5[CLV*LOG((volume+1)/(DELAY(volume,5)+1))] will show a positive 5-day forward IC above 0.0269 and an IR above 2.19 when the signal is evaluated in isolation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/d2644fca66dc4b6783771333ae3937da",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Upper_Distance_Volume_Shock_Mean5",
+  "expression": "TS_MEAN((($high - $close) / ($high - $low + 1e-8)) * MAX(MIN(ZSCORE(LOG(($volume / (TS_MEAN($volume, 10) + 1e-8)) + 1e-8)), 3), -3), 5)",
+  "proposed_expression": "TS_MEAN((($high - $close) / ($high - $low + 1e-8)) * MAX(MIN(ZSCORE(LOG(($volume / (TS_MEAN($volume, 10) + 1e-8)) + 1e-8)), 3), -3), 5)",
+  "description": "Five-day mean of the upper distance of the close within the daily range (weak close near the low gives a high value) multiplied by a cross-sectionally winsorized log volume shock measured against the 10-day mean volume. Positive values flag weak closes on abnormally expanding volume, which the reversal hypothesis predicts will outperform over the next 5 trading days. The volume term is a z-score of a log ratio, clipped at ±3 to limit outliers, and no rank or sign transform is applied.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day mean close location CLV=(close-low)/(high-low+0.001) is low while volume expanded versus 5 days earlier will outperform over the next 5 trading days, so F=MEAN_5[(0.5-CLV)*(VR>0?VR:0)], with VR=LOG((volume+1)/(DELAY(volume,5)+1)) winsorized cross-sectionally each day, will show a standalone 5-day forward IC above 0.0126.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/2c5f20107d6645f4845026f1edff53fc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Upper_Distance_Volume_ZScore_EMA5",
+  "expression": "EMA((($high - $close) / ($high - $low + 1e-8)) * MAX(MIN(TS_ZSCORE($volume, 20), 3), -3), 5)",
+  "proposed_expression": "EMA((($high - $close) / ($high - $low + 1e-8)) * MAX(MIN(TS_ZSCORE($volume, 20), 3), -3), 5)",
+  "description": "Exponentially smoothed product of the upper distance of the close within the daily range and a time-series z-score of volume over a 20-day lookback, clipped at ±3. The EMA with span 5 reduces daily turnover while keeping the continuous magnitude of the volume shock. High values mark weak closes on abnormally heavy volume, which the reversal interpretation predicts will be followed by higher returns.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day mean close location CLV=(close-low)/(high-low+0.001) is low while volume expanded versus 5 days earlier will outperform over the next 5 trading days, so F=MEAN_5[(0.5-CLV)*(VR>0?VR:0)], with VR=LOG((volume+1)/(DELAY(volume,5)+1)) winsorized cross-sectionally each day, will show a standalone 5-day forward IC above 0.0126.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t4/workspace/e70dd24cc2b64ebeac53a8aa4d3da17e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

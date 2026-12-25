@@ -1,0 +1,118 @@
+{
+  "validation": {
+    "ic": -0.00010073158045997843,
+    "ic_std": 0.02820359542965889,
+    "icir": -0.0035715864919140467,
+    "ric": -0.0008778342162258923,
+    "ric_std": 0.09657035768032074,
+    "ricir": -0.009090100081557207,
+    "ret": -0.04228975740261376,
+    "ret_std": 0.0025058952160179615,
+    "retir": -0.14063423034175876,
+    "ret_sharpe": -2.232499122619629,
+    "ret_mdd": 0.2606734037399292
+  },
+  "test": {
+    "ic": -4.0230116837847163e-07,
+    "ic_std": 6.833414317952702e-06,
+    "icir": -0.05887264399021564,
+    "ric": 0.009535661898553371,
+    "ric_std": 0.10771878808736801,
+    "ricir": 0.08852366488582507,
+    "ret": 0.013802641304209828,
+    "ret_std": 0.0026920298114418983,
+    "retir": 0.021186878253063004,
+    "ret_sharpe": 0.3363312780857086,
+    "ret_mdd": 0.2061455249786377
+  },
+  "n_fallback_days": 0,
+  "n_factors": 14,
+  "n_library": 14,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Close_Location_Volume_Ratio_MA5",
+      "test_ric": 0.0022954214364290237,
+      "test_ricir": 0.015003387816250324,
+      "mine_ric": 0.00771648995578289
+    },
+    {
+      "name": "Close_Location_Volume_Ratio_MED5",
+      "test_ric": 0.00037422036984935403,
+      "test_ricir": 0.0025852532126009464,
+      "mine_ric": 0.003872750559821725
+    },
+    {
+      "name": "Close_Location_Volume_Change_MA5",
+      "test_ric": -0.00030464906012639403,
+      "test_ricir": -0.0024449690245091915,
+      "mine_ric": 0.005504013039171696
+    },
+    {
+      "name": "Centered_Close_Location_Volume_Log_Ratio_Mean_3D",
+      "test_ric": -0.008259015157818794,
+      "test_ricir": -0.05165490880608559,
+      "mine_ric": 0.010809434577822685
+    },
+    {
+      "name": "Centered_Close_Location_Relative_Volume_Change_EMA_10D",
+      "test_ric": 0.009535661898553371,
+      "test_ricir": 0.08852366358041763,
+      "mine_ric": 0.014438954181969166
+    },
+    {
+      "name": "Centered_Close_Location_Log_Volume_Ratio_Median_20D",
+      "test_ric": 0.006590341217815876,
+      "test_ricir": 0.03761737793684006,
+      "mine_ric": 0.0007400848553515971
+    },
+    {
+      "name": "Body_Location_Volume_Shock_5D",
+      "test_ric": 0.0003682672104332596,
+      "test_ricir": 0.0020166917238384485,
+      "mine_ric": 0.011984924785792828
+    },
+    {
+      "name": "Range_Position_Volume_ZScore_5D",
+      "test_ric": 0.013009611517190933,
+      "test_ricir": 0.10229135304689407,
+      "mine_ric": 0.01812257431447506
+    },
+    {
+      "name": "Upper_Shadow_Volume_Shock_EMA5",
+      "test_ric": -0.015015918761491776,
+      "test_ricir": -0.10447137802839279,
+      "mine_ric": 0.0025006153155118227
+    },
+    {
+      "name": "Upper_Distance_Volume_Rank_Shock_5D",
+      "test_ric": -0.008133234456181526,
+      "test_ricir": -0.0652383342385292,
+      "mine_ric": 0.007535906974226236
+    },
+    {
+      "name": "Upper_Distance_Volume_TSRank_10D",
+      "test_ric": -0.005182653199881315,
+      "test_ricir": -0.04030873626470566,
+      "mine_ric": 0.008045394904911518
+    },
+    {
+      "name": "Upper_Distance_Volume_Direction_DecayLinear_5D",
+      "test_ric": 0.008174019865691662,
+      "test_ricir": 0.08411626517772675,
+      "mine_ric": 0.012797406874597073
+    },
+    {
+      "name": "Upper_Distance_Volume_Shock_Mean5",
+      "test_ric": 0.008624414913356304,
+      "test_ricir": 0.07083705812692642,
+      "mine_ric": 0.0038710262160748243
+    },
+    {
+      "name": "Upper_Distance_Volume_ZScore_EMA5",
+      "test_ric": 0.0013847679365426302,
+      "test_ricir": 0.010879234410822392,
+      "mine_ric": -0.004773847293108702
+    }
+  ]
+}

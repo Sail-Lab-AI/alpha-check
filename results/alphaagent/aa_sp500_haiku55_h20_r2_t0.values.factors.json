@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Momentum_5D",
+  "expression": "(($close / DELAY($close, 5)) - 1) * (($volume > DELAY($volume, 5)) ? 1 : -1)",
+  "proposed_expression": "(($close / DELAY($close, 5)) - 1) * (($volume > DELAY($volume, 5)) ? 1 : -1)",
+  "description": "Volume-confirmed 5-day price momentum. It computes the 5-day close-to-close return and multiplies it by +1 if today's volume exceeds the volume 5 days earlier (volume expansion, continuation signal) and by -1 otherwise (volume contraction, reversal signal). Positive values indicate a price trend supported by expanding participation, and negative values indicate a move on thinning volume.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed 5-day price momentum: over the last 5 trading days, a stock's price return predicts its next 5-day return with the same sign when volume expanded versus 5 days earlier, and with the opposite sign when volume contracted, so the factor is ((Close_t/Close_{t-5})-1) multiplied by +1 if Volume_t > Volume_{t-5} else -1.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/cd9a97307c2245cb8486fdf4e4899eb1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Change_Weighted_Momentum_5D",
+  "expression": "(($close / DELAY($close, 5)) - 1) * (DELTA($volume, 5) / (DELAY($volume, 5) + 1e-8))",
+  "proposed_expression": "(($close / DELAY($close, 5)) - 1) * (DELTA($volume, 5) / (DELAY($volume, 5) + 1e-8))",
+  "description": "Continuous variant of the volume-confirmed 5-day momentum. The 5-day price return is scaled by the 5-day relative change in volume, so that the strength of volume expansion or contraction modulates the signal instead of a binary sign. The 1e-8 constant prevents division by zero when lagged volume is zero.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed 5-day price momentum: over the last 5 trading days, a stock's price return predicts its next 5-day return with the same sign when volume expanded versus 5 days earlier, and with the opposite sign when volume contracted, so the factor is ((Close_t/Close_{t-5})-1) multiplied by +1 if Volume_t > Volume_{t-5} else -1.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/0d949bf249b54f25b9b47625091f209f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Winsorized_5D_Return_Volume_Rank_Multiplier",
+  "expression": "MAX(MIN(($close/DELAY($close, 5))-1, PERCENTILE(($close/DELAY($close, 5))-1, 0.99)), PERCENTILE(($close/DELAY($close, 5))-1, 0.01)) * (0.5 + RANK(LOG(($volume+1)/(DELAY($volume, 5)+1))))",
+  "proposed_expression": "MAX(MIN(($close/DELAY($close, 5))-1, PERCENTILE(($close/DELAY($close, 5))-1, 0.99)), PERCENTILE(($close/DELAY($close, 5))-1, 0.01)) * (0.5 + RANK(LOG(($volume+1)/(DELAY($volume, 5)+1))))",
+  "description": "Computes the 5-day close-to-close return, winsorizes it cross-sectionally per trading day at the 1st and 99th percentiles, and multiplies it by a bounded volume-confirmation multiplier (0.5 + cross-sectional rank of the 5-day log volume change). The multiplier stays in [0.5, 1.5], so low-volume moves keep their direction at reduced weight instead of being sign-flipped.",
+  "decision": false,
+  "hypothesis": "A 5-day return multiplied by a bounded volume-confirmation multiplier, (0.5 + cross-sectional volume-change rank), with the return winsorized per day at the 1st/99th percentiles, will produce a higher rank IC and information ratio than the plain 5-day return, and a smaller max drawdown than the current SOTA (-9.8%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/89e324e424f2424dab1e12f2b474585d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.2854194715619087
+  }
+ },
+ {
+  "round": 1,
+  "name": "Winsorized_10D_Return_Volume_Rank_Multiplier",
+  "expression": "MAX(MIN(($close/DELAY($close, 10))-1, PERCENTILE(($close/DELAY($close, 10))-1, 0.99)), PERCENTILE(($close/DELAY($close, 10))-1, 0.01)) * (0.5 + RANK(LOG(($volume+1)/(DELAY($volume, 10)+1))))",
+  "proposed_expression": "MAX(MIN(($close/DELAY($close, 10))-1, PERCENTILE(($close/DELAY($close, 10))-1, 0.99)), PERCENTILE(($close/DELAY($close, 10))-1, 0.01)) * (0.5 + RANK(LOG(($volume+1)/(DELAY($volume, 10)+1))))",
+  "description": "10-day lookback variant of the winsorized volume-confirmed return factor. It uses the 10-day close-to-close return, winsorized cross-sectionally per day at the 1st and 99th percentiles, multiplied by (0.5 + cross-sectional rank of the 10-day log volume change). Used to sweep the lookback horizon against the 5-day version.",
+  "decision": false,
+  "hypothesis": "A 5-day return multiplied by a bounded volume-confirmation multiplier, (0.5 + cross-sectional volume-change rank), with the return winsorized per day at the 1st/99th percentiles, will produce a higher rank IC and information ratio than the plain 5-day return, and a smaller max drawdown than the current SOTA (-9.8%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/94b4432e90624782b90623d07ec94027",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.5543744860362898
+  }
+ },
+ {
+  "round": 1,
+  "name": "ZScore_Clipped_5D_Return_DeltaLogVolume_Multiplier",
+  "expression": "MAX(MIN(ZSCORE(($close/DELAY($close, 5))-1), 2.33), -2.33) * (0.5 + RANK(DELTA(LOG($volume+1), 5)))",
+  "proposed_expression": "MAX(MIN(ZSCORE(($close/DELAY($close, 5))-1), 2.33), -2.33) * (0.5 + RANK(DELTA(LOG($volume+1), 5)))",
+  "description": "5-day volume-confirmed return factor with a z-score-based winsorization. The 5-day return is cross-sectionally standardized and clipped at plus/minus 2.33 (approximately the 1st/99th percentiles of a normal distribution). The multiplier is (0.5 + cross-sectional rank of the 5-day change in log(volume+1)), which is bounded in [0.5, 1.5].",
+  "decision": false,
+  "hypothesis": "A 5-day return multiplied by a bounded volume-confirmation multiplier, (0.5 + cross-sectional volume-change rank), with the return winsorized per day at the 1st/99th percentiles, will produce a higher rank IC and information ratio than the plain 5-day return, and a smaller max drawdown than the current SOTA (-9.8%).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/bf924474428f4c0c94e8628625dcdf7c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_Vol_Scaled_Surge_Momentum_5D_20D",
+  "expression": "MIN(MAX(ZSCORE(TS_PCTCHANGE($close, 5)), -3), 3) / MAX(TS_STD($return, 20), 0.005) * (0.5 + RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)))",
+  "proposed_expression": "MIN(MAX(ZSCORE(TS_PCTCHANGE($close, 5)), -3), 3) / MAX(TS_STD($return, 20), 0.005) * (0.5 + RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)))",
+  "description": "Winsorized 5-day price momentum scaled by trailing 20-day realized volatility (floored at 0.005), then multiplied by a volume-surge multiplier in [0.5, 1.5] derived from the cross-sectional percentile rank of the 5-day mean volume relative to the 20-day mean volume. The 5-day return is winsorized cross-sectionally via z-score clipping at ±3 to limit extreme prints. Lookbacks: return horizon 5 days, volatility window 20 days, volume short window 5 days, volume long window 20 days, volatility floor 0.005, winsorization bound 3 z-scores.",
+  "decision": true,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.005), then multiplying by a 5-day-vs-20-day volume surge term mapped to [0.5, 1.5] via cross-sectional percentile rank, will produce a higher information ratio than the plain 5-day return (IR 0.303) and a max drawdown shallower than -9.8%, while keeping rank IC above 0.0047.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/0ef19b4c1a1147bb8931b0ac4c2cc3e0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rank_Normalized_Median_Surge_Vol_Scaled_Momentum_5D_20D",
+  "expression": "RANK(MIN(MAX(ZSCORE(TS_PCTCHANGE($close, 5)), -3), 3) / MAX(TS_STD($return, 20), 0.005) * (0.5 + RANK(TS_MEDIAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1e-8))))",
+  "proposed_expression": "RANK(MIN(MAX(ZSCORE(TS_PCTCHANGE($close, 5)), -3), 3) / MAX(TS_STD($return, 20), 0.005) * (0.5 + RANK(TS_MEDIAN($volume, 5) / (TS_MEDIAN($volume, 20) + 1e-8))))",
+  "description": "Cross-sectionally rank-normalized version of a volatility-scaled, winsorized 5-day momentum signal. The volume multiplier uses the ratio of 5-day to 20-day rolling medians of volume, which is more robust to one-off volume spikes than mean-based ratios. The final output is converted to a cross-sectional percentile rank per day. Lookbacks: return horizon 5 days, volatility window 20 days, volume median windows 5 and 20 days, volatility floor 0.005, winsorization bound 3 z-scores.",
+  "decision": true,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.005), then multiplying by a 5-day-vs-20-day volume surge term mapped to [0.5, 1.5] via cross-sectional percentile rank, will produce a higher information ratio than the plain 5-day return (IR 0.303) and a max drawdown shallower than -9.8%, while keeping rank IC above 0.0047.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/e7caf1cb29234a00821c63fb8a50aa14",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolScaled_ZClip_SurgeRank_Smooth_5D_Floor010",
+  "expression": "TS_MEAN(RANK(MAX(MIN(ZSCORE(($close/DELAY($close, 5) - 1) / MAX(TS_STD($return, 20), 0.01)), 2.5), -2.5) * (0.8 + 0.4 * RANK(LOG(TS_MEDIAN($volume, 5) + 1) - LOG(TS_MEDIAN($volume, 20) + 1)))), 3)",
+  "proposed_expression": "TS_MEAN(RANK(MAX(MIN(ZSCORE(($close/DELAY($close, 5) - 1) / MAX(TS_STD($return, 20), 0.01)), 2.5), -2.5) * (0.8 + 0.4 * RANK(LOG(TS_MEDIAN($volume, 5) + 1) - LOG(TS_MEDIAN($volume, 20) + 1)))), 3)",
+  "description": "Volatility-scaled 5-day momentum with a z-score clip at ±2.5 and a bounded log-median volume surge multiplier in [0.8, 1.2]. The 5-day return is divided by the 20-day return volatility (floored at 0.01), cross-sectionally z-scored and clipped at ±2.5. It is multiplied by a surge multiplier built from the difference of 5-day and 20-day rolling medians of log volume, which is cross-sectionally ranked and mapped to [0.8, 1.2]. The product is converted to a per-day cross-sectional rank and smoothed with a 3-day rolling mean.",
+  "decision": true,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.01), clipping the resulting cross-sectional z-score at ±2.5, and multiplying by a median-based 5-vs-20-day volume surge mapped to [0.8, 1.2], then smoothing the per-day cross-sectional rank with a 3-day rolling mean, will keep rank IC at or above 0.008 and information ratio at or above 0.439 while reducing max drawdown to better than -15%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/9742ed0c46a746158eda2301a97d61f8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolScaled_ZClip_SurgeRank_Smooth_5D_Floor015",
+  "expression": "TS_MEAN(RANK(MAX(MIN(ZSCORE(($close/DELAY($close, 5) - 1) / MAX(TS_STD($return, 20), 0.015)), 2.5), -2.5) * (0.8 + 0.4 * RANK(TS_MEDIAN(LOG($volume + 1), 5) - TS_MEDIAN(LOG($volume + 1), 20)))), 3)",
+  "proposed_expression": "TS_MEAN(RANK(MAX(MIN(ZSCORE(($close/DELAY($close, 5) - 1) / MAX(TS_STD($return, 20), 0.015)), 2.5), -2.5) * (0.8 + 0.4 * RANK(TS_MEDIAN(LOG($volume + 1), 5) - TS_MEDIAN(LOG($volume + 1), 20)))), 3)",
+  "description": "Same construction as the 0.01-floor factor, with the volatility floor raised to 0.015 to limit the leverage of low-volatility names. The surge term uses the median of log(volume + 1) over 5 and 20 days, which is differenced and cross-sectionally ranked, then mapped to [0.8, 1.2]. The final per-day cross-sectional rank is smoothed with a 3-day rolling mean.",
+  "decision": true,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.01), clipping the resulting cross-sectional z-score at ±2.5, and multiplying by a median-based 5-vs-20-day volume surge mapped to [0.8, 1.2], then smoothing the per-day cross-sectional rank with a 3-day rolling mean, will keep rank IC at or above 0.008 and information ratio at or above 0.439 while reducing max drawdown to better than -15%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/2562abcf7f3b4824a3a5dbe69d2d4a69",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolScaled_ZClip_SurgeWide_Smooth_5D_Floor010",
+  "expression": "TS_MEAN(RANK(MAX(MIN(ZSCORE(($close/DELAY($close, 5) - 1) / MAX(TS_STD($return, 20), 0.01)), 2.5), -2.5) * (0.5 + RANK(LOG(TS_MEDIAN($volume, 5) + 1) - LOG(TS_MEDIAN($volume, 20) + 1)))), 3)",
+  "proposed_expression": "TS_MEAN(RANK(MAX(MIN(ZSCORE(($close/DELAY($close, 5) - 1) / MAX(TS_STD($return, 20), 0.01)), 2.5), -2.5) * (0.5 + RANK(LOG(TS_MEDIAN($volume, 5) + 1) - LOG(TS_MEDIAN($volume, 20) + 1)))), 3)",
+  "description": "Sweep variant of the volatility-scaled, z-clipped 5-day momentum factor with a wider surge multiplier in [0.5, 1.5]. The volatility floor is 0.01 and the z-score clip is ±2.5. The surge term is the cross-sectional rank of the log median volume difference (5 vs 20 days), mapped to 0.5 + rank. The daily cross-sectional rank is smoothed with a 3-day rolling mean.",
+  "decision": true,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.01), clipping the resulting cross-sectional z-score at ±2.5, and multiplying by a median-based 5-vs-20-day volume surge mapped to [0.8, 1.2], then smoothing the per-day cross-sectional rank with a 3-day rolling mean, will keep rank IC at or above 0.008 and information ratio at or above 0.439 while reducing max drawdown to better than -15%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/e2446d3a20f146bdaace4a69434a255b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolScaled_ZClip_MedianSurge_Smooth3_Floor012",
+  "expression": "TS_MEAN(RANK(MIN(MAX(ZSCORE(DELTA($close, 5)/DELAY($close, 5)/MAX(TS_STD($return, 20), 0.012)), -2.5), 2.5) * MAX(MIN(TS_MEDIAN($volume, 5)*INV(TS_MEDIAN($volume, 20)+1e-8), 1.1), 0.9)), 3)",
+  "proposed_expression": "TS_MEAN(RANK(MIN(MAX(ZSCORE(DELTA($close, 5)/DELAY($close, 5)/MAX(TS_STD($return, 20), 0.012)), -2.5), 2.5) * MAX(MIN(TS_MEDIAN($volume, 5)*INV(TS_MEDIAN($volume, 20)+1e-8), 1.1), 0.9)), 3)",
+  "description": "Volatility-scaled 5-day momentum with a cross-sectional z-score clip at ±2.5 and a bounded median-based 5-vs-20-day volume surge multiplier in [0.9, 1.1]. The per-day cross-sectional rank is smoothed with a 3-day rolling mean. The 5-day return is divided by 20-day realized volatility floored at 0.012 so low-volatility names cannot dominate the ranking.",
+  "decision": false,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.012), clipping the cross-sectional z-score at ±2.5, multiplying by a median-based 5-vs-20-day volume surge mapped to [0.9, 1.1], and smoothing the per-day cross-sectional rank with a 3-day rolling mean will keep rank IC at or above 0.008 and information ratio at or above 0.439 while reducing max drawdown to better than -20% (from -24.8%), with the drawdown gain coming from the factor-side changes alone and without any portfolio-level overlay.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/1505530354d74f1195be542e399f0717",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolScaled_ZClip_MedianSurge_Smooth5_Floor012",
+  "expression": "TS_MEAN(RANK(MIN(MAX(ZSCORE(DELTA($close, 5)/DELAY($close, 5)/MAX(TS_STD($return, 20), 0.012)), -2.5), 2.5) * MAX(MIN(TS_MEDIAN($volume, 5)*INV(TS_MEDIAN($volume, 20)+1e-8), 1.1), 0.9)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(MIN(MAX(ZSCORE(DELTA($close, 5)/DELAY($close, 5)/MAX(TS_STD($return, 20), 0.012)), -2.5), 2.5) * MAX(MIN(TS_MEDIAN($volume, 5)*INV(TS_MEDIAN($volume, 20)+1e-8), 1.1), 0.9)), 5)",
+  "description": "Same volatility-scaled, z-clipped, median-surge momentum core as the 3-day variant, with a wider 5-day rolling-mean smoothing of the per-day cross-sectional rank. This tests whether a longer smoothing window reduces turnover-driven drawdown more than the 3-day version.",
+  "decision": false,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.012), clipping the cross-sectional z-score at ±2.5, multiplying by a median-based 5-vs-20-day volume surge mapped to [0.9, 1.1], and smoothing the per-day cross-sectional rank with a 3-day rolling mean will keep rank IC at or above 0.008 and information ratio at or above 0.439 while reducing max drawdown to better than -20% (from -24.8%), with the drawdown gain coming from the factor-side changes alone and without any portfolio-level overlay.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/c02a39063b10475f93379486ca4ad90e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolScaled_ZClip_MedianSurge_Smooth3_Floor015_Wide",
+  "expression": "TS_MEAN(RANK(MIN(MAX(ZSCORE(DELTA($close, 5)/DELAY($close, 5)/MAX(TS_STD($return, 20), 0.015)), -2.5), 2.5) * MAX(MIN(TS_MEDIAN($volume, 5)*INV(TS_MEDIAN($volume, 20)+1e-8), 1.2), 0.8)), 3)",
+  "proposed_expression": "TS_MEAN(RANK(MIN(MAX(ZSCORE(DELTA($close, 5)/DELAY($close, 5)/MAX(TS_STD($return, 20), 0.015)), -2.5), 2.5) * MAX(MIN(TS_MEDIAN($volume, 5)*INV(TS_MEDIAN($volume, 20)+1e-8), 1.2), 0.8)), 3)",
+  "description": "Volatility-scaled, z-clipped, median-surge momentum with a higher volatility floor of 0.015 and a wider surge range [0.8, 1.2], smoothed with a 3-day rolling mean of the per-day cross-sectional rank. This isolates the effect of the floor and the surge width on drawdown.",
+  "decision": false,
+  "hypothesis": "Dividing the per-day winsorized 5-day return by its trailing 20-day realized volatility (floored at 0.012), clipping the cross-sectional z-score at ±2.5, multiplying by a median-based 5-vs-20-day volume surge mapped to [0.9, 1.1], and smoothing the per-day cross-sectional rank with a 3-day rolling mean will keep rank IC at or above 0.008 and information ratio at or above 0.439 while reducing max drawdown to better than -20% (from -24.8%), with the drawdown gain coming from the factor-side changes alone and without any portfolio-level overlay.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t0/workspace/ff542d5bc3d6495d8c7090c2ce09962a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

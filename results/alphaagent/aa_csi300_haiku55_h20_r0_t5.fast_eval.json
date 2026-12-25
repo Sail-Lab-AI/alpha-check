@@ -1,0 +1,100 @@
+{
+  "validation": {
+    "ic": -0.0077949948608875275,
+    "ic_std": 0.08438833057880402,
+    "icir": -0.09237053046817129,
+    "ric": 0.004508155398070812,
+    "ric_std": 0.0907500684261322,
+    "ricir": 0.0496766060484055,
+    "ret": -0.048913235077634454,
+    "ret_std": 0.0023474330082535744,
+    "retir": -0.1736408625423868,
+    "ret_sharpe": -2.7564632892608643,
+    "ret_mdd": 0.26475027203559875
+  },
+  "test": {
+    "ic": 0.016567856073379517,
+    "ic_std": 0.0954161062836647,
+    "icir": 0.1736379393236249,
+    "ric": 0.0350915789604187,
+    "ric_std": 0.10129284113645554,
+    "ricir": 0.34643691071065397,
+    "ret": 0.05677782648126595,
+    "ret_std": 0.0030347593128681183,
+    "retir": 0.07731061791172018,
+    "ret_sharpe": 1.2272679805755615,
+    "ret_mdd": 0.21521037817001343
+  },
+  "n_fallback_days": 0,
+  "n_factors": 11,
+  "n_library": 11,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Negative_Price_Impact_Zscore_20D_60D",
+      "test_ric": -0.03304459899663925,
+      "test_ricir": -0.3220272958278656,
+      "mine_ric": -0.01902545988559723
+    },
+    {
+      "name": "Negative_Robust_Price_Impact_Zscore_20D_60D",
+      "test_ric": -0.030503669753670692,
+      "test_ricir": -0.30554914474487305,
+      "mine_ric": -0.010016913525760174
+    },
+    {
+      "name": "Negative_Log_Dollar_Amihud_Shift_5v20_Std20_Ranked",
+      "test_ric": -0.010226349346339703,
+      "test_ricir": -0.08635372668504715,
+      "mine_ric": -0.007968064397573471
+    },
+    {
+      "name": "Negative_Log_Dollar_Amihud_Median_Shift_MAD20_Ranked",
+      "test_ric": -0.010463650338351727,
+      "test_ricir": -0.09450571984052658,
+      "mine_ric": -0.0019873585551977158
+    },
+    {
+      "name": "Neg_Robust_Log_Amihud_Shift_10v60_MAD60",
+      "test_ric": -0.035184890031814575,
+      "test_ricir": -0.3387477993965149,
+      "mine_ric": -0.01950518600642681
+    },
+    {
+      "name": "Clipped_Robust_Log_Amihud_Shift_3v20_MAD20",
+      "test_ric": -0.009474657475948334,
+      "test_ricir": -0.08531657606363297,
+      "mine_ric": -0.0015879288548603654
+    },
+    {
+      "name": "Neg_TSMAD_Log_Amihud_Shift_5v40",
+      "test_ric": -0.02345932461321354,
+      "test_ricir": -0.2132185995578766,
+      "mine_ric": -0.0091938441619277
+    },
+    {
+      "name": "Clipped_Median_MAD_Amihud_Shift_5v20_Dollar_Proxy",
+      "test_ric": -0.008804571814835072,
+      "test_ricir": -0.08194287121295929,
+      "mine_ric": -0.004561354406177998
+    },
+    {
+      "name": "Soft_Saturated_Amihud_Shift_5v20_TS_MAD20",
+      "test_ric": -0.00966835767030716,
+      "test_ricir": -0.08739569783210754,
+      "mine_ric": -0.0026134748477488756
+    },
+    {
+      "name": "Clipped_Robust_Log_Amihud_Shift_5v20_MAD_Hard3_Ranked",
+      "test_ric": -0.009357508271932602,
+      "test_ricir": -0.0875161811709404,
+      "mine_ric": -0.005623858422040939
+    },
+    {
+      "name": "Soft_Saturated_Log_Amihud_Shift_5vMean20_Std20_Ranked",
+      "test_ric": -0.01139721367508173,
+      "test_ricir": -0.09941932559013367,
+      "mine_ric": -0.007088556885719299
+    }
+  ]
+}

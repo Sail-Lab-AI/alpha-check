@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Rolling 20-day correlation between daily close-to-close returns and the day-over-day volume change rate. High positive values indicate that price moves are confirmed by rising volume, which signals crowded, attention-driven trading that tends to reverse over the next 5 days. The expected relationship with forward 5-day returns is negative. A small constant is added to the lagged volume to avoid division by zero.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and day-over-day volume change rate ($volume/DELAY($volume,1)-1) negatively predicts next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/27df71c78369447db0d53233d0771904",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abs_Return_LogVolume_Rank_Corr_20D",
+  "expression": "((TS_STD(TS_RANK(ABS($return), 10), 20) > 1e-4) && (TS_STD(TS_RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 20) > 1e-4)) ? (MAX(MIN(TS_CORR(TS_RANK(ABS($return), 10), TS_RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 20), 1), -1)) : (0)",
+  "proposed_expression": "TS_CORR(TS_RANK(ABS($return), 10), TS_RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10), 20)",
+  "description": "A robust variant of price-volume co-movement. It computes the rolling 20-day correlation between the time-series rank of absolute returns and the time-series rank of the log volume change. Using absolute returns captures attention-driven trading regardless of direction. Using log volume changes reduces the influence of extreme volume spikes. A high value means large price moves systematically coincide with volume surges, which indicates crowding and is expected to negatively predict 5-day forward returns.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and day-over-day volume change rate ($volume/DELAY($volume,1)-1) negatively predicts next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/eab7faebd08e4dfd90bb3d265b5517f7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_Volume_Surge_Return_Cov_ZScore_20D",
+  "expression": "ZSCORE(TS_COVARIANCE($return, $volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1, 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "ZSCORE(TS_COVARIANCE($return, $volume / (TS_MEDIAN($volume, 20) + 1e-8) - 1, 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Measures the crowding intensity of recent price moves. It takes the 20-day covariance between daily returns and abnormal volume, where abnormal volume is volume relative to its 20-day median minus one. This covariance is normalized by the 20-day return standard deviation, then cross-sectionally z-scored. High values indicate returns concentrated on abnormal-volume days, which suggests overreaction and is expected to reverse over the following 5 days.",
+  "decision": true,
+  "hypothesis": "A 20-day rolling correlation between daily close-to-close returns ($return) and day-over-day volume change rate ($volume/DELAY($volume,1)-1) negatively predicts next 5-day returns, because strong positive price-volume co-movement signals crowded, attention-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/b71f2f891e1b4f2792dc38787d51ec6a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Up_Down_AbnVol_Spread_20D",
+  "expression": "SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20, $return > 0) / (COUNT($return > 0, 20) + 1) - SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20, $return < 0) / (COUNT($return < 0, 20) + 1)",
+  "proposed_expression": "SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20, $return > 0) / (COUNT($return > 0, 20) + 1) - SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20, $return < 0) / (COUNT($return < 0, 20) + 1)",
+  "description": "Direction-split crowding factor over 20 days. It takes the average abnormal log volume on up-days (return > 0) and subtracts the average abnormal log volume on down-days (return < 0). Abnormal log volume is AV = LOG((volume+1)/(TS_MEAN(volume,20)+1)). A positive value means heavy volume clusters on rallies, which suggests attention-driven buying that tends to reverse. A negative value means heavy volume clusters on sell-offs, which suggests capitulation that tends to rebound. Expected sign is negative against next 5-day returns. Hyperparameters: volume baseline window 20, aggregation window 20, +1 smoothing in the day-count denominators.",
+  "decision": true,
+  "hypothesis": "Price-volume crowding is asymmetric, so it should be measured separately for up-days and down-days. A 20-day factor equal to average abnormal log volume on up-days minus average abnormal log volume on down-days, with abnormal log volume AV = LOG(($volume+1)/(TS_MEAN($volume,20)+1)), negatively predicts next 5-day returns. Heavy-volume rallies reflect attention-driven buying that reverses, while heavy-volume sell-offs reflect capitulation that rebounds. A 10-day version and a 5-day-half-life exponentially weighted (EWMA) rank correlation between $return and AV should add incremental information beyond the existing 20-day rank-correlation crowding factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/5b378dafc02f43d9b2f8b550e770ce0d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Up_Down_AbnVol_Spread_10D",
+  "expression": "SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10, $return > 0) / (COUNT($return > 0, 10) + 1) - SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10, $return < 0) / (COUNT($return < 0, 10) + 1)",
+  "proposed_expression": "SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10, $return > 0) / (COUNT($return > 0, 10) + 1) - SUMIF(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10, $return < 0) / (COUNT($return < 0, 10) + 1)",
+  "description": "Short-window version of the direction-split abnormal-volume spread. It keeps the 20-day volume baseline for AV but aggregates over the last 10 days only, so it captures fresh asymmetric crowding that fits a 5-day prediction horizon. The value is average AV on up-days minus average AV on down-days in the last 10 days. Expected sign is negative against next 5-day returns. Hyperparameters: volume baseline window 20, aggregation window 10, +1 smoothing in the day-count denominators.",
+  "decision": true,
+  "hypothesis": "Price-volume crowding is asymmetric, so it should be measured separately for up-days and down-days. A 20-day factor equal to average abnormal log volume on up-days minus average abnormal log volume on down-days, with abnormal log volume AV = LOG(($volume+1)/(TS_MEAN($volume,20)+1)), negatively predicts next 5-day returns. Heavy-volume rallies reflect attention-driven buying that reverses, while heavy-volume sell-offs reflect capitulation that rebounds. A 10-day version and a 5-day-half-life exponentially weighted (EWMA) rank correlation between $return and AV should add incremental information beyond the existing 20-day rank-correlation crowding factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/416f50b42070405bb647659d653fa18e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "EWM_RankCorr_Ret_AbnVol_HL5",
+  "expression": "(EMA(RANK($return) * RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 14) - EMA(RANK($return), 14) * EMA(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 14)) / (SQRT(MAX(EMA(POW(RANK($return), 2), 14) - POW(EMA(RANK($return), 14), 2), 1e-12)) * SQRT(MAX(EMA(POW(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 2), 14) - POW(EMA(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 14), 2), 1e-12)) + 1e-8)",
+  "proposed_expression": "(EMA(RANK($return) * RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 14) - EMA(RANK($return), 14) * EMA(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 14)) / (SQRT(MAX(EMA(POW(RANK($return), 2), 14) - POW(EMA(RANK($return), 14), 2), 1e-12)) * SQRT(MAX(EMA(POW(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 2), 14) - POW(EMA(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 14), 2), 1e-12)) + 1e-8)",
+  "description": "Recency-weighted rank correlation between daily return and abnormal log volume. First, the return and AV are each converted to a cross-sectional rank. Then an exponentially weighted Pearson correlation of the two ranks is computed per instrument, using exponentially weighted moments: E[xy] - E[x]E[y], divided by the product of the exponentially weighted standard deviations. The EMA span is 14, which gives alpha = 2/15 ≈ 0.133 and a half-life of about 5 days. Variances are floored at 1e-12, and 1e-8 is added to the denominator for stability. Expected sign is negative against next 5-day returns. Hyperparameters: volume baseline 20, EMA span 14 (half-life ≈ 5 days).",
+  "decision": true,
+  "hypothesis": "Price-volume crowding is asymmetric, so it should be measured separately for up-days and down-days. A 20-day factor equal to average abnormal log volume on up-days minus average abnormal log volume on down-days, with abnormal log volume AV = LOG(($volume+1)/(TS_MEAN($volume,20)+1)), negatively predicts next 5-day returns. Heavy-volume rallies reflect attention-driven buying that reverses, while heavy-volume sell-offs reflect capitulation that rebounds. A 10-day version and a 5-day-half-life exponentially weighted (EWMA) rank correlation between $return and AV should add incremental information beyond the existing 20-day rank-correlation crowding factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/7878527eb1264a89993d9f4bd464c03e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVolMedian_Weighted_CloseLocation_10D",
+  "expression": "TS_SUM(MAX(LOG($volume+1)-LOG(TS_MEDIAN($volume,20)+1),0)*(2*$close-$high-$low)/($high-$low+1e-8),10)/(TS_SUM(MAX(LOG($volume+1)-LOG(TS_MEDIAN($volume,20)+1),0),10)+1e-8)",
+  "proposed_expression": "TS_SUM(MAX(LOG($volume+1)-LOG(TS_MEDIAN($volume,20)+1),0)*(2*$close-$high-$low)/($high-$low+1e-8),10)/(TS_SUM(MAX(LOG($volume+1)-LOG(TS_MEDIAN($volume,20)+1),0),10)+1e-8)",
+  "description": "Averages each day's close-location value (CLV) over the last 10 days, weighting each day by its positive abnormal volume. CLV is where the close settles inside the high-low range: +1 at the high, -1 at the low. Abnormal volume is log volume minus the log of its 20-day rolling median, so the baseline resists earlier spikes and the expression avoids the duplicated mean-based log ratio. Only days with volume above the median baseline get weight. A high value means heavy-volume days closed near their highs, i.e. crowded late buying, which should reverse. A low value means heavy-volume days closed near their lows, i.e. capitulation, which should rebound. The expected IC against next 5-day returns is negative.",
+  "decision": true,
+  "hypothesis": "Asymmetric price-volume crowding becomes more predictive when each heavy-volume day is described by where its close settles inside the day's high-low range and by how its return splits between the overnight gap and the intraday session, and not only by its close-to-close return. Specifically, a 10-day abnormal-volume-weighted close-location value (heavy-volume days closing near the high mark crowded buying; closing near the low marks capitulation) negatively predicts next 5-day returns. A 10-day abnormal-volume-weighted intraday-minus-overnight return spread and a 20-day magnitude-weighted up/down abnormal-volume spread measured against a longer 60-day volume baseline should add incremental information beyond the current SOTA crowding factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/b196ec38a89f484c8eec5be1da2c2076",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVol60_Weighted_Intraday_minus_Overnight_10D",
+  "expression": "TS_SUM(MIN(MAX($volume/(TS_MEAN($volume,60)+1e-8)-1,0),3)*($close/($open+1e-8)-$open/(DELAY($close,1)+1e-8)),10)/(TS_SUM(MIN(MAX($volume/(TS_MEAN($volume,60)+1e-8)-1,0),3),10)+1e-8)",
+  "proposed_expression": "TS_SUM(MIN(MAX($volume/(TS_MEAN($volume,60)+1e-8)-1,0),3)*($close/($open+1e-8)-$open/(DELAY($close,1)+1e-8)),10)/(TS_SUM(MIN(MAX($volume/(TS_MEAN($volume,60)+1e-8)-1,0),3),10)+1e-8)",
+  "description": "Weighted average over the last 10 days of the spread between the intraday return (close/open) and the overnight gap (open/previous close). Each day is weighted by its excess volume ratio against a 60-day mean baseline: MAX(volume/mean60 - 1, 0), capped at 3 so single spikes cannot dominate. A positive value means heavy-volume gains came from continuous intraday trading, which tends to carry information and continue. A negative value means heavy-volume gains came from overnight gaps, which reflect attention or news chasing and tend to reverse. The expected IC against next 5-day returns is positive.",
+  "decision": true,
+  "hypothesis": "Asymmetric price-volume crowding becomes more predictive when each heavy-volume day is described by where its close settles inside the day's high-low range and by how its return splits between the overnight gap and the intraday session, and not only by its close-to-close return. Specifically, a 10-day abnormal-volume-weighted close-location value (heavy-volume days closing near the high mark crowded buying; closing near the low marks capitulation) negatively predicts next 5-day returns. A 10-day abnormal-volume-weighted intraday-minus-overnight return spread and a 20-day magnitude-weighted up/down abnormal-volume spread measured against a longer 60-day volume baseline should add incremental information beyond the current SOTA crowding factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/d65ebd4306ca4009901b4c4e880b6db7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "MagWeighted_UpDown_AbnVol_Spread_20D_Base60",
+  "expression": "TS_SUM((LOG($volume+1)-LOG(TS_MEAN($volume,60)+1))*MAX($return,0),20)/(TS_SUM(MAX($return,0),20)+1e-8)-TS_SUM((LOG($volume+1)-LOG(TS_MEAN($volume,60)+1))*MAX(0-$return,0),20)/(TS_SUM(MAX(0-$return,0),20)+1e-8)",
+  "proposed_expression": "TS_SUM((LOG($volume+1)-LOG(TS_MEAN($volume,60)+1))*MAX($return,0),20)/(TS_SUM(MAX($return,0),20)+1e-8)-TS_SUM((LOG($volume+1)-LOG(TS_MEAN($volume,60)+1))*MAX(0-$return,0),20)/(TS_SUM(MAX(0-$return,0),20)+1e-8)",
+  "description": "Magnitude-weighted asymmetric crowding spread over 20 days, measured against a slower 60-day volume baseline. Abnormal volume is the log of volume minus the log of its 60-day mean. The factor is the return-magnitude-weighted average abnormal volume on up-days minus the same quantity on down-days. The 60-day baseline keeps persistent multi-day volume episodes visible, whereas a 20-day baseline would partly absorb them. A high value means heavy volume concentrated on large rallies, i.e. crowded buying that should reverse. A low value means heavy volume concentrated on large sell-offs, i.e. capitulation that should rebound. The expected IC against next 5-day returns is negative.",
+  "decision": true,
+  "hypothesis": "Asymmetric price-volume crowding becomes more predictive when each heavy-volume day is described by where its close settles inside the day's high-low range and by how its return splits between the overnight gap and the intraday session, and not only by its close-to-close return. Specifically, a 10-day abnormal-volume-weighted close-location value (heavy-volume days closing near the high mark crowded buying; closing near the low marks capitulation) negatively predicts next 5-day returns. A 10-day abnormal-volume-weighted intraday-minus-overnight return spread and a 20-day magnitude-weighted up/down abnormal-volume spread measured against a longer 60-day volume baseline should add incremental information beyond the current SOTA crowding factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/36f48416798b47e88d0127b4e2a18396",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVolRatio_Weighted_RangePos20_10D",
+  "expression": "TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*(($close-TS_MIN($low,20))/(TS_MAX($high,20)-TS_MIN($low,20)+1e-8)-0.5),10)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2),10)+1e-8)",
+  "proposed_expression": "TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*(($close-TS_MIN($low,20))/(TS_MAX($high,20)-TS_MIN($low,20)+1e-8)-0.5),10)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2),10)+1e-8)",
+  "description": "Ten-day abnormal-volume-weighted position of the daily close within the stock's own 20-day high-low range, centered so values lie in [-0.5, 0.5]. Each day's weight is excess volume relative to the 20-day median volume, written in ratio form (volume / median - 1). Weights are floored at 0, so only heavy-volume days count, and capped at 2, which corresponds to 3x normal volume. A high value means crowded trading clustered near recent 20-day highs, i.e. attention buying into a stretched move, and is expected to predict lower next 5-day returns. A low value means heavy volume near 20-day lows (capitulation), which is expected to rebound. Expected single-factor RankIC is negative.",
+  "decision": true,
+  "hypothesis": "Heavy-volume crowding predicts reversal more strongly when it happens at the extremes of a stock's recent multi-day price range and when the intraday wick structure shows whether the crowd was absorbed. Three factors are proposed. (1) A 10-day abnormal-volume-weighted position of the close within its 20-day high-low range: crowded buying near 20-day highs negatively predicts next 5-day returns. (2) A 10-day abnormal-volume-weighted wick imbalance, lower shadow minus upper shadow, normalized by the day's range and restricted to bars with range above 0.5% of close: heavy-volume days whose intraday selling was absorbed (long lower wicks) positively predict next 5-day returns. (3) A crowding-acceleration term, the 5-day minus the 20-day directional CLV crowding spread: newly emerging trend-chasing crowding negatively predicts next 5-day returns. All three should add information beyond the current SOTA directional-CLV and volatility-normalized intraday-minus-overnight factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/626c1c0f7fec4ec4bc846b2bb2d88f20",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AbnVolRatio_Weighted_WickImbalance_10D",
+  "expression": "TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*($open+$close-$high-$low)/($high-$low+1e-8),10)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0),10)+1e-8)",
+  "proposed_expression": "TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*($open+$close-$high-$low)/($high-$low+1e-8),10)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0),10)+1e-8)",
+  "description": "Ten-day abnormal-volume-weighted wick imbalance: lower shadow minus upper shadow, normalized by the day's high-low range. Only bars whose range exceeds 0.5% of the close are counted. The identity (MIN(O,C)-L)-(H-MAX(O,C)) = O+C-H-L gives a compact form. Values lie in [-1, 1]. Long lower wicks on heavy volume mean intraday selling was absorbed by buyers, signaling exhausted supply. Long upper wicks mean supply met crowded buying. Weights are excess volume over the 20-day median in ratio form, floored at 0 and capped at 2. Expected single-factor RankIC against next 5-day returns is positive.",
+  "decision": true,
+  "hypothesis": "Heavy-volume crowding predicts reversal more strongly when it happens at the extremes of a stock's recent multi-day price range and when the intraday wick structure shows whether the crowd was absorbed. Three factors are proposed. (1) A 10-day abnormal-volume-weighted position of the close within its 20-day high-low range: crowded buying near 20-day highs negatively predicts next 5-day returns. (2) A 10-day abnormal-volume-weighted wick imbalance, lower shadow minus upper shadow, normalized by the day's range and restricted to bars with range above 0.5% of close: heavy-volume days whose intraday selling was absorbed (long lower wicks) positively predict next 5-day returns. (3) A crowding-acceleration term, the 5-day minus the 20-day directional CLV crowding spread: newly emerging trend-chasing crowding negatively predicts next 5-day returns. All three should add information beyond the current SOTA directional-CLV and volatility-normalized intraday-minus-overnight factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/ef2b9d58a0e444f39835618ba053ef64",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Directional_CLV_Crowding_Accel_5D_20D",
+  "expression": "(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),5)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0),5)+1e-8)-TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),5)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0),5)+1e-8))-(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),20)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0),20)+1e-8)-TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),20)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0),20)+1e-8))",
+  "proposed_expression": "(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),5)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0),5)+1e-8)-TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),5)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0),5)+1e-8))-(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),20)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return>0)?1:0),20)+1e-8)-TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0)*(2*$close-$high-$low)/($high-$low+1e-8),20)/(TS_SUM(MIN(MAX($volume/(TS_MEDIAN($volume,20)+1)-1,0),2)*((($high-$low)/$close>0.005)?1:0)*(($return<0)?1:0),20)+1e-8))",
+  "description": "Crowding-acceleration factor: the 5-day directional CLV crowding spread minus the 20-day spread. DCS(N) is the abnormal-volume-weighted CLV on up-days minus the abnormal-volume-weighted CLV on down-days over N days. Only bars with range above 0.5% of the close are counted. CLV = (2C-H-L)/(H-L). Weights are excess volume over the 20-day median in ratio form, floored at 0 and capped at 2. A positive value means trend-chasing crowding (strong closes on heavy up-days, weak closes on heavy down-days) has newly emerged above its 20-day level. That fresh crowding is expected to reverse within the 5-day horizon, so expected single-factor RankIC is negative.",
+  "decision": true,
+  "hypothesis": "Heavy-volume crowding predicts reversal more strongly when it happens at the extremes of a stock's recent multi-day price range and when the intraday wick structure shows whether the crowd was absorbed. Three factors are proposed. (1) A 10-day abnormal-volume-weighted position of the close within its 20-day high-low range: crowded buying near 20-day highs negatively predicts next 5-day returns. (2) A 10-day abnormal-volume-weighted wick imbalance, lower shadow minus upper shadow, normalized by the day's range and restricted to bars with range above 0.5% of close: heavy-volume days whose intraday selling was absorbed (long lower wicks) positively predict next 5-day returns. (3) A crowding-acceleration term, the 5-day minus the 20-day directional CLV crowding spread: newly emerging trend-chasing crowding negatively predicts next 5-day returns. All three should add information beyond the current SOTA directional-CLV and volatility-normalized intraday-minus-overnight factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/81344d4c1f144f329c734f69f4d3181f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Failed_Breakout_Spread_20D_10D",
+  "expression": "TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*(((($high>DELAY(TS_MAX($high,20),1))&&($close<DELAY(TS_MAX($high,20),1)))?((DELAY(TS_MAX($high,20),1)-$close)/($high-$low+1e-8)):0)-((($low<DELAY(TS_MIN($low,20),1))&&($close>DELAY(TS_MIN($low,20),1)))?(($close-DELAY(TS_MIN($low,20),1))/($high-$low+1e-8)):0)),10)/TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1),10)",
+  "proposed_expression": "TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*(((($high>DELAY(TS_MAX($high,20),1))&&($close<DELAY(TS_MAX($high,20),1)))?((DELAY(TS_MAX($high,20),1)-$close)/($high-$low+1e-8)):0)-((($low<DELAY(TS_MIN($low,20),1))&&($close>DELAY(TS_MIN($low,20),1)))?(($close-DELAY(TS_MIN($low,20),1))/($high-$low+1e-8)):0)),10)/TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1),10)",
+  "description": "Ten-day weighted average of failed-breakout depth minus failed-breakdown depth against the prior 20-day high and low. Each day is weighted by a smooth, capped abnormal-volume weight. A failed breakout is a day whose high exceeds the prior 20-day high (from the previous day's window) but whose close falls back below that high. Its depth is the distance from the anchor down to the close, divided by the day's range. A failed breakdown is the mirror case at the prior 20-day low. High values mean trapped breakout buyers on heavy volume, so the expected RankIC with next 5-day returns is negative. Low values mean absorbed capitulation selling, which should be followed by a rebound. The denominator has no epsilon, so the factor is NaN when the 10-day weight sum is zero.",
+  "decision": false,
+  "hypothesis": "Heavy-volume crowding reverses most reliably when it ends in a failed test of a visible multi-day extreme, i.e. when the day trades beyond the prior 20-day high or low and then closes back inside the range. A 10-day abnormal-volume-weighted failed-breakout-minus-failed-breakdown spread negatively predicts next 5-day returns. Splitting the extreme-conditioned absorption interaction into separate high-side and low-side legs, plus a 60-day-range version of the failed-breakout spread, should add information beyond the current SOTA interaction (volume x range extremity x wick) and EMA crowding-acceleration factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/29f8e7bad2d64c849e0f29185411a720",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Failed_Breakout_Spread_60D_10D",
+  "expression": "TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*(((($high>DELAY(TS_MAX($high,60),1))&&($close<DELAY(TS_MAX($high,60),1)))?((DELAY(TS_MAX($high,60),1)-$close)/($high-$low+1e-8)):0)-((($low<DELAY(TS_MIN($low,60),1))&&($close>DELAY(TS_MIN($low,60),1)))?(($close-DELAY(TS_MIN($low,60),1))/($high-$low+1e-8)):0)),10)/TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1),10)",
+  "proposed_expression": "TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*(((($high>DELAY(TS_MAX($high,60),1))&&($close<DELAY(TS_MAX($high,60),1)))?((DELAY(TS_MAX($high,60),1)-$close)/($high-$low+1e-8)):0)-((($low<DELAY(TS_MIN($low,60),1))&&($close>DELAY(TS_MIN($low,60),1)))?(($close-DELAY(TS_MIN($low,60),1))/($high-$low+1e-8)):0)),10)/TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1),10)",
+  "description": "Same construction as the 20-day version, but the anchors are the prior 60-day high and low, lagged one day. These breaches are rarer and more widely watched, so the factor tests whether more salient anchors trap crowds more strongly. It uses the same 10-day aggregation and the same smooth, capped median-20 abnormal-volume weight. The expected RankIC with next 5-day returns is negative. The factor is NaN when the 10-day weight sum is zero, and it is undefined until 61 days of history exist.",
+  "decision": false,
+  "hypothesis": "Heavy-volume crowding reverses most reliably when it ends in a failed test of a visible multi-day extreme, i.e. when the day trades beyond the prior 20-day high or low and then closes back inside the range. A 10-day abnormal-volume-weighted failed-breakout-minus-failed-breakdown spread negatively predicts next 5-day returns. Splitting the extreme-conditioned absorption interaction into separate high-side and low-side legs, plus a 60-day-range version of the failed-breakout spread, should add information beyond the current SOTA interaction (volume x range extremity x wick) and EMA crowding-acceleration factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/751360acf548463babc5f2f2eabea6c3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighSide_PriorRange_Absorption_Leg_10D",
+  "expression": "TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*MIN(MAX((2*$close-DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1))/(DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1)+1e-8),0),1)*(($high+$low-$open-$close)/($high-$low+1e-8)),10)/TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*MIN(MAX((2*$close-DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1))/(DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1)+1e-8),0),1),10)",
+  "proposed_expression": "TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*MIN(MAX((2*$close-DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1))/(DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1)+1e-8),0),1)*(($high+$low-$open-$close)/($high-$low+1e-8)),10)/TS_SUM(MIN(MAX(LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)),0),1.1)*MIN(MAX((2*$close-DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1))/(DELAY(TS_MAX($high,20),1)-DELAY(TS_MIN($low,20),1)+1e-8),0),1),10)",
+  "description": "High-side leg of the extreme-conditioned absorption interaction. Extremity is measured against the prior 20-day channel, lagged one day: E = (2*close - priorHigh - priorLow)/(priorHigh - priorLow), keeping only the positive part and capping it at 1. Each day's upper-wick-dominance (high + low - open - close)/range is weighted by abnormal volume times this upper extremity. The factor is the weighted mean of that wick measure over 10 days. High values mean heavy crowded buying near or above the prior highs that was met by supply (long upper wicks), so the expected RankIC with next 5-day returns is negative. The factor is NaN when the weight sum is zero, for example when no heavy-volume days occurred in the upper half of the channel.",
+  "decision": false,
+  "hypothesis": "Heavy-volume crowding reverses most reliably when it ends in a failed test of a visible multi-day extreme, i.e. when the day trades beyond the prior 20-day high or low and then closes back inside the range. A 10-day abnormal-volume-weighted failed-breakout-minus-failed-breakdown spread negatively predicts next 5-day returns. Splitting the extreme-conditioned absorption interaction into separate high-side and low-side legs, plus a 60-day-range version of the failed-breakout spread, should add information beyond the current SOTA interaction (volume x range extremity x wick) and EMA crowding-acceleration factors.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t0/workspace/ed2e5216a8cb40ad98358b7dfa49028e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

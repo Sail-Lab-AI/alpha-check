@@ -1,0 +1,207 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Divergence_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10))",
+  "description": "Negative of the 10-day rolling correlation between daily returns and the daily percentage change of volume, ranked cross-sectionally. A strongly positive return-volume-change correlation indicates attention-driven crowded buying (price rising on expanding volume) and is expected to underperform. A negative correlation indicates capitulation or price gains on shrinking volume and is expected to outperform. Higher factor values mean stronger price-volume divergence.",
+  "decision": true,
+  "hypothesis": "Short-horizon price-volume divergence predicts next-several-day cross-sectional returns: stocks with a strongly positive rolling correlation between daily returns and daily volume changes over the past 10 to 20 trading days (price rising on expanding volume, i.e. attention-driven crowded buying) will underperform, while stocks with a negative correlation (price rising on shrinking volume or falling on expanding volume, i.e. capitulation) will outperform. The effect should be strengthened when combined with volume-weighted short-term reversal over 5 to 10 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/73b8b5ff5e4d4c3896eb040e6bd18772",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Divergence_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20))",
+  "description": "Negative of the 20-day rolling correlation between daily returns and the daily percentage change of volume, ranked cross-sectionally. The longer window gives a more stable estimate of whether price moves are accompanied by expanding volume (crowded, liquidity-demanding trades expected to reverse) or contracting volume (exhausted selling pressure expected to persist). Higher factor values mean stronger price-volume divergence.",
+  "decision": true,
+  "hypothesis": "Short-horizon price-volume divergence predicts next-several-day cross-sectional returns: stocks with a strongly positive rolling correlation between daily returns and daily volume changes over the past 10 to 20 trading days (price rising on expanding volume, i.e. attention-driven crowded buying) will underperform, while stocks with a negative correlation (price rising on shrinking volume or falling on expanding volume, i.e. capitulation) will outperform. The effect should be strengthened when combined with volume-weighted short-term reversal over 5 to 10 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/40b79d74c7a14f7c83360c60deaa6ebe",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Reversal_5D",
+  "expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "description": "Negative of the 5-day sum of daily returns weighted by abnormal volume (volume divided by its 20-day mean), ranked cross-sectionally. Weighting returns by abnormal volume emphasizes price moves on unusually heavy trading, which are more likely to reflect overreaction and liquidity pressure than information. Stocks with large volume-heavy gains get low factor values (expected to reverse downward), and stocks with volume-heavy losses get high values (expected to rebound).",
+  "decision": true,
+  "hypothesis": "Short-horizon price-volume divergence predicts next-several-day cross-sectional returns: stocks with a strongly positive rolling correlation between daily returns and daily volume changes over the past 10 to 20 trading days (price rising on expanding volume, i.e. attention-driven crowded buying) will underperform, while stocks with a negative correlation (price rising on shrinking volume or falling on expanding volume, i.e. capitulation) will outperform. The effect should be strengthened when combined with volume-weighted short-term reversal over 5 to 10 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/0a26f59a357745479f7703456a22597a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVD_LogCorr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20))",
+  "description": "Robust price-volume divergence over 20 trading days. It is the negated 20-day rolling correlation between the daily return and the log volume ratio (log of today's volume over yesterday's volume), cross-sectionally ranked. The log ratio replaces the heavy-tailed raw percentage volume change, so single volume spikes no longer dominate the correlation. A high value means returns move against volume changes (no crowded buying on expanding volume) and is expected to predict higher next 1 to 5 day returns.",
+  "decision": true,
+  "hypothesis": "Robust, asymmetric price-volume divergence over the past 20 trading days predicts next-several-day cross-sectional returns: stocks whose recent volume is concentrated on up days (crowded, attention-driven buying) will underperform, and stocks whose volume is concentrated on down days (capitulation) will outperform, with the effect strongest among 5-day losers. The earlier 10-day correlation on raw percentage volume change gave only a weak signal (IC about 0.004, negative excess return), so the divergence is now measured with log volume ratios, rank correlations, an up-day volume share, properly normalized volume-weighted 5-day reversal, and an explicit divergence-times-reversal interaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/2f32d9547f9847d2bf757704f78b2eb2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpVolume_Share_20D",
+  "expression": "RANK(-1 * SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8))",
+  "description": "Asymmetric price-volume divergence. It is the negated share of the past 20 days' total volume that traded on up days (daily return > 0), cross-sectionally ranked. A large up-day share indicates crowded, attention-driven buying that is expected to mean-revert. A small up-day share means volume is concentrated on down days (capitulation), after which a reversal premium is expected. Unlike a symmetric correlation, this separates the two regimes. A high value is expected to predict higher next 1 to 5 day returns.",
+  "decision": true,
+  "hypothesis": "Robust, asymmetric price-volume divergence over the past 20 trading days predicts next-several-day cross-sectional returns: stocks whose recent volume is concentrated on up days (crowded, attention-driven buying) will underperform, and stocks whose volume is concentrated on down days (capitulation) will outperform, with the effect strongest among 5-day losers. The earlier 10-day correlation on raw percentage volume change gave only a weak signal (IC about 0.004, negative excess return), so the divergence is now measured with log volume ratios, rank correlations, an up-day volume share, properly normalized volume-weighted 5-day reversal, and an explicit divergence-times-reversal interaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/86ca7c01a4d446e49ea6eac43aa064e2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVD_Reversal_Interaction_20D_5D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)) * RANK(-1 * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 20)) * RANK(-1 * TS_SUM($return, 5))",
+  "description": "Explicit interaction between robust price-volume divergence and short-term reversal. It is the product of two cross-sectional ranks: the negated 20-day correlation between the daily return and the log volume ratio, and the negated 5-day cumulative return. The value is highest for stocks that are both 5-day losers and show strong divergence (no crowded buying on expanding volume). This tests directly whether the divergence effect is strongest among short-term losers, rather than leaving the model to discover an interaction between two weak signals. A high value is expected to predict higher next 1 to 5 day returns.",
+  "decision": true,
+  "hypothesis": "Robust, asymmetric price-volume divergence over the past 20 trading days predicts next-several-day cross-sectional returns: stocks whose recent volume is concentrated on up days (crowded, attention-driven buying) will underperform, and stocks whose volume is concentrated on down days (capitulation) will outperform, with the effect strongest among 5-day losers. The earlier 10-day correlation on raw percentage volume change gave only a weak signal (IC about 0.004, negative excess return), so the divergence is now measured with log volume ratios, rank correlations, an up-day volume share, properly normalized volume-weighted 5-day reversal, and an explicit divergence-times-reversal interaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/95a038a21264428d9d37f8c4d5e1484d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SignedVolFlow_20D",
+  "expression": "RANK(-1 * TS_SUM($return * $volume, 20) / (TS_SUM(ABS($return) * $volume, 20) + 1e-12))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * $volume, 20) / (TS_SUM(ABS($return) * $volume, 20) + 1e-12))",
+  "description": "Magnitude-weighted signed volume flow over the past 20 trading days. It is the ratio of the sum of return-weighted volume to the sum of absolute-return-weighted volume, bounded in [-1, 1], then negated and cross-sectionally ranked. Unlike a binary up-day volume share, large moves on heavy volume count more than small ones and zero-return days contribute nothing. High values mean flow dominated by heavy-volume down days (capitulation) and are expected to predict higher next 1 to 5 day returns. Low values mean up-day-dominated flow (crowded buying) and are expected to predict lower returns.",
+  "decision": false,
+  "hypothesis": "Magnitude-weighted, asymmetric signed volume flow over the past 20 trading days predicts next 1 to 5 day cross-sectional returns beyond what plain 5-day reversal explains: stocks whose return-weighted volume flow is dominated by down days (capitulation) and that are also 5-day losers on a volume-weighted, volatility-normalized basis will outperform, while stocks with up-day-dominated flow (crowded buying) will underperform, and this incremental effect should remain when a standalone 5-day reversal control factor is included.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/ac2548fec64845be8eb79b3f199bce28",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VWReversal_5D_Norm",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-12)) / (TS_STD($return, 20) + 1e-12))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-12)) / (TS_STD($return, 20) + 1e-12))",
+  "description": "Volume-weighted, volatility-normalized 5-day reversal. The 5-day volume-weighted average return (sum of return times volume divided by total volume) is divided by the 20-day standard deviation of daily returns, so it is comparable across stocks with different risk, then negated and cross-sectionally ranked. High values mark stocks that lost heavily on high-volume days relative to their own volatility and are expected to rebound over the next 1 to 5 days.",
+  "decision": false,
+  "hypothesis": "Magnitude-weighted, asymmetric signed volume flow over the past 20 trading days predicts next 1 to 5 day cross-sectional returns beyond what plain 5-day reversal explains: stocks whose return-weighted volume flow is dominated by down days (capitulation) and that are also 5-day losers on a volume-weighted, volatility-normalized basis will outperform, while stocks with up-day-dominated flow (crowded buying) will underperform, and this incremental effect should remain when a standalone 5-day reversal control factor is included.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/ac8a0335c8a3478d8ea2a6c0da803e7b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LoserCondFlow_20D_5D",
+  "expression": "(TS_SUM($return, 5) < 0) ? (RANK(-1 * TS_SUM($return * $volume, 20) / (TS_SUM(ABS($return) * $volume, 20) + 1e-12))) : (0.5)",
+  "proposed_expression": "(TS_SUM($return, 5) < 0) ? (RANK(-1 * TS_SUM($return * $volume, 20) / (TS_SUM(ABS($return) * $volume, 20) + 1e-12))) : (0.5)",
+  "description": "Loser-conditional signed volume flow. For stocks with a negative cumulative 5-day return, the factor is the cross-sectional rank of the negated 20-day magnitude-weighted signed volume flow. All other stocks get the neutral value 0.5, which assumes RANK returns a percentile in [0, 1]. This tests whether capitulation flow matters specifically among short-term losers, without multiplying by a reversal rank. Among 5-day losers, higher values (more down-day-dominated flow) are expected to predict higher next 1 to 5 day returns.",
+  "decision": false,
+  "hypothesis": "Magnitude-weighted, asymmetric signed volume flow over the past 20 trading days predicts next 1 to 5 day cross-sectional returns beyond what plain 5-day reversal explains: stocks whose return-weighted volume flow is dominated by down days (capitulation) and that are also 5-day losers on a volume-weighted, volatility-normalized basis will outperform, while stocks with up-day-dominated flow (crowded buying) will underperform, and this incremental effect should remain when a standalone 5-day reversal control factor is included.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/74b9b4bb40fa4f05b5a2d2ad7f98df4f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "SignedVolFlow_15D_Skip5",
+  "expression": "RANK(-1 * DELAY(TS_SUM($return * $volume, 15), 5) / (DELAY(TS_SUM(ABS($return) * $volume, 15), 5) + 1e-12))",
+  "proposed_expression": "RANK(-1 * DELAY(TS_SUM($return * $volume, 15), 5) / (DELAY(TS_SUM(ABS($return) * $volume, 15), 5) + 1e-12))",
+  "description": "Return-weighted signed volume flow over a 15-day window lagged by 5 days (days t-5 to t-19), so it shares no days with the 5-day reversal window. The ratio SUM(return*volume)/SUM(|return|*volume) is bounded in [-1, 1]. It is negated and cross-sectionally ranked, so a high value means older flow dominated by down days (capitulation) and a low value means up-day-dominated flow (crowded buying). Under the capitulation-rebound expectation a higher value predicts a higher next 1 to 5 day return. Hyperparameters: 15-day flow window, 5-day skip.",
+  "decision": false,
+  "hypothesis": "Signed volume flow measured on a window that does not overlap the latest 5 trading days (days t-5 to t-19) carries information about next 1 to 5 day cross-sectional returns that is distinct from plain 5-day reversal. The working expectation is that stocks whose older return-weighted flow is dominated by down days (capitulation), and whose latest 5-day flow has turned more negative than that non-overlapping baseline, will outperform, while stocks with up-day-dominated flow (crowded buying) will underperform. The direction is to be confirmed from per-factor rank IC that is stable across train, validation and test periods, not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/a8287c7cd3bb4fbab80547a3f1734d6c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Reversal_5D_Control",
+  "expression": "RANK(-1 * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return, 5))",
+  "description": "Plain 5-day short-term reversal control: the negated cumulative return over the latest 5 trading days, cross-sectionally ranked. It uses no volume weighting and no volatility normalization, so it is a clean benchmark for testing whether the signed-flow factors add information beyond ordinary short-term reversal. Higher value = larger 5-day loser. Hyperparameter: 5-day window.",
+  "decision": false,
+  "hypothesis": "Signed volume flow measured on a window that does not overlap the latest 5 trading days (days t-5 to t-19) carries information about next 1 to 5 day cross-sectional returns that is distinct from plain 5-day reversal. The working expectation is that stocks whose older return-weighted flow is dominated by down days (capitulation), and whose latest 5-day flow has turned more negative than that non-overlapping baseline, will outperform, while stocks with up-day-dominated flow (crowded buying) will underperform. The direction is to be confirmed from per-factor rank IC that is stable across train, validation and test periods, not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/bd6df59fb9744b6dbbec3e2cafb65665",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "FlowShift_5D_vs_15D_Skip5",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM(ABS($return) * $volume, 5) + 1e-12) - DELAY(TS_SUM($return * $volume, 15), 5) / (DELAY(TS_SUM(ABS($return) * $volume, 15), 5) + 1e-12)))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM(ABS($return) * $volume, 5) + 1e-12) - DELAY(TS_SUM($return * $volume, 15), 5) / (DELAY(TS_SUM(ABS($return) * $volume, 15), 5) + 1e-12)))",
+  "description": "Continuous flow-shift measure: the latest 5-day return-weighted signed volume flow ratio minus the stock's own non-overlapping baseline ratio over days t-5 to t-19. The difference is negated and cross-sectionally ranked, so a high value means recent flow has turned more negative than the baseline (accelerating selling pressure). It replaces the hard loser condition with a continuous measure, which avoids a mass point and threshold flipping. Hyperparameters: 5-day recent window, 15-day baseline window lagged by 5 days.",
+  "decision": false,
+  "hypothesis": "Signed volume flow measured on a window that does not overlap the latest 5 trading days (days t-5 to t-19) carries information about next 1 to 5 day cross-sectional returns that is distinct from plain 5-day reversal. The working expectation is that stocks whose older return-weighted flow is dominated by down days (capitulation), and whose latest 5-day flow has turned more negative than that non-overlapping baseline, will outperform, while stocks with up-day-dominated flow (crowded buying) will underperform. The direction is to be confirmed from per-factor rank IC that is stable across train, validation and test periods, not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/9adba79f3f4e4d4990d498a84880b9c1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SignedVolFlow_15D_Skip5",
+  "expression": "RANK(TS_SUM(DELAY($return * $volume, 5), 15) / (TS_SUM(DELAY(ABS($return) * $volume, 5), 15) + 1e-12))",
+  "proposed_expression": "RANK(TS_SUM(DELAY($return * $volume, 5), 15) / (TS_SUM(DELAY(ABS($return) * $volume, 5), 15) + 1e-12))",
+  "description": "Return-weighted signed volume flow ratio over the skip window (days t-5 to t-19), so it does not overlap the latest 5-day reversal window. It is the sum of return*volume divided by the sum of |return|*volume over a 15-day window lagged by 5 days, bounded in [-1, 1], then cross-sectionally ranked. Values near +1 mean up-day-dominated (crowded buying) flow and values near -1 mean down-day-dominated (capitulation) flow. There is no leading minus sign, so the train-period rank IC defines the direction (capitulation rebound versus flow continuation). The delay is applied inside the rolling sum, which gives the same skip window as the flagged expression but with a different structure. Hyperparameters: 15-day flow window, 5-day skip, 1e-12 denominator stabilizer.",
+  "decision": false,
+  "hypothesis": "Evaluated on its own, without a 5-day reversal control or any flow-shift composite in the same model, the return-weighted signed volume flow over the skip window (days t-5 to t-19) has a cross-sectional rank IC against next 1 to 5 day returns whose sign is the same in train, validation and test. The sign observed in train defines the direction (capitulation rebound versus flow continuation) and is not assumed in advance. The effect should also appear at neighbouring 10-day and 30-day skip-5 windows and in a magnitude-preserving variant (volume-weighted mean return over the same skip window). If the sign is unstable across splits for all windows, the skip-window signed-flow idea is dropped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/e9c25e4c0e0c44b4ba8b53b21158c970"
+ },
+ {
+  "round": 4,
+  "name": "VWMeanRet_15D_Skip5",
+  "expression": "RANK(TS_SUM(DELAY($return * $volume, 5), 15) / (TS_SUM(DELAY($volume, 5), 15) + 1e-12))",
+  "proposed_expression": "RANK(TS_SUM(DELAY($return * $volume, 5), 15) / (TS_SUM(DELAY($volume, 5), 15) + 1e-12))",
+  "description": "Magnitude-preserving variant of the skip-window signed flow: the volume-weighted mean daily return over days t-5 to t-19, cross-sectionally ranked. The denominator is total volume, not |return|-weighted volume, so the factor is not bounded in [-1, 1] and keeps how large the volume-weighted moves were. This tests whether the bounded ratio discards the informative magnitude. There is no leading minus sign, so the train-period rank IC defines the direction. Hyperparameters: 15-day window, 5-day skip, 1e-12 denominator stabilizer.",
+  "decision": false,
+  "hypothesis": "Evaluated on its own, without a 5-day reversal control or any flow-shift composite in the same model, the return-weighted signed volume flow over the skip window (days t-5 to t-19) has a cross-sectional rank IC against next 1 to 5 day returns whose sign is the same in train, validation and test. The sign observed in train defines the direction (capitulation rebound versus flow continuation) and is not assumed in advance. The effect should also appear at neighbouring 10-day and 30-day skip-5 windows and in a magnitude-preserving variant (volume-weighted mean return over the same skip window). If the sign is unstable across splits for all windows, the skip-window signed-flow idea is dropped.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t0/workspace/d99615c5cf0a48b8824bca5ae8e3ccf6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

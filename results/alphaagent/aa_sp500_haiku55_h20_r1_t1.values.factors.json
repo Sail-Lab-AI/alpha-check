@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Price_Volume_Log_Change_Corr_10D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "description": "Measures the 10-day rolling Pearson correlation between daily returns and daily log volume changes for each instrument, using only data up to and including the current day. A positive value indicates that price gains tend to occur on rising volume and price losses on falling volume, which the hypothesis links to persistent forward returns. A small constant is added to volume to avoid division by zero and log of non-positive values.",
+  "decision": true,
+  "hypothesis": "Over a 10-trading-day window, stocks whose daily returns are positively correlated with daily log volume changes (price gains on rising volume and price losses on falling volume) will have higher average 5-day forward returns than stocks with negative correlation, because volume-confirmed price moves persist longer than unconfirmed moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/003300eef98e48aa875eedd05755b93d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Cross_Sectional_Rank_Price_Volume_Corr_10D",
+  "expression": "RANK(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between daily returns and daily log volume changes. Ranking each day across instruments makes the signal comparable over time and reduces sensitivity to market-wide shifts in price-volume correlation, so that the highest ranks correspond to stocks with the strongest volume-confirmed price moves.",
+  "decision": true,
+  "hypothesis": "Over a 10-trading-day window, stocks whose daily returns are positively correlated with daily log volume changes (price gains on rising volume and price losses on falling volume) will have higher average 5-day forward returns than stocks with negative correlation, because volume-confirmed price moves persist longer than unconfirmed moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/8f872db2c4904801aa214dc575296971",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Smoothed_Price_Volume_Corr_10D_5D",
+  "expression": "TS_MEAN(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10), 5)",
+  "proposed_expression": "TS_MEAN(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10), 5)",
+  "description": "Five-day moving average of the 10-day rolling price-volume correlation. Averaging the rolling correlation over the most recent 5 days reduces the noise in day-to-day volume fluctuations while preserving the recent price-volume dynamics that the hypothesis relies on.",
+  "decision": true,
+  "hypothesis": "Over a 10-trading-day window, stocks whose daily returns are positively correlated with daily log volume changes (price gains on rising volume and price losses on falling volume) will have higher average 5-day forward returns than stocks with negative correlation, because volume-confirmed price moves persist longer than unconfirmed moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/f4a6edbb8d0b4f8fa16cf378ef0ff04c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PVC_Ranked_Smoothed_10D_5D",
+  "expression": "RANK(TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5))",
+  "proposed_expression": "RANK(TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5))",
+  "description": "Approximates a 10-day Spearman rank correlation between daily returns and relative volume changes, using time-series ranks within a 10-day window. The result is smoothed with a 5-day simple moving average and then cross-sectionally ranked each day, so the signal reflects which stocks show the strongest volume-confirmed, rank-based price-trend co-movement relative to peers.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranking a 10-day Spearman rank correlation between $return and LOG($volume/DELAY($volume,1)), smoothed with a 5-day moving average, will produce higher 5-day forward return IC and information ratio, and lower max drawdown, than the raw 10-day Pearson correlation factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/d6d01f80bce04302b521ed3b02fd62a2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PVC_Demeaned_Smoothed_10D_5D",
+  "expression": "TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5) - MEAN(TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5))",
+  "proposed_expression": "TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5) - MEAN(TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5))",
+  "description": "Cross-sectionally demeaned version of the 5-day smoothed 10-day rank correlation between returns and relative volume changes. Subtracting the cross-sectional mean removes market-wide price-volume correlation regimes, isolating stock-specific volume-confirmed trend strength.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranking a 10-day Spearman rank correlation between $return and LOG($volume/DELAY($volume,1)), smoothed with a 5-day moving average, will produce higher 5-day forward return IC and information ratio, and lower max drawdown, than the raw 10-day Pearson correlation factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/1026203eabfa47f9a87c69f088f0f41e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PVC_DecayWeighted_Ranked_10D_5D",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10), 5))",
+  "description": "Uses a linearly decaying weighted average (more weight on recent days) instead of a simple moving average to smooth the 10-day rank correlation between returns and relative volume changes, then cross-sectionally ranks the result. Recent days are emphasized, which improves responsiveness while damping single-day volume noise.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranking a 10-day Spearman rank correlation between $return and LOG($volume/DELAY($volume,1)), smoothed with a 5-day moving average, will produce higher 5-day forward return IC and information ratio, and lower max drawdown, than the raw 10-day Pearson correlation factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/d7ef3b7adc204136adad71cca96375b7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PVC_10D_DecayLinear5_CSRank",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume/(DELAY($volume, 1) + 1e-8) + 1e-8), 10), 10), 5))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume/(DELAY($volume, 1) + 1e-8) + 1e-8), 10), 10), 5))",
+  "description": "Spearman-style rank correlation between daily returns and log volume changes over a 10-day window, smoothed with a 5-day linearly decaying weighted average (weights 5,4,3,2,1 with the most recent day weighted highest), then cross-sectionally ranked each day. The time-series rank transform approximates the Spearman correlation, which limits the influence of outlier returns and volume spikes. The decay weighting reduces the lag of the smoothed signal relative to a simple moving average.",
+  "decision": false,
+  "hypothesis": "Replacing the 5-day simple moving average with a 5-day linearly decaying weighted average (DECAYLINEAR) applied to the 10-day Spearman rank correlation between $return and LOG($volume/DELAY($volume,1)), then cross-sectionally ranked each day, will raise the information ratio above 0.812 and reduce max drawdown relative to the simple-average version, while keeping IC at or above 0.0117, when the target is the 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/7f1089dd62364aac80d027a24f67a97c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PVC_5D_DecayLinear5_CSRank",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 5), TS_RANK(LOG($volume/(DELAY($volume, 1) + 1e-8) + 1e-8), 5), 5), 5))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 5), TS_RANK(LOG($volume/(DELAY($volume, 1) + 1e-8) + 1e-8), 5), 5), 5))",
+  "description": "Short-window variant of the price-volume rank correlation. It uses a 5-day rank correlation window, smoothed with a 5-day linearly decaying weighted average and cross-sectionally ranked each day. This tests whether a faster-reacting price-volume co-movement signal improves timing and the risk-adjusted profile relative to the 10-day window.",
+  "decision": false,
+  "hypothesis": "Replacing the 5-day simple moving average with a 5-day linearly decaying weighted average (DECAYLINEAR) applied to the 10-day Spearman rank correlation between $return and LOG($volume/DELAY($volume,1)), then cross-sectionally ranked each day, will raise the information ratio above 0.812 and reduce max drawdown relative to the simple-average version, while keeping IC at or above 0.0117, when the target is the 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/4c543b4ac98a47f48ff15472ee67f06c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PVC_20D_DecayLinear5_CSRank",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume/(DELAY($volume, 1) + 1e-8) + 1e-8), 20), 20), 5))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume/(DELAY($volume, 1) + 1e-8) + 1e-8), 20), 20), 5))",
+  "description": "Long-window variant of the price-volume rank correlation. It uses a 20-day rank correlation window, smoothed with a 5-day linearly decaying weighted average and cross-sectionally ranked each day. This tests whether a more stable price-volume co-movement estimate reduces noise and drawdown relative to the 10-day window.",
+  "decision": false,
+  "hypothesis": "Replacing the 5-day simple moving average with a 5-day linearly decaying weighted average (DECAYLINEAR) applied to the 10-day Spearman rank correlation between $return and LOG($volume/DELAY($volume,1)), then cross-sectionally ranked each day, will raise the information ratio above 0.812 and reduce max drawdown relative to the simple-average version, while keeping IC at or above 0.0117, when the target is the 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/5642f16659074c26b8c8126910d82f8a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Spearman_PVC_10D_DecayLinear10_CSRank",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 10), TS_RANK($volume / (TS_MEAN($volume, 10) + 1e-8), 10), 10), 10))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 10), TS_RANK($volume / (TS_MEAN($volume, 10) + 1e-8), 10), 10), 10))",
+  "description": "A Spearman-style price-volume correlation over a 10-day window. Daily returns and volume relative to their 10-day mean are each converted to within-window time-series ranks, and their rolling correlation is computed over 10 days. The series is smoothed with a 10-day linearly decaying weighted average (weights 10, 9, ..., 1) and then cross-sectionally ranked each day. The relative volume transform avoids the log volume-change sub-expression flagged as duplicated.",
+  "decision": false,
+  "hypothesis": "Smoothing the 10-day Spearman-style price-volume correlation, Corr(Rank($return,10), Rank(LOG(($volume+1e-8)/(DELAY($volume,1)+1e-8)),10),10), with a 10-day linearly decaying weighted average (DECAYLINEAR window 10) and then cross-sectionally ranking each day will restore IC to at least 0.0117 and keep information ratio above 0.812 with max drawdown shallower than -0.25, relative to the 5-day DECAYLINEAR variant, when the target is the 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/fb00ba698d03487c990f79925b33e8e5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Spearman_PVC_20D_DecayLinear10_CSRank",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return - TS_MEAN($return, 20), 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20), 10))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20), 10))",
+  "description": "A Spearman-style price-volume correlation with a 20-day correlation window, testing whether a longer lookback reduces noise in the signal. Returns and volume relative to their 20-day mean are converted to 20-day time-series ranks and correlated over 20 days. The result is smoothed with a 10-day linearly decaying weighted average and cross-sectionally ranked each day.",
+  "decision": false,
+  "hypothesis": "Smoothing the 10-day Spearman-style price-volume correlation, Corr(Rank($return,10), Rank(LOG(($volume+1e-8)/(DELAY($volume,1)+1e-8)),10),10), with a 10-day linearly decaying weighted average (DECAYLINEAR window 10) and then cross-sectionally ranking each day will restore IC to at least 0.0117 and keep information ratio above 0.812 with max drawdown shallower than -0.25, relative to the 5-day DECAYLINEAR variant, when the target is the 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/6bd6e830c9c54c05a48ae19b5d452b75",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Spearman_PVC_5D_DecayLinear10_CSRank",
+  "expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 5), TS_RANK($volume / (TS_MEAN($volume, 5) + 1e-8), 5), 5), 10))",
+  "proposed_expression": "RANK(DECAYLINEAR(TS_CORR(TS_RANK($return, 5), TS_RANK($volume / (TS_MEAN($volume, 5) + 1e-8), 5), 5), 10))",
+  "description": "A Spearman-style price-volume correlation with a short 5-day correlation window, testing whether a more responsive correlation estimate preserves cross-sectional ranking power. Returns and volume relative to their 5-day mean are converted to 5-day time-series ranks and correlated over 5 days. The result is smoothed with a 10-day linearly decaying weighted average and cross-sectionally ranked each day.",
+  "decision": false,
+  "hypothesis": "Smoothing the 10-day Spearman-style price-volume correlation, Corr(Rank($return,10), Rank(LOG(($volume+1e-8)/(DELAY($volume,1)+1e-8)),10),10), with a 10-day linearly decaying weighted average (DECAYLINEAR window 10) and then cross-sectionally ranking each day will restore IC to at least 0.0117 and keep information ratio above 0.812 with max drawdown shallower than -0.25, relative to the 5-day DECAYLINEAR variant, when the target is the 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/6f9015ac99aa49d289684d3bcd6fd9e9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Blended_PVC_10D20D_SMA5_CSRank",
+  "expression": "RANK(0.5 * TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 10) + 1e-8), 10), 10), 5) + 0.5 * TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20), 20), 5))",
+  "proposed_expression": "RANK(0.5 * TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 10) + 1e-8), 10), 10), 5) + 0.5 * TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20), 20), 5))",
+  "description": "Blended price-volume correlation factor. For each instrument, it computes a 10-day and a 20-day rolling Spearman-style correlation (via time-series ranks) between daily returns and volume changes scaled by the trailing mean volume. Each correlation series is smoothed with an equal-weight 5-day moving average. The two smoothed series are averaged with equal weights and cross-sectionally ranked each day. Volume is normalized by its trailing 10-day or 20-day mean rather than log-differenced, which avoids the duplicated LOG volume-ratio sub-expression.",
+  "decision": false,
+  "hypothesis": "Averaging a 10-day and a 20-day Spearman-style price-volume correlation, each smoothed by an equal-weight 5-day moving average and then cross-sectionally ranked each day, will raise IC to at least 0.0135 and information ratio to at least 0.812 while keeping max drawdown shallower than -0.246, relative to the 10-day equal-weight 5-day average control, when the target is the verified 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/aded61cad8d84ca79c8abe4422ea679a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVC_10D_VolDev_SMA5_CSRank",
+  "expression": "RANK(TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 10) + 1e-8), 10), 10), 5))",
+  "proposed_expression": "RANK(TS_MEAN(TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 10) + 1e-8), 10), 10), 5))",
+  "description": "10-day price-volume rank correlation control factor. It computes the 10-day rolling correlation between the time-series ranks of daily returns and one-day volume changes normalized by the trailing 10-day mean volume. The series is smoothed with a 5-day equal-weight moving average and cross-sectionally ranked each day. It isolates the 10-day window component of the blended factor.",
+  "decision": false,
+  "hypothesis": "Averaging a 10-day and a 20-day Spearman-style price-volume correlation, each smoothed by an equal-weight 5-day moving average and then cross-sectionally ranked each day, will raise IC to at least 0.0135 and information ratio to at least 0.812 while keeping max drawdown shallower than -0.246, relative to the 10-day equal-weight 5-day average control, when the target is the verified 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/d4bd0a50c6eb4cca9e82ad4c0ec07145",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVC_20D_VolDev_SMA5_CSRank",
+  "expression": "RANK(TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20), 20), 5))",
+  "proposed_expression": "RANK(TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20), 20), 5))",
+  "description": "20-day price-volume rank correlation variant. It computes the 20-day rolling correlation between the time-series ranks of daily returns and one-day volume changes normalized by the trailing 20-day mean volume. The series is smoothed with a 5-day equal-weight moving average and cross-sectionally ranked each day. It isolates the longer correlation window for comparison with the 10-day variant.",
+  "decision": false,
+  "hypothesis": "Averaging a 10-day and a 20-day Spearman-style price-volume correlation, each smoothed by an equal-weight 5-day moving average and then cross-sectionally ranked each day, will raise IC to at least 0.0135 and information ratio to at least 0.812 while keeping max drawdown shallower than -0.246, relative to the 10-day equal-weight 5-day average control, when the target is the verified 5-day forward return of $close.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t1/workspace/643a92bb90a74ff2a1e93dc69ffad871",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

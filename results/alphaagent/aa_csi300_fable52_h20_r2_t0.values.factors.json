@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_20D",
+  "expression": "RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20))",
+  "proposed_expression": "RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20))",
+  "description": "Cross-sectional rank of the 20-day rolling correlation between daily return and daily percentage change in volume. A high value means the stock's price moves have been systematically accompanied by volume expansion (crowded, attention-driven or liquidity-demanding trading). Under the hypothesis, this is expected to relate negatively to returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Short-term price moves accompanied by abnormally high volume tend to partially reverse, whereas price moves on low volume tend to persist: specifically, stocks with a high 20-day rolling correlation between daily return and daily volume change, or a high 5-day cumulative return weighted by volume relative to its 20-day average, are expected to have lower returns over the next several days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/ee58dae6c80f495f8e2f14e5f099c59b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Cum_Return_5D",
+  "expression": "RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "description": "Cross-sectional rank of the 5-day sum of daily returns, each weighted by that day's volume relative to its 20-day average volume. Returns on abnormally high-volume days are amplified and returns on low-volume days are dampened. A high value indicates a recent price rise on abnormally high volume, which the hypothesis expects to partially reverse over the next several days.",
+  "decision": true,
+  "hypothesis": "Short-term price moves accompanied by abnormally high volume tend to partially reverse, whereas price moves on low volume tend to persist: specifically, stocks with a high 20-day rolling correlation between daily return and daily volume change, or a high 5-day cumulative return weighted by volume relative to its 20-day average, are expected to have lower returns over the next several days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/e319a6fe22294979bcbe5e362285fe71",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Close_Volume_Corr_10D",
+  "expression": "RANK(TS_CORR($close, $volume, 10))",
+  "proposed_expression": "RANK(TS_CORR($close, $volume, 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between closing price and volume. A high value means the price has been rising on expanding volume (or falling on shrinking volume) over the past two weeks, signalling crowded price-volume co-movement. A low value reflects price-volume divergence. Under the hypothesis, this is expected to relate negatively to returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Short-term price moves accompanied by abnormally high volume tend to partially reverse, whereas price moves on low volume tend to persist: specifically, stocks with a high 20-day rolling correlation between daily return and daily volume change, or a high 5-day cumulative return weighted by volume relative to its 20-day average, are expected to have lower returns over the next several days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/982a2291e34c451eb82216e3dc338943",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "HighVol_Return_5D",
+  "expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "proposed_expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "description": "Cross-sectional rank of the part of the 5-day return earned on days when volume was above its own 20-day average. The hypothesis expects a negative relation to next 1-to-5-day returns (partial reversal of high-volume moves). This sign is an untested assumption, to be checked with per-factor rank IC. Hyperparameters: 5-day accumulation window, 20-day volume baseline.",
+  "decision": false,
+  "hypothesis": "The predictive power of price-volume interaction is expected to be asymmetric across volume regimes: the part of a stock's 5-day return earned on days when volume exceeds its 20-day average is expected to partially reverse over the next several days, while the part earned on days with volume at or below its 20-day average is expected to continue. Splitting the 5-day return by volume regime, measuring the 20-day return-volume correlation on log volume changes, and scaling the volume-weighted 5-day return by 20-day return volatility should therefore give a sharper and more robust signal than a single volume-weighted sum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/85be6aa24ced4a8aa35dc1d7be5378b3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Return_5D",
+  "expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "proposed_expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 5))",
+  "description": "Cross-sectional rank of the part of the 5-day return earned on days when volume was at or below its own 20-day average. The hypothesis expects a positive relation to next 1-to-5-day returns (continuation of low-volume moves). This sign is an untested assumption, to be checked with per-factor rank IC. It is the complement of the high-volume component, so a model can give the two regimes opposite signs. Hyperparameters: 5-day accumulation window, 20-day volume baseline.",
+  "decision": false,
+  "hypothesis": "The predictive power of price-volume interaction is expected to be asymmetric across volume regimes: the part of a stock's 5-day return earned on days when volume exceeds its 20-day average is expected to partially reverse over the next several days, while the part earned on days with volume at or below its 20-day average is expected to continue. Splitting the 5-day return by volume regime, measuring the 20-day return-volume correlation on log volume changes, and scaling the volume-weighted 5-day return by 20-day return volatility should therefore give a sharper and more robust signal than a single volume-weighted sum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/3668de6ef6544e4d8e050e8d59036b90",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_LogVolChange_Corr_20D",
+  "expression": "RANK(TS_CORR($return, LOG($volume + 1) - LOG(DELAY($volume, 1) + 1), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG($volume + 1) - LOG(DELAY($volume, 1) + 1), 20))",
+  "description": "Cross-sectional rank of the 20-day rolling correlation between daily return and daily log volume change. Log volume change is symmetric and less sensitive to volume spikes than simple percentage change, so the 20-observation correlation is more stable. The +1 inside each log guards against zero-volume (suspended) days. The hypothesis expects a negative relation to next 1-to-5-day returns, which is an untested assumption. Hyperparameters: 20-day correlation window, 1-day log volume change.",
+  "decision": false,
+  "hypothesis": "The predictive power of price-volume interaction is expected to be asymmetric across volume regimes: the part of a stock's 5-day return earned on days when volume exceeds its 20-day average is expected to partially reverse over the next several days, while the part earned on days with volume at or below its 20-day average is expected to continue. Splitting the 5-day return by volume regime, measuring the 20-day return-volume correlation on log volume changes, and scaling the volume-weighted 5-day return by 20-day return volatility should therefore give a sharper and more robust signal than a single volume-weighted sum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/2be2ba52e26944e98d5639df159233a5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVolWeighted_Return_5D_VolScaled",
+  "expression": "RANK(TS_SUM($return * ($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8) - 1), 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * ($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8) - 1), 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "5-day sum of daily return weighted by continuous abnormal volume (volume divided by the one-day-lagged 20-day mean volume, minus 1), divided by 20-day return volatility and cross-sectionally ranked. The weight is positive on above-baseline volume days and negative on below-baseline days, so reversal of high-volume moves and continuation of low-volume moves both push the factor the same way, while the size of the volume shock is kept. Lagging the baseline stops a spike from raising its own reference level, and the volatility scaling keeps high-volatility stocks from dominating the rank extremes. Expected to relate negatively to next 1-to-5-day returns, which is an untested assumption to be checked with per-factor rank IC.",
+  "decision": false,
+  "hypothesis": "The volume-regime asymmetry in short-term returns (returns earned on abnormally high volume partially reverse, returns earned on below-normal volume continue) is expected to be captured better by continuous, volatility-scaled abnormal-volume weighting against a lagged 20-day volume baseline than by a binary split at 1.0x the same-day-inclusive mean. Specifically, a 5-day sum of return times (volume / lagged 20-day mean volume - 1) scaled by 20-day return volatility, a 10-day high-minus-low volume-regime return spread scaled by 20-day volatility, and a 40-day correlation between return and log volume change are each expected to relate negatively to next 1-to-5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/43e74b2d9b8346b685cd23f3e5f107cd",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighMinusLow_VolRegime_Return_10D",
+  "expression": "RANK((TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume <= DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume <= DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "10-day spread between the cumulative return earned on high-volume days (volume above the one-day-lagged 20-day mean volume) and the cumulative return earned on low-volume days (volume at or below that baseline), divided by 20-day return volatility and cross-sectionally ranked. A single spread isolates the volume-regime asymmetry instead of two components that sum to the plain cumulative return, and the 10-day window reduces the block of tied zero values that a 5-day binary split produces. Expected to relate negatively to next 1-to-5-day returns if high-volume moves reverse and low-volume moves continue, which is an untested assumption.",
+  "decision": false,
+  "hypothesis": "The volume-regime asymmetry in short-term returns (returns earned on abnormally high volume partially reverse, returns earned on below-normal volume continue) is expected to be captured better by continuous, volatility-scaled abnormal-volume weighting against a lagged 20-day volume baseline than by a binary split at 1.0x the same-day-inclusive mean. Specifically, a 5-day sum of return times (volume / lagged 20-day mean volume - 1) scaled by 20-day return volatility, a 10-day high-minus-low volume-regime return spread scaled by 20-day volatility, and a 40-day correlation between return and log volume change are each expected to relate negatively to next 1-to-5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/3b79d07ad29b411eb74d8738ed067314",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Return_LogVolChange_Corr_40D",
+  "expression": "RANK(TS_CORR($return, DELTA(LOG($volume + 1), 1), 40))",
+  "proposed_expression": "RANK(TS_CORR($return, DELTA(LOG($volume + 1), 1), 40))",
+  "description": "Cross-sectional rank of the 40-day rolling correlation between daily return and the daily change in log volume. The log volume change is written as the one-day difference of LOG(volume + 1), which is the same quantity as before in a different structural form to avoid the flagged sub-expression. The log transform damps right-skewed volume spikes, the +1 guards against zero-volume (suspended) days, and the 40-day window is meant to cut the estimation noise of the 20-day version. A high value means the stock's price moves tend to coincide with volume expansion. Expected to relate negatively to next 1-to-5-day returns, which is an untested assumption.",
+  "decision": false,
+  "hypothesis": "The volume-regime asymmetry in short-term returns (returns earned on abnormally high volume partially reverse, returns earned on below-normal volume continue) is expected to be captured better by continuous, volatility-scaled abnormal-volume weighting against a lagged 20-day volume baseline than by a binary split at 1.0x the same-day-inclusive mean. Specifically, a 5-day sum of return times (volume / lagged 20-day mean volume - 1) scaled by 20-day return volatility, a 10-day high-minus-low volume-regime return spread scaled by 20-day volatility, and a 40-day correlation between return and log volume change are each expected to relate negatively to next 1-to-5-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/b2187ecd27234596a27156db204fab02",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LogAbnVol_Weighted_Return_5D",
+  "expression": "RANK(TS_SUM($return * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "5-day sum of daily returns weighted by the log ratio of volume to the lagged 20-day mean volume, scaled by 20-day return volatility and cross-sectionally ranked. The log weight is bounded and roughly symmetric (about +1.1 for a 3x-volume day, about -0.69 for a 0.5x-volume day), so a single volume spike cannot dominate the sum and both high-volume and low-volume days contribute on a comparable scale. Expected to relate negatively to next 1-to-5-day returns (high-volume returns reverse, low-volume returns continue); this sign is an untested assumption. Hyperparameters: 5-day accumulation, 20-day volume baseline lagged by 1 day, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Returns earned on abnormally high-volume days are expected to partially reverse and returns earned on abnormally low-volume days are expected to continue, and this asymmetry should be captured more robustly by a bounded, roughly symmetric log abnormal-volume weight and by two separated regime legs with thresholds away from 1.0x (above 1.5x and below 0.8x of the lagged 20-day mean volume) than by the unbounded weight (volume / baseline - 1), in which a single volume spike can dominate the 5-day sum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/7a0df7a6cd444a4baf141f3e37933e5d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "HighVolShock_Return_5D",
+  "expression": "RANK(TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume > 1.5 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Pure high-volume reversal leg: the 5-day sum of daily returns earned only on days when volume exceeds 1.5 times the lagged 20-day mean volume (other days contribute 0), scaled by 20-day return volatility and cross-sectionally ranked. The 1.5x threshold drops ambiguous near-baseline days. Expected to relate negatively to next 1-to-5-day returns; this sign is an untested assumption. Stocks with no qualifying day in the window take a raw value of 0, so a block of tied ranks is possible. Hyperparameters: 5-day accumulation, 1.5x threshold, 20-day volume baseline lagged by 1 day, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Returns earned on abnormally high-volume days are expected to partially reverse and returns earned on abnormally low-volume days are expected to continue, and this asymmetry should be captured more robustly by a bounded, roughly symmetric log abnormal-volume weight and by two separated regime legs with thresholds away from 1.0x (above 1.5x and below 0.8x of the lagged 20-day mean volume) than by the unbounded weight (volume / baseline - 1), in which a single volume spike can dominate the 5-day sum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/02b42ca659d44de6a420d12e4813e85f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVol_Return_10D",
+  "expression": "RANK(TS_SUM((($volume < 0.8 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume < 0.8 * DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Pure low-volume continuation leg: the 10-day sum of daily returns earned only on days when volume is below 0.8 times the lagged 20-day mean volume (other days contribute 0), scaled by 20-day return volatility and cross-sectionally ranked. The 10-day window is used because qualifying low-volume days are sparser, which limits tied zero values. Expected to relate positively to next 1-to-5-day returns; this sign is an untested assumption. Hyperparameters: 10-day accumulation, 0.8x threshold, 20-day volume baseline lagged by 1 day, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Returns earned on abnormally high-volume days are expected to partially reverse and returns earned on abnormally low-volume days are expected to continue, and this asymmetry should be captured more robustly by a bounded, roughly symmetric log abnormal-volume weight and by two separated regime legs with thresholds away from 1.0x (above 1.5x and below 0.8x of the lagged 20-day mean volume) than by the unbounded weight (volume / baseline - 1), in which a single volume spike can dominate the 5-day sum.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/396faf738016460da6198e395da0e8a0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "ZLogVol_Weighted_Return_10D",
+  "expression": "RANK(TS_SUM($return * MAX(MIN((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) / (DELAY(TS_STD(LOG($volume + 1), 20), 1) + 1e-8), 3), -3), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * MAX(MIN((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) / (DELAY(TS_STD(LOG($volume + 1), 20), 1) + 1e-8), 3), -3), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Combined volume-regime factor. Each daily return over the last 10 days is weighted by the clipped z-score of log volume, measured against the stock's own 20-day log-volume mean and standard deviation (both lagged 1 day, clipped to [-3, 3]). The weight is positive on abnormally high-volume days and negative on abnormally low-volume days. The 10-day sum is divided by 20-day return volatility and cross-sectionally ranked. Expected relation to next 1-to-5-day returns is negative (high-volume returns reverse, low-volume returns continue); this sign is an untested assumption. Before ranking, this factor equals the high-volume leg minus the low-volume leg.",
+  "decision": false,
+  "hypothesis": "Returns earned on abnormally high-volume days are expected to partially reverse and returns earned on abnormally low-volume days are expected to continue over the next 1-to-5 days. This asymmetry should be extracted better when abnormal volume is a clipped z-score of log volume against each stock's own lagged 20-day log-volume mean and standard deviation, applied as continuous one-sided weights over a common 10-day window with 20-day volatility scaling, than with fixed-multiple thresholds (1.5x / 0.8x) or an unclipped ratio or log-ratio weight.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/612c89f2dc5041c19616c42d6dc2198b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVolZ_Return_10D",
+  "expression": "RANK(TS_SUM($return * MIN(MAX((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) / (DELAY(TS_STD(LOG($volume + 1), 20), 1) + 1e-8), 0), 3), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * MIN(MAX((LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 20), 1)) / (DELAY(TS_STD(LOG($volume + 1), 20), 1) + 1e-8), 0), 3), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Continuous high-volume reversal leg. Each daily return over the last 10 days is weighted by the positive part of the log-volume z-score (lagged 20-day mean and standard deviation), capped at 3, so only abnormally high-volume days contribute and larger shocks weigh more. The 10-day sum is divided by 20-day return volatility and cross-sectionally ranked. Expected relation to next 1-to-5-day returns is negative; this sign is an untested assumption.",
+  "decision": false,
+  "hypothesis": "Returns earned on abnormally high-volume days are expected to partially reverse and returns earned on abnormally low-volume days are expected to continue over the next 1-to-5 days. This asymmetry should be extracted better when abnormal volume is a clipped z-score of log volume against each stock's own lagged 20-day log-volume mean and standard deviation, applied as continuous one-sided weights over a common 10-day window with 20-day volatility scaling, than with fixed-multiple thresholds (1.5x / 0.8x) or an unclipped ratio or log-ratio weight.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/5169287a855f4f9fa7acdc36d89713e6",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVolZ_Return_10D",
+  "expression": "RANK(TS_SUM($return * MIN(MAX((DELAY(TS_MEAN(LOG($volume + 1), 20), 1) - LOG($volume + 1)) / (DELAY(TS_STD(LOG($volume + 1), 20), 1) + 1e-8), 0), 3), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * MIN(MAX((DELAY(TS_MEAN(LOG($volume + 1), 20), 1) - LOG($volume + 1)) / (DELAY(TS_STD(LOG($volume + 1), 20), 1) + 1e-8), 0), 3), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Continuous low-volume continuation leg. Each daily return over the last 10 days is weighted by the size of the negative part of the log-volume z-score (lagged 20-day mean and standard deviation), capped at 3, so only abnormally low-volume days contribute and quieter days weigh more. The 10-day sum is divided by 20-day return volatility and cross-sectionally ranked. Expected relation to next 1-to-5-day returns is positive; this sign is an untested assumption.",
+  "decision": false,
+  "hypothesis": "Returns earned on abnormally high-volume days are expected to partially reverse and returns earned on abnormally low-volume days are expected to continue over the next 1-to-5 days. This asymmetry should be extracted better when abnormal volume is a clipped z-score of log volume against each stock's own lagged 20-day log-volume mean and standard deviation, applied as continuous one-sided weights over a common 10-day window with 20-day volatility scaling, than with fixed-multiple thresholds (1.5x / 0.8x) or an unclipped ratio or log-ratio weight.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t0/workspace/8b0ecf13adfa4007905aa871c729378c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Reversal_10D",
+  "expression": "-1 * RANK(TS_CORR($close, $volume, 10))",
+  "proposed_expression": "-1 * RANK(TS_CORR($close, $volume, 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between close price and volume, multiplied by -1. A high positive correlation means price gains came with rising volume (crowded, attention-driven trading), which the hypothesis expects to revert. A negative correlation (price rising on shrinking volume, or falling on rising volume) is expected to precede higher returns. After negation, higher factor values indicate higher expected future returns.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume over the past 5 to 20 trading days predicts the cross-section of next-several-day returns: stocks whose recent price gains come with rising or abnormally high volume (price-volume co-movement) tend to underperform through short-term reversal, while stocks whose price moves on shrinking volume, or whose price-volume correlation is negative, tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/fe8e075cbbcf418d804dc8231afd78e2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_20D",
+  "expression": "-1 * RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20))",
+  "proposed_expression": "-1 * RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20))",
+  "description": "Cross-sectional rank of the 20-day rolling correlation between daily return and the daily percentage change in volume, multiplied by -1. Stocks whose up-days coincide with volume surges show price-volume co-movement typical of liquidity-demanding overreaction and are expected to underperform. Stocks with negative return-volume-change correlation are expected to outperform. The volume change is computed as volume over the previous day's volume minus 1, with a small constant in the denominator for stability.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume over the past 5 to 20 trading days predicts the cross-section of next-several-day returns: stocks whose recent price gains come with rising or abnormally high volume (price-volume co-movement) tend to underperform through short-term reversal, while stocks whose price moves on shrinking volume, or whose price-volume correlation is negative, tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/f73362c701364f979dae537e956b111c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Reversal_5D",
+  "expression": "-1 * RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "proposed_expression": "-1 * RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "description": "Volume-weighted short-term reversal factor. Each daily return over the past 5 days is weighted by relative volume (volume divided by its own 20-day mean, which makes it comparable across instruments) and summed. Returns earned on abnormally high volume receive larger weights, reflecting transient price pressure. The sum is cross-sectionally ranked and multiplied by -1, so stocks with strong high-volume gains get low values (expected to revert) and stocks with high-volume losses get high values (expected to rebound).",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume over the past 5 to 20 trading days predicts the cross-section of next-several-day returns: stocks whose recent price gains come with rising or abnormally high volume (price-volume co-movement) tend to underperform through short-term reversal, while stocks whose price moves on shrinking volume, or whose price-volume correlation is negative, tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/128979072e74453cbdd680c8ca309e44",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LogVolChg_Corr_10D",
+  "expression": "-1 * RANK(TS_CORR($return, LOG($volume + 1) - LOG(DELAY($volume, 1) + 1), 10))",
+  "proposed_expression": "-1 * RANK(TS_CORR($return, LOG($volume + 1) - LOG(DELAY($volume, 1) + 1), 10))",
+  "description": "Negative cross-sectional rank of the 10-day rolling correlation between daily return and the log change in volume. Using log volume change instead of raw percentage change removes the right skew from volume spikes and the extreme values after zero-volume days, so the short-window correlation is more stable. A high correlation means gains came on rising volume, which is expected to reverse, so the sign is negated.",
+  "decision": false,
+  "hypothesis": "Within the price-volume framework, short-term reversal over the past 5 to 20 trading days is conditional on abnormal volume and asymmetric between up-days and down-days, so robust and stationary price-volume measures (log-volume-change correlation, rank-based correlation, up-volume share, and reversal scaled by volume relative to a 60-day baseline) should predict next-several-day cross-sectional returns better than level-based Pearson correlations and better than an unconditioned 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/d8f99854d31042a4a428753d6f0b1da5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpVolume_Share_10D",
+  "expression": "-1 * RANK(TS_SUM((($return > 0) ? ($volume) : (0)), 10) / (TS_SUM($volume, 10) + 1e-8))",
+  "proposed_expression": "-1 * RANK(TS_SUM((($return > 0) ? ($volume) : (0)), 10) / (TS_SUM($volume, 10) + 1e-8))",
+  "description": "Negative cross-sectional rank of the share of total 10-day volume that traded on up-days (days with positive return). This measures 'gains on heavy volume' directly, without estimating a correlation from few data points, and captures the asymmetry between buying and selling pressure. A high up-volume share is expected to precede underperformance, so the sign is negated.",
+  "decision": false,
+  "hypothesis": "Within the price-volume framework, short-term reversal over the past 5 to 20 trading days is conditional on abnormal volume and asymmetric between up-days and down-days, so robust and stationary price-volume measures (log-volume-change correlation, rank-based correlation, up-volume share, and reversal scaled by volume relative to a 60-day baseline) should predict next-several-day cross-sectional returns better than level-based Pearson correlations and better than an unconditioned 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/56291124683743b2b0512edbfd5a0af9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolCond_Reversal_5D_60D",
+  "expression": "-1 * RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8))",
+  "proposed_expression": "-1 * RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 60) + 1e-8))",
+  "description": "Negative cross-sectional rank of the 5-day cumulative return scaled by abnormal volume, defined as 5-day mean volume divided by 60-day mean volume. The 60-day baseline separates abnormal volume from the 5-day signal window more cleanly than an overlapping 20-day mean. Price moves on abnormally high volume are expected to reverse more strongly, so the sign is negated.",
+  "decision": false,
+  "hypothesis": "Within the price-volume framework, short-term reversal over the past 5 to 20 trading days is conditional on abnormal volume and asymmetric between up-days and down-days, so robust and stationary price-volume measures (log-volume-change correlation, rank-based correlation, up-volume share, and reversal scaled by volume relative to a 60-day baseline) should predict next-several-day cross-sectional returns better than level-based Pearson correlations and better than an unconditioned 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/1bbc0d6427a54a3a8f043758d21e2bb3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVolWeighted_Reversal_5D_60D",
+  "expression": "-RANK(TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 60), 5) + 1e-8), 5))",
+  "proposed_expression": "-RANK(TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 60), 5) + 1e-8), 5))",
+  "description": "Day-level abnormal-volume-weighted 5-day reversal. Each of the last 5 daily returns is multiplied by that same day's volume relative to a 60-day mean volume baseline lagged by 5 days, so the baseline covers days t-64 to t-5 and does not overlap the signal window (t-4 to t). A single high-volume day therefore keeps its full weight instead of being averaged into a 5-day volume ratio. The sum is cross-sectionally ranked and negated, encoding the expected negative relation to next-several-day returns (moves on abnormally high volume are expected to revert more).",
+  "decision": false,
+  "hypothesis": "Short-term reversal is concentrated on individual days with abnormally high volume and differs between up-days and down-days, so factors that weight each day's return by that day's volume relative to a lagged, non-overlapping 60-day baseline, keep the up-day and down-day legs as separate factors, and use magnitude-aware signed volume flow and rank correlation over 20 days should predict next-several-day cross-sectional returns better than window-averaged volume ratios, binary up-volume shares and 10-point correlations, and should add information beyond a plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/9f1d6dc520ac408c94ed872824c303ea",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DownLeg_AbnVol_10D",
+  "expression": "RANK(TS_SUM((($return < 0) ? ($return * $volume) : (0)), 10) / (DELAY(TS_MEAN($volume, 60), 10) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($return < 0) ? ($return * $volume) : (0)), 10) / (DELAY(TS_MEAN($volume, 60), 10) + 1e-8))",
+  "description": "Down-day leg of abnormal-volume-weighted return over 10 days. Sums return times volume only on days with a negative return over the last 10 days, and scales the sum by a 60-day mean volume baseline lagged by 10 days (days t-69 to t-10, non-overlapping with the signal window). The raw value is non-positive: more negative values mean heavier selling pressure on abnormally high volume. The value is cross-sectionally ranked with no imposed sign, so the downstream model learns its direction. It is kept separate from the up-day leg so the model can weight selling and buying pressure differently.",
+  "decision": false,
+  "hypothesis": "Short-term reversal is concentrated on individual days with abnormally high volume and differs between up-days and down-days, so factors that weight each day's return by that day's volume relative to a lagged, non-overlapping 60-day baseline, keep the up-day and down-day legs as separate factors, and use magnitude-aware signed volume flow and rank correlation over 20 days should predict next-several-day cross-sectional returns better than window-averaged volume ratios, binary up-volume shares and 10-point correlations, and should add information beyond a plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/e02c17b13bee4824aa381a9beedd526a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpLeg_AbnVol_10D",
+  "expression": "RANK(TS_SUM((($return > 0) ? ($return * $volume) : (0)), 10) / (DELAY(TS_MEAN($volume, 60), 10) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($return > 0) ? ($return * $volume) : (0)), 10) / (DELAY(TS_MEAN($volume, 60), 10) + 1e-8))",
+  "description": "Up-day leg of abnormal-volume-weighted return over 10 days. Sums return times volume only on days with a positive return over the last 10 days, and scales the sum by a 60-day mean volume baseline lagged by 10 days (days t-69 to t-10, non-overlapping with the signal window). The raw value is non-negative: larger values mean stronger buying pressure on abnormally high volume. The value is cross-sectionally ranked with no imposed sign, so the downstream model learns its direction. It is the mirror of the down-day leg and is kept as a separate factor to expose the up/down asymmetry in volume-conditioned reversal.",
+  "decision": false,
+  "hypothesis": "Short-term reversal is concentrated on individual days with abnormally high volume and differs between up-days and down-days, so factors that weight each day's return by that day's volume relative to a lagged, non-overlapping 60-day baseline, keep the up-day and down-day legs as separate factors, and use magnitude-aware signed volume flow and rank correlation over 20 days should predict next-several-day cross-sectional returns better than window-averaged volume ratios, binary up-volume shares and 10-point correlations, and should add information beyond a plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/066db67f10ec48119edfa5dbdb3a4d48",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ExcessVolWeighted_Reversal_5D_60D",
+  "expression": "RANK(TS_SUM($return * (MIN($volume / (DELAY(TS_MEAN($volume, 60), 5) + 1e-8), 3) - 1), 5))",
+  "proposed_expression": "RANK(TS_SUM($return * (MIN($volume / (DELAY(TS_MEAN($volume, 60), 5) + 1e-8), 3) - 1), 5))",
+  "description": "5-day sum of daily returns, each weighted by that day's capped and centered abnormal-volume ratio. The ratio is the day's volume over a 60-day mean volume lagged 5 days, so the baseline for the latest day excludes the 5-day signal window. Capping the ratio at 3 stops one extreme-volume day from dominating the sum. Subtracting 1 removes the plain 5-day reversal component, so the factor measures only the volume-conditioned increment: days with above-baseline volume get positive weight (up to 2) and days with below-baseline volume get negative weight (down to -1). The result is cross-sectionally ranked and no sign is imposed, so the model learns the direction.",
+  "decision": false,
+  "hypothesis": "Within the abnormal-volume-conditioned reversal framework, the predictive information for next-several-day cross-sectional returns should lie in the part of the price-volume signal left after removing the plain 5-day reversal component and the shared volatility and volume-surge loading, so bounded, excess-weighted and gross-normalized factors (5-day return weighted by a capped, centered abnormal-volume ratio; net-to-gross volume-weighted return flow over 20 days; down-leg share over 10 days; a separate abnormal-volume intensity factor) are expected to give a positive and more stable IC than raw unbounded up-leg and down-leg sums, and to add information beyond a plain 5-day reversal control run alongside them.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/5c3ffefe2365471b803a04de1b1bd08d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Plain_Reversal_5D",
+  "expression": "RANK(TS_SUM($return, 5))",
+  "proposed_expression": "RANK(TS_SUM($return, 5))",
+  "description": "Control factor: the cross-sectional rank of the unweighted 5-day cumulative return. It is run alongside the volume-conditioned factors so that the information added by abnormal-volume weighting can be compared with plain short-term reversal. No sign is imposed, so the model learns the direction.",
+  "decision": false,
+  "hypothesis": "Within the abnormal-volume-conditioned reversal framework, the predictive information for next-several-day cross-sectional returns should lie in the part of the price-volume signal left after removing the plain 5-day reversal component and the shared volatility and volume-surge loading, so bounded, excess-weighted and gross-normalized factors (5-day return weighted by a capped, centered abnormal-volume ratio; net-to-gross volume-weighted return flow over 20 days; down-leg share over 10 days; a separate abnormal-volume intensity factor) are expected to give a positive and more stable IC than raw unbounded up-leg and down-leg sums, and to add information beyond a plain 5-day reversal control run alongside them.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/2b98d3286ed4433dbce7d4a6842203e1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "NetGross_VolFlow_20D",
+  "expression": "TS_SUM($return * $volume, 20) / (TS_SUM(ABS($return) * $volume, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($return * $volume, 20) / (TS_SUM(ABS($return) * $volume, 20) + 1e-8)",
+  "description": "Net-to-gross volume-weighted return flow over 20 days: the sum of return times volume divided by the sum of absolute return times volume. Dividing by the gross flow removes the volatility and volume-surge loading that raw up-leg and down-leg sums share. What remains is a magnitude-aware measure of up/down asymmetry bounded in [-1, 1]. Values near +1 mean volume-weighted moves were almost all gains, and values near -1 mean they were almost all losses. No sign is imposed, so the model learns the direction.",
+  "decision": false,
+  "hypothesis": "Within the abnormal-volume-conditioned reversal framework, the predictive information for next-several-day cross-sectional returns should lie in the part of the price-volume signal left after removing the plain 5-day reversal component and the shared volatility and volume-surge loading, so bounded, excess-weighted and gross-normalized factors (5-day return weighted by a capped, centered abnormal-volume ratio; net-to-gross volume-weighted return flow over 20 days; down-leg share over 10 days; a separate abnormal-volume intensity factor) are expected to give a positive and more stable IC than raw unbounded up-leg and down-leg sums, and to add information beyond a plain 5-day reversal control run alongside them.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/ca9bc6a7670c4a91ae2be690c2ab1cba",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVol_Reversal_5D_60D",
+  "expression": "RANK(TS_SUM($return * (($volume > 3 * TS_MEAN(DELAY($volume, 5), 60)) ? (2) : (($volume > TS_MEAN(DELAY($volume, 5), 60)) ? (($volume - TS_MEAN(DELAY($volume, 5), 60)) / (TS_MEAN(DELAY($volume, 5), 60) + 1e-8)) : (0))), 5))",
+  "proposed_expression": "RANK(TS_SUM($return * (($volume > 3 * TS_MEAN(DELAY($volume, 5), 60)) ? (2) : (($volume > TS_MEAN(DELAY($volume, 5), 60)) ? (($volume - TS_MEAN(DELAY($volume, 5), 60)) / (TS_MEAN(DELAY($volume, 5), 60) + 1e-8)) : (0))), 5))",
+  "description": "One-sided abnormal-volume-conditioned 5-day reversal. Each day's return is weighted by that day's excess volume over a lagged 60-day baseline, with the weight floored at 0 and capped at 2 (a volume ratio of 3). Only above-baseline-volume days contribute, so the factor is a pure high-volume return sum rather than high-volume return minus low-volume return. The baseline is written as the 60-day mean of volume delayed by 5 days, and the excess as (volume - baseline) / baseline, so no day's volume enters its own baseline. Expected relation to next-several-day returns is negative (reversal), to be verified through single-factor rank IC in training and test rather than assumed.",
+  "decision": false,
+  "hypothesis": "Within the abnormal-volume-conditioned reversal framework, the 5-day reversal signal is expected to be sign-stable only when the volume conditioning is one-sided (only days with volume above a lagged, non-overlapping 60-day baseline contribute, with weight capped in [0, 2]), when net-to-gross volume-weighted return flow is measured at the 5- and 10-day reversal horizon rather than 20 days, and when abnormal-volume intensity is supplied as a separate input; these factors should then give a positive test-period IC and add information beyond a plain 5-day reversal control. Because the family's IC has declined for three consecutive rounds, this is a final, narrowly scoped test with a pre-committed stopping rule.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/d357be4158654cc49f6e6e63a3c37031",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Plain_Reversal_5D",
+  "expression": "RANK(TS_SUM($return, 5))",
+  "proposed_expression": "RANK(TS_SUM($return, 5))",
+  "description": "Control factor: cross-sectional rank of the unweighted 5-day cumulative return. It is the plain short-term reversal baseline, to be run alone and alongside the volume-conditioned factors so that their incremental information can be measured. Expected relation to next-several-day returns is negative, to be verified through single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the abnormal-volume-conditioned reversal framework, the 5-day reversal signal is expected to be sign-stable only when the volume conditioning is one-sided (only days with volume above a lagged, non-overlapping 60-day baseline contribute, with weight capped in [0, 2]), when net-to-gross volume-weighted return flow is measured at the 5- and 10-day reversal horizon rather than 20 days, and when abnormal-volume intensity is supplied as a separate input; these factors should then give a positive test-period IC and add information beyond a plain 5-day reversal control. Because the family's IC has declined for three consecutive rounds, this is a final, narrowly scoped test with a pre-committed stopping rule.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/3a8d3605941749d5a7c0c4331821b631"
+ },
+ {
+  "round": 4,
+  "name": "AbnVol_Intensity_5D_60D",
+  "expression": "(TS_MEAN($volume, 5) > 3 * TS_MEAN(DELAY($volume, 5), 60)) ? (3) : (TS_MEAN($volume, 5) / (TS_MEAN(DELAY($volume, 5), 60) + 1e-8))",
+  "proposed_expression": "(TS_MEAN($volume, 5) > 3 * TS_MEAN(DELAY($volume, 5), 60)) ? (3) : (TS_MEAN($volume, 5) / (TS_MEAN(DELAY($volume, 5), 60) + 1e-8))",
+  "description": "Capped abnormal-volume intensity: the ratio of 5-day mean volume to a non-overlapping 60-day baseline (the mean of volume from t-5 to t-64), capped at 3. It carries no return direction and is supplied as a separate input, so a tree model can condition the direction of the reversal signal on how abnormal recent volume is, in case high-volume moves revert in some regimes and continue in others.",
+  "decision": false,
+  "hypothesis": "Within the abnormal-volume-conditioned reversal framework, the 5-day reversal signal is expected to be sign-stable only when the volume conditioning is one-sided (only days with volume above a lagged, non-overlapping 60-day baseline contribute, with weight capped in [0, 2]), when net-to-gross volume-weighted return flow is measured at the 5- and 10-day reversal horizon rather than 20 days, and when abnormal-volume intensity is supplied as a separate input; these factors should then give a positive test-period IC and add information beyond a plain 5-day reversal control. Because the family's IC has declined for three consecutive rounds, this is a final, narrowly scoped test with a pre-committed stopping rule.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t2/workspace/5397abd31a4e4ac5984d7a44e77bde1d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

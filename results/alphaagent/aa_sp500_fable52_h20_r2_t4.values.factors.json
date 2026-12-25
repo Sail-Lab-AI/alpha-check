@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Divergence_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "description": "Negative of the 10-day rolling correlation between close price and volume, ranked cross-sectionally. A high value means price moves were not confirmed by volume (low or negative price-volume correlation), which the hypothesis links to higher returns over the next several days. A low value means crowded, volume-confirmed moves that are expected to revert.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are not confirmed by volume, measured by a low or negative 10-day and 20-day rolling correlation between $close (or $return) and $volume, will earn higher returns over the next several days, while stocks whose price rises come with abnormally high volume relative to the 20-day average will subsequently reverse and underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/a74a3e56811f4216b37ed1683a609faf",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Divergence_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20))",
+  "description": "Negative of the 20-day rolling correlation between daily return and the daily percentage change of volume, ranked cross-sectionally. Using returns and volume changes instead of levels removes trend effects. A high value means daily returns and volume changes diverge (quiet accumulation or exhausted selling), which is expected to predict higher short-term returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are not confirmed by volume, measured by a low or negative 10-day and 20-day rolling correlation between $close (or $return) and $volume, will earn higher returns over the next several days, while stocks whose price rises come with abnormally high volume relative to the 20-day average will subsequently reverse and underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/41c1046763a843bf9e18a2e15b5eafc5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abnormal_Volume_Runup_Reversal_5D_20D",
+  "expression": "RANK(-1 * ($volume / (TS_MEAN($volume, 20) + 1e-8)) * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * ($volume / (TS_MEAN($volume, 20) + 1e-8)) * TS_SUM($return, 5))",
+  "description": "Negative of the product of the abnormal volume ratio (current volume over its 20-day mean) and the cumulative 5-day return, ranked cross-sectionally. Stocks with a recent price rise on abnormally high volume get low values (expected to reverse and underperform). Stocks with a volume-heavy sell-off get high values (expected to rebound).",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are not confirmed by volume, measured by a low or negative 10-day and 20-day rolling correlation between $close (or $return) and $volume, will earn higher returns over the next several days, while stocks whose price rises come with abnormally high volume relative to the 20-day average will subsequently reverse and underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/d9f5e093367f46c4a79602c78c0b2459",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LogVolChange_Return_Divergence_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8) + 1e-8), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8) + 1e-8), 20))",
+  "description": "Outlier-robust price-volume divergence factor. It takes the 20-day rolling correlation between the daily return and the log change of volume, multiplies it by -1, and ranks it cross-sectionally. The log transform compresses right-skewed volume spikes that dominate a Pearson correlation on percentage volume changes. A higher value means recent price moves were not confirmed by volume changes, which is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Outlier-robust and volatility-normalized price-volume divergence factors (rank-based correlation, log volume change, a smoothed 5-day/20-day volume ratio scaled by 20-day return volatility) will predict next-several-day returns with higher IC and a shallower drawdown than the raw Pearson and single-day-volume versions, and the abnormal-volume effect is asymmetric: 5-day run-ups on elevated volume reverse more reliably than high-volume sell-offs rebound, so volume conditioning adds information beyond plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/f7bbd1ec91374f99a97d4de77af11e7d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolScaled_Smoothed_AbnVolume_Reversal_5D_20D",
+  "expression": "RANK(-1 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Smoothed, volatility-normalized abnormal-volume reversal factor. Abnormal participation is the ratio of 5-day to 20-day mean volume, which is more persistent than single-day volume over its 20-day mean. It is multiplied by the 5-day cumulative return, divided by the 20-day return standard deviation so high-volatility stocks do not fill the extremes, multiplied by -1, and ranked cross-sectionally. A higher value means a volatility-adjusted sell-off on elevated volume, or the absence of a high-volume run-up, and is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Outlier-robust and volatility-normalized price-volume divergence factors (rank-based correlation, log volume change, a smoothed 5-day/20-day volume ratio scaled by 20-day return volatility) will predict next-several-day returns with higher IC and a shallower drawdown than the raw Pearson and single-day-volume versions, and the abnormal-volume effect is asymmetric: 5-day run-ups on elevated volume reverse more reliably than high-volume sell-offs rebound, so volume conditioning adds information beyond plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/adc9a78a2bf94b939aa0da21df9c0435",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Asymmetric_HighVolume_Runup_Reversal_5D_20D",
+  "expression": "RANK(-1 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)) * 0.5 * (TS_SUM($return, 5) + ABS(TS_SUM($return, 5))))",
+  "proposed_expression": "RANK(-1 * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8)) * 0.5 * (TS_SUM($return, 5) + ABS(TS_SUM($return, 5))))",
+  "description": "One-sided run-up factor that isolates the claim that 5-day run-ups on elevated volume reverse. The positive part of the 5-day cumulative return, max(R5, 0), is computed as 0.5 * (R5 + |R5|), which is equivalent to the conditional (R5 > 0 ? R5 : 0). It is multiplied by the 5-day over 20-day mean volume ratio, then by -1, and ranked cross-sectionally. Stocks with no 5-day run-up all get the same neutral value of 0, so high-volume sell-offs are not rewarded. Stocks with large run-ups on abnormally high volume get the lowest ranks, which is expected to predict lower next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Outlier-robust and volatility-normalized price-volume divergence factors (rank-based correlation, log volume change, a smoothed 5-day/20-day volume ratio scaled by 20-day return volatility) will predict next-several-day returns with higher IC and a shallower drawdown than the raw Pearson and single-day-volume versions, and the abnormal-volume effect is asymmetric: 5-day run-ups on elevated volume reverse more reliably than high-volume sell-offs rebound, so volume conditioning adds information beyond plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/5b9a9a093e42485fa2a3d06d738ce08d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVolume_Runup_Leg_5D_20D",
+  "expression": "RANK(0.5 * (-1 * TS_SUM($return, 5) - ABS(TS_SUM($return, 5))) * $volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(0.5 * (-1 * TS_SUM($return, 5) - ABS(TS_SUM($return, 5))) * $volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Run-up leg of the abnormal-volume and 5-day-return interaction, unsmoothed and not volatility-scaled. The positive part of the 5-day cumulative return, max(R5, 0), is multiplied by single-day abnormal volume ($volume over its 20-day mean), negated and cross-sectionally ranked. Stocks that ran up on a one-day volume spike get the lowest ranks (expected to reverse), while all stocks with a non-positive 5-day return are tied at the top, so this factor carries information only on the run-up side and is meant to be used with the complementary sell-off leg. The expression is written as AV * 0.5 * (-R5 - |R5|), which equals -AV * max(R5, 0). Higher value is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The predictive content of the price-volume divergence framework sits in the interaction between the 5-day return and single-day abnormal volume ($volume over its 20-day mean), so giving the model plain 5-day reversal, abnormal volume, a separate high-volume run-up leg, a separate high-volume sell-off leg and a 10-day return vs log-volume-change correlation as separate unsmoothed, non-volatility-scaled factors will recover the performance lost by the smoothed and volatility-scaled versions; if the abnormal-volume effect is asymmetric, the run-up leg will contribute more than the sell-off leg.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/d263ae5479594bc1b0d9c3e31f0fd207",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVolume_Selloff_Leg_5D_20D",
+  "expression": "RANK(0.5 * (ABS(TS_SUM($return, 5)) - TS_SUM($return, 5)) * $volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(0.5 * (ABS(TS_SUM($return, 5)) - TS_SUM($return, 5)) * $volume / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Sell-off leg of the abnormal-volume and 5-day-return interaction, unsmoothed and not volatility-scaled. The magnitude of the negative part of the 5-day cumulative return, -min(R5, 0), is multiplied by single-day abnormal volume ($volume over its 20-day mean) and cross-sectionally ranked. Stocks that sold off on a one-day volume spike get the highest ranks (expected to rebound), while all stocks with a non-negative 5-day return are tied at the bottom. The expression is written as AV * 0.5 * (|R5| - R5), which equals -AV * min(R5, 0). Supplying it separately from the run-up leg lets the model weight each side and tests whether the abnormal-volume effect is asymmetric. Higher value is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The predictive content of the price-volume divergence framework sits in the interaction between the 5-day return and single-day abnormal volume ($volume over its 20-day mean), so giving the model plain 5-day reversal, abnormal volume, a separate high-volume run-up leg, a separate high-volume sell-off leg and a 10-day return vs log-volume-change correlation as separate unsmoothed, non-volatility-scaled factors will recover the performance lost by the smoothed and volatility-scaled versions; if the abnormal-volume effect is asymmetric, the run-up leg will contribute more than the sell-off leg.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/41cac52a99ff4eabba6b88bd5a980086",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Plain_Reversal_Baseline_5D",
+  "expression": "RANK(-1 * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return, 5))",
+  "description": "Plain 5-day short-term reversal control: the cross-sectional rank of the negated 5-day cumulative return, with no volume conditioning, smoothing or volatility scaling. It serves as the baseline for judging whether the high-volume run-up and sell-off legs add information beyond pure reversal, and it lets a nonlinear model learn the return-by-volume interaction from separate components. Higher value (larger recent loss) is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "The predictive content of the price-volume divergence framework sits in the interaction between the 5-day return and single-day abnormal volume ($volume over its 20-day mean), so giving the model plain 5-day reversal, abnormal volume, a separate high-volume run-up leg, a separate high-volume sell-off leg and a 10-day return vs log-volume-change correlation as separate unsmoothed, non-volatility-scaled factors will recover the performance lost by the smoothed and volatility-scaled versions; if the abnormal-volume effect is asymmetric, the run-up leg will contribute more than the sell-off leg.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/cde4dde54f1f4ab59dbcbf2200e7f814",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolWeighted_Reversal_5D_20D",
+  "expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8)), 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8)), 5))",
+  "description": "Day-aligned volume-weighted 5-day reversal. Each daily return in the last 5 days is weighted by that same day's abnormal volume (volume over its 20-day mean) before summing, so moves made on heavy volume count more and moves made on normal volume count less. This removes the timing mismatch of applying last-day abnormal volume to the whole 5-day return. The sum is negated and cross-sectionally ranked, so a higher value (heavy-volume sell-off) is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, 5-day reversal conditioned on abnormal volume is more predictive of next-several-day returns when each day's return is weighted by that same day's abnormal volume ($volume over its 20-day mean) than when last-day abnormal volume is applied to the whole 5-day return. Supplying this day-aligned factor together with standalone abnormal volume, a 10-day return vs log-volume-change correlation, plain 5-day reversal and a 20-day-volatility-scaled 5-day reversal should recover the information ratio and drawdown lost in the last two rounds, with volatility scaling of the return component expected to reduce the high-volatility tilt at the rank extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/18767994851c43b38ebf16cdfc87bfb8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Corr_LogVolDelta_10D",
+  "expression": "RANK(-1 * TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 10))",
+  "description": "10-day price-volume divergence correlation. It is the negated rolling correlation between daily return and the daily change in log volume over 10 days, cross-sectionally ranked. The log volume change is computed as the one-day difference of log volume, which is equivalent to the log of the volume ratio but damps right-skewed volume spikes. A higher value (returns not confirmed by volume expansion) is expected to predict higher next-several-day returns. This restores the correlation-type component that was in the SOTA set and absent from the third round.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, 5-day reversal conditioned on abnormal volume is more predictive of next-several-day returns when each day's return is weighted by that same day's abnormal volume ($volume over its 20-day mean) than when last-day abnormal volume is applied to the whole 5-day return. Supplying this day-aligned factor together with standalone abnormal volume, a 10-day return vs log-volume-change correlation, plain 5-day reversal and a 20-day-volatility-scaled 5-day reversal should recover the information ratio and drawdown lost in the last two rounds, with volatility scaling of the return component expected to reduce the high-volatility tilt at the rank extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/3b49d7dc7e764ba49e1efc3abf4a5fe7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolScaled_Reversal_5D_20D",
+  "expression": "RANK(-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-scaled 5-day reversal. The negated 5-day cumulative return is divided by the 20-day standard deviation of daily returns and then cross-sectionally ranked. It is a single-change variant of plain 5-day reversal, used to test whether scaling only the return component by volatility reduces the high-volatility tilt at the rank extremes and so improves drawdown and information ratio. A higher value is expected to predict higher next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, 5-day reversal conditioned on abnormal volume is more predictive of next-several-day returns when each day's return is weighted by that same day's abnormal volume ($volume over its 20-day mean) than when last-day abnormal volume is applied to the whole 5-day return. Supplying this day-aligned factor together with standalone abnormal volume, a 10-day return vs log-volume-change correlation, plain 5-day reversal and a 20-day-volatility-scaled 5-day reversal should recover the information ratio and drawdown lost in the last two rounds, with volatility scaling of the return component expected to reduce the high-volatility tilt at the rank extremes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/5f8f3a717c6842b6b757ae8abfdea319",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VWAvgReturn_Reversal_5D",
+  "expression": "RANK(-1 * TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8))",
+  "description": "Hypothesis factor (1). 5-day reversal built from the volume-weighted average daily return. Each day's return is weighted by that day's share of total 5-day volume, so the weights lie between 0 and 1 and sum to one. Returns earned on the heavier-volume days of the week count more, with no dependence on a 20-day volume baseline and no last-day timing mismatch. The value is negated and cross-sectionally ranked, so a higher value is expected to predict higher next-several-day returns. A 1e-8 constant is added to the denominator for stocks with zero volume over the window. Scope note: because of the 2-3 factor limit per generation, this set covers only the {1,4,5} arm named in the hypothesis. The control factors (2) Plain_Reversal_Baseline_5D and (3) LastDayVol_Reversal_5D_20D are not included, so this run is a partial test and the claim that (1) beats (2) and (3) stays unverified.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, a 5-day reversal signal built from the volume-weighted average return (weights are each day's share of 5-day volume, so they are bounded and sum to one) predicts next-several-day returns better than plain 5-day reversal and better than 5-day reversal multiplied by last-day abnormal volume. The volume-confirmation information is better supplied as two separate factors: a 5-day mean volume over a non-overlapping lagged 20-day baseline, and a 20-day correlation between return and the change in log volume. Run together, these five factors should improve on the fourth-round result and move back toward the first-round SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/8abaa093a66e40699da1987dcbd4de8f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "AbnormalVolume_5D_Lag20D",
+  "expression": "RANK(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "proposed_expression": "RANK(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "description": "Hypothesis factor (4). Standalone abnormal participation: the 5-day mean volume divided by a 20-day mean volume lagged by 5 days. The baseline covers days t-24 to t-5 and does not overlap the 5-day signal window, so the ratio is not mechanically damped on spike days. It is supplied separately from the reversal factor so that a nonlinear model can learn the reversal-volume interaction itself. The value is cross-sectionally ranked and the sign of its relation to future returns is left to the model. A 1e-8 constant is added to the denominator for numerical stability.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, a 5-day reversal signal built from the volume-weighted average return (weights are each day's share of 5-day volume, so they are bounded and sum to one) predicts next-several-day returns better than plain 5-day reversal and better than 5-day reversal multiplied by last-day abnormal volume. The volume-confirmation information is better supplied as two separate factors: a 5-day mean volume over a non-overlapping lagged 20-day baseline, and a 20-day correlation between return and the change in log volume. Run together, these five factors should improve on the fourth-round result and move back toward the first-round SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/eedc2162f6504804997b81b33f8a63c0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Corr_LogVolDelta_20D",
+  "expression": "RANK(-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20))",
+  "description": "Hypothesis factor (5). Price-volume divergence measured as the 20-day rolling correlation between the daily return and the daily change in log volume, using LOG($volume + 1) so the value is defined on zero-volume days. The correlation is negated and cross-sectionally ranked, so stocks whose price moves are not confirmed by volume changes (low or negative correlation) receive higher values and are expected to earn higher next-several-day returns. The 20-day window and the log-difference of volume reduce estimation noise and the influence of right-skewed volume spikes compared with a 10-day window or percentage volume change.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, a 5-day reversal signal built from the volume-weighted average return (weights are each day's share of 5-day volume, so they are bounded and sum to one) predicts next-several-day returns better than plain 5-day reversal and better than 5-day reversal multiplied by last-day abnormal volume. The volume-confirmation information is better supplied as two separate factors: a 5-day mean volume over a non-overlapping lagged 20-day baseline, and a 20-day correlation between return and the change in log volume. Run together, these five factors should improve on the fourth-round result and move back toward the first-round SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r2_t4/workspace/10338f86733c4328bee2fb3028669466",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

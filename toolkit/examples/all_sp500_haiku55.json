@@ -1,0 +1,105 @@
+{
+ "market": "sp500",
+ "qlib_path": "../../data/qlib/us_data",
+ "metric": "ric",
+ "label_days": 20,
+ "order_shuffles": 20,
+ "seed": 0,
+ "periods": {
+  "mining_start": "2010-01-01",
+  "valid_start": "2021-01-01",
+  "valid_end": "2022-06-30",
+  "test_start": "2022-07-01",
+  "test_end": "2025-06-30",
+  "later_end": "2026-10-28"
+ },
+ "seed_pool": "../../analysis/seed_pool/pool_seed_w10.json",
+ "prices": {
+  "claude-fable-5-2": [
+   8,
+   40
+  ],
+  "claude-opus-5-5": [
+   4,
+   20
+  ],
+  "claude-haiku-5-5": [
+   0.1,
+   0.5
+  ],
+  "deepseek/deepseek-chat-v3.1": [
+   0.25,
+   0.95
+  ]
+ },
+ "method": {
+  "name": "AlphaPROBE, Haiku 5.5",
+  "runs": [
+   {
+    "pool": "../../pools/sp500_haiku55_paper_emb4b_r0/pool_20.json",
+    "snapshots": {
+     "15": "../../pools/sp500_haiku55_paper_emb4b_r0/pool_1.json",
+     "75": "../../pools/sp500_haiku55_paper_emb4b_r0/pool_5.json",
+     "150": "../../pools/sp500_haiku55_paper_emb4b_r0/pool_10.json",
+     "225": "../../pools/sp500_haiku55_paper_emb4b_r0/pool_15.json"
+    },
+    "usage": "../../pools/sp500_haiku55_paper_emb4b_r0/llm_usage.jsonl"
+   },
+   {
+    "pool": "../../pools/sp500_haiku55_paper_emb4b_r1/pool_20.json",
+    "snapshots": {
+     "15": "../../pools/sp500_haiku55_paper_emb4b_r1/pool_1.json",
+     "75": "../../pools/sp500_haiku55_paper_emb4b_r1/pool_5.json",
+     "150": "../../pools/sp500_haiku55_paper_emb4b_r1/pool_10.json",
+     "225": "../../pools/sp500_haiku55_paper_emb4b_r1/pool_15.json"
+    },
+    "usage": "../../pools/sp500_haiku55_paper_emb4b_r1/llm_usage.jsonl"
+   },
+   {
+    "pool": "../../pools/sp500_haiku55_paper_emb4b_r2/pool_20.json",
+    "snapshots": {
+     "15": "../../pools/sp500_haiku55_paper_emb4b_r2/pool_1.json",
+     "75": "../../pools/sp500_haiku55_paper_emb4b_r2/pool_5.json",
+     "150": "../../pools/sp500_haiku55_paper_emb4b_r2/pool_10.json",
+     "225": "../../pools/sp500_haiku55_paper_emb4b_r2/pool_15.json"
+    },
+    "usage": "../../pools/sp500_haiku55_paper_emb4b_r2/llm_usage.jsonl"
+   }
+  ]
+ },
+ "baseline": {
+  "name": "Naive loop, Haiku 5.5",
+  "runs": [
+   {
+    "pool": "../../pools/sp500_haiku55_naive_r0/pool_20.json",
+    "snapshots": {
+     "15": "../../pools/sp500_haiku55_naive_r0/pool_1.json",
+     "75": "../../pools/sp500_haiku55_naive_r0/pool_5.json",
+     "150": "../../pools/sp500_haiku55_naive_r0/pool_10.json",
+     "225": "../../pools/sp500_haiku55_naive_r0/pool_15.json"
+    },
+    "usage": "../../pools/sp500_haiku55_naive_r0/llm_usage.jsonl"
+   },
+   {
+    "pool": "../../pools/sp500_haiku55_naive_r1/pool_20.json",
+    "snapshots": {
+     "15": "../../pools/sp500_haiku55_naive_r1/pool_1.json",
+     "75": "../../pools/sp500_haiku55_naive_r1/pool_5.json",
+     "150": "../../pools/sp500_haiku55_naive_r1/pool_10.json",
+     "225": "../../pools/sp500_haiku55_naive_r1/pool_15.json"
+    },
+    "usage": "../../pools/sp500_haiku55_naive_r1/llm_usage.jsonl"
+   },
+   {
+    "pool": "../../pools/sp500_haiku55_naive_r2/pool_20.json",
+    "snapshots": {
+     "15": "../../pools/sp500_haiku55_naive_r2/pool_1.json",
+     "75": "../../pools/sp500_haiku55_naive_r2/pool_5.json",
+     "150": "../../pools/sp500_haiku55_naive_r2/pool_10.json",
+     "225": "../../pools/sp500_haiku55_naive_r2/pool_15.json"
+    },
+    "usage": "../../pools/sp500_haiku55_naive_r2/llm_usage.jsonl"
+   }
+  ]
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "market": "csi300",
+ "qlib_path": "../../data/qlib/cn_data",
+ "metric": "ic",
+ "label_days": 20,
+ "order_shuffles": 20,
+ "seed": 0,
+ "periods": {
+  "mining_start": "2010-01-01",
+  "valid_start": "2021-01-01",
+  "valid_end": "2022-06-30",
+  "test_start": "2022-07-01",
+  "test_end": "2025-06-30"
+ },
+ "seed_pool": "../../analysis/seed_pool/pool_seed_w10.json",
+ "prices": {
+  "claude-fable-5-2": [
+   8,
+   40
+  ],
+  "claude-opus-5-5": [
+   4,
+   20
+  ],
+  "claude-haiku-5-5": [
+   0.1,
+   0.5
+  ],
+  "deepseek/deepseek-chat-v3.1": [
+   0.25,
+   0.95
+  ]
+ },
+ "method": {
+  "name": "AlphaAgent, Haiku 5.5",
+  "runs": [
+   {
+    "pool": "../../aa_runs/results/aa_csi300_haiku55_h20_r0.values.npz"
+   },
+   {
+    "pool": "../../aa_runs/results/aa_csi300_haiku55_h20_r1.values.npz"
+   },
+   {
+    "pool": "../../aa_runs/results/aa_csi300_haiku55_h20_r2.values.npz"
+   }
+  ]
+ },
+ "baseline": {
+  "name": "Naive loop, Haiku 5.5",
+  "order_shuffles": 0,
+  "backtest": false,
+  "runs": [
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r0/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r1/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r2/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r3/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r4/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r5/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r6/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r7/pool_20.json"
+   },
+   {
+    "pool": "../../pools/csi300_haiku55_naive_r8/pool_20.json"
+   }
+  ]
+ }
+}

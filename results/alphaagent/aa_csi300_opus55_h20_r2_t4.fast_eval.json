@@ -1,0 +1,112 @@
+{
+  "validation": {
+    "ic": 0.03488179296255112,
+    "ic_std": 0.1508156806230545,
+    "icir": 0.23128757446471315,
+    "ric": 0.040732309222221375,
+    "ric_std": 0.15589886903762817,
+    "ricir": 0.26127392375367464,
+    "ret": -0.02713295049034059,
+    "ret_std": 0.0026528837624937296,
+    "retir": -0.08523099426727057,
+    "ret_sharpe": -1.3530000448226929,
+    "ret_mdd": 0.24742481112480164
+  },
+  "test": {
+    "ic": 0.034475669264793396,
+    "ic_std": 0.16266986727714539,
+    "icir": 0.21193641970615365,
+    "ric": 0.0468834787607193,
+    "ric_std": 0.1688937544822693,
+    "ricir": 0.27759154803821473,
+    "ret": 0.0597301468369551,
+    "ret_std": 0.00275007588788867,
+    "retir": 0.08974981005776919,
+    "ret_sharpe": 1.424734115600586,
+    "ret_mdd": 0.24701514840126038
+  },
+  "n_fallback_days": 0,
+  "n_factors": 13,
+  "n_library": 13,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "PV_Corr_Neg_20D",
+      "test_ric": 0.0359618179500103,
+      "test_ricir": 0.22568047046661377,
+      "mine_ric": 0.06694814562797546
+    },
+    {
+      "name": "RetRelVol_Corr_Neg_20D",
+      "test_ric": 0.026497097685933113,
+      "test_ricir": 0.24112971127033234,
+      "mine_ric": 0.038643088191747665
+    },
+    {
+      "name": "RankPV_Corr_Neg_20D",
+      "test_ric": 0.046792738139629364,
+      "test_ricir": 0.3204551339149475,
+      "mine_ric": 0.05780850723385811
+    },
+    {
+      "name": "RetRelVol_Corr_Neg_10D",
+      "test_ric": 0.019149698317050934,
+      "test_ricir": 0.1772504448890686,
+      "mine_ric": 0.03454708680510521
+    },
+    {
+      "name": "RetRelVol_Corr_Neg_40D",
+      "test_ric": 0.03667047619819641,
+      "test_ricir": 0.3390764892101288,
+      "mine_ric": 0.03946954756975174
+    },
+    {
+      "name": "UpDay_RelVol_Excess_Neg_20D",
+      "test_ric": 0.02910701557993889,
+      "test_ricir": 0.3138115108013153,
+      "mine_ric": 0.002152989851310849
+    },
+    {
+      "name": "RetRelVol_RankCorr_MktAdj_Neg_20D",
+      "test_ric": 0.0408184640109539,
+      "test_ricir": 0.38062888383865356,
+      "mine_ric": 0.03528309240937233
+    },
+    {
+      "name": "RetRelVol_RankCorr_MktAdj_Neg_15D",
+      "test_ric": 0.03638318181037903,
+      "test_ricir": 0.38200679421424866,
+      "mine_ric": 0.03586646541953087
+    },
+    {
+      "name": "RetRelVol_RankCorr_MktAdj_Neg_30D",
+      "test_ric": 0.04491223767399788,
+      "test_ricir": 0.4619504511356354,
+      "mine_ric": 0.03292977064847946
+    },
+    {
+      "name": "RetRelVol_Corr_MktAdj_Neg_20D",
+      "test_ric": 0.03572704270482063,
+      "test_ricir": 0.34034913778305054,
+      "mine_ric": 0.03515969589352608
+    },
+    {
+      "name": "RetRelVol_Corr_Capped_Neg_20D",
+      "test_ric": 0.02649712935090065,
+      "test_ricir": 0.24113009870052338,
+      "mine_ric": 0.03865745663642883
+    },
+    {
+      "name": "IdioRet_AbnVolWeighted_Rev_20D",
+      "test_ric": 0.045042116194963455,
+      "test_ricir": 0.439908504486084,
+      "mine_ric": -0.012749424204230309
+    },
+    {
+      "name": "IdioRet_Unweighted_Rev_20D",
+      "test_ric": 0.046687424182891846,
+      "test_ricir": 0.45375967025756836,
+      "mine_ric": -0.013308375142514706
+    }
+  ]
+}

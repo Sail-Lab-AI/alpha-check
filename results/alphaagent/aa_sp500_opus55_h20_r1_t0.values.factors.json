@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, FILTER($volume / (MAX(DELAY($volume, 1), 1e-8)) - 1, DELAY($volume, 1) > 0), 20)",
+  "proposed_expression": "TS_CORR($return, FILTER($volume / (MAX(DELAY($volume, 1), 1e-8)) - 1, DELAY($volume, 1) > 0), 20)",
+  "description": "Rolling 20-day Pearson correlation between daily close-to-close returns and daily percentage change in volume. Zero-volume days are treated as missing: the denominator is floored at 1e-8 and the resulting volume change is filtered out. A high positive value indicates price moves confirmed by volume surges, which the hypothesis says will reverse, so the factor is expected to negatively predict the 5-day forward return.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and the daily percentage change in volume ($volume / DELAY($volume, 1) - 1) negatively predicts the next 5-day return: stocks whose price moves have recently been driven by volume surges (high positive price-volume correlation) will underperform, and stocks with low or negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/fb26c925679e4143b518601918dc2373",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_LogVolChg_20D",
+  "expression": "((TS_STD(RANK($return), 20) < 1e-4) || (TS_STD(RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20) < 1e-4)) ? (0) : (MIN(MAX(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20), -1), 1))",
+  "proposed_expression": "TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (DELAY($volume, 1) + 1))), 20)",
+  "description": "A robust variant of the price-volume correlation. It computes the 20-day rolling correlation between the cross-sectional rank of daily returns and the cross-sectional rank of daily log volume change. Log transformation and ranking reduce the influence of extreme volume spikes and fat-tailed returns, and they make the measure comparable across stocks. High values indicate herding-driven, volume-confirmed price moves that are expected to reverse over the next 5 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and the daily percentage change in volume ($volume / DELAY($volume, 1) - 1) negatively predicts the next 5-day return: stocks whose price moves have recently been driven by volume surges (high positive price-volume correlation) will underperform, and stocks with low or negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/8d5903aeddee45d68bfc7404089b7066",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Signed_PV_Covariance_Scaled_20D",
+  "expression": "TS_COVARIANCE($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_COVARIANCE($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Measures the 20-day covariance between daily returns and the volume shock, scaled by return volatility. The volume shock is the daily log volume minus its 20-day mean log volume. Unlike a plain correlation, this captures how strongly abnormal volume aligns with price moves relative to the stock's own volatility. A large positive value signals attention-driven price pressure and is expected to predict negative short-term returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close-to-close returns ($return) and the daily percentage change in volume ($volume / DELAY($volume, 1) - 1) negatively predicts the next 5-day return: stocks whose price moves have recently been driven by volume surges (high positive price-volume correlation) will underperform, and stocks with low or negative price-volume correlation will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/1678111b2a8d4f9da398b16b1deb5b41",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PVC_AV120_TT20",
+  "expression": "TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 120), 20) * MAX(MIN(TS_SUM($return, 20) / (TS_STD($return, 20) * 4.472136 + 1e-8), 3), -3)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 120), 20) * MAX(MIN(TS_SUM($return, 20) / (TS_STD($return, 20) * 4.472136 + 1e-8), 3), -3)",
+  "description": "Price-volume confirmation weighted by trend strength. It is the 20-day rolling correlation between daily return and abnormal log volume, where abnormal volume is log volume minus its 120-day mean. This correlation is multiplied by a continuous trend-strength score: the 20-day return t-statistic, the cumulative 20-day return divided by (20-day return std * sqrt(20)), clipped to [-3, 3]. Large positive values mark strong trends confirmed by abnormal volume relative to a long baseline. These are attention-driven overextensions and are expected to reverse, so the factor should negatively predict the next 5-day return.",
+  "decision": false,
+  "hypothesis": "The 20-day correlation between daily return and abnormal log volume measured against a 120-day baseline, multiplied by a continuous trend-strength score (the 20-day return t-statistic, clipped to [-3, 3]) instead of a binary sign, will negatively predict the next 5-day return. Stocks whose strong rallies or sell-offs were confirmed by abnormal volume will reverse more than stocks with weak trends or normal-volume moves, and an up-day versus down-day abnormal-volume imbalance will capture the same overreaction asymmetrically.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/5eeedefd59e549d8ac9d584cfe1590b9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDownAV60_Imb20",
+  "expression": "(TS_SUM(($return > 0) ? (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)) : (0), 20) - TS_SUM(($return < 0) ? (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)) : (0), 20)) / (TS_SUM(ABS(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)), 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM(($return > 0) ? (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)) : (0), 20) - TS_SUM(($return < 0) ? (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)) : (0), 20)) / (TS_SUM(ABS(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60)), 20) + 1e-8)",
+  "description": "Up-day versus down-day abnormal-volume imbalance over 20 days. Abnormal volume is log volume minus its 60-day mean. The factor sums abnormal volume on up days, subtracts the sum on down days, and normalizes by the 20-day sum of absolute abnormal volume, so it lies roughly in [-1, 1]. Positive values indicate euphoric buying on abnormal volume, and negative values indicate capitulation selling. This lets the model learn the asymmetric overreaction pattern; the expected relation with the next 5-day return is negative.",
+  "decision": false,
+  "hypothesis": "The 20-day correlation between daily return and abnormal log volume measured against a 120-day baseline, multiplied by a continuous trend-strength score (the 20-day return t-statistic, clipped to [-3, 3]) instead of a binary sign, will negatively predict the next 5-day return. Stocks whose strong rallies or sell-offs were confirmed by abnormal volume will reverse more than stocks with weak trends or normal-volume moves, and an up-day versus down-day abnormal-volume imbalance will capture the same overreaction asymmetrically.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/3aaab03cc90e45f9b97b3b531465e2c1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Rank_PVC_AV120_TT20",
+  "expression": "RANK(TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 120), 20) * MAX(MIN(TS_SUM($return, 20) / (TS_STD($return, 20) * 4.472136 + 1e-8), 3), -3))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 120), 20) * MAX(MIN(TS_SUM($return, 20) / (TS_STD($return, 20) * 4.472136 + 1e-8), 3), -3))",
+  "description": "Cross-sectional daily rank of the trend-strength-weighted price-volume confirmation signal. The underlying signal is the 20-day correlation between return and 120-day abnormal log volume, multiplied by the clipped 20-day return t-statistic. Ranking removes market-wide co-movement in volume and returns, which pushes all stocks' correlations up together during crashes or rallies. The goal is to reduce the drawdown seen with the raw correlation factors while keeping the reversal signal, which is expected to be negatively related to the next 5-day return.",
+  "decision": false,
+  "hypothesis": "The 20-day correlation between daily return and abnormal log volume measured against a 120-day baseline, multiplied by a continuous trend-strength score (the 20-day return t-statistic, clipped to [-3, 3]) instead of a binary sign, will negatively predict the next 5-day return. Stocks whose strong rallies or sell-offs were confirmed by abnormal volume will reverse more than stocks with weak trends or normal-volume moves, and an up-day versus down-day abnormal-volume imbalance will capture the same overreaction asymmetrically.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/eaacf3baeb85422cbdb6ff72ddf74310",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AWER_10_AV60",
+  "expression": "TS_SUM(($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) / (TS_SUM(MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM(($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) / (TS_SUM(MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) + 1e-8)",
+  "description": "Attention-weighted market-excess return over 10 days. Each day's excess return (stock return minus that day's cross-sectional mean return) is weighted by the stock's positive abnormal-volume z-score. The z-score is the 60-day time-series z-score of log volume, clipped to [0, 3]. Only days with above-normal volume get weight, and extreme spikes are capped. The result is the weighted average of excess returns over the last 10 days. If no day in the window had above-normal volume, the numerator is also zero, so the factor is effectively 0. The expected sign against the next 5-day return is negative: excess moves made on high attention tend to reverse. TS_ZSCORE replaces the flagged explicit mean-subtraction sub-expression.",
+  "decision": false,
+  "hypothesis": "A 10-day attention-weighted market-excess return negatively predicts the next 5-day return. Each day's market-excess return is weighted by the stock's positive abnormal-volume z-score against a 60-day baseline. Stocks whose recent outperformance (or underperformance) relative to the market happened mainly on abnormally high-volume days will reverse more over the next 5 days than stocks whose excess moves happened on normal volume. The attention-specific part of this reversal, the attention-weighted excess return minus the plain 10-day mean excess return, adds predictive information beyond ordinary short-term reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/b6af2c0aac574ac0bbc8519b270d1b13",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AWER_20_AV20",
+  "expression": "TS_SUM(($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), 0), 3), 20) / (TS_SUM(MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), 0), 3), 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), 0), 3), 20) / (TS_SUM(MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), 0), 3), 20) + 1e-8)",
+  "description": "Attention-weighted market-excess return over 20 days, with abnormal volume measured against a shorter 20-day baseline. Each day's cross-sectionally demeaned return is weighted by the 20-day time-series z-score of log volume, clipped to [0, 3]. The result is the weighted average over 20 days. This tests sensitivity to the window and baseline length. The shorter baseline adapts faster to volume regime shifts and captures local attention bursts. The expected relation with the next 5-day return is negative.",
+  "decision": false,
+  "hypothesis": "A 10-day attention-weighted market-excess return negatively predicts the next 5-day return. Each day's market-excess return is weighted by the stock's positive abnormal-volume z-score against a 60-day baseline. Stocks whose recent outperformance (or underperformance) relative to the market happened mainly on abnormally high-volume days will reverse more over the next 5 days than stocks whose excess moves happened on normal volume. The attention-specific part of this reversal, the attention-weighted excess return minus the plain 10-day mean excess return, adds predictive information beyond ordinary short-term reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/74db4cccafd2442c9642c7a317743f06",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AWER_EXCESS_10_AV60",
+  "expression": "TS_SUM(($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) / (TS_SUM(MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) + 1e-8) - TS_MEAN($return - MEAN($return), 10)",
+  "proposed_expression": "TS_SUM(($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) / (TS_SUM(MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), 0), 3), 10) + 1e-8) - TS_MEAN($return - MEAN($return), 10)",
+  "description": "Attention-specific component of the 10-day excess-return reversal. It equals the 10-day attention-weighted market-excess return (weights are the 60-day log-volume z-score clipped to [0, 3]) minus the plain equal-weighted 10-day mean excess return. A positive value means the stock's outperformance was concentrated on abnormally high-volume days, beyond its average excess return. This isolates the attention-driven overreaction from generic short-term reversal. The expected relation with the next 5-day return is negative.",
+  "decision": false,
+  "hypothesis": "A 10-day attention-weighted market-excess return negatively predicts the next 5-day return. Each day's market-excess return is weighted by the stock's positive abnormal-volume z-score against a 60-day baseline. Stocks whose recent outperformance (or underperformance) relative to the market happened mainly on abnormally high-volume days will reverse more over the next 5 days than stocks whose excess moves happened on normal volume. The attention-specific part of this reversal, the attention-weighted excess return minus the plain 10-day mean excess return, adds predictive information beyond ordinary short-term reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/8ef136acf8ff4c2f8a766967b71ea308",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VWER_5_VR60",
+  "expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5), 5) / (TS_SUM(MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5), 5) + 1))",
+  "proposed_expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5), 5) / (TS_SUM(MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5), 5) + 1))",
+  "description": "Shrinkage-stabilized, attention-weighted 5-day market-excess return, ranked cross-sectionally. Each day's excess return is the stock return minus the same-day cross-sectional mean return. It is weighted by a continuous volume ratio: today's volume divided by the 60-day mean volume lagged by one day, capped at 5. The weighted sum is divided by (sum of weights + 1). This additive shrinkage pulls low-attention stocks toward zero and stops any single day from dominating. Expected sign: negative. Excess moves made on high-attention days should reverse over the next 5 days.",
+  "decision": false,
+  "hypothesis": "A shrinkage-stabilized, attention-weighted 5-day market-excess return negatively predicts the next 5-day return, and a high-volume-day versus low-volume-day excess-return contrast captures the same reversal. Stocks whose recent outperformance or underperformance against the market happened on days of volume well above their own lagged 60-day norm will reverse more over the next 5 days than stocks whose excess moves happened on quiet volume. A lower-noise 40-day correlation between market-excess return and lagged-baseline abnormal log volume, the stable successor to the only construction that beat the earlier baseline, adds complementary information.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/c6cc852cdaa44f28a5be318dc1389f9a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "HLVER_10_VR60",
+  "expression": "RANK(TS_SUM((MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5) > 1.5) ? ($return - MEAN($return)) : 0, 10) - TS_SUM((MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5) < 0.8) ? ($return - MEAN($return)) : 0, 10))",
+  "proposed_expression": "RANK(TS_SUM((MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5) > 1.5) ? ($return - MEAN($return)) : 0, 10) - TS_SUM((MIN($volume / (DELAY(TS_MEAN($volume, 60), 1) + 1e-8), 5) < 0.8) ? ($return - MEAN($return)) : 0, 10))",
+  "description": "Contrast between high-volume-day and low-volume-day market-excess returns over 10 days, ranked cross-sectionally. It takes the 10-day sum of excess returns on high-attention days (volume ratio above 1.5) and subtracts the sum on quiet days (volume ratio below 0.8). The volume ratio is today's volume over the one-day-lagged 60-day mean volume, capped at 5. This explicit contrast separates attention-driven moves from quiet drift without subtracting two correlated weighted averages. Expected sign: negative. Moves concentrated on high-volume days should reverse more.",
+  "decision": false,
+  "hypothesis": "A shrinkage-stabilized, attention-weighted 5-day market-excess return negatively predicts the next 5-day return, and a high-volume-day versus low-volume-day excess-return contrast captures the same reversal. Stocks whose recent outperformance or underperformance against the market happened on days of volume well above their own lagged 60-day norm will reverse more over the next 5 days than stocks whose excess moves happened on quiet volume. A lower-noise 40-day correlation between market-excess return and lagged-baseline abnormal log volume, the stable successor to the only construction that beat the earlier baseline, adds complementary information.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/b95c1fdfcbcd426a8393550163beee10",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PVC_ER_LAV60_40",
+  "expression": "TS_CORR($return - MEAN($return), LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1), 40)",
+  "proposed_expression": "TS_CORR($return - MEAN($return), LOG($volume + 1) - DELAY(TS_MEAN(LOG($volume + 1), 60), 1), 40)",
+  "description": "40-day rolling correlation between the market-excess return and abnormal log volume. Abnormal log volume is today's log volume minus its 60-day mean, with the mean lagged by one day. This is the stable successor to the 20-day price-volume correlation family that beat the earlier baseline. Market-demeaned returns remove crash and rally co-movement at the input. The 40-day window lowers estimation error (standard error about 0.16 versus 0.22 at 20 days) without multiplying noisy estimates. Expected sign: negative. Excess moves that are persistently volume-confirmed should reverse.",
+  "decision": false,
+  "hypothesis": "A shrinkage-stabilized, attention-weighted 5-day market-excess return negatively predicts the next 5-day return, and a high-volume-day versus low-volume-day excess-return contrast captures the same reversal. Stocks whose recent outperformance or underperformance against the market happened on days of volume well above their own lagged 60-day norm will reverse more over the next 5 days than stocks whose excess moves happened on quiet volume. A lower-noise 40-day correlation between market-excess return and lagged-baseline abnormal log volume, the stable successor to the only construction that beat the earlier baseline, adds complementary information.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/7e0cc5bca8d147fdae94bcbb2b88ccf0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "AIER_5_VRMED60",
+  "expression": "RANK(TS_SUM(($return - MEAN($return)) * (MIN($volume / (DELAY(TS_MEDIAN($volume, 60), 1) + 1), 5) - 1), 5) / ((TS_SUM(MIN($volume / (DELAY(TS_MEDIAN($volume, 60), 1) + 1), 5), 5) + 1) * (TS_STD($return - MEAN($return), 20) + 1e-4)))",
+  "proposed_expression": "RANK(TS_SUM(($return - MEAN($return)) * (MIN($volume / (DELAY(TS_MEDIAN($volume, 60), 1) + 1), 5) - 1), 5) / ((TS_SUM(MIN($volume / (DELAY(TS_MEDIAN($volume, 60), 1) + 1), 5), 5) + 1) * (TS_STD($return - MEAN($return), 20) + 1e-4)))",
+  "description": "Attention increment of market-excess return over 5 days. Each day's excess return (stock return minus the cross-sectional mean return) is weighted by the deviation of volume from its norm, (VR-1). VR is the volume ratio against the one-day-lagged 60-day median volume, capped at 5. A median baseline is used instead of a mean so that the norm is robust to past spikes. Quiet days get negative weight and normal days get roughly zero weight, so generic uniform-volume reversal drops out. The sum is shrunk by (sum of VR + 1) and divided by the 20-day excess-return volatility, giving volatility-unit surprises. The result is cross-sectionally ranked. Expected sign: negative versus the next 5-day return.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed overreaction becomes tradeable only once it is separated from generic short-term reversal and expressed in volatility units. Three factors test this, each with an expected negative relationship to the next 5-day return. (1) AIER_5_VR60 is the 5-day attention increment of market-excess return, measured as a direct contrast weighted by the deviation of volume from its lagged 60-day norm (VR-1), divided by the stock's 20-day excess-return volatility. (2) CAER_10_LVR60 is a 10-day continuous log-abnormal-volume-signed excess-return sum, also volatility-normalized. (3) PVC_ER_LAV60_30 is a 30-day correlation between market-excess return and lagged-baseline abnormal log volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/4c2c9532c7ea4efa8a405fc2616217df",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CAER_10_LVRMED60",
+  "expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN(MAX(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 60), 1) + 1)), -1.609), 1.609), 10) / (10 * TS_STD($return - MEAN($return), 20) + 1e-4))",
+  "proposed_expression": "RANK(TS_SUM(($return - MEAN($return)) * MIN(MAX(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 60), 1) + 1)), -1.609), 1.609), 10) / (10 * TS_STD($return - MEAN($return), 20) + 1e-4))",
+  "description": "Continuous attention-signed excess-return sum over 10 days. Each day's market-excess return is weighted by the log ratio of volume to its one-day-lagged 60-day median, clipped to [-1.609, 1.609], which corresponds to a volume ratio between 0.2 and 5. High-volume days contribute positively and quiet days negatively. This replaces hard volume thresholds with a smooth, tie-free contrast. The sum is divided by 10 times the 20-day excess-return volatility, so the value is in volatility units. The result is cross-sectionally ranked. Expected sign: negative versus the next 5-day return.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed overreaction becomes tradeable only once it is separated from generic short-term reversal and expressed in volatility units. Three factors test this, each with an expected negative relationship to the next 5-day return. (1) AIER_5_VR60 is the 5-day attention increment of market-excess return, measured as a direct contrast weighted by the deviation of volume from its lagged 60-day norm (VR-1), divided by the stock's 20-day excess-return volatility. (2) CAER_10_LVR60 is a 10-day continuous log-abnormal-volume-signed excess-return sum, also volatility-normalized. (3) PVC_ER_LAV60_30 is a 30-day correlation between market-excess return and lagged-baseline abnormal log volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/25bc5bb1bfa648f2a9e565488ed9edc6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PVC_ER_LVR60_30",
+  "expression": "TS_CORR($return - MEAN($return), LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 30)",
+  "proposed_expression": "TS_CORR($return - MEAN($return), LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 30)",
+  "description": "30-day rolling correlation between market-excess return and the abnormal log-volume ratio. The abnormal log-volume ratio is the log of volume divided by its one-day-lagged 60-day mean volume. The 30-day window sits between the successful 20-day version and the underperforming 40-day version, balancing estimation noise against responsiveness to recent attention shocks. Market-demeaning removes crash and rally co-movement at the input level. Expected sign: negative versus the next 5-day return.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed overreaction becomes tradeable only once it is separated from generic short-term reversal and expressed in volatility units. Three factors test this, each with an expected negative relationship to the next 5-day return. (1) AIER_5_VR60 is the 5-day attention increment of market-excess return, measured as a direct contrast weighted by the deviation of volume from its lagged 60-day norm (VR-1), divided by the stock's 20-day excess-return volatility. (2) CAER_10_LVR60 is a 10-day continuous log-abnormal-volume-signed excess-return sum, also volatility-normalized. (3) PVC_ER_LAV60_30 is a 30-day correlation between market-excess return and lagged-baseline abnormal log volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t0/workspace/cc1b00a4b080469aa036bbd43bc5371a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Close_Volume_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "description": "Cross-sectional rank of the negated 10-day rolling correlation between close price and trading volume. A strongly positive price-volume correlation means recent rises were crowded and prone to exhaustion, while a negative correlation means price fell on rising volume or rose on shrinking volume. The hypothesis expects the raw correlation to relate negatively to future returns, so the sign is flipped to make higher values indicate higher expected returns. Correlation is scale-free, so raw price and volume levels can be used inside it.",
+  "decision": true,
+  "hypothesis": "The interaction between daily price change and trading volume predicts the next several days' cross-sectional returns: price moves over the past 5-20 trading days on abnormally high volume (relative to the 20-day average) tend to continue, while price moves on shrinking volume, or with negative rolling price-volume correlation, tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/8e998cbb8b8349d2bbbdcb2e7c6f009e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_5D",
+  "expression": "RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "description": "Cross-sectional rank of the 5-day cumulative volume-weighted return. Each day's return is weighted by that day's volume divided by the stock's own 20-day average volume, so returns on abnormally high volume count for more and returns on thin volume count for less. This targets the hypothesis that high-volume price moves reflect information and tend to continue.",
+  "decision": true,
+  "hypothesis": "The interaction between daily price change and trading volume predicts the next several days' cross-sectional returns: price moves over the past 5-20 trading days on abnormally high volume (relative to the 20-day average) tend to continue, while price moves on shrinking volume, or with negative rolling price-volume correlation, tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/ada496a7e29248c2853ae15e640a7c0b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abnormal_Volume_Signed_Momentum_5D_20D",
+  "expression": "RANK((TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1) * SIGN(TS_SUM($return, 5)))",
+  "proposed_expression": "RANK((TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8) - 1) * SIGN(TS_SUM($return, 5)))",
+  "description": "Cross-sectional rank of the centered abnormal volume ratio (5-day mean volume over 20-day mean volume, minus 1) multiplied by the sign of the 5-day cumulative return. The centering is a deliberate change from the plain ratio in the specification, so that shrinking-volume moves get the opposite sign to the move instead of just a smaller weight. The value is positive for an up-move on expanding volume (expected to continue) or a down-move on shrinking volume (expected to reverse upward), and negative for an up-move on shrinking volume (expected to reverse) or a down-move on expanding volume (expected to continue down).",
+  "decision": true,
+  "hypothesis": "The interaction between daily price change and trading volume predicts the next several days' cross-sectional returns: price moves over the past 5-20 trading days on abnormally high volume (relative to the 20-day average) tend to continue, while price moves on shrinking volume, or with negative rolling price-volume correlation, tend to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/4b476950e98547c791d751ada6bb4bb7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "HighVol_Return_10D",
+  "expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume > TS_MEAN($volume, 20)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Sum over the past 10 days of daily returns earned only on days when volume was above the stock's own 20-day mean volume, divided by 20-day return volatility and ranked cross-sectionally. It isolates the part of the recent return made on high-participation days, which the hypothesis expects to continue (positive rank IC). The volatility scaling makes the signal comparable across stocks of different risk and tests whether volatile names drove the earlier drawdown.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's past 10-day return into a part earned on above-average-volume days and a part earned on below-average-volume days (relative to the 20-day mean volume), each scaled by 20-day return volatility, gives two factors with opposite-signed relations to the next several days' cross-sectional returns (high-volume part continues, low-volume part reverses), and the volatility scaling reduces drawdown without lowering IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/a0334232aa514c5bb762d9fe1aab63fc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "LowVol_Return_10D",
+  "expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((($volume <= TS_MEAN($volume, 20)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Sum over the past 10 days of daily returns earned only on days when volume was at or below the stock's own 20-day mean volume, divided by 20-day return volatility and ranked cross-sectionally. It isolates the part of the recent return made on low-participation days, which the hypothesis expects to reverse (negative rank IC). Together with HighVol_Return_10D it splits the 10-day return into two complementary parts, so the continuation-versus-reversal claim can be checked from the sign of each factor's IC.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's past 10-day return into a part earned on above-average-volume days and a part earned on below-average-volume days (relative to the 20-day mean volume), each scaled by 20-day return volatility, gives two factors with opposite-signed relations to the next several days' cross-sectional returns (high-volume part continues, low-volume part reverses), and the volatility scaling reduces drawdown without lowering IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/a806131d19e24ef29e7a17cd34b63405",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_VolumeChange_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20))",
+  "description": "Negative of the 20-day rolling correlation between daily return and the daily percentage change in volume, ranked cross-sectionally. Correlating returns with volume changes, not price levels with volume levels, removes trend contamination, and the 20-day window lowers estimation noise compared with the earlier 10-day level correlation. A high value means price rises tended to come with shrinking volume and price falls with expanding volume.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's past 10-day return into a part earned on above-average-volume days and a part earned on below-average-volume days (relative to the 20-day mean volume), each scaled by 20-day return volatility, gives two factors with opposite-signed relations to the next several days' cross-sectional returns (high-volume part continues, low-volume part reverses), and the volatility scaling reduces drawdown without lowering IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/e3a417bdc9e6451aa97ee31b28c399ae",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HL_Spread_10D",
+  "expression": "RANK((TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (0) : ($return)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (0) : ($return)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-scaled contrast between the 10-day return earned on high-volume days and the 10-day return earned on low-volume days. A day counts as high-volume when its volume exceeds the previous day's 20-day mean volume, so the current day is excluded from its own threshold. Taking the difference removes the shared plain 10-day return and isolates the volume conditioning. Dividing by 20-day return volatility makes the signal comparable across stocks of different risk, and the result is ranked cross-sectionally. A positive standalone rank IC would support the claim that high-volume moves continue and low-volume moves reverse.",
+  "decision": false,
+  "hypothesis": "The contrast between a stock's past 10-day return earned on high-volume days and that earned on low-volume days (volume judged against the previous day's 20-day mean volume, so the current day is excluded) predicts the next several days' cross-sectional returns better than the two complementary sums did, and dividing this contrast by 20-day return volatility keeps the lower drawdown of the volatility-scaled run while lifting IC back to or above 0.0113.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/158d5ce0c2cd4816bd9102e51f8cce9a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HL_Spread_10D_Unscaled",
+  "expression": "RANK(TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (0) : ($return)), 10))",
+  "proposed_expression": "RANK(TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 10) - TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (0) : ($return)), 10))",
+  "description": "Unscaled control twin of HL_Spread_10D. It is the same contrast between the 10-day return on high-volume days and on low-volume days, with the same lagged 20-day mean volume threshold, but without the division by 20-day return volatility. Comparing its standalone IC and portfolio drawdown with the scaled version shows whether volatility scaling is what reduces drawdown.",
+  "decision": false,
+  "hypothesis": "The contrast between a stock's past 10-day return earned on high-volume days and that earned on low-volume days (volume judged against the previous day's 20-day mean volume, so the current day is excluded) predicts the next several days' cross-sectional returns better than the two complementary sums did, and dividing this contrast by 20-day return volatility keeps the lower drawdown of the volatility-scaled run while lifting IC back to or above 0.0113.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/2368ba59eb5a4e979d8291bbdc4da2b7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolWeighted_Return_Gap_10D",
+  "expression": "RANK((TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) - TS_SUM($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK((TS_SUM($return * $volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 10) - TS_SUM($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Continuous-weight version of the high/low-volume return contrast. Each day's return over the past 10 days is weighted by its volume surprise, meaning volume divided by the previous day's 20-day mean volume. The plain 10-day return sum is then subtracted, which is equivalent to summing return times (relative volume - 1). This keeps the size of the volume surprise and avoids both the binary cut and the confound from the varying count of high-volume days. The gap is divided by 20-day return volatility and ranked cross-sectionally.",
+  "decision": false,
+  "hypothesis": "The contrast between a stock's past 10-day return earned on high-volume days and that earned on low-volume days (volume judged against the previous day's 20-day mean volume, so the current day is excluded) predicts the next several days' cross-sectional returns better than the two complementary sums did, and dividing this contrast by 20-day return volatility keeps the lower drawdown of the volatility-scaled run while lifting IC back to or above 0.0113.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/f22890e72f694959b169d0fdfbac1d99",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "HighVol_Ret_10D_Scaled",
+  "expression": "RANK(TS_SUM((((20 * $volume) > DELAY(TS_SUM($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((((20 * $volume) > DELAY(TS_SUM($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Sum of the daily returns over the past 10 trading days earned only on high-volume days, divided by 20-day return volatility and cross-sectionally ranked. A day counts as high-volume when its volume exceeds the mean volume of the previous 20 days, excluding the current day. To avoid the flagged duplicated sub-expression, the test is written as 20 * volume > lagged 20-day volume sum, which is algebraically the same as $volume > DELAY(TS_MEAN($volume, 20), 1). The factor is kept as a separate input from its low-volume twin so the model can use both the level (H + L, the plain 10-day return) and the contrast (H - L). The working hypothesis is that high-volume returns continue, but the sign is unverified and should be checked with standalone signed rank IC.",
+  "decision": false,
+  "hypothesis": "Keeping the 10-day return earned on high-volume days and the 10-day return earned on low-volume days as two separate inputs, each divided by 20-day return volatility and with volume judged against the previous day's 20-day mean, should recover most of the earlier scaled-split run's performance (IC near 0.0098, IR near 0.41, max drawdown near -24%) and sit far above the contrast-only run's IC of 0.0037. That outcome would place the signal in the two conditional sums and not in their difference. Beating the SOTA's IC of 0.0113 and annualized excess return of 6.00% is possible but not expected from this change alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/ef23124c24f4452ea86629ae4a68abdc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "LowVol_Ret_10D_Scaled",
+  "expression": "RANK(TS_SUM((((20 * $volume) <= DELAY(TS_SUM($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM((((20 * $volume) <= DELAY(TS_SUM($volume, 20), 1)) ? ($return) : (0)), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Sum of the daily returns over the past 10 trading days earned only on low-volume days, divided by 20-day return volatility and cross-sectionally ranked. A day counts as low-volume when its volume is at or below the mean volume of the previous 20 days, excluding the current day. The test is written as 20 * volume <= lagged 20-day volume sum, the exact complement of the high-volume condition, so the two numerators add up to the plain 10-day return. The factor is kept as a separate input and not collapsed into a contrast. The working hypothesis is that low-volume returns reverse, but the sign is unverified and should be checked with standalone signed rank IC.",
+  "decision": false,
+  "hypothesis": "Keeping the 10-day return earned on high-volume days and the 10-day return earned on low-volume days as two separate inputs, each divided by 20-day return volatility and with volume judged against the previous day's 20-day mean, should recover most of the earlier scaled-split run's performance (IC near 0.0098, IR near 0.41, max drawdown near -24%) and sit far above the contrast-only run's IC of 0.0037. That outcome would place the signal in the two conditional sums and not in their difference. Beating the SOTA's IC of 0.0113 and annualized excess return of 6.00% is possible but not expected from this change alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/25dc899048304b9b9adf362189edea3f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVolW_Ret_10D_Scaled",
+  "expression": "RANK(TS_SUM($return * MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2) / 2, 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2) / 2, 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "High-volume leg of a continuous, sum-preserving split of the past 10-day return. Each day's return is weighted by w = MIN(volume / previous day's 20-day mean volume, 2) / 2, which lies in [0, 1]. A day at baseline volume gets weight 0.5, a day at twice baseline or more gets weight 1, and a day with very low volume gets weight near 0. The 10-day weighted sum is divided by 20-day return volatility and ranked cross-sectionally. This replaces the hard 0/1 high-volume flag, so days near the volume baseline no longer flip wholly between legs, and the cap at 2 stops a single spike day from dominating. Together with the low-volume leg, the numerators add up exactly to the plain 10-day return.",
+  "decision": true,
+  "hypothesis": "Replacing the hard 0/1 high-volume flag with a continuous, bounded, sum-preserving relative-volume weight w = MIN($volume / previous day's 20-day mean volume, 2) / 2 should hold IC at or above about 0.0079 while raising IR above 0.19 and making max drawdown shallower than -31.9%. The high-volume leg is the 10-day sum of $return * w and the low-volume leg is the 10-day sum of $return * (1 - w), each divided by 20-day return volatility and kept as separate inputs. Days near the volume baseline then no longer flip wholly between legs, and the legs still add up to the plain 10-day return. Beating the SOTA (IC 0.0113, annualized excess return 6.00%) is not expected from this change alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/bb7474fc58a6447db374a5548c3d24f8",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVolW_Ret_10D_Scaled",
+  "expression": "RANK(TS_SUM($return * (1 - MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2) / 2), 10) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return * (1 - MIN($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8), 2) / 2), 10) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Low-volume leg of the same continuous, sum-preserving split of the past 10-day return. Each day's return is weighted by (1 - w), where w = MIN(volume / previous day's 20-day mean volume, 2) / 2. A day with very low volume gets weight near 1, a day at baseline volume gets 0.5, and a day at twice baseline or more gets 0. The 10-day weighted sum is divided by 20-day return volatility and ranked cross-sectionally. Because the weights w and (1 - w) partition each daily return, this leg and the high-volume leg add up exactly to the plain 10-day return before scaling, so a model fed both legs can still use the return level as well as the high-versus-low-volume contrast.",
+  "decision": true,
+  "hypothesis": "Replacing the hard 0/1 high-volume flag with a continuous, bounded, sum-preserving relative-volume weight w = MIN($volume / previous day's 20-day mean volume, 2) / 2 should hold IC at or above about 0.0079 while raising IR above 0.19 and making max drawdown shallower than -31.9%. The high-volume leg is the 10-day sum of $return * w and the low-volume leg is the 10-day sum of $return * (1 - w), each divided by 20-day return volatility and kept as separate inputs. Days near the volume baseline then no longer flip wholly between legs, and the legs still add up to the plain 10-day return. Beating the SOTA (IC 0.0113, annualized excess return 6.00%) is not expected from this change alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t1/workspace/b7aa030591894da68517d656344f96d9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

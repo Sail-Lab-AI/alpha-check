@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Change_Return_Corr_10D",
+  "expression": "TS_CORR($return, LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 10)",
+  "description": "Measures the 10-day rolling Pearson correlation between daily return and the log change in trading volume (log volume minus its 1-day lag). Per the hypothesis, a strongly negative value indicates price gains on falling volume and price declines on rising volume, which is expected to predict underperformance over the next 5 days. A small constant is added inside the logarithm to handle zero volume. The factor is intended for cross-sectional ranking each day, with the expected relationship to forward returns being negative.",
+  "decision": true,
+  "hypothesis": "Over a 10-day rolling window, the correlation between daily $return and daily volume change (log($volume) minus its 1-day lag) negatively predicts the cross-sectional next-5-day return: stocks whose price gains come with falling volume (strongly negative correlation) will underperform, and stocks whose price declines come with rising volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/e3533bba86cf463ba5e02c15ec94385c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Change_Sign_Return_Corr_10D",
+  "expression": "TS_CORR(SIGN($return), LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 10)",
+  "proposed_expression": "TS_CORR(SIGN($return), LOG($volume + 1e-8) - DELAY(LOG($volume + 1e-8), 1), 10)",
+  "description": "A robust variant of the volume-return correlation that replaces daily return with its sign, so that the measure reflects the direction of price moves rather than their magnitude and is less sensitive to return outliers. It correlates the sign of daily return with the log change in volume over a 10-day window. A strongly negative value corresponds to up-moves on shrinking volume and down-moves on rising volume, which is expected to predict underperformance over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Over a 10-day rolling window, the correlation between daily $return and daily volume change (log($volume) minus its 1-day lag) negatively predicts the cross-sectional next-5-day return: stocks whose price gains come with falling volume (strongly negative correlation) will underperform, and stocks whose price declines come with rising volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/c19ebf05f819433e9e343b6c5c1b631c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Relative_Volume_Change_Return_Corr_10D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "description": "Uses a relative (ratio-based) volume change instead of a log difference, computed as the 1-day change in volume divided by the lagged volume, and correlates it with daily return over a 10-day window. The relative change is a close approximation of the log change for small moves but is more stable when volume is near zero. A strongly negative correlation signals price gains on falling volume and price declines on rising volume, which is expected to predict weaker forward returns over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Over a 10-day rolling window, the correlation between daily $return and daily volume change (log($volume) minus its 1-day lag) negatively predicts the cross-sectional next-5-day return: stocks whose price gains come with falling volume (strongly negative correlation) will underperform, and stocks whose price declines come with rising volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/3d0d734b5b924296816c3444adf2033a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Sign_Return_LogVolume_Change_Corr_20D",
+  "expression": "TS_CORR(SIGN($return), LOG(MAX($volume, 1e-8)) - DELAY(LOG(MAX($volume, 1e-8)), 1), 20)",
+  "proposed_expression": "TS_CORR(SIGN($return), LOG(MAX($volume, 1e-8)) - DELAY(LOG(MAX($volume, 1e-8)), 1), 20)",
+  "description": "Measures the 20-day rolling correlation between the sign of daily returns (+1 up, -1 down, 0 flat) and the daily change in log volume. A negative value means up-days tend to occur on shrinking volume and down-days on rising volume (price moves lacking volume confirmation), which is hypothesized to predict lower cross-sectional next-5-day returns. Zero or missing volume is floored at 1e-8 before the log to avoid undefined values. Hyperparameters: window = 20 trading days, label horizon = 5 trading days, expected sign = negative. The factor is NaN when fewer than 15 valid observations exist in the window.",
+  "decision": false,
+  "hypothesis": "Over a 20-trading-day rolling window, the correlation between the sign of daily $return (+1 up, -1 down, 0 flat) and the daily log-volume change (LOG($volume) minus its 1-day lag) negatively predicts the cross-sectional next-5-day return: instruments whose up-days coincide with shrinking volume and whose down-days coincide with rising volume will underperform, and the reverse will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/65a9406586ba49c686b27ad09e436b5b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Sign_Return_LogVolume_Change_Corr_10D",
+  "expression": "TS_CORR(SIGN($return), LOG(MAX($volume, 1e-8)) - DELAY(LOG(MAX($volume, 1e-8)), 1), 10)",
+  "proposed_expression": "TS_CORR(SIGN($return), LOG(MAX($volume, 1e-8)) - DELAY(LOG(MAX($volume, 1e-8)), 1), 10)",
+  "description": "Short-window variant of the sign-return and log-volume-change correlation, computed over a 10-trading-day rolling window. It is kept as a separate single-factor run to attribute performance across window sizes. A negative expected sign means price moves on shrinking volume (up-days) and on rising volume (down-days) predict lower next-5-day cross-sectional returns. Hyperparameters: window = 10 trading days, label horizon = 5 trading days, expected sign = negative. The factor is NaN when fewer than 8 valid observations exist in the window.",
+  "decision": false,
+  "hypothesis": "Over a 20-trading-day rolling window, the correlation between the sign of daily $return (+1 up, -1 down, 0 flat) and the daily log-volume change (LOG($volume) minus its 1-day lag) negatively predicts the cross-sectional next-5-day return: instruments whose up-days coincide with shrinking volume and whose down-days coincide with rising volume will underperform, and the reverse will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/7dfdf59c7f814bcca764af703f24793e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Sign_Return_LogVolume_Change_Corr_60D",
+  "expression": "TS_CORR(SIGN($return), LOG(MAX($volume, 1e-8)) - DELAY(LOG(MAX($volume, 1e-8)), 1), 60)",
+  "proposed_expression": "TS_CORR(SIGN($return), LOG(MAX($volume, 1e-8)) - DELAY(LOG(MAX($volume, 1e-8)), 1), 60)",
+  "description": "Long-window variant of the sign-return and log-volume-change correlation, computed over a 60-trading-day rolling window. It tests whether a more stable, longer-horizon estimate of price-volume divergence carries a smaller drawdown and a more persistent cross-sectional IC. A negative expected sign means price moves that lack volume confirmation predict lower next-5-day cross-sectional returns. Hyperparameters: window = 60 trading days, label horizon = 5 trading days, expected sign = negative. The factor is NaN when fewer than 15 valid observations exist in the window.",
+  "decision": false,
+  "hypothesis": "Over a 20-trading-day rolling window, the correlation between the sign of daily $return (+1 up, -1 down, 0 flat) and the daily log-volume change (LOG($volume) minus its 1-day lag) negatively predicts the cross-sectional next-5-day return: instruments whose up-days coincide with shrinking volume and whose down-days coincide with rising volume will underperform, and the reverse will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/a9f688e6ad6d48d89e2229714376714d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_ZScore_Return_Corr_10D",
+  "expression": "TS_CORR($return, (LOG($volume) - TS_MEAN(LOG($volume), 20)) / (TS_STD(LOG($volume), 20) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, (LOG($volume) - TS_MEAN(LOG($volume), 20)) / (TS_STD(LOG($volume), 20) + 1e-8), 10)",
+  "description": "Measures the 10-day rolling Pearson correlation between daily returns and a 20-day volume z-score. The volume z-score is each day's log volume minus its 20-day rolling mean, divided by its 20-day rolling standard deviation, so abnormal participation is measured against each instrument's own recent history. A negative value means price gains tend to occur on abnormally low volume and declines on abnormally high volume, which the hypothesis predicts will underperform over the next 5 days. Hyperparameters: correlation window = 10 days, volume baseline window = 20 days, label horizon = 5 days, expected sign = negative. Set to NaN when fewer than 8 valid return/volume-z pairs exist in the 10-day window or when volume is zero or missing. The raw factor should be verified against next-5-day returns (mean daily Spearman and rank IC negative) before cross-sectional rank normalization.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day rolling window, the cross-sectional rank of the Pearson correlation between daily $return and a 20-day volume z-score (LOG($volume) minus its 20-day rolling mean, divided by its 20-day rolling std) negatively predicts next-5-day cross-sectional returns: instruments whose price gains coincide with abnormally low volume will underperform, and instruments whose declines coincide with abnormally high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/760b3edc8d054bc596b705cf2fd3dc68",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Cross_Sectional_Rank_Volume_ZScore_Return_Corr_10D",
+  "expression": "RANK(TS_CORR($return, (LOG($volume) - TS_MEAN(LOG($volume), 20)) / (TS_STD(LOG($volume), 20) + 1e-8), 10))",
+  "proposed_expression": "RANK(TS_CORR($return, (LOG($volume) - TS_MEAN(LOG($volume), 20)) / (TS_STD(LOG($volume), 20) + 1e-8), 10))",
+  "description": "Cross-sectionally ranked version of the 10-day return and 20-day volume z-score correlation. Each day, instruments are ranked by their 10-day Pearson correlation between daily returns and the 20-day volume z-score. Ranking removes market-wide shifts in correlation levels and keeps only the relative ordering across instruments, making the signal comparable for daily cross-sectional prediction. The expected sign is negative: lower ranks (more negative correlation, meaning gains on quiet volume and declines on heavy volume) should predict lower next-5-day cross-sectional returns. Hyperparameters: correlation window = 10 days, volume baseline window = 20 days, label horizon = 5 days, expected sign = negative. Factor is NaN when fewer than 8 valid pairs exist in the window or when volume is zero or missing.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day rolling window, the cross-sectional rank of the Pearson correlation between daily $return and a 20-day volume z-score (LOG($volume) minus its 20-day rolling mean, divided by its 20-day rolling std) negatively predicts next-5-day cross-sectional returns: instruments whose price gains coincide with abnormally low volume will underperform, and instruments whose declines coincide with abnormally high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/a8692ee311a74b9982757b484c30a491",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Winsorized_Volume_ZScore_Return_Corr_10D",
+  "expression": "TS_CORR($return, MAX(MIN((LOG($volume) - TS_MEAN(LOG($volume), 20)) / (TS_STD(LOG($volume), 20) + 1e-8), 3), -3), 10)",
+  "proposed_expression": "TS_CORR($return, MAX(MIN((LOG($volume) - TS_MEAN(LOG($volume), 20)) / (TS_STD(LOG($volume), 20) + 1e-8), 3), -3), 10)",
+  "description": "Robust variant of the 10-day return and 20-day volume z-score correlation. The volume z-score is clipped to the range [-3, 3] before the correlation is computed, so a single extreme volume spike cannot dominate the 10-day estimate. This changes only the outlier treatment of the volume z-score; the return series, the 10-day window, and the 20-day baseline are unchanged. The expected sign is negative: lower values mean that price gains occur on abnormally quiet volume and declines occur on abnormally heavy volume, which should predict underperformance over the next 5 days. Hyperparameters: correlation window = 10 days, volume baseline window = 20 days, winsorization bounds = [-3, 3], label horizon = 5 days, expected sign = negative. Factor is NaN when fewer than 8 valid pairs exist in the window or when volume is zero or missing.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day rolling window, the cross-sectional rank of the Pearson correlation between daily $return and a 20-day volume z-score (LOG($volume) minus its 20-day rolling mean, divided by its 20-day rolling std) negatively predicts next-5-day cross-sectional returns: instruments whose price gains coincide with abnormally low volume will underperform, and instruments whose declines coincide with abnormally high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/e26479a6c3f249aea08729f8dab3e0fe",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Demeaned_VolZ_Return_Corr_10D_20B",
+  "expression": "TS_CORR($return - MEAN($return), ((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)) - MEAN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)), 10)",
+  "proposed_expression": "TS_CORR($return - MEAN($return), ((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)) - MEAN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)), 10)",
+  "description": "Measures the idiosyncratic price-volume divergence of each instrument. Each day, the return and the 20-day volume z-score are demeaned by their cross-sectional mean to remove market-wide shocks. The factor is the 10-day rolling Pearson correlation of the two demeaned series. Hyperparameters: correlation window = 10 days, volume baseline window = 20 days, label horizon = 5 days, expected sign = negative. A small constant is added to the log volume and the standard deviation to avoid log(0) and division by zero.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day rolling window, the correlation between each instrument's daily $return and its 20-day volume z-score, both computed after subtracting the same-day cross-sectional mean, negatively predicts next-5-day cross-sectional returns: instruments whose idiosyncratic price gains coincide with idiosyncratically low volume will underperform, and instruments whose idiosyncratic declines coincide with idiosyncratically high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/b7aa883962594b66914d93e0761e02b9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Demeaned_VolZ_Return_Corr_5D_40B",
+  "expression": "TS_CORR($return - MEAN($return), ((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 40)) / (TS_STD(LOG($volume + 1e-8), 40) + 1e-8)) - MEAN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 40)) / (TS_STD(LOG($volume + 1e-8), 40) + 1e-8)), 5)",
+  "proposed_expression": "TS_CORR($return - MEAN($return), ((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 40)) / (TS_STD(LOG($volume + 1e-8), 40) + 1e-8)) - MEAN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 40)) / (TS_STD(LOG($volume + 1e-8), 40) + 1e-8)), 5)",
+  "description": "A sensitivity variant of the demeaned price-volume divergence factor. It uses a shorter 5-day correlation window and a longer 40-day volume baseline to test whether a shorter-horizon divergence signal and a more stable volume baseline change the cross-sectional ranking. Hyperparameters: correlation window = 5 days, volume baseline window = 40 days, label horizon = 5 days, expected sign = negative.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day rolling window, the correlation between each instrument's daily $return and its 20-day volume z-score, both computed after subtracting the same-day cross-sectional mean, negatively predicts next-5-day cross-sectional returns: instruments whose idiosyncratic price gains coincide with idiosyncratically low volume will underperform, and instruments whose idiosyncratic declines coincide with idiosyncratically high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/fd201bb098ca438a98a04f57c682fb2c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_Smoothed_Demeaned_VolZ_Return_Corr_10D_3MA",
+  "expression": "TS_MEAN(RANK(TS_CORR($return - MEAN($return), ((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)) - MEAN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)), 10)), 3)",
+  "proposed_expression": "TS_MEAN(RANK(TS_CORR($return - MEAN($return), ((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)) - MEAN((LOG($volume + 1e-8) - TS_MEAN(LOG($volume + 1e-8), 20)) / (TS_STD(LOG($volume + 1e-8), 20) + 1e-8)), 10)), 3)",
+  "description": "A smoothed version of the demeaned 10-day price-volume divergence factor. Each day the 10-day demeaned correlation is cross-sectionally ranked, and the daily ranks are then averaged over 3 days to reduce day-to-day noise and turnover. Hyperparameters: correlation window = 10 days, volume baseline window = 20 days, smoothing window = 3 days, label horizon = 5 days, expected sign = negative. This is a separate follow-up to the unsmoothed factor.",
+  "decision": false,
+  "hypothesis": "Over a 10-trading-day rolling window, the correlation between each instrument's daily $return and its 20-day volume z-score, both computed after subtracting the same-day cross-sectional mean, negatively predicts next-5-day cross-sectional returns: instruments whose idiosyncratic price gains coincide with idiosyncratically low volume will underperform, and instruments whose idiosyncratic declines coincide with idiosyncratically high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/32ed846853ba494e844836e6c4379ddc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Idio_Return_VolZ_Spearman_Rank_Corr_20D",
+  "expression": "(ABS(TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-6) - MEAN((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-6)), 20), 20)) > 1)?(0):(TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-6) - MEAN((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-6)), 20), 20))",
+  "proposed_expression": "TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-8) - MEAN((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-8)), 20), 20)",
+  "description": "Rolling 20-day rank correlation between each instrument's cross-sectionally demeaned daily return and its cross-sectionally demeaned 20-day volume z-score. The 20-day rolling window is ranked in time (TS_RANK) before correlating, which approximates a Spearman rank correlation over the window and reduces sensitivity to return and volume outliers. A negative raw sign is expected: idiosyncratic gains on idiosyncratically low volume should underperform next-5-day, and idiosyncratic declines on high volume should outperform. Hyperparameters: correlation window = 20, volume baseline window = 20, rank window = 20, label horizon = 5 days, expected sign = negative. Volume is floored at 1e-8 to avoid log(0).",
+  "decision": false,
+  "hypothesis": "Over a 20-trading-day rolling window, the Spearman rank correlation between each instrument's cross-sectionally demeaned daily $return and its cross-sectionally demeaned 20-day volume z-score negatively predicts next-5-day cross-sectional returns: instruments whose idiosyncratic gains coincide with idiosyncratically low volume will underperform, and instruments whose idiosyncratic declines coincide with idiosyncratically high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/af3e166f8940421c9349d6df3939079e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Idio_Return_VolZ_Pearson_Corr_20D_Control",
+  "expression": "TS_CORR($return - MEAN($return), (LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-8) - MEAN((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-8)), 20)",
+  "proposed_expression": "TS_CORR($return - MEAN($return), (LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-8) - MEAN((LOG(MAX($volume, 1e-8)) - TS_MEAN(LOG(MAX($volume, 1e-8)), 20)) / (TS_STD(LOG(MAX($volume, 1e-8)), 20) + 1e-8)), 20)",
+  "description": "Control factor for the estimator-effect test. It uses the same cross-sectionally demeaned daily return and demeaned 20-day volume z-score as the Spearman-approximation factor, but computes a plain Pearson correlation over a 20-day rolling window without rank transformation. Comparing it with the rank-based factor isolates the effect of the correlation estimator. Hyperparameters: correlation window = 20, volume baseline window = 20, label horizon = 5 days, expected sign = negative. Volume is floored at 1e-8 to avoid log(0).",
+  "decision": false,
+  "hypothesis": "Over a 20-trading-day rolling window, the Spearman rank correlation between each instrument's cross-sectionally demeaned daily $return and its cross-sectionally demeaned 20-day volume z-score negatively predicts next-5-day cross-sectional returns: instruments whose idiosyncratic gains coincide with idiosyncratically low volume will underperform, and instruments whose idiosyncratic declines coincide with idiosyncratically high volume will outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t4/workspace/09c73e8da8964ddd8cb18e42e5fd5dc4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

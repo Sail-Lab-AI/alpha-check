@@ -1,0 +1,192 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_Return_VolumeChange_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Rolling 20-day Pearson correlation between the daily return and the daily percentage change in trading volume for each instrument. Positive values indicate price gains accompanied by volume expansion (continuation signal), while negative values indicate price gains on shrinking volume (reversal signal). Uses only data up to and including the current day. The first 19 observations per instrument are NaN.",
+  "decision": true,
+  "hypothesis": "Over a 20-trading-day rolling window, the Pearson correlation between each instrument's daily $return and its daily percentage change in $volume predicts its next 5-day return: instruments with strongly positive correlation (price gains accompanied by volume expansion) continue to outperform, while instruments with negative correlation (price gains on shrinking volume) underperform over the following 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/f7506597f043445c8993eeeb493a277f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_Return_VolumeChange_10D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "description": "Rolling 10-day Pearson correlation between the daily return and the daily percentage change in trading volume for each instrument. This shorter-window variant captures more recent price-volume co-movement. Positive values indicate price gains accompanied by volume expansion, negative values indicate price gains on shrinking volume. Uses only data up to and including the current day. The first 9 observations per instrument are NaN.",
+  "decision": true,
+  "hypothesis": "Over a 20-trading-day rolling window, the Pearson correlation between each instrument's daily $return and its daily percentage change in $volume predicts its next 5-day return: instruments with strongly positive correlation (price gains accompanied by volume expansion) continue to outperform, while instruments with negative correlation (price gains on shrinking volume) underperform over the following 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/642cdd5d464e40778468c162abb6d21a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_Return_VolumeChange_60D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 60)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 60)",
+  "description": "Rolling 60-day Pearson correlation between the daily return and the daily percentage change in trading volume for each instrument. This longer-window variant captures the persistent price-volume relation over roughly a quarter, reflecting sustained buying or selling pressure. Positive values indicate continuation-type price-volume dynamics, negative values indicate exhaustion or short-covering dynamics. Uses only data up to and including the current day. The first 59 observations per instrument are NaN.",
+  "decision": true,
+  "hypothesis": "Over a 20-trading-day rolling window, the Pearson correlation between each instrument's daily $return and its daily percentage change in $volume predicts its next 5-day return: instruments with strongly positive correlation (price gains accompanied by volume expansion) continue to outperform, while instruments with negative correlation (price gains on shrinking volume) underperform over the following 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/93a151f219a54e3894d45dfeabab86bb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Spearman_PV_Rank_Correlation_20D",
+  "expression": null,
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / ($volume + 1e-8), 20), 20)",
+  "description": "Approximates a rolling Spearman rank correlation between daily return and relative volume change over 20 trading days. Each series is converted to its within-window time-series rank before the correlation is taken, so a single volume spike contributes only its rank rather than its raw magnitude. The relative volume change is written as DELTA($volume, 1) / $volume, which is a monotone transform of $volume / DELAY($volume, 1) - 1 and therefore preserves the ranking. Positive values indicate that price gains are accompanied by volume expansion, which is expected to predict continuation over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Replacing Pearson with Spearman rank correlation, computed over a 20-trading-day rolling window between each instrument's daily $return and its daily volume change, produces a higher and more stable 5-day forward-return IC and a smaller max drawdown than the Pearson version, and the positive-correlation instruments continue to outperform while the strongly negative-correlation instruments underperform over the next 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/557af78145544642828df2ede62c4d89"
+ },
+ {
+  "round": 1,
+  "name": "Signed_Log_Volume_Change_Pearson_20D",
+  "expression": "TS_CORR($return, SIGN(DELTA($volume, 1)) * LOG(ABS(DELTA($volume, 1) / ($volume + 1e-8)) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, SIGN(DELTA($volume, 1)) * LOG(ABS(DELTA($volume, 1) / ($volume + 1e-8)) + 1e-8), 20)",
+  "description": "Ablation factor that keeps the Pearson correlation but replaces the raw relative volume change with a signed log-magnitude transform. The sign of the volume change is preserved, and LOG(ABS(.)) compresses heavy-tailed spikes so that a few extreme volume days cannot dominate the 20-day correlation. This isolates the effect of the transform from the effect of the rank-based correlation. Positive values indicate price gains co-moving with volume expansion, which is expected to predict continuation over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Replacing Pearson with Spearman rank correlation, computed over a 20-trading-day rolling window between each instrument's daily $return and its daily volume change, produces a higher and more stable 5-day forward-return IC and a smaller max drawdown than the Pearson version, and the positive-correlation instruments continue to outperform while the strongly negative-correlation instruments underperform over the next 5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/ad0a753ceab246628625e4e73f628497",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PV_Rank_Correlation_20D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20), 20) / (TS_STD(TS_RANK($return, 20), 20) * TS_STD(TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20), 20) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20), 20)",
+  "description": "Rolling 20-day rank correlation between each instrument's daily return and its daily relative volume change. Each series is converted to its within-window time-series rank (TS_RANK over 20 days), and the Pearson correlation of those ranks is computed over the same 20-day window. This limits the influence of single-day volume spikes to their rank, so the factor measures whether typical up-volume days coincide with up-return days. The volume change is written as DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), which equals the relative change (V_t - V_{t-1}) / V_{t-1} and avoids division by zero. The first 19 observations per instrument are NaN, and the value is bounded in [-1, 1].",
+  "decision": false,
+  "hypothesis": "Replacing the volume-change input with a rank-based transform, a 20-trading-day rolling Spearman correlation between each instrument's daily $return and its daily volume change (computed as the Pearson correlation of within-window ranks), produces a higher annualized return and information ratio than the signed-log Pearson factor while keeping max drawdown smaller than -26.1% in magnitude, because ranking limits the portfolio-distorting influence of extreme volume spikes without discarding their direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/0953ec6280fe4404b5a5eddf80083356",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PV_Rank_Correlation_10D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10) / (TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 10), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 10)",
+  "description": "Same rank-based return and relative volume-change correlation as the 20-day factor, but with a 10-day window to test whether a shorter horizon captures the price-volume continuation signal more quickly. Ranks are computed within each 10-day window, and the correlation is the Pearson correlation of those ranks. Volume change uses DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), and the first 9 observations per instrument are NaN.",
+  "decision": false,
+  "hypothesis": "Replacing the volume-change input with a rank-based transform, a 20-trading-day rolling Spearman correlation between each instrument's daily $return and its daily volume change (computed as the Pearson correlation of within-window ranks), produces a higher annualized return and information ratio than the signed-log Pearson factor while keeping max drawdown smaller than -26.1% in magnitude, because ranking limits the portfolio-distorting influence of extreme volume spikes without discarding their direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/b75fcc2227fc44c3b0492f41030bae5e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Spearman_PV_Rank_Correlation_40D",
+  "expression": "TS_COVARIANCE(TS_RANK($return, 40), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 40), 40) / (TS_STD(TS_RANK($return, 40), 40) * TS_STD(TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 40), 40) + 1e-8)",
+  "proposed_expression": "TS_CORR(TS_RANK($return, 40), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 40), 40)",
+  "description": "Same rank-based return and relative volume-change correlation, but with a 40-day window to test whether a longer horizon gives a more stable continuation signal. Ranks are computed within each 40-day window, and the correlation is the Pearson correlation of those ranks. Volume change uses DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), and the first 39 observations per instrument are NaN.",
+  "decision": false,
+  "hypothesis": "Replacing the volume-change input with a rank-based transform, a 20-trading-day rolling Spearman correlation between each instrument's daily $return and its daily volume change (computed as the Pearson correlation of within-window ranks), produces a higher annualized return and information ratio than the signed-log Pearson factor while keeping max drawdown smaller than -26.1% in magnitude, because ranking limits the portfolio-distorting influence of extreme volume spikes without discarding their direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/2ea4987c26874569ad03ed716deb3270",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Hybrid_Rank_LogVolChange_Corr_20D",
+  "expression": "ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20), 20)) + ZSCORE(TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 1), -1), 20))",
+  "proposed_expression": "ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20), 20)) + ZSCORE(TS_CORR($return, MAX(MIN(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 1), -1), 20))",
+  "description": "Hybrid price-volume factor for a 20-day window. It sums two cross-sectionally z-scored channels: a rank-based correlation between the 20-day time-series ranks of daily return and log volume change, and a magnitude-based Pearson correlation between daily return and the log volume change clipped to [-1, 1]. The log volume change is built from the difference of logs, not from a ratio, to keep the rank channel and the magnitude channel structurally distinct from earlier expressions.",
+  "decision": false,
+  "hypothesis": "A hybrid price-volume factor, equal to the cross-sectional z-score of the 20-day rolling rank-based (Spearman-style) correlation between $return and volume_change plus the cross-sectional z-score of the 20-day rolling Pearson correlation between $return and LOG(1+volume_change), will raise annualized return and information ratio above the Pearson 20D baseline (11.6% and 0.799) while keeping max drawdown smaller than 26.1% in magnitude, because the rank channel keeps the drawdown and ordering gains while the magnitude channel restores the tail information that the top-minus-bottom portfolio depends on.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/cf3e61a5b4f74bbdb7b39671c3c25f9c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Winsorized_Hybrid_LogVolChange_Corr_20D",
+  "expression": "ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20), 20)) + ZSCORE(TS_CORR($return, MIN(MAX(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20, 0.01)), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20, 0.99)), 20))",
+  "proposed_expression": "ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20), 20)) + ZSCORE(TS_CORR($return, MIN(MAX(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20, 0.01)), TS_QUANTILE(LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8), 20, 0.99)), 20))",
+  "description": "Winsorized variant of the hybrid price-volume factor for a 20-day window. The rank channel is the same as the log-difference rank correlation. The magnitude channel uses a log volume change winsorized to its own 1st and 99th percentiles over the past 20 days, so single-day volume spikes are limited while the magnitude information used by the top-minus-bottom portfolio is kept. Both channels are cross-sectionally z-scored and summed.",
+  "decision": false,
+  "hypothesis": "A hybrid price-volume factor, equal to the cross-sectional z-score of the 20-day rolling rank-based (Spearman-style) correlation between $return and volume_change plus the cross-sectional z-score of the 20-day rolling Pearson correlation between $return and LOG(1+volume_change), will raise annualized return and information ratio above the Pearson 20D baseline (11.6% and 0.799) while keeping max drawdown smaller than 26.1% in magnitude, because the rank channel keeps the drawdown and ordering gains while the magnitude channel restores the tail information that the top-minus-bottom portfolio depends on.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/64d68d311fac4086a8511f843c39080d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Weighted_Hybrid_PV_Correlation_Z_20D",
+  "expression": "0.7 * ZSCORE(TS_CORR($return, TS_PCTCHANGE($volume, 1), 20)) + 0.3 * ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(TS_PCTCHANGE($volume, 1), 20), 20))",
+  "proposed_expression": "0.7 * ZSCORE(TS_CORR($return, TS_PCTCHANGE($volume, 1), 20)) + 0.3 * ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(TS_PCTCHANGE($volume, 1), 20), 20))",
+  "description": "Weighted hybrid price-volume factor for a 20-day window. It combines a cross-sectionally z-scored 20-day rolling Pearson correlation between daily return and raw relative volume change (channel A, weight 0.7) with a cross-sectionally z-scored 20-day rolling Pearson correlation of within-window time-series ranks of return and volume change (channel B, weight 0.3). Volume change is computed with TS_PCTCHANGE, so no log or clipping is applied. Positive values indicate that price gains coincide with volume expansion, which is expected to predict positive 5-day forward returns.",
+  "decision": false,
+  "hypothesis": "A weighted hybrid factor F = 0.7 * cross-sectional z-score of the 20-day rolling Pearson correlation between $return and raw volume_change + 0.3 * cross-sectional z-score of the 20-day rolling rank (Spearman-style) correlation between $return and volume_change will raise annualized return above 11.65% and information ratio above 0.799 versus the Pearson 20D baseline while keeping max drawdown smaller than 26.1% in magnitude, because the raw-Pearson channel carries the tail-driven spread that the top-minus-bottom portfolio trades and the rank channel only damps spike-driven drawdowns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/6a919936a93c49ed85e5cb1c0df13fa3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Pearson_Magnitude_Channel_ZSCORE_20D",
+  "expression": "ZSCORE(TS_CORR($return, TS_PCTCHANGE($volume, 1), 20))",
+  "proposed_expression": "ZSCORE(TS_CORR($return, TS_PCTCHANGE($volume, 1), 20))",
+  "description": "Ablation factor for channel A alone. It is the cross-sectionally z-scored 20-day rolling Pearson correlation between daily return and raw relative volume change, with no log transform, clipping, or rank transform. It isolates the tail-sensitive magnitude channel that the hybrid uses as its dominant term. Positive values indicate that return-volume co-movement is strong and positive over the window.",
+  "decision": false,
+  "hypothesis": "A weighted hybrid factor F = 0.7 * cross-sectional z-score of the 20-day rolling Pearson correlation between $return and raw volume_change + 0.3 * cross-sectional z-score of the 20-day rolling rank (Spearman-style) correlation between $return and volume_change will raise annualized return above 11.65% and information ratio above 0.799 versus the Pearson 20D baseline while keeping max drawdown smaller than 26.1% in magnitude, because the raw-Pearson channel carries the tail-driven spread that the top-minus-bottom portfolio trades and the rank channel only damps spike-driven drawdowns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/70f4690baa234874aaeb29cb66091c0c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_Rank_Correlation_Channel_ZSCORE_20D",
+  "expression": "ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(TS_PCTCHANGE($volume, 1), 20), 20))",
+  "proposed_expression": "ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(TS_PCTCHANGE($volume, 1), 20), 20))",
+  "description": "Ablation factor for channel B alone. It is the cross-sectionally z-scored 20-day rolling correlation of within-window time-series ranks of daily return and relative volume change, which is a Spearman-style rank correlation computed as Pearson on ranks. It tests the drawdown-damping rank channel in isolation. Positive values indicate that the ordering of return and volume moves within the window is positively aligned.",
+  "decision": false,
+  "hypothesis": "A weighted hybrid factor F = 0.7 * cross-sectional z-score of the 20-day rolling Pearson correlation between $return and raw volume_change + 0.3 * cross-sectional z-score of the 20-day rolling rank (Spearman-style) correlation between $return and volume_change will raise annualized return above 11.65% and information ratio above 0.799 versus the Pearson 20D baseline while keeping max drawdown smaller than 26.1% in magnitude, because the raw-Pearson channel carries the tail-driven spread that the top-minus-bottom portfolio trades and the rank channel only damps spike-driven drawdowns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t4/workspace/b62866bcf32e487fbdb449b269df6e00",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

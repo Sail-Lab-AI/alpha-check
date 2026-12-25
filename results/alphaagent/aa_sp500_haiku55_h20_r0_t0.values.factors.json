@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Pressure_Shock_Smoothed_5D",
+  "expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+1e-8))*($volume/(DELAY($volume,1)+1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+1e-8))*($volume/(DELAY($volume,1)+1e-8)), 5)",
+  "description": "Smooths the daily product of close location and relative volume shock over 5 trading days. The close location is (2*close - high - low)/(high - low), which equals +1 at the high and -1 at the low. The volume shock is volume divided by the prior day's volume. The 5-day mean reduces day-to-day noise in the buying/selling pressure signal while keeping the direction of order flow.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily volume surges relative to the prior day while the close sits near the high of the day's range (buying pressure) will outperform over the next 5 trading days, and stocks with the same volume surge but closes near the low will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/48a2754b928f4d35a34f883c2974416c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Pressure_Shock_Capped_CS_Rank",
+  "expression": "RANK(((2*$close-$high-$low)/($high-$low+1e-8))*MIN(MAX($volume/(DELAY($volume,1)+1e-8)-1,0),3))",
+  "proposed_expression": "RANK(((2*$close-$high-$low)/($high-$low+1e-8))*MIN(MAX($volume/(DELAY($volume,1)+1e-8)-1,0),3))",
+  "description": "Cross-sectionally ranks the product of close location and a truncated positive volume surge. The volume surge is (volume / prior-day volume - 1), floored at 0 so only volume expansions count, and capped at 3 to limit the influence of extreme volume spikes. Ranking makes the signal comparable across instruments with different volume scales.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily volume surges relative to the prior day while the close sits near the high of the day's range (buying pressure) will outperform over the next 5 trading days, and stocks with the same volume surge but closes near the low will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/e0016b62cdc84faf85e684b50e53fecf",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Log_Volume_Shock_ZScore_20D",
+  "expression": "TS_ZSCORE(((2*$close-$high-$low)/($high-$low+1e-8))*LOG($volume/(DELAY($volume,1)+1e-8)+1e-8), 20)",
+  "proposed_expression": "TS_ZSCORE(((2*$close-$high-$low)/($high-$low+1e-8))*LOG($volume/(DELAY($volume,1)+1e-8)+1e-8), 20)",
+  "description": "Combines close location with the log of the volume ratio to the prior day, so that volume surges and volume drops are treated symmetrically in log space. The product is standardized over a 20-day window with TS_ZSCORE, so the signal measures how unusual today's buying or selling pressure is relative to the stock's own recent history.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily volume surges relative to the prior day while the close sits near the high of the day's range (buying pressure) will outperform over the next 5 trading days, and stocks with the same volume surge but closes near the low will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/1ed45265bcba49e8914119236627cde7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Pressure_CSRank_ClipLogVR_Smoothed_5D",
+  "expression": "RANK(TS_MEAN(($close - $open) / ($high - $low + 0.000001) * MAX(MIN(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 2), -2), 5))",
+  "proposed_expression": "RANK(TS_MEAN(($close - $open) / ($high - $low + 0.000001) * MAX(MIN(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 2), -2), 5))",
+  "description": "Combines the bounded close-location term (close relative to the day's open-to-close range, in [-1, 1]) with a log volume ratio clipped to [-2, 2] to limit the influence of abnormal volume surges and drops. The product is smoothed with a 5-day rolling mean to match the 5-day forward label horizon, then cross-sectionally ranked each trading day so that the output reflects relative order within the universe.",
+  "decision": false,
+  "hypothesis": "A cross-sectionally ranked factor built from the bounded close-location term times a clipped log volume ratio, smoothed over 5 days, will have a higher IC and a smaller max drawdown than the raw PV_Pressure_Shock_Smoothed_5D factor, with the gain driven mainly by winsorizing the volume ratio and ranking within each day.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/0f1a2d4773384eff9b24062523f2bbb9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Pressure_CSRank_ClipLogVR_Median_5D",
+  "expression": "RANK(TS_MEDIAN(($close - $open) / ($high - $low + 0.000001) * MAX(MIN(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 3), -3), 5))",
+  "proposed_expression": "RANK(TS_MEDIAN(($close - $open) / ($high - $low + 0.000001) * MAX(MIN(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 3), -3), 5))",
+  "description": "Robust variant of the clipped close-location and log volume ratio signal. The clip bound is widened to [-3, 3] to retain more of the volume-shock information, and a 5-day rolling median replaces the mean to reduce sensitivity to single-day outliers. The result is cross-sectionally ranked each day.",
+  "decision": false,
+  "hypothesis": "A cross-sectionally ranked factor built from the bounded close-location term times a clipped log volume ratio, smoothed over 5 days, will have a higher IC and a smaller max drawdown than the raw PV_Pressure_Shock_Smoothed_5D factor, with the gain driven mainly by winsorizing the volume ratio and ranking within each day.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/0254ba90c2a645ef80477b2d8e93e31c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Pressure_CSRank_ClipLogVR_Tight_5D",
+  "expression": "RANK(TS_MEAN(($close - $open) / ($high - $low + 0.000001) * MAX(MIN(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 1.0986), -1.0986), 5))",
+  "proposed_expression": "RANK(TS_MEAN(($close - $open) / ($high - $low + 0.000001) * MAX(MIN(LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 1.0986), -1.0986), 5))",
+  "description": "Tighter-clip ablation of the clipped close-location and log volume ratio signal. The log volume ratio is clipped to [-ln 3, ln 3] (approximately ±1.0986, i.e., volume ratios between 1/3 and 3), which strongly limits the leverage of volume outliers. The product is averaged over 5 days and cross-sectionally ranked each trading day.",
+  "decision": false,
+  "hypothesis": "A cross-sectionally ranked factor built from the bounded close-location term times a clipped log volume ratio, smoothed over 5 days, will have a higher IC and a smaller max drawdown than the raw PV_Pressure_Shock_Smoothed_5D factor, with the gain driven mainly by winsorizing the volume ratio and ranking within each day.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/154ff5dfeba24de4973732b48f3117a4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Pressure_LogClip2_Mean_5D",
+  "expression": "TS_MEAN(MAX(MIN(DELTA(LOG($volume + 1), 1), 2), -2) * (($close - $open) / ($high - $low + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(MAX(MIN(DELTA(LOG($volume + 1), 1), 2), -2) * (($close - $open) / ($high - $low + 1e-8)), 5)",
+  "description": "Measures 5-day average order-flow pressure by multiplying the bounded close-location term by the day-over-day log volume shock, winsorized at ±2. The log-difference form makes volume surges and drops symmetric, and the clip limits the leverage of abnormal volume days. The signal keeps its continuous magnitude, with no cross-sectional ranking, so strong and weak conviction remain distinguishable.",
+  "decision": false,
+  "hypothesis": "Winsorizing the log volume ratio at ±2 inside the 5-day smoothed close-location times volume-shock signal, with no cross-sectional ranking, will keep the IC above the raw PV_Pressure_Shock_Smoothed_5D level (0.00742) and keep max drawdown no deeper than -0.192 while annualized return stays at or above 0.0723.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/8a8194ab12364e98b82fbcca75bf6b6c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Pressure_LogClip3_Mean_5D",
+  "expression": "TS_MEAN(MAX(MIN(DELTA(LOG($volume + 1), 1), 3), -3) * (($close - $open) / ($high - $low + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(MAX(MIN(DELTA(LOG($volume + 1), 1), 3), -3) * (($close - $open) / ($high - $low + 1e-8)), 5)",
+  "description": "Wider-clip variant of the 5-day close-location times log volume shock signal. It winsorizes the log volume ratio at ±3 instead of ±2, so it retains more of the extreme volume information while still limiting outliers. The signal uses a 5-day mean with no cross-sectional ranking, which isolates the effect of the clip bound.",
+  "decision": false,
+  "hypothesis": "Winsorizing the log volume ratio at ±2 inside the 5-day smoothed close-location times volume-shock signal, with no cross-sectional ranking, will keep the IC above the raw PV_Pressure_Shock_Smoothed_5D level (0.00742) and keep max drawdown no deeper than -0.192 while annualized return stays at or above 0.0723.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/1f3dc06625c44868a297a641b38764dc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Pressure_UpCap5_Smoothed_5D",
+  "expression": "TS_MEAN(($close-$open)*INV($high-$low+0.000001)*((($volume/(DELAY($volume,1)+0.000001))>5)?5:($volume/(DELAY($volume,1)+0.000001))), 5)",
+  "proposed_expression": "TS_MEAN(($close-$open)*INV($high-$low+0.000001)*((($volume/(DELAY($volume,1)+0.000001))>5)?5:($volume/(DELAY($volume,1)+0.000001))), 5)",
+  "description": "Close-location times a one-sided capped volume ratio, smoothed over 5 days. The close-location term ($close-$open)/($high-$low) is bounded in [-1, 1] and keeps its sign. The day-over-day volume ratio is capped only from above at K=5 with no lower bound and no log transform, so volume drops keep their magnitude and sign, and extreme upper-tail spikes cannot dominate the 5-day mean. The 5-day rolling mean uses a window of 5 days (min_periods=5 in the specification). Hyperparameters: volume lag = 1 day, epsilon = 0.000001, upper cap K = 5, smoothing window = 5.",
+  "decision": false,
+  "hypothesis": "Capping only the upper tail of the raw day-over-day volume ratio at 5 (keeping ratios below 1 unchanged and avoiding a log transform) inside the 5-day mean of the close-location times volume-shock signal will keep IC at or above 0.00742 and max drawdown no deeper than -0.192, while annualized return stays at or above 0.0723.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/28e68f190fd649d4a42ea65740ea9cfb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Pressure_UpCap10_MidLoc_Smoothed_5D",
+  "expression": "TS_MEAN((2*$close-$high-$low)*INV($high-$low+0.000001)*MIN($volume/(DELAY($volume,1)+0.000001), 10), 5)",
+  "proposed_expression": "TS_MEAN((2*$close-$high-$low)*INV($high-$low+0.000001)*MIN($volume/(DELAY($volume,1)+0.000001), 10), 5)",
+  "description": "Ablation variant with a looser upper cap at K=10 and a midpoint-based close-location term. The location term (2*close - high - low)/(high - low) is bounded in [-1, 1], positive when the close is above the bar midpoint, and avoids the open-based body term. The volume ratio is capped from above only, with no lower bound and no log transform, and the result is smoothed by a 5-day rolling mean. Hyperparameters: volume lag = 1 day, epsilon = 0.000001, upper cap K = 10, smoothing window = 5.",
+  "decision": false,
+  "hypothesis": "Capping only the upper tail of the raw day-over-day volume ratio at 5 (keeping ratios below 1 unchanged and avoiding a log transform) inside the 5-day mean of the close-location times volume-shock signal will keep IC at or above 0.00742 and max drawdown no deeper than -0.192, while annualized return stays at or above 0.0723.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/41d3be50966a4bc39c2cf9d94a686b10",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Pressure_UpCap3_Smoothed_5D",
+  "expression": "TS_MEAN(($close-$open)*INV($high-$low+0.000001)*((($volume/(DELAY($volume,1)+0.000001))>3)?3:($volume/(DELAY($volume,1)+0.000001))), 5)",
+  "proposed_expression": "TS_MEAN(($close-$open)*INV($high-$low+0.000001)*((($volume/(DELAY($volume,1)+0.000001))>3)?3:($volume/(DELAY($volume,1)+0.000001))), 5)",
+  "description": "Tighter upper-cap ablation at K=3 on the close-location times volume-shock signal, smoothed over 5 days. The close-location term uses the open-to-close body divided by the bar range, and the volume ratio is capped from above at 3 using a conditional, with no lower bound and no log transform. The cap limits leverage from upper-tail volume spikes while preserving the sign of volume drops. Hyperparameters: volume lag = 1 day, epsilon = 0.000001, upper cap K = 3, smoothing window = 5.",
+  "decision": false,
+  "hypothesis": "Capping only the upper tail of the raw day-over-day volume ratio at 5 (keeping ratios below 1 unchanged and avoiding a log transform) inside the 5-day mean of the close-location times volume-shock signal will keep IC at or above 0.00742 and max drawdown no deeper than -0.192, while annualized return stays at or above 0.0723.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/740d9527d7bc4e60a51a9c5713fcd0ce",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CLV_SoftVolShare_Smoothed_5D",
+  "expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+0.000001))*($volume/($volume+DELAY($volume,1)+0.000001)), 5)",
+  "proposed_expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+0.000001))*($volume/($volume+DELAY($volume,1)+0.000001)), 5)",
+  "description": "This factor multiplies a bounded close-location value (CLV), which measures where the close sits within the day's high-low range on a [-1, 1] scale, by a smooth bounded volume-share term. The volume-share term equals vr/(1+vr), where vr is the day-over-day volume ratio, and it is algebraically rewritten as V_t/(V_t+V_{t-1}+eps) to avoid the repeated ratio structure. The product is averaged over 5 trading days. Large volume spikes saturate toward 1 instead of being cut off, so the rank order of volume shocks is kept while single abnormal days cannot dominate the mean. The close-location term keeps its sign, so a close near the high on rising volume reads as buying pressure. Hyperparameters: volume lag = 1 day, epsilon = 0.000001, smoothing window = 5 days, no clip, no cross-sectional rank. Output is one value per instrument per day.",
+  "decision": false,
+  "hypothesis": "Replacing the hard cap with a smooth, monotone, bounded transform of the day-over-day volume ratio, vr_s = vr/(1+vr) with vr = $volume/(DELAY($volume,1)+0.000001), inside the 5-day mean of the close-location times volume-shock signal, will keep IC at or above 0.00742 while keeping annualized return at or above 0.0723 and max drawdown no deeper than -0.192.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/e834556216744378baaaf7c245c950b5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CLV_SoftVolShare_Smoothed_3D",
+  "expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+0.000001))*($volume/($volume+DELAY($volume,1)+0.000001)), 3)",
+  "proposed_expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+0.000001))*($volume/($volume+DELAY($volume,1)+0.000001)), 3)",
+  "description": "This ablation keeps the same bounded close-location value and smooth volume-share term as the 5-day factor but shortens the smoothing window to 3 days. It tests whether a shorter window retains more short-horizon order-flow information and how much of the drawdown comes from the smoothing horizon. Hyperparameters: volume lag = 1 day, epsilon = 0.000001, smoothing window = 3 days, no clip, no cross-sectional rank. Output is one value per instrument per day.",
+  "decision": false,
+  "hypothesis": "Replacing the hard cap with a smooth, monotone, bounded transform of the day-over-day volume ratio, vr_s = vr/(1+vr) with vr = $volume/(DELAY($volume,1)+0.000001), inside the 5-day mean of the close-location times volume-shock signal, will keep IC at or above 0.00742 while keeping annualized return at or above 0.0723 and max drawdown no deeper than -0.192.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/d3805632c3ea4521a5e421b5291e42d5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CLV_SoftVolShare_Smoothed_10D",
+  "expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+0.000001))*($volume/($volume+DELAY($volume,1)+0.000001)), 10)",
+  "proposed_expression": "TS_MEAN(((2*$close-$high-$low)/($high-$low+0.000001))*($volume/($volume+DELAY($volume,1)+0.000001)), 10)",
+  "description": "This ablation keeps the same bounded close-location value and smooth volume-share term as the 5-day factor but lengthens the smoothing window to 10 days. It tests whether a longer window reduces noise and drawdown at the cost of responsiveness, and whether the 5-day horizon in the label is better matched by a longer average. Hyperparameters: volume lag = 1 day, epsilon = 0.000001, smoothing window = 10 days, no clip, no cross-sectional rank. Output is one value per instrument per day.",
+  "decision": false,
+  "hypothesis": "Replacing the hard cap with a smooth, monotone, bounded transform of the day-over-day volume ratio, vr_s = vr/(1+vr) with vr = $volume/(DELAY($volume,1)+0.000001), inside the 5-day mean of the close-location times volume-shock signal, will keep IC at or above 0.00742 while keeping annualized return at or above 0.0723 and max drawdown no deeper than -0.192.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r0_t0/workspace/c7ffaab7153a4e18aa86ad1bac7353f4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

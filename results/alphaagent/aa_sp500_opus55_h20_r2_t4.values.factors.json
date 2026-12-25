@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_10D",
+  "expression": "(((TS_STD($close, 10) > 0.000001) && (TS_STD($volume, 10) > 0.000001)) && (ABS(TS_CORR($close, $volume, 10)) <= 1)) ? (-1 * TS_CORR($close, $volume, 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative 10-day rolling Pearson correlation between daily close price and daily volume. A high positive price-volume correlation suggests attention-driven or crowded trading that tends to reverse. Flipping the sign should make the factor predict next 1-5 day returns positively.",
+  "decision": true,
+  "hypothesis": "Stocks whose price and trading volume have moved together strongly over the past 10 days, measured as a high rolling correlation between daily close and daily volume, will earn lower returns over the next several days than stocks with low or negative price-volume correlation, so the factor -CORR($close, $volume, 10) predicts future returns positively.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/5e4b0430b6cb4d6697c2635d39488c82",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($close, 10), TS_RANK($volume, 10), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($close, 10), TS_RANK($volume, 10), 10))",
+  "description": "Cross-sectional rank of the negative 10-day rank-based correlation between close and volume. Each series is first converted to its 10-day time-series rank, then the two are correlated, and the result is ranked across stocks each day. This version is more robust to volume spikes and outliers than the raw Pearson correlation, while still capturing crowded price-volume co-movement that tends to reverse.",
+  "decision": true,
+  "hypothesis": "Stocks whose price and trading volume have moved together strongly over the past 10 days, measured as a high rolling correlation between daily close and daily volume, will earn lower returns over the next several days than stocks with low or negative price-volume correlation, so the factor -CORR($close, $volume, 10) predicts future returns positively.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/36fb8e4afed342deaac0f02914edd3ed",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolChange_Corr_10D",
+  "expression": "-1 * TS_CORR($return, DELTA($volume, 1) / ($volume + 1e-8), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA($volume, 1) / ($volume + 1e-8), 10)",
+  "description": "Negative 10-day correlation between daily return and daily relative volume change. Unlike correlating price levels, this measures whether day-to-day price moves coincide with volume surges. High values indicate liquidity-demand-driven moves that market makers are later compensated for through reversal, so the sign flip should give positive predictive power.",
+  "decision": true,
+  "hypothesis": "Stocks whose price and trading volume have moved together strongly over the past 10 days, measured as a high rolling correlation between daily close and daily volume, will earn lower returns over the next several days than stocks with low or negative price-volume correlation, so the factor -CORR($close, $volume, 10) predicts future returns positively.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/d7847d3a09244842b3c1c6f668fdf45e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolConfirmed_Reversal_5D_20D",
+  "expression": "-1 * TS_SUM($return, 5) * (1 + TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20) * SIGN(TS_SUM($return, 5)))",
+  "proposed_expression": "-1 * TS_SUM($return, 5) * (1 + TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20) * SIGN(TS_SUM($return, 5)))",
+  "description": "A directional short-term reversal factor whose strength depends on volume confirmation. The past 5-day cumulative return enters linearly with a negative sign, so the factor bets on reversal of the recent move. The bet is scaled by (1 + C). C is the 20-day correlation between daily return and abnormal log volume, multiplied by the sign of the 5-day return. C is near +1 when heavy volume over the past 20 days fell on days moving in the same direction as the recent move (a volume-confirmed move, which raises the reversal weight up to 2x). C is near -1 when volume opposed the move (a quiet move, which shrinks the reversal weight toward 0). Abnormal volume is LOG((volume+1)/(20-day mean volume+1)), which is stationary and safe on zero-volume days. Hyperparameters: 5-day return window, 20-day correlation window, 20-day volume normalisation window.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed short-term moves reverse, but the direction must be encoded explicitly. The primary factor is VolConfirmed_Reversal_5D_20D = -TS_SUM($return,5) * (1 + TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), 20) * SIGN(TS_SUM($return,5))). It amplifies reversal of the 5-day move when volume over the past 20 days has concentrated on days moving in the same direction as that move, and it should predict next 1-5 day returns positively with a smaller drawdown than the 10-day price-level/volume-level correlation. The companion factor PV_Asym_Corr_20D = -TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), 20) is the unconditional directional version and should also carry a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/6b21e081267043e9adb4128d9530f7d2",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Asym_Corr_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20)",
+  "description": "An unconditional directional price-volume asymmetry factor: the negative 20-day correlation between daily return and abnormal log volume. A positive correlation means heavy volume concentrated on up days (buy-side attention crowding, expected to correct downward), which gives a low factor value. A negative correlation means heavy volume concentrated on down days (sell-side liquidity demand, expected to rebound), which gives a high factor value. Both series are stationary, which avoids the spurious trend-driven correlation of the earlier level-based version. Hyperparameters: 20-day correlation window, 20-day volume normalisation window.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed short-term moves reverse, but the direction must be encoded explicitly. The primary factor is VolConfirmed_Reversal_5D_20D = -TS_SUM($return,5) * (1 + TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), 20) * SIGN(TS_SUM($return,5))). It amplifies reversal of the 5-day move when volume over the past 20 days has concentrated on days moving in the same direction as that move, and it should predict next 1-5 day returns positively with a smaller drawdown than the 10-day price-level/volume-level correlation. The companion factor PV_Asym_Corr_20D = -TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), 20) is the unconditional directional version and should also carry a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/50a9ac27321b4ee7aac0fc6e074f8464",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Asym_RankCorr_20D",
+  "expression": "((TS_STD(RANK($return), 20) > 0.001) && (TS_STD(RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 20) > 0.001)) ? (-1 * MAX(MIN(TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 20), 1), -1)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(RANK($return), RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1))), 20)",
+  "description": "A cross-sectionally purified version of the price-volume asymmetry factor. On each day, both the return and the abnormal log volume are first ranked across all stocks. The factor is then the negative 20-day time-series correlation between the two rank series. Ranking strips out market-wide shocks, such as index-wide panics or rebalancing-day volume surges, so the factor captures only stock-specific co-movement between relative return and relative volume intensity. Hyperparameters: 20-day correlation window, 20-day volume normalisation window.",
+  "decision": true,
+  "hypothesis": "Volume-confirmed short-term moves reverse, but the direction must be encoded explicitly. The primary factor is VolConfirmed_Reversal_5D_20D = -TS_SUM($return,5) * (1 + TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), 20) * SIGN(TS_SUM($return,5))). It amplifies reversal of the 5-day move when volume over the past 20 days has concentrated on days moving in the same direction as that move, and it should predict next 1-5 day returns positively with a smaller drawdown than the 10-day price-level/volume-level correlation. The companion factor PV_Asym_Corr_20D = -TS_CORR($return, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), 20) is the unconditional directional version and should also carry a positive IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/62ef8daec2104d35a9a05f3be8239db4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "IdioGeoVolWeighted_Reversal_5D_20D",
+  "expression": "-1 * TS_SUM(($return - MEAN($return)) * (1 + MIN(MAX(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 0), 2)), 5) / (TS_STD($return - MEAN($return), 20) + 1e-6)",
+  "proposed_expression": "-1 * TS_SUM(($return - MEAN($return)) * (1 + MIN(MAX(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 0), 2)), 5) / (TS_STD($return - MEAN($return), 20) + 1e-6)",
+  "description": "Volume-weighted 5-day reversal of stock-specific return, scaled by 20-day idiosyncratic volatility. Each day's idiosyncratic return is its daily return minus the cross-sectional mean return. That return gets extra weight when the day's log volume exceeds its own 20-day average log volume. This log-volume deviation is centred near zero, which avoids the Jensen bias of the log-of-ratio-to-arithmetic-mean construction. The extra weight is floored at 0 and capped at 2, so any single day counts at most 3x. Because the sign is negative, the factor is high after volume-confirmed idiosyncratic selloffs, which are expected to rebound. Hyperparameters: reversal window 5, log-volume averaging window 20, volatility window 20, excess weight bounded to [0, 2].",
+  "decision": false,
+  "hypothesis": "Stock-specific, volume-weighted short-term moves reverse more reliably than raw or correlation-conditioned moves. Two factors test this. (1) IdioVolWeighted_Reversal_5D_20D = -TS_SUM(($return-CS_MEAN($return))*(1+MIN(MAX(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),0),2)),5)/(TS_STD($return-CS_MEAN($return),20)+1e-6) reverses the 5-day idiosyncratic move, gives extra weight (capped at 3x) to abnormally high-volume days, and scales by 20-day idiosyncratic volatility. (2) PV_Asym_SignedVol_20D = -TS_MEAN(SIGN($return-CS_MEAN($return))*(LOG(($volume+1)/(TS_MEAN($volume,20)+1))-TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),20)),20) is high when demeaned abnormal volume concentrates on idiosyncratic down days. Both should show positive rank IC on next 1-5 day returns while keeping the improved IR and lower drawdown of the volume-conditioned reversal family.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/9f7f61235c32486ba6600d2ea7348b1d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Asym_SignedVolZ_20D",
+  "expression": "-1 * TS_MEAN(SIGN($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), -3), 3), 20)",
+  "proposed_expression": "-1 * TS_MEAN(SIGN($return - MEAN($return)) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), -3), 3), 20)",
+  "description": "Robust signed abnormal-volume asymmetry over 20 days. Abnormal volume is the 20-day time-series z-score of log volume, clipped to [-3, 3]. This measure is demeaned by construction, so persistent heavy-trading regimes do not leak into the signed measure, and the clip bounds spike days. Each day's abnormal volume is multiplied by the sign of that day's idiosyncratic return, and the products are averaged over 20 days. The sign is negative, so the factor is high when unusually high volume concentrates on idiosyncratic down days, which indicates sell-side liquidity demand expected to reverse. Hyperparameters: accumulation window 20, log-volume z-score window 20, clip bound 3.",
+  "decision": false,
+  "hypothesis": "Stock-specific, volume-weighted short-term moves reverse more reliably than raw or correlation-conditioned moves. Two factors test this. (1) IdioVolWeighted_Reversal_5D_20D = -TS_SUM(($return-CS_MEAN($return))*(1+MIN(MAX(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),0),2)),5)/(TS_STD($return-CS_MEAN($return),20)+1e-6) reverses the 5-day idiosyncratic move, gives extra weight (capped at 3x) to abnormally high-volume days, and scales by 20-day idiosyncratic volatility. (2) PV_Asym_SignedVol_20D = -TS_MEAN(SIGN($return-CS_MEAN($return))*(LOG(($volume+1)/(TS_MEAN($volume,20)+1))-TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),20)),20) is high when demeaned abnormal volume concentrates on idiosyncratic down days. Both should show positive rank IC on next 1-5 day returns while keeping the improved IR and lower drawdown of the volume-conditioned reversal family.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/98f4f716949149218bc57ea7e3c941b3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CSZ_MedianVolWeighted_Reversal_5D_20D",
+  "expression": "-1 * TS_SUM(ZSCORE($return) * (1 + MIN(MAX($volume / (TS_MEDIAN($volume, 20) + 1) - 1, 0), 2)), 5) / (TS_STD(ZSCORE($return), 20) + 1e-6)",
+  "proposed_expression": "-1 * TS_SUM(ZSCORE($return) * (1 + MIN(MAX($volume / (TS_MEDIAN($volume, 20) + 1) - 1, 0), 2)), 5) / (TS_STD(ZSCORE($return), 20) + 1e-6)",
+  "description": "Variant of the volume-weighted idiosyncratic reversal. It replaces the demeaned return with the cross-sectional z-score of the daily return, which removes both the market mean and day-to-day changes in cross-sectional dispersion. Abnormal volume is measured against the 20-day median volume, which is robust to past spike days. The excess weight is (volume / median - 1), floored at 0 and capped at 2. The weighted 5-day sum is scaled by the 20-day time-series standard deviation of the cross-sectional return z-score, and the sign is negative for reversal. Hyperparameters: reversal window 5, median volume window 20, volatility window 20, excess weight bounded to [0, 2].",
+  "decision": false,
+  "hypothesis": "Stock-specific, volume-weighted short-term moves reverse more reliably than raw or correlation-conditioned moves. Two factors test this. (1) IdioVolWeighted_Reversal_5D_20D = -TS_SUM(($return-CS_MEAN($return))*(1+MIN(MAX(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),0),2)),5)/(TS_STD($return-CS_MEAN($return),20)+1e-6) reverses the 5-day idiosyncratic move, gives extra weight (capped at 3x) to abnormally high-volume days, and scales by 20-day idiosyncratic volatility. (2) PV_Asym_SignedVol_20D = -TS_MEAN(SIGN($return-CS_MEAN($return))*(LOG(($volume+1)/(TS_MEAN($volume,20)+1))-TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),20)),20) is high when demeaned abnormal volume concentrates on idiosyncratic down days. Both should show positive rank IC on next 1-5 day returns while keeping the improved IR and lower drawdown of the volume-conditioned reversal family.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/3a0a40e759c54645b8d710a69e31ad32",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "IdioQuietReversal_5D_20D_60D",
+  "expression": "-1 * TS_SUM(($return - MEAN($return)) * EXP(-1 * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20) - MEAN(TS_ZSCORE(LOG($volume + 1), 20)), 0), 3)), 5) / (TS_STD($return - MEAN($return), 60) + 1e-6)",
+  "proposed_expression": "-1 * TS_SUM(($return - MEAN($return)) * EXP(-1 * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20) - MEAN(TS_ZSCORE(LOG($volume + 1), 20)), 0), 3)), 5) / (TS_STD($return - MEAN($return), 60) + 1e-6)",
+  "description": "A 5-day reversal of stock-specific (market-demeaned) returns that smoothly down-weights days with stock-specific abnormal volume. The volume shock VZ is the 20-day time-series z-score of log volume minus its cross-sectional mean on the same day, so market-wide volume events (panics, index days) do not suppress the signal. Each day's idiosyncratic return gets the weight EXP(-MIN(MAX(VZ,0),3)), which lies in [e^-3, 1]. Days with normal or below-normal stock-specific volume get full weight, and the weight decays smoothly on abnormal-volume days, so non-informational liquidity moves drive the reversal. The 5-day sum is negated (reversal) and scaled by 60-day idiosyncratic volatility, which avoids blow-ups in names whose volatility was recently compressed. Hyperparameters: reversal window 5, log-volume z-score window 20, z clip [0,3], volatility window 60.",
+  "decision": true,
+  "hypothesis": "Short-term idiosyncratic reversal comes mainly from quiet, liquidity-driven moves, while moves on stock-specific abnormal volume tend to persist. A reversal factor that smoothly down-weights days with stock-specific (cross-sectionally demeaned) volume shocks, plus a factor that reverses quiet-day moves while following high-volume-day moves, both scaled by 60-day idiosyncratic volatility, should predict next 1-5 day returns positively. They should do so with a smaller drawdown than the high-volume-weighted reversal (MDD -26.9%) and should beat the current SOTA (IR 0.436, MDD -12.5%). The two factors are (1) IdioQuietReversal_5D_20D_60D and (2) IdioVolShockSpread_5D_20D_60D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/dc4a8cd90e364b9aa377fc4842e357eb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "IdioVolShockSpread_5D_20D_60D",
+  "expression": "TS_SUM(($return - MEAN($return)) * (2 / (1 + EXP(-2 * (TS_ZSCORE(LOG($volume + 1), 20) - MEAN(TS_ZSCORE(LOG($volume + 1), 20)) - 1))) - 1), 5) / (TS_STD($return - MEAN($return), 60) + 1e-6)",
+  "proposed_expression": "TS_SUM(($return - MEAN($return)) * (2 / (1 + EXP(-2 * (TS_ZSCORE(LOG($volume + 1), 20) - MEAN(TS_ZSCORE(LOG($volume + 1), 20)) - 1))) - 1), 5) / (TS_STD($return - MEAN($return), 60) + 1e-6)",
+  "description": "A 5-day sum of stock-specific (market-demeaned) returns, where each day's weight switches sign smoothly with that day's stock-specific volume shock. W = 1/(1+EXP(-2*(VZ-1))) is a sigmoid of the cross-sectionally demeaned 20-day log-volume z-score, centered at 1 with slope 2. The weight is 2W-1. It is about -1 on quiet days, so the factor reverses liquidity-driven moves, and about +1 on high stock-specific-volume days, so it follows informational moves. The result is scaled by 60-day idiosyncratic volatility. The smooth weight keeps information from every day and avoids sparse indicator sums. Hyperparameters: window 5, z-score window 20, sigmoid center 1, sigmoid slope 2, volatility window 60.",
+  "decision": true,
+  "hypothesis": "Short-term idiosyncratic reversal comes mainly from quiet, liquidity-driven moves, while moves on stock-specific abnormal volume tend to persist. A reversal factor that smoothly down-weights days with stock-specific (cross-sectionally demeaned) volume shocks, plus a factor that reverses quiet-day moves while following high-volume-day moves, both scaled by 60-day idiosyncratic volatility, should predict next 1-5 day returns positively. They should do so with a smaller drawdown than the high-volume-weighted reversal (MDD -26.9%) and should beat the current SOTA (IR 0.436, MDD -12.5%). The two factors are (1) IdioQuietReversal_5D_20D_60D and (2) IdioVolShockSpread_5D_20D_60D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/8bd71408f166409cac5c84e9cc42152d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IdioQuietReversalRank_3D_20D_60D",
+  "expression": "RANK(-1 * TS_SUM(MIN(MAX($return - MEAN($return), -3 * (TS_STD($return - MEAN($return), 60) + 1e-6)), 3 * (TS_STD($return - MEAN($return), 60) + 1e-6)) / (1 + MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20) - MEDIAN(TS_ZSCORE(LOG($volume + 1), 20)), 0), 3)), 3) / (TS_STD($return - MEAN($return), 60) + 1e-6))",
+  "proposed_expression": "RANK(-1 * TS_SUM(MIN(MAX($return - MEAN($return), -3 * (TS_STD($return - MEAN($return), 60) + 1e-6)), 3 * (TS_STD($return - MEAN($return), 60) + 1e-6)) / (1 + MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20) - MEDIAN(TS_ZSCORE(LOG($volume + 1), 20)), 0), 3)), 3) / (TS_STD($return - MEAN($return), 60) + 1e-6))",
+  "description": "Bounded 3-day quiet-day idiosyncratic reversal that includes today, with no momentum leg. Each day's idiosyncratic return is the stock return minus the cross-sectional mean return. It is winsorized at ±3 times that day's 60-day idiosyncratic sigma. It is then down-weighted on days with a stock-specific volume shock. The shock is the 20-day time-series z-score of log volume minus its cross-sectional median, which is more robust than the mean. The weight is a hyperbolic 1/(1+clip(VZ,0,3)), ranging from 1 on normal or quiet days to 0.25 on extreme volume days. This keeps the liquidity-driven moves that revert and mutes news-driven heavy-volume moves. The 3-day weighted sum is negated, scaled by 60-day idiosyncratic volatility, and cross-sectionally ranked so the tails are bounded. Hyperparameters: reversal window 3 (t, t-1, t-2), log-volume z-score window 20, VZ clip [0,3], volatility window 60, winsorization ±3 sigma.",
+  "decision": false,
+  "hypothesis": "A bounded, quiet-day-only idiosyncratic reversal will keep the IC and return gains of stock-specific volume conditioning while restoring drawdown control. Removing the momentum-following leg, winsorizing each day's market-demeaned return at ±3 times its 60-day idiosyncratic sigma, and cross-sectionally ranking the output should cap the tails that caused the -29.2% drawdown. Two separate static factors test this: (1) IdioQuietReversalRank_3D_20D_60D, a 3-day window including today; (2) IdioQuietReversalSkip1Rank_5D_20D_60D, covering days t-1 to t-5 with today skipped. Both should predict next 1-5 day returns positively, with IR above 0.436 and max drawdown better than -20%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/640ea18d033e4e4e9a1a6efecf4a4f30",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IdioQuietReversalSkip1Rank_5D_20D_60D",
+  "expression": "RANK(-1 * DELAY(TS_SUM(MIN(MAX($return - MEAN($return), -3 * (TS_STD($return - MEAN($return), 60) + 1e-6)), 3 * (TS_STD($return - MEAN($return), 60) + 1e-6)) * (1 - 0.75 * RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)))), 5), 1) / (TS_STD($return - MEAN($return), 60) + 1e-6))",
+  "proposed_expression": "RANK(-1 * DELAY(TS_SUM(MIN(MAX($return - MEAN($return), -3 * (TS_STD($return - MEAN($return), 60) + 1e-6)), 3 * (TS_STD($return - MEAN($return), 60) + 1e-6)) * (1 - 0.75 * RANK(LOG(($volume + 1) / (TS_MEDIAN($volume, 20) + 1)))), 5), 1) / (TS_STD($return - MEAN($return), 60) + 1e-6))",
+  "description": "Bounded 5-day quiet-day idiosyncratic reversal over days t-1 to t-5, skipping today. This captures the slower liquidity-provision reversal and leaves out the noisy same-day bid-ask bounce. The idiosyncratic return is the return minus the cross-sectional mean return, winsorized at ±3 times that day's 60-day idiosyncratic sigma. The quiet-day weight comes from a stock-specific volume-shock rank. Abnormal volume is the log of volume over its 20-day rolling median. It is ranked cross-sectionally each day, which removes market-wide volume events, and mapped linearly to a weight 1 - 0.75*rank in [0.25, 1]. Days with relatively quiet stock-specific volume therefore dominate the reversal sum. The delayed 5-day sum is negated, scaled by today's 60-day idiosyncratic volatility, and cross-sectionally ranked so no single high-volatility name drives the tails. Hyperparameters: reversal window 5 with a 1-day skip, volume median window 20, weight floor 0.25, volatility window 60, winsorization ±3 sigma.",
+  "decision": false,
+  "hypothesis": "A bounded, quiet-day-only idiosyncratic reversal will keep the IC and return gains of stock-specific volume conditioning while restoring drawdown control. Removing the momentum-following leg, winsorizing each day's market-demeaned return at ±3 times its 60-day idiosyncratic sigma, and cross-sectionally ranking the output should cap the tails that caused the -29.2% drawdown. Two separate static factors test this: (1) IdioQuietReversalRank_3D_20D_60D, a 3-day window including today; (2) IdioQuietReversalSkip1Rank_5D_20D_60D, covering days t-1 to t-5 with today skipped. Both should predict next 1-5 day returns positively, with IR above 0.436 and max drawdown better than -20%.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t4/workspace/0011d150b822407ca7da870614c0b574",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

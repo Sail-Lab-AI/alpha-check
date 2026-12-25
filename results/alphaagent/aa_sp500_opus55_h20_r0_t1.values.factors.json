@@ -1,0 +1,167 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "((TS_STD($close, 20) > 0.000001) && (TS_STD($volume, 20) > 0.000001) && (ABS(TS_CORR($close, $volume, 20)) <= 1)) ? (-1 * TS_CORR($close, $volume, 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative of the 20-day rolling Pearson correlation between daily close price and daily volume. A high positive price-volume correlation means price rises come with rising volume. That pattern is taken as attention-driven overreaction, which should reverse, so it gets a low factor value. Negative or divergent price-volume co-movement gets a high factor value and is expected to precede higher returns over the next 1-5 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume is negatively predictive of next-period returns: stocks whose price rises are increasingly accompanied by rising volume (high price-volume correlation) tend to underperform, while stocks with negative price-volume correlation tend to outperform in the subsequent 1-5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/c6b90fc9797546da9100a36d0df3ae12",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_20D",
+  "expression": "((TS_STD(RANK($close), 20) > 0.000001) && (TS_STD(RANK($volume), 20) > 0.000001)) ? (-1 * TS_CORR(RANK($close), RANK($volume), 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(RANK($close), RANK($volume), 20)",
+  "description": "A rank-based version of the 20-day price-volume correlation. Close and volume are first ranked cross-sectionally each day. The factor is the negative of the 20-day rolling correlation between these two daily ranks. Ranking removes scale differences and outliers in raw volume and price levels, so the measure tracks how a stock's relative price standing co-moves with its relative trading activity. It should be more robust than the raw-level correlation while keeping the same overreaction-reversal logic.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume is negatively predictive of next-period returns: stocks whose price rises are increasingly accompanied by rising volume (high price-volume correlation) tend to underperform, while stocks with negative price-volume correlation tend to outperform in the subsequent 1-5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/2d43a64fd2c24c378e5b18f6c682f10b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_LogVolChange_Corr_20D",
+  "expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "description": "Negative of the 20-day rolling correlation between daily returns and daily log volume changes. This is a stationary counterpart to the level-based price-volume correlation. It asks whether up-days systematically coincide with volume surges, which signals volume-confirmed, crowded moves. If so, the factor value is low and underperformance is expected. Divergence between returns and volume changes gives a high factor value and predicts higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume is negatively predictive of next-period returns: stocks whose price rises are increasingly accompanied by rising volume (high price-volume correlation) tend to underperform, while stocks with negative price-volume correlation tend to outperform in the subsequent 1-5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/70f477659689461eb1c05d6ac841eaa9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolAdj_RetAbVolCorr10_Ret5",
+  "expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 10) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 10) * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-normalized, volume-confirmed overreaction-reversal factor. It takes the negative 10-day correlation between daily return and abnormal volume (log of volume over its 20-day mean) and multiplies it by the 5-day cumulative return divided by the stock's own 20-day return volatility. The 5-day move is therefore measured in units of the stock's normal noise. The result is ranked cross-sectionally each day. Higher values (large volume-confirmed moves relative to normal volatility, expected to reverse) should predict higher next 1-5 day returns. Hyperparameters: 10-day correlation window, 20-day volume baseline, 5-day return sum, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Normalizing the recent 5-day price move by each stock's own 20-day return volatility sharpens the volume-confirmed overreaction-reversal signal: the factor -TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 10) * TS_SUM($return,5) / (TS_STD($return,20)+1e-8), cross-sectionally ranked, predicts next 1-5 day returns better and with lower drawdown than the raw-return interaction. The effect is expected to be asymmetric, so an upside-only variant that keeps only positive 5-day moves is tested as a separate factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/68b351ea4b3f4e1790d44a3a2d7293b4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolAdj_RetAbVolCorr10_UpRet5",
+  "expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 10) * ((TS_SUM($return, 5) > 0) ? (TS_SUM($return, 5)) : (0)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 10) * ((TS_SUM($return, 5) > 0) ? (TS_SUM($return, 5)) : (0)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Upside-only variant of the volatility-normalized, volume-confirmed reversal factor. The 5-day cumulative return is kept only when it is positive and set to zero otherwise. The factor then isolates volume-confirmed rallies, which short-sale constraints and attention-driven buying make more prone to reversal. It uses the negative 10-day return/abnormal-volume correlation, the 20-day volume baseline and 20-day return-volatility normalization, and is ranked cross-sectionally. Hyperparameters: 10-day correlation window, 20-day volume baseline, 5-day return sum, 20-day volatility window.",
+  "decision": false,
+  "hypothesis": "Normalizing the recent 5-day price move by each stock's own 20-day return volatility sharpens the volume-confirmed overreaction-reversal signal: the factor -TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 10) * TS_SUM($return,5) / (TS_STD($return,20)+1e-8), cross-sectionally ranked, predicts next 1-5 day returns better and with lower drawdown than the raw-return interaction. The effect is expected to be asymmetric, so an upside-only variant that keeps only positive 5-day moves is tested as a separate factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/d86b119e61524ca09af41a2f3a967a04",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RetAbVolCorr20_Ret5",
+  "expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20) * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20) * TS_SUM($return, 5))",
+  "description": "Volume-confirmed overreaction-reversal factor with a stabilized correlation leg. It is the negative 20-day rolling Pearson correlation between daily return and abnormal volume, multiplied by the raw 5-day cumulative return and ranked cross-sectionally. Abnormal volume is the log of volume over its 20-day mean. A stock whose recent moves are habitually confirmed by volume surges, and which has made a large recent move, is treated as crowded and expected to reverse. The 20-day correlation window has about half the estimation noise of the 10-day SOTA version. The move leg is kept un-normalized to preserve payoff magnitude. Higher values predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Lengthening the return-to-abnormal-volume correlation window from 10 to 20 days strengthens the volume-confirmed overreaction-reversal signal, while the raw (un-normalized) recent cumulative return is kept as the move-magnitude leg. RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 20) * TS_SUM($return,5)) should give higher IC, information ratio and annualized excess return than the 10-day SOTA version, and a 3-day move-horizon companion should capture sharper, more recent overreaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/0dc47dc3a957424d958bbba0311ff3b4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RetAbVolCorr20_Ret3",
+  "expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20) * TS_SUM($return, 3))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 20) * TS_SUM($return, 3))",
+  "description": "Shorter move-horizon companion to RetAbVolCorr20_Ret5. It uses the same negative 20-day return-to-abnormal-volume correlation (abnormal volume being log volume over its 20-day mean) as the crowding measure. It multiplies this by the raw 3-day cumulative return to target fresher overreaction that may reverse faster within the 1-5 day prediction horizon. The result is ranked cross-sectionally. Varying only the move window (3 vs 5 days) isolates how quickly the volume-confirmed overreaction decays.",
+  "decision": false,
+  "hypothesis": "Lengthening the return-to-abnormal-volume correlation window from 10 to 20 days strengthens the volume-confirmed overreaction-reversal signal, while the raw (un-normalized) recent cumulative return is kept as the move-magnitude leg. RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 20) * TS_SUM($return,5)) should give higher IC, information ratio and annualized excess return than the 10-day SOTA version, and a 3-day move-horizon companion should capture sharper, more recent overreaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/db60f7402df04089ba16fee582c1a663",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RankRetAbVolCorr20_Ret5",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20) * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return, 20), TS_RANK($volume / (TS_MEAN($volume, 20) + 1e-8), 20), 20) * TS_SUM($return, 5))",
+  "description": "Robust, rank-based variant of the 20-day volume-confirmation leg. Before correlating, daily return and abnormal volume (volume over its 20-day mean) are each converted to 20-day time-series ranks. This approximates a Spearman correlation and limits the influence of single extreme-volume or extreme-return days that can dominate a Pearson estimate. The negative of this robust correlation is multiplied by the raw 5-day cumulative return to keep the move-magnitude leg, then ranked cross-sectionally. It tests whether a more outlier-resistant crowding measure further stabilizes the reversal signal.",
+  "decision": false,
+  "hypothesis": "Lengthening the return-to-abnormal-volume correlation window from 10 to 20 days strengthens the volume-confirmed overreaction-reversal signal, while the raw (un-normalized) recent cumulative return is kept as the move-magnitude leg. RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 20) * TS_SUM($return,5)) should give higher IC, information ratio and annualized excess return than the 10-day SOTA version, and a 3-day move-horizon companion should capture sharper, more recent overreaction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/5cd439fb2f454d09a8dbce7e5dd536e4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetAbVolCorr7_Ret5",
+  "expression": "RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 7) * TS_SUM($return,5))",
+  "proposed_expression": "RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 7) * TS_SUM($return,5))",
+  "description": "Volume-confirmed overreaction-reversal factor with a shortened 7-day crowding window. It computes the 7-day rolling Pearson correlation between daily return and abnormal volume. Abnormal volume is the log of today's volume divided by its 20-day mean. The negative of this correlation is multiplied by the raw 5-day cumulative return and ranked cross-sectionally each day. The idea is that stocks whose very recent moves were confirmed by abnormal volume are crowded and tend to reverse over the next 1-5 days. Hyperparameters: correlation window = 7 days, abnormal-volume baseline = 20 days, move window = 5 days. There is no volatility normalization and no sign truncation.",
+  "decision": false,
+  "hypothesis": "The volume-confirmed overreaction-reversal signal is driven by very recent crowding, so shortening the return-to-abnormal-volume correlation window from 10 to 7 days, while keeping the 20-day abnormal-volume baseline and the raw 5-day return leg, should match or beat the 10-day SOTA. Separately, widening the abnormal-volume baseline from 20 to 40 days on the proven 10-day correlation should improve the signal by removing the overlap between the baseline and the correlation window. The two factors are RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 7) * TS_SUM($return,5)) and RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,40)+1e-8)), 10) * TS_SUM($return,5)), each changing exactly one dimension from SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/dec837085db94ca7857642ecabe25813",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetAbVolCorr10_Base40_Ret5",
+  "expression": "RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,40)+1e-8)), 10) * TS_SUM($return,5))",
+  "proposed_expression": "RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,40)+1e-8)), 10) * TS_SUM($return,5))",
+  "description": "Volume-confirmed overreaction-reversal factor that keeps the proven 10-day correlation window but widens the abnormal-volume baseline to 40 days. The longer baseline no longer overlaps heavily with the correlation window, so abnormal volume is a cleaner surprise measure. The factor takes the negative 10-day Pearson correlation between daily return and log(volume / 40-day mean volume), multiplies it by the raw 5-day cumulative return, and ranks the result cross-sectionally each day. Hyperparameters: correlation window = 10 days, abnormal-volume baseline = 40 days, move window = 5 days. There is no volatility normalization and no sign truncation.",
+  "decision": false,
+  "hypothesis": "The volume-confirmed overreaction-reversal signal is driven by very recent crowding, so shortening the return-to-abnormal-volume correlation window from 10 to 7 days, while keeping the 20-day abnormal-volume baseline and the raw 5-day return leg, should match or beat the 10-day SOTA. Separately, widening the abnormal-volume baseline from 20 to 40 days on the proven 10-day correlation should improve the signal by removing the overlap between the baseline and the correlation window. The two factors are RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,20)+1e-8)), 7) * TS_SUM($return,5)) and RANK(-TS_CORR($return, LOG($volume/(TS_MEAN($volume,40)+1e-8)), 10) * TS_SUM($return,5)), each changing exactly one dimension from SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/047fa569840e4fd2bbc0ba8f4e068ece",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RetRankAbVolRankCorr10_Ret5",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 10), 10) * TS_SUM($return, 5))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG($volume / (TS_MEAN($volume, 20) + 1e-8)), 10), 10) * TS_SUM($return, 5))",
+  "description": "A volume-confirmed overreaction-reversal factor that uses a rank-based (pseudo-Spearman) correlation as its crowding measure. Both legs are first mapped to their 10-day rolling time-series rank: the daily return, and abnormal volume (the log of volume divided by its 20-day mean). The 10-day correlation between the two ranked series measures how consistently recent price moves were confirmed by abnormal volume. Ranking caps the influence of any single extreme return or volume-spike day on the estimate. The negative of this correlation is multiplied by the raw 5-day cumulative return, which carries the reversal payoff. The product is ranked cross-sectionally each day. The horizons from the 10-day Pearson SOTA are kept unchanged: a 10-day correlation window, a 20-day abnormal-volume baseline and a 5-day raw return. The only change is replacing the Pearson correlation with a rank-based one. Higher values should predict higher returns over the next 1-5 days. The factor is valid after about 38 trading days.",
+  "decision": true,
+  "hypothesis": "With the proven horizons held fixed (10-day correlation window, 20-day abnormal-volume baseline, raw 5-day return leg), replacing the Pearson correlation in the volume-confirmed overreaction-reversal factor with a rank-based pseudo-Spearman correlation gives a more stable crowding measure, and should raise IC and annualized excess return over the 10-day Pearson SOTA. The pseudo-Spearman correlation is the 10-day correlation of each leg's 10-day rolling time-series rank. The single factor is RetRankAbVolRankCorr10_Ret5 = RANK(-TS_CORR(TS_RANK($return,10), TS_RANK(LOG($volume/(TS_MEAN($volume,20)+1e-8)),10), 10) * TS_SUM($return,5)).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t1/workspace/a3742b05c1e848aaa8a26a8b20ad805d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

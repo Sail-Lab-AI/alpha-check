@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Divergence_Corr_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "Price-volume divergence factor: the negative rolling 20-day correlation between daily close-to-close return and daily volume percentage change. High values mean price moves occur on shrinking or uncorrelated volume (unconfirmed moves), which are expected to reverse. Under the hypothesis, this factor positively predicts next 5-day returns. Window: 20 days; volume change lag: 1 day.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price changes are accompanied by abnormal volume behave differently from those with ordinary volume: a 20-day price-volume divergence factor, the negative rolling 20-day correlation between daily close-to-close return and daily volume change, should positively predict next 5-day returns, because price moves on shrinking or uncorrelated volume tend to reverse while volume-confirmed moves persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/1efadea7d4544325af5daac4d5816bc1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abs_Return_LogVolume_Divergence_10D",
+  "expression": "-1 * TS_CORR(ABS($return), LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)",
+  "proposed_expression": "-1 * TS_CORR(ABS($return), LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)",
+  "description": "Short-window magnitude-based price-volume divergence: the negative 10-day correlation between absolute daily return and the log volume change. Absolute returns capture move size regardless of direction, and log volume change tames heavy tails. High values indicate large moves happening on falling volume, signalling liquidity-driven noise likely to revert over the next 5 days. Window: 10 days; volume change lag: 1 day.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price changes are accompanied by abnormal volume behave differently from those with ordinary volume: a 20-day price-volume divergence factor, the negative rolling 20-day correlation between daily close-to-close return and daily volume change, should positively predict next 5-day returns, because price moves on shrinking or uncorrelated volume tend to reverse while volume-confirmed moves persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/be2b903a4c0e4ff6ab64d3a2ab3a3972",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Relative_Volume_Weighted_Momentum_20D",
+  "expression": "RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "proposed_expression": "RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "description": "Volume-confirmed 20-day momentum: the 20-day sum of daily returns, each weighted by that day's volume relative to its own 20-day mean volume, then cross-sectionally ranked. Moves on above-average volume get more weight, consistent with volume-confirmed moves persisting. Relative volume keeps the measure scale-free across instruments. Windows: 20 days for both the relative volume baseline and the summation.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price changes are accompanied by abnormal volume behave differently from those with ordinary volume: a 20-day price-volume divergence factor, the negative rolling 20-day correlation between daily close-to-close return and daily volume change, should positively predict next 5-day returns, because price moves on shrinking or uncorrelated volume tend to reverse while volume-confirmed moves persist.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/ccf5c36b321043539341435809475b24",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolNorm_LowVol_Reversal_5D",
+  "expression": "-1 * (TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) * (1 - RANK(TS_MEAN(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 5)))",
+  "proposed_expression": "-1 * (TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) * (1 - RANK(TS_MEAN(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 5)))",
+  "description": "Volatility-normalized, volume-conditioned short-term reversal over a 5-day lookback. The 5-day cumulative return is divided by the stock's own 20-day return standard deviation, giving a z-score-like measure of how abnormal the move is. The sign is flipped so that recent losers score high and recent winners score low. This value is multiplied by a weight equal to one minus the cross-sectional rank of the stock's 5-day average log relative volume, where relative volume is today's volume against its 20-day mean. Moves made on below-baseline volume, which are likely liquidity-driven noise, therefore get the largest weight toward reversal. Expected to positively predict next 5-day returns. Warm-up is about 25 days.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned short-term reversal is stronger and more cross-sectionally comparable when the signed recent return is scaled by each stock's own volatility. A volatility-normalized conditional reversal factor, F = -(TS_SUM($return,5)/(TS_STD($return,20)+1e-8)) × (1 - CS_RANK(TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),5))), should positively predict next 5-day returns and beat the unscaled version. A 10-day-lookback variant should be tested as a separate factor. A complementary high-volume continuation factor, G = (TS_SUM($return,20)/(TS_STD($return,60)+1e-8)) × CS_RANK(TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,60)+1)),20)), should capture persistence of volume-confirmed moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/8497a6ba5468401dab27f5c70cd3715d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolNorm_LowVol_Reversal_10D",
+  "expression": "-1 * (TS_SUM($return, 10) / (TS_STD($return, 20) + 1e-8)) * (1 - RANK(TS_MEAN(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10)))",
+  "proposed_expression": "-1 * (TS_SUM($return, 10) / (TS_STD($return, 20) + 1e-8)) * (1 - RANK(TS_MEAN(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10)))",
+  "description": "The 10-day lookback variant of the volatility-normalized, volume-conditioned reversal. It uses the same construction as the 5-day factor, but both the return lookback and the relative-volume smoothing window are 10 days. The volatility scale stays at the 20-day return standard deviation and the volume baseline stays at the 20-day mean. It is a separate static factor for testing parameter sensitivity. Expected to positively predict next 5-day returns. Warm-up is about 30 days.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned short-term reversal is stronger and more cross-sectionally comparable when the signed recent return is scaled by each stock's own volatility. A volatility-normalized conditional reversal factor, F = -(TS_SUM($return,5)/(TS_STD($return,20)+1e-8)) × (1 - CS_RANK(TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),5))), should positively predict next 5-day returns and beat the unscaled version. A 10-day-lookback variant should be tested as a separate factor. A complementary high-volume continuation factor, G = (TS_SUM($return,20)/(TS_STD($return,60)+1e-8)) × CS_RANK(TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,60)+1)),20)), should capture persistence of volume-confirmed moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/6a504f0ddfd042339f5f71e1f3b7f8f0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolNorm_HighVol_Continuation_20D",
+  "expression": "(TS_SUM($return, 20) / (TS_STD($return, 60) + 1e-8)) * RANK(TS_MEAN(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20))",
+  "proposed_expression": "(TS_SUM($return, 20) / (TS_STD($return, 60) + 1e-8)) * RANK(TS_MEAN(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20))",
+  "description": "Volatility-normalized, high-volume continuation factor. The 20-day cumulative return is divided by the 60-day return standard deviation, giving an abnormal move measured in volatility units. This value is multiplied by the cross-sectional rank of the stock's 20-day average log relative volume, where relative volume is measured against a 60-day volume baseline. Moves backed by sustained above-baseline volume, which are likely information-driven, receive the largest weight in the direction of the move. Expected to positively predict next 5-day returns. Warm-up is about 80 days.",
+  "decision": false,
+  "hypothesis": "Volume-conditioned short-term reversal is stronger and more cross-sectionally comparable when the signed recent return is scaled by each stock's own volatility. A volatility-normalized conditional reversal factor, F = -(TS_SUM($return,5)/(TS_STD($return,20)+1e-8)) × (1 - CS_RANK(TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,20)+1)),5))), should positively predict next 5-day returns and beat the unscaled version. A 10-day-lookback variant should be tested as a separate factor. A complementary high-volume continuation factor, G = (TS_SUM($return,20)/(TS_STD($return,60)+1e-8)) × CS_RANK(TS_MEAN(LOG(($volume+1)/(TS_MEAN($volume,60)+1)),20)), should capture persistence of volume-confirmed moves.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/94aa1507a7444b9db1294ecb5689a11f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rank_IdioRev_LowVolRatio_5D",
+  "expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8)) - 0.5) * RANK(LOG((TS_SUM($volume, 20) + 1) / (4 * TS_SUM($volume, 5) + 1)))",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 5) / (MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))) + 1e-8)) - 0.5) * RANK(LOG((TS_SUM($volume, 20) + 1) / (4 * TS_SUM($volume, 5) + 1)))",
+  "description": "Bounded, idiosyncratic, volume-conditioned 5-day reversal factor. Each day's return is market-demeaned by subtracting the cross-sectional mean return, and the result is summed over 5 days. The sum is divided by the stock's 20-day return volatility, with that volatility floored at its cross-sectional median so quiet stocks cannot produce extreme z-scores. The volatility-normalized move is then converted to a centered cross-sectional rank in [-0.5, 0.5] and negated, which makes it a reversal bet. This bounded term is multiplied by a cross-sectional low-volume weight. The weight is the rank of log(20-day volume / (4 × last-5-day volume)), which is high when the most recent 5 days traded below the stock's 20-day baseline. Large idiosyncratic moves made on thin volume are expected to reverse over the next 5 days.",
+  "decision": true,
+  "hypothesis": "Volume-conditioned short-term reversal works best as a bounded, idiosyncratic, rank-based signal. The volatility-normalized idiosyncratic move should be computed from market-demeaned returns over a 5-day window, with the volatility denominator floored at the cross-sectional median, then converted to a centered cross-sectional rank. Taking the negative of that rank, scaled by how low the stock's recent log relative volume ranks cross-sectionally, should positively predict next 5-day returns and beat both the raw volatility-scaled product and the unscaled SOTA conditional reversal. Three separate factors test the horizon and the interaction form: a 3-day variant, a 5-day multiplicative variant and a 5-day additive variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/90266884a55840e2b074b0aaa12d8fd5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Rank_IdioRev_LowVolRatio_3D",
+  "expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 3) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8)) - 0.5) * RANK(LOG((3 * TS_SUM($volume, 20) + 1) / (20 * TS_SUM($volume, 3) + 1)))",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 3) / (MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))) + 1e-8)) - 0.5) * RANK(LOG((3 * TS_SUM($volume, 20) + 1) / (20 * TS_SUM($volume, 3) + 1)))",
+  "description": "3-day horizon variant of the bounded idiosyncratic low-volume reversal. It sums market-demeaned returns over 3 days and divides by the 20-day return volatility, floored at its cross-sectional median. The result is converted to a centered cross-sectional rank and negated. The volume weight is the cross-sectional rank of log(average 20-day volume / average 3-day volume), computed as log((3 × 20-day volume sum + 1) / (20 × 3-day volume sum + 1)). The weight is high when the most recent 3 days traded below the stock's baseline. This factor tests whether the reversal effect concentrates at the shorter horizon.",
+  "decision": true,
+  "hypothesis": "Volume-conditioned short-term reversal works best as a bounded, idiosyncratic, rank-based signal. The volatility-normalized idiosyncratic move should be computed from market-demeaned returns over a 5-day window, with the volatility denominator floored at the cross-sectional median, then converted to a centered cross-sectional rank. Taking the negative of that rank, scaled by how low the stock's recent log relative volume ranks cross-sectionally, should positively predict next 5-day returns and beat both the raw volatility-scaled product and the unscaled SOTA conditional reversal. Three separate factors test the horizon and the interaction form: a 3-day variant, a 5-day multiplicative variant and a 5-day additive variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/b54c89eadc1343209e4859c954ab8b31",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Additive_IdioRev_LowVolRatio_5D",
+  "expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8)) - 0.5) + 0.5 * (RANK(TS_MEAN($volume, 20) / (TS_MEAN($volume, 5) + 1e-8)) - 0.5)",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 5) / (MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20))) + 1e-8)) - 0.5) + 0.5 * (RANK(TS_MEAN($volume, 20) / (TS_MEAN($volume, 5) + 1e-8)) - 0.5)",
+  "description": "Additive form of the bounded idiosyncratic low-volume reversal. The first term is the negative centered cross-sectional rank of the 5-day market-demeaned return sum divided by the floored 20-day volatility. The second term adds half of the centered cross-sectional rank of the ratio of 20-day mean volume to 5-day mean volume, so stocks with thin recent volume get a higher score. Because the two terms are summed rather than multiplied, this factor tests whether 'large abnormal move' and 'low volume' work better as separable contributions, without the confounding a multiplicative interaction introduces.",
+  "decision": true,
+  "hypothesis": "Volume-conditioned short-term reversal works best as a bounded, idiosyncratic, rank-based signal. The volatility-normalized idiosyncratic move should be computed from market-demeaned returns over a 5-day window, with the volatility denominator floored at the cross-sectional median, then converted to a centered cross-sectional rank. Taking the negative of that rank, scaled by how low the stock's recent log relative volume ranks cross-sectionally, should positively predict next 5-day returns and beat both the raw volatility-scaled product and the unscaled SOTA conditional reversal. Three separate factors test the horizon and the interaction form: a 3-day variant, a 5-day multiplicative variant and a 5-day additive variant.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/1664e429d23b4dd1938f1a5227af36bb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_BetaResidRev_MedVolShortfall_5D",
+  "expression": "-1 * (RANK(TS_SUM($return - MIN(MAX(TS_COVARIANCE($return, (0 * $return + MEAN($return)), 60) / (TS_VAR((0 * $return + MEAN($return)), 60) + 1e-8), 0), 3) * (0 * $return + MEAN($return)), 5) / (((TS_STD($return - MIN(MAX(TS_COVARIANCE($return, (0 * $return + MEAN($return)), 60) / (TS_VAR((0 * $return + MEAN($return)), 60) + 1e-8), 0), 3) * (0 * $return + MEAN($return)), 20) > (0 * $return + MEDIAN(TS_STD($return - MIN(MAX(TS_COVARIANCE($return, (0 * $return + MEAN($return)), 60) / (TS_VAR((0 * $return + MEAN($return)), 60) + 1e-8), 0), 3) * (0 * $return + MEAN($return)), 20)))) ? (TS_STD($return - MIN(MAX(TS_COVARIANCE($return, (0 * $return + MEAN($return)), 60) / (TS_VAR((0 * $return + MEAN($return)), 60) + 1e-8), 0), 3) * (0 * $return + MEAN($return)), 20)) : (0 * $return + MEDIAN(TS_STD($return - MIN(MAX(TS_COVARIANCE($return, (0 * $return + MEAN($return)), 60) / (TS_VAR((0 * $return + MEAN($return)), 60) + 1e-8), 0), 3) * (0 * $return + MEAN($return)), 20)))) + 1e-8)) - 0.5) * RANK(LOG(TS_MEDIAN($volume, 20) + 1) - LOG(TS_MEAN($volume, 5) + 1))",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - MIN(MAX(TS_COVARIANCE($return, MEAN($return), 60) / (TS_VAR(MEAN($return), 60) + 1e-8), 0), 3) * MEAN($return), 5) / (((TS_STD($return - MIN(MAX(TS_COVARIANCE($return, MEAN($return), 60) / (TS_VAR(MEAN($return), 60) + 1e-8), 0), 3) * MEAN($return), 20) > MEDIAN(TS_STD($return - MIN(MAX(TS_COVARIANCE($return, MEAN($return), 60) / (TS_VAR(MEAN($return), 60) + 1e-8), 0), 3) * MEAN($return), 20))) ? (TS_STD($return - MIN(MAX(TS_COVARIANCE($return, MEAN($return), 60) / (TS_VAR(MEAN($return), 60) + 1e-8), 0), 3) * MEAN($return), 20)) : (MEDIAN(TS_STD($return - MIN(MAX(TS_COVARIANCE($return, MEAN($return), 60) / (TS_VAR(MEAN($return), 60) + 1e-8), 0), 3) * MEAN($return), 20)))) + 1e-8)) - 0.5) * RANK(LOG(TS_MEDIAN($volume, 20) + 1) - LOG(TS_MEAN($volume, 5) + 1))",
+  "description": "A beta-residualized, bounded, low-volume short-term reversal factor. Each stock's 60-day rolling beta to the cross-sectional mean return is clipped to [0, 3]. The daily residual return is r_t - beta * mean_r_t. The 5-day residual sum is divided by the 20-day residual volatility, with that volatility floored at its cross-sectional median using a conditional rather than a MAX. The result is converted to a negative centered cross-sectional rank in [-0.5, 0.5]. It is then multiplied by the cross-sectional rank of the stock's volume shortfall, measured as the log of the 20-day median volume minus the log of the 5-day mean volume. The median baseline is more robust to single volume spikes than a summed baseline. Positive values flag stocks whose recent idiosyncratic, beta-cleaned move was large and negative on thin volume. These are expected to rebound over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Sharpening the 'idiosyncratic, liquidity-driven' part of the bounded low-volume reversal will push it past the current SOTA (IC 0.0173, IR 1.076). Two refinements do this: replacing equal-weight market-demeaning with 60-day beta-adjusted residuals, and isolating the intraday (open-to-close) part of the move, since overnight gaps are more information-driven and less likely to revert. Concretely, the negative centered cross-sectional rank of the median-floored, volatility-normalized 5-day beta-residual sum, or of the 5-day market-demeaned intraday-return sum, multiplied by the cross-sectional rank of the stock's volume shortfall (20-day average daily volume versus recent average daily volume), should positively predict next 5-day returns. A 10-day market-demeaned variant tests whether the reversal edge extends beyond one week.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/138cf2b26f8840e49be84dfdc99c21ed",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_IntradayIdioRev_LowVolMeanRatio_5D",
+  "expression": "-1 * (RANK(TS_SUM($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 5) / ((TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20) + MEDIAN(TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20)) + ABS(TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20) - MEDIAN(TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20)))) / 2 + 1e-8)) - 0.5) * RANK(LOG((TS_MEAN($volume, 20) + 1) / (TS_MEAN($volume, 5) + 1)))",
+  "proposed_expression": "-1 * (RANK(TS_SUM($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 5) / (((TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20) > MEDIAN(TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20))) ? (TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20)) : (MEDIAN(TS_STD($close / ($open + 1e-8) - 1 - MEAN($close / ($open + 1e-8) - 1), 20)))) + 1e-8)) - 0.5) * RANK(LOG((TS_MEAN($volume, 20) + 1) / (TS_MEAN($volume, 5) + 1)))",
+  "description": "An intraday-isolated, bounded, low-volume reversal factor. The daily intraday return close/open - 1 is demeaned cross-sectionally to remove the common intraday market move. The 5-day sum of these demeaned intraday returns is divided by their own 20-day standard deviation, floored at its cross-sectional median via a conditional. The result is converted to a negative centered cross-sectional rank. That rank is weighted by the cross-sectional rank of the log ratio of 20-day to 5-day mean volume, so the factor is larger when recent volume falls short of the baseline. Overnight gaps are excluded because they are more often information-driven. The factor targets the liquidity-driven intraday price pressure expected to revert over the next 5 days.",
+  "decision": false,
+  "hypothesis": "Sharpening the 'idiosyncratic, liquidity-driven' part of the bounded low-volume reversal will push it past the current SOTA (IC 0.0173, IR 1.076). Two refinements do this: replacing equal-weight market-demeaning with 60-day beta-adjusted residuals, and isolating the intraday (open-to-close) part of the move, since overnight gaps are more information-driven and less likely to revert. Concretely, the negative centered cross-sectional rank of the median-floored, volatility-normalized 5-day beta-residual sum, or of the 5-day market-demeaned intraday-return sum, multiplied by the cross-sectional rank of the stock's volume shortfall (20-day average daily volume versus recent average daily volume), should positively predict next 5-day returns. A 10-day market-demeaned variant tests whether the reversal edge extends beyond one week.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/005038336d1c484482075bd384367bdf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_DemeanedVolIdioRev_LowVolRatio_10D",
+  "expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 10) / ((TS_STD($return - MEAN($return), 20) + MEDIAN(TS_STD($return - MEAN($return), 20)) + ABS(TS_STD($return - MEAN($return), 20) - MEDIAN(TS_STD($return - MEAN($return), 20)))) / 2 + 1e-8)) - 0.5) * RANK(LOG((TS_MEAN($volume, 20) + 1) / (TS_MEAN($volume, 10) + 1)))",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 10) / (((TS_STD($return - MEAN($return), 20) > MEDIAN(TS_STD($return - MEAN($return), 20))) ? (TS_STD($return - MEAN($return), 20)) : (MEDIAN(TS_STD($return - MEAN($return), 20)))) + 1e-8)) - 0.5) * RANK(LOG((TS_MEAN($volume, 20) + 1) / (TS_MEAN($volume, 10) + 1)))",
+  "description": "A 10-day horizon version of the bounded, idiosyncratic low-volume reversal. It tests whether the reversal edge extends beyond one week under the corrected construction. The 10-day sum of market-demeaned returns is divided by the 20-day standard deviation of the demeaned returns. That volatility measures idiosyncratic rather than total risk, and it is floored at its cross-sectional median via a conditional. The result is converted to a negative centered cross-sectional rank. That rank is multiplied by the cross-sectional rank of the log ratio of 20-day to 10-day mean volume, so the weight is higher when volume over the last two weeks falls below the monthly baseline.",
+  "decision": false,
+  "hypothesis": "Sharpening the 'idiosyncratic, liquidity-driven' part of the bounded low-volume reversal will push it past the current SOTA (IC 0.0173, IR 1.076). Two refinements do this: replacing equal-weight market-demeaning with 60-day beta-adjusted residuals, and isolating the intraday (open-to-close) part of the move, since overnight gaps are more information-driven and less likely to revert. Concretely, the negative centered cross-sectional rank of the median-floored, volatility-normalized 5-day beta-residual sum, or of the 5-day market-demeaned intraday-return sum, multiplied by the cross-sectional rank of the stock's volume shortfall (20-day average daily volume versus recent average daily volume), should positively predict next 5-day returns. A 10-day market-demeaned variant tests whether the reversal edge extends beyond one week.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/d15335a996e642429af3b8d4cfcabd02",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Rank_IdioRev_GatedLowVol_5D",
+  "expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 5) / ((TS_STD($return, 20) + MEDIAN(TS_STD($return, 20)) + ABS(TS_STD($return, 20) - MEDIAN(TS_STD($return, 20)))) / 2 + 1e-8)) - 0.5) * MAX(1 - 2 * RANK(TS_SUM(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5)), 0)",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - MEAN($return), 5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20)))) - 0.5) * MAX(1 - 2 * RANK(TS_SUM(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5)), 0)",
+  "description": "Gating-only ablation of the SOTA 5-day bounded low-volume reversal. It keeps the SOTA reversal core unchanged: the 5-day sum of market-demeaned returns, divided by the 20-day return volatility floored at its cross-sectional median, then turned into a centered cross-sectional rank and negated. Only the volume weight changes. The linear low-volume rank weight is replaced by a gate. The gate is zero for stocks whose 5-day cumulative log relative volume (vs. the 20-day mean volume) ranks in the top half of the cross-section. It rises linearly to 1 for the thinnest-volume names. This concentrates the reversal signal in the illiquid, oversold tail that a top-k strategy holds. The volume term is written as a 5-day sum of log differences, which ranks identically to the 5-day mean of LRV but avoids the duplicated sub-expression. The gate MAX(1-2*RANK(x),0) is identical to (VL>0.5 ? 2*(VL-0.5) : 0) with VL = 1-RANK(x).",
+  "decision": false,
+  "hypothesis": "The 5-day bounded, market-adjusted, low-volume reversal (current SOTA: IC 0.0173, IR 1.076, annualized excess return 6.10%) can gain IC without losing top-bucket return if two changes are made on top of the exact SOTA construction. The first is a shrunk 60-day beta residual (beta_s = 0.67*clip(beta_60,0,3)+0.33) in place of equal-weight demeaning. The second is a gated low-volume weight, which is zero unless the stock's 5-day mean log relative volume ranks in the bottom half of the cross-section and rises linearly to 1 at the thinnest names; the gate concentrates the signal in the illiquid, oversold tail that a top-k strategy holds. All other parts of the SOTA design stay fixed: TS_STD($return,20) floored at its cross-sectional median, the centered rank, and the LRV volume definition. Intraday-only returns and 10-day windows are dropped, so the gain or loss can be attributed to beta shrinkage, gating, or both.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/8c501e6868084827b8c2b64ef3deaf2c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Rank_ShrunkBetaResidRev_LowVol_5D",
+  "expression": "-1 * (RANK(TS_SUM($return - (0.67 * MIN(MAX(TS_CORR($return, (0 * $return + MEAN($return)), 60) * TS_STD($return, 60) / (TS_STD((0 * $return + MEAN($return)), 60) + 1e-8), 0), 3) + 0.33) * (0 * $return + MEAN($return)), 5) / (((TS_STD($return, 20) > (0 * $return + MEDIAN(TS_STD($return, 20)))) ? (TS_STD($return, 20)) : (0 * $return + MEDIAN(TS_STD($return, 20)))) + 1e-8)) - 0.5) * (1 - RANK(TS_SUM(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5)))",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - (0.67 * MAX(MIN(TS_CORR($return, MEAN($return), 60) * TS_STD($return, 60) / (TS_STD(MEAN($return), 60) + 1e-8), 3), 0) + 0.33) * MEAN($return), 5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20)))) - 0.5) * (1 - RANK(TS_SUM(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5)))",
+  "description": "Beta-only ablation of the SOTA 5-day bounded low-volume reversal. Equal-weight market demeaning is replaced by a residual against a shrunk 60-day beta. Raw beta is computed as corr(r, mkt, 60) * std(r, 60) / std(mkt, 60), which is algebraically the same as cov/var but avoids the duplicated covariance sub-expression. It is clipped to [0,3] and then shrunk toward 1 (beta_s = 0.67*beta_c + 0.33, Blume/Vasicek-style). Everything else stays fixed. The denominator is the 20-day return volatility floored at its cross-sectional median. The return term is a centered, negated cross-sectional rank. The weight is the ungated SOTA linear low-volume weight (1 minus the rank of the 5-day log relative volume).",
+  "decision": false,
+  "hypothesis": "The 5-day bounded, market-adjusted, low-volume reversal (current SOTA: IC 0.0173, IR 1.076, annualized excess return 6.10%) can gain IC without losing top-bucket return if two changes are made on top of the exact SOTA construction. The first is a shrunk 60-day beta residual (beta_s = 0.67*clip(beta_60,0,3)+0.33) in place of equal-weight demeaning. The second is a gated low-volume weight, which is zero unless the stock's 5-day mean log relative volume ranks in the bottom half of the cross-section and rises linearly to 1 at the thinnest names; the gate concentrates the signal in the illiquid, oversold tail that a top-k strategy holds. All other parts of the SOTA design stay fixed: TS_STD($return,20) floored at its cross-sectional median, the centered rank, and the LRV volume definition. Intraday-only returns and 10-day windows are dropped, so the gain or loss can be attributed to beta shrinkage, gating, or both.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/627f3dad91234eafbd31108e9234a7df",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Rank_ShrunkBetaResidRev_GatedLowVol_5D",
+  "expression": "-1 * (RANK(TS_SUM($return - (0.67 * MAX(MIN(TS_CORR($return, (0 * $return + MEAN($return)), 60) * TS_STD($return, 60) / (TS_STD((0 * $return + MEAN($return)), 60) + 1e-8), 3), 0) + 0.33) * (0 * $return + MEAN($return)), 5) / (MAX(TS_STD($return, 20), (0 * $return + MEDIAN(TS_STD($return, 20)))) + 1e-8)) - 0.5) * MAX(1 - 2 * RANK(TS_SUM(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5)), 0)",
+  "proposed_expression": "-1 * (RANK(TS_SUM($return - (0.67 * MAX(MIN(TS_CORR($return, MEAN($return), 60) * TS_STD($return, 60) / (TS_STD(MEAN($return), 60) + 1e-8), 3), 0) + 0.33) * MEAN($return), 5) / MAX(TS_STD($return, 20), MEDIAN(TS_STD($return, 20)))) - 0.5) * MAX(1 - 2 * RANK(TS_SUM(LOG($volume + 1) - LOG(TS_MEAN($volume, 20) + 1), 5)), 0)",
+  "description": "Combined variant. The return input is the shrunk-beta residual, where the 60-day beta comes from the corr*std ratio, is clipped to [0,3] and is shrunk toward 1 with weights 0.67/0.33. The volume weight is the bottom-half gate on the 5-day cumulative log relative volume: zero above the cross-sectional median, rising linearly to 1 at the thinnest names. The SOTA volatility denominator (20-day return std floored at its cross-sectional median) and the centered negative rank are unchanged. This tests whether beta cleaning (the IC gain) and tail gating (top-bucket return) work together.",
+  "decision": false,
+  "hypothesis": "The 5-day bounded, market-adjusted, low-volume reversal (current SOTA: IC 0.0173, IR 1.076, annualized excess return 6.10%) can gain IC without losing top-bucket return if two changes are made on top of the exact SOTA construction. The first is a shrunk 60-day beta residual (beta_s = 0.67*clip(beta_60,0,3)+0.33) in place of equal-weight demeaning. The second is a gated low-volume weight, which is zero unless the stock's 5-day mean log relative volume ranks in the bottom half of the cross-section and rises linearly to 1 at the thinnest names; the gate concentrates the signal in the illiquid, oversold tail that a top-k strategy holds. All other parts of the SOTA design stay fixed: TS_STD($return,20) floored at its cross-sectional median, the centered rank, and the LRV volume definition. Intraday-only returns and 10-day windows are dropped, so the gain or loss can be attributed to beta shrinkage, gating, or both.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t1/workspace/22ba1e187cde429f84436d85b8abc356",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

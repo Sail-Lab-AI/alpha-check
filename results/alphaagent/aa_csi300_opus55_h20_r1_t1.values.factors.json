@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "20-day rolling Pearson correlation between daily return and the daily percentage change in volume. Positive values mean price moves are confirmed by volume (rises on expanding volume, declines on shrinking volume). Per the hypothesis, these stocks should outperform over the next several days. Negative values mean price and volume diverge, which suggests weak conviction and a likely reversal.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily returns and relative volume changes are negatively correlated over the past 20 trading days (price rises on shrinking volume, declines on expanding volume) will underperform over the next several days, while stocks with positive price-volume correlation will outperform; the factor is defined as the 20-day rolling Pearson correlation between $return and the daily percentage change in $volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/bc05422e07f94d1fb08b5f1542ed2ee4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_LogVolChg_Corr_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "A robust variant of the 20-day price-volume correlation. It uses the log volume ratio instead of the simple percentage change. Log changes are symmetric and dampen extreme volume spikes, such as earnings days, that can dominate a Pearson correlation. The window is 20 trading days and the expected relationship is positive with future returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily returns and relative volume changes are negatively correlated over the past 20 trading days (price rises on shrinking volume, declines on expanding volume) will underperform over the next several days, while stocks with positive price-volume correlation will outperform; the factor is defined as the 20-day rolling Pearson correlation between $return and the daily percentage change in $volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/04553ed123fc49e19373ef1ab558b910",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_RelVol_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "20-day rolling correlation between daily return and relative volume. Relative volume is today's volume divided by its own 20-day mean, so it is normalized by the stock's own history to remove size effects. The factor measures whether up days coincide with abnormally high participation (confirmation) or abnormally low participation (divergence). Higher values are expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose daily returns and relative volume changes are negatively correlated over the past 20 trading days (price rises on shrinking volume, declines on expanding volume) will underperform over the next several days, while stocks with positive price-volume correlation will outperform; the factor is defined as the 20-day rolling Pearson correlation between $return and the daily percentage change in $volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/911b8ae60d9c44d4a1804e17b2cb068a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "CMF_20D",
+  "expression": "TS_SUM(((2*$close-$high-$low)/($high-$low+1e-8))*$volume, 20) / (TS_SUM($volume, 20)+1e-8)",
+  "proposed_expression": "TS_SUM(((2*$close-$high-$low)/($high-$low+1e-8))*$volume, 20) / (TS_SUM($volume, 20)+1e-8)",
+  "description": "20-day Chaikin-style money flow. Each day, the close location value (CLV) measures where the close sits within the high-low range: +1 means the close is at the high and -1 means it is at the low. The factor is the volume-weighted average CLV over 20 trading days, so it captures buying or selling pressure confirmed by heavy participation. Higher values suggest informed accumulation, which is expected to predict higher returns over the next 1-5 days. The range is roughly [-1, 1].",
+  "decision": true,
+  "hypothesis": "Stocks whose price action is confirmed by trading participation outperform over the next 1-5 days, and confirmation measured from intraday price location and volume-weighted returns adds information beyond daily return-volume correlation. Three factors test this: (1) CMF_20D, a 20-day Chaikin-style money flow equal to the volume-weighted average close location within the daily high-low range; (2) VWRet_Excess_20D, the 20-day volume-weighted mean return minus the 20-day equal-weighted mean return; (3) UpDown_VolRatio_60D, the 60-day log ratio of average up-day volume to average down-day volume, which tests the window sensitivity of the 20-day version that has already worked.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/59ea1fee20794374932d0852692f41b2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VWRet_Excess_20D",
+  "expression": "TS_SUM($return*$volume, 20) / (TS_SUM($volume, 20)+1e-8) - TS_MEAN($return, 20)",
+  "proposed_expression": "TS_SUM($return*$volume, 20) / (TS_SUM($volume, 20)+1e-8) - TS_MEAN($return, 20)",
+  "description": "Excess of the 20-day volume-weighted mean return over the 20-day equal-weighted mean return. A positive value means returns were concentrated on high-volume days, so the price moves that occurred during the heaviest participation were more positive than average. This is read as informed buying that tends to persist in the short term. The factor needs no correlation estimator, so it should be less collinear with the existing price-volume correlation factors.",
+  "decision": true,
+  "hypothesis": "Stocks whose price action is confirmed by trading participation outperform over the next 1-5 days, and confirmation measured from intraday price location and volume-weighted returns adds information beyond daily return-volume correlation. Three factors test this: (1) CMF_20D, a 20-day Chaikin-style money flow equal to the volume-weighted average close location within the daily high-low range; (2) VWRet_Excess_20D, the 20-day volume-weighted mean return minus the 20-day equal-weighted mean return; (3) UpDown_VolRatio_60D, the 60-day log ratio of average up-day volume to average down-day volume, which tests the window sensitivity of the 20-day version that has already worked.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/71b5d74dbec344b6a535f69e4fc1153e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "UpDown_VolRatio_60D",
+  "expression": "LOG((TS_SUM(($return>0)?$volume:0, 60) / (TS_SUM(($return>0)?1:0, 60)+1e-8) + 1) / (TS_SUM(($return<0)?$volume:0, 60) / (TS_SUM(($return<0)?1:0, 60)+1e-8) + 1))",
+  "proposed_expression": "LOG((TS_SUM(($return>0)?$volume:0, 60) / (TS_SUM(($return>0)?1:0, 60)+1e-8) + 1) / (TS_SUM(($return<0)?$volume:0, 60) / (TS_SUM(($return<0)?1:0, 60)+1e-8) + 1))",
+  "description": "60-day log ratio of the average volume on up days (return > 0) to the average volume on down days (return < 0). Positive values mean up moves attracted more participation than down moves over roughly the last quarter, a slow accumulation signal. It is the 60-day counterpart of the proven 20-day version and is used to test window sensitivity. A tree model can combine the two windows as fast and slow conviction signals.",
+  "decision": true,
+  "hypothesis": "Stocks whose price action is confirmed by trading participation outperform over the next 1-5 days, and confirmation measured from intraday price location and volume-weighted returns adds information beyond daily return-volume correlation. Three factors test this: (1) CMF_20D, a 20-day Chaikin-style money flow equal to the volume-weighted average close location within the daily high-low range; (2) VWRet_Excess_20D, the 20-day volume-weighted mean return minus the 20-day equal-weighted mean return; (3) UpDown_VolRatio_60D, the 60-day log ratio of average up-day volume to average down-day volume, which tests the window sensitivity of the 20-day version that has already worked.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/91e0300236754b41936b22e6070acb58",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "RelVol_MidCLV_20D",
+  "expression": "TS_SUM((($close - ($high + $low) / 2) / ($high - $low + 1e-8)) * ($volume / (TS_MEAN($volume, 60) + 1e-8)), 20) / (TS_SUM($volume / (TS_MEAN($volume, 60) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "TS_SUM((($close - ($high + $low) / 2) / ($high - $low + 1e-8)) * ($volume / (TS_MEAN($volume, 60) + 1e-8)), 20) / (TS_SUM($volume / (TS_MEAN($volume, 60) + 1e-8), 20) + 1e-8)",
+  "description": "Relative-volume-weighted close location over 20 days. Each day's close location is measured as the distance of the close from the midpoint of the high-low range, divided by the range. This is a half-scaled CLV with range about [-0.5, 0.5]. It is built this way to avoid the duplicated (2*close-high-low) form. Daily weights are relative volume RV = volume / 60-day mean volume, so the weight reflects abnormal participation for that stock rather than raw size. The 20-day weighted mean captures accumulation (closes near the high on unusually heavy volume) versus distribution. Higher values should predict higher next 1-5 day returns. Hyperparameters: aggregation window 20 days, volume-normalization lookback 60 days.",
+  "decision": false,
+  "hypothesis": "Volume-confirmation signals predict next 1-5 day returns better when volume is measured relative to each stock's own normal level and when the signal captures newly emerging accumulation rather than its stale level. Three fixed-parameter factors test this. (1) RelVol_CLV_20D is the 20-day average close location value (CLV) weighted by relative volume, where relative volume is volume divided by its 60-day mean. (2) CMF_Accel_5D_20D is the 5-day Chaikin money flow minus the 20-day Chaikin money flow, measuring accelerating buying pressure. (3) VWRet_Excess_RelVol_10D is the 10-day relative-volume-weighted mean return minus the 10-day equal-weighted mean return. Higher values of each factor should predict higher next 1-5 day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/481f431f0aa34f78b70ad7ddea04772e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CMF_Accel_5D_20D",
+  "expression": "TS_SUM(((($close - $low) - ($high - $close)) / ($high - $low + 1e-8)) * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_SUM(((($close - $low) - ($high - $close)) / ($high - $low + 1e-8)) * $volume, 20) / (TS_SUM($volume, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(((($close - $low) - ($high - $close)) / ($high - $low + 1e-8)) * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_SUM(((($close - $low) - ($high - $close)) / ($high - $low + 1e-8)) * $volume, 20) / (TS_SUM($volume, 20) + 1e-8)",
+  "description": "Acceleration of Chaikin-style money flow: the 5-day money flow minus the 20-day money flow. Daily close location is written as the gap between the close-to-low and high-to-close distances, divided by the high-low range, which avoids the duplicated CLV sub-expression. Each day is weighted by volume. A positive value means buying pressure in the last 5 days is stronger than over the last 20 days, which signals newly emerging accumulation that matters most for a 1-5 day horizon. Hyperparameters: fast window 5 days, slow window 20 days.",
+  "decision": false,
+  "hypothesis": "Volume-confirmation signals predict next 1-5 day returns better when volume is measured relative to each stock's own normal level and when the signal captures newly emerging accumulation rather than its stale level. Three fixed-parameter factors test this. (1) RelVol_CLV_20D is the 20-day average close location value (CLV) weighted by relative volume, where relative volume is volume divided by its 60-day mean. (2) CMF_Accel_5D_20D is the 5-day Chaikin money flow minus the 20-day Chaikin money flow, measuring accelerating buying pressure. (3) VWRet_Excess_RelVol_10D is the 10-day relative-volume-weighted mean return minus the 10-day equal-weighted mean return. Higher values of each factor should predict higher next 1-5 day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/d8bd148d701e41a49fdc5dcb87d68511",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VWRet_Excess_RelVol_10D",
+  "expression": "TS_SUM($return * ($volume / (TS_MEAN($volume, 60) + 1e-8)), 10) / (TS_SUM($volume / (TS_MEAN($volume, 60) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10)",
+  "proposed_expression": "TS_SUM($return * ($volume / (TS_MEAN($volume, 60) + 1e-8)), 10) / (TS_SUM($volume / (TS_MEAN($volume, 60) + 1e-8), 10) + 1e-8) - TS_MEAN($return, 10)",
+  "description": "The 10-day mean return weighted by relative volume, minus the 10-day equal-weighted mean return. Relative volume is volume divided by its own 60-day mean, so the weights measure abnormal participation and are not dominated by raw-volume spikes or stock size. A positive value means returns were concentrated on unusually heavy-volume days, which indicates informed accumulation that should persist over the next 1-5 days. Hyperparameters: return window 10 days, volume-normalization lookback 60 days.",
+  "decision": false,
+  "hypothesis": "Volume-confirmation signals predict next 1-5 day returns better when volume is measured relative to each stock's own normal level and when the signal captures newly emerging accumulation rather than its stale level. Three fixed-parameter factors test this. (1) RelVol_CLV_20D is the 20-day average close location value (CLV) weighted by relative volume, where relative volume is volume divided by its 60-day mean. (2) CMF_Accel_5D_20D is the 5-day Chaikin money flow minus the 20-day Chaikin money flow, measuring accelerating buying pressure. (3) VWRet_Excess_RelVol_10D is the 10-day relative-volume-weighted mean return minus the 10-day equal-weighted mean return. Higher values of each factor should predict higher next 1-5 day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/61d42f43df9f4a7b9a83436340b5490e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Corr_LogRelVol_CloseLoc_20D",
+  "expression": "((TS_STD(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20) < 1e-4) || (TS_STD((($high > $low) ? (($close - $low) / ($high - $low + 1e-8)) : (0.5)), 20) < 1e-4)) ? (0) : (MIN(MAX(TS_CORR(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), (($high > $low) ? (($close - $low) / ($high - $low + 1e-8)) : (0.5)), 20), -1), 1))",
+  "proposed_expression": "TS_CORR(LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), ($close - $low) / ($high - $low + 1e-8), 20)",
+  "description": "Measures over 20 trading days how abnormal participation co-moves with where the close sits in the daily high-low range. Abnormal volume is the log ratio of today's volume to its 60-day mean, which keeps spike days from dominating the correlation. Close location is (close - low) / (high - low), in [0, 1], with 0 at the low and 1 at the high. Pearson correlation is invariant to affine transforms of either input, so this carries the same economic content as the specified RV-versus-MidCLV correlation. It avoids the flagged mid-range CLV sub-expression. A high value means heavy-volume days repeatedly close near the high, which points to crowded, overreacting buying. The factor is expected to relate negatively to next 1-5 day returns. Parameters: correlation window 20, volume normalization lookback 60. Range is [-1, 1].",
+  "decision": false,
+  "hypothesis": "Short-horizon alpha in the volume-confirmation framework comes from how abnormal volume co-moves with intraday price location and from recent returns earned on abnormal-volume days, both of which reverse over the next 1-5 days in this market. Only two low-collinearity factors are added to the SOTA set: (1) Corr_RelVol_CLV_20D, the 20-day correlation between relative volume and the mid-range close location; (2) RelVolShock_Ret_5D, the cross-sectionally ranked 5-day sum of return times clipped abnormal volume. Higher values of each should predict lower next 1-5 day returns. The proposed Corr_RelVol_Ret_10D is dropped because it duplicates the return-volume correlation factors already in SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/744b87369ddd415f9188d123dac7c3fe",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RelVolShock_Ret_5D",
+  "expression": "RANK(TS_SUM($return * (MIN(MAX($volume / (TS_MEAN($volume, 60) + 1e-8), 0), 3) - 1), 5))",
+  "proposed_expression": "RANK(TS_SUM($return * (MIN(MAX($volume / (TS_MEAN($volume, 60) + 1e-8), 0), 3) - 1), 5))",
+  "description": "Cross-sectionally ranked 5-day sum of daily return multiplied by abnormal volume. Abnormal volume is relative volume (volume divided by its 60-day mean), clipped to [0, 3], minus 1. Days with unusually heavy volume therefore get positive weight, and quiet days get negative weight. The factor measures the recent return earned specifically on abnormal-volume days, a short event-style measure matched to the forecast horizon. A high rank means strong up-moves on heavy volume, which is likely crowded retail overreaction. The factor is expected to predict lower next 1-5 day returns. Parameters: sum window 5, RV lookback 60, clip at 3, cross-sectional rank per day.",
+  "decision": false,
+  "hypothesis": "Short-horizon alpha in the volume-confirmation framework comes from how abnormal volume co-moves with intraday price location and from recent returns earned on abnormal-volume days, both of which reverse over the next 1-5 days in this market. Only two low-collinearity factors are added to the SOTA set: (1) Corr_RelVol_CLV_20D, the 20-day correlation between relative volume and the mid-range close location; (2) RelVolShock_Ret_5D, the cross-sectionally ranked 5-day sum of return times clipped abnormal volume. Higher values of each should predict lower next 1-5 day returns. The proposed Corr_RelVol_Ret_10D is dropped because it duplicates the return-volume correlation factors already in SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/5e91c93282b24ca08ccb23861d1a2614",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IntraOvernight_Spread_10D",
+  "expression": "TS_MEAN(LOG($close / ($open + 1e-8)), 10) - TS_MEAN(LOG($open / (DELAY($close, 1) + 1e-8)), 10)",
+  "proposed_expression": "TS_MEAN(LOG($close / ($open + 1e-8)), 10) - TS_MEAN(LOG($open / (DELAY($close, 1) + 1e-8)), 10)",
+  "description": "Average intraday log return over the last 10 days minus average overnight log return over the last 10 days. The intraday part (open to close) is the price move made during trading hours, so it is backed by actual order flow. The overnight part (previous close to open) is a gap that happens with no trading, so it has no volume confirmation and tends to reflect attention-driven repricing that reverses. A higher value means recent gains came mostly from trading-hours moves rather than overnight gaps, and should predict higher next 1-5 day returns. Hyperparameters: averaging window 10 days, overnight lag 1 day, no cross-sectional ranking, no volume input.",
+  "decision": false,
+  "hypothesis": "Rather than adopting the proposed VolW_CLV_5D, which is a shorter-window copy of the relative-volume-weighted CLV level that already failed in round 3, test one structurally new factor that applies the validated volume-confirmation idea to the unused $open field. IntraOvernight_Spread_10D, the 10-day mean intraday log return LOG($close/$open) minus the 10-day mean overnight log return LOG($open/DELAY($close,1)), should be positively related to next 1-5 day returns. The reasoning is that price moves made during trading hours are confirmed by actual participation (volume), while overnight gaps occur with no trading and reflect unconfirmed, attention-driven repricing that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/6f49cf4b82b545a3ad0c41ba4e97ece5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Overnight_Gap_Share_10D",
+  "expression": "TS_SUM(ABS(LOG($open / (DELAY($close, 1) + 1e-8))), 10) / (TS_SUM(ABS(LOG($open / (DELAY($close, 1) + 1e-8))), 10) + TS_SUM(ABS(LOG($close / ($open + 1e-8))), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM(ABS(LOG($open / (DELAY($close, 1) + 1e-8))), 10) / (TS_SUM(ABS(LOG($open / (DELAY($close, 1) + 1e-8))), 10) + TS_SUM(ABS(LOG($close / ($open + 1e-8))), 10) + 1e-8)",
+  "description": "Share of total absolute price movement over the last 10 days that happened overnight. It is the sum of absolute overnight log gaps divided by the sum of absolute overnight gaps plus absolute intraday log returns. The value is bounded in [0, 1]. A high share means the stock's recent price discovery happened mostly without trading, so it lacked participation confirmation and was attention-driven. A higher value should predict lower next 1-5 day returns. The factor is direction-free, which complements the signed spread. Hyperparameters: window 10 days, overnight lag 1 day.",
+  "decision": false,
+  "hypothesis": "Rather than adopting the proposed VolW_CLV_5D, which is a shorter-window copy of the relative-volume-weighted CLV level that already failed in round 3, test one structurally new factor that applies the validated volume-confirmation idea to the unused $open field. IntraOvernight_Spread_10D, the 10-day mean intraday log return LOG($close/$open) minus the 10-day mean overnight log return LOG($open/DELAY($close,1)), should be positively related to next 1-5 day returns. The reasoning is that price moves made during trading hours are confirmed by actual participation (volume), while overnight gaps occur with no trading and reflect unconfirmed, attention-driven repricing that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/3e38bd609c79415bae24b6d9057999b9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Intraday_Overnight_TugOfWar_Corr_20D",
+  "expression": "((TS_STD(LOG(($open + 1e-8) / (DELAY($close, 1) + 1e-8)), 20) > 1e-6) && (TS_STD(LOG(($close + 1e-8) / ($open + 1e-8)), 20) > 1e-6)) ? (MIN(MAX(TS_CORR(LOG(($open + 1e-8) / (DELAY($close, 1) + 1e-8)), LOG(($close + 1e-8) / ($open + 1e-8)), 20), -1), 1)) : (0)",
+  "proposed_expression": "TS_CORR(LOG($open / (DELAY($close, 1) + 1e-8)), LOG($close / ($open + 1e-8)), 20)",
+  "description": "20-day time-series correlation between each day's overnight log gap and the same day's intraday log return. This measures the 'tug of war' between overnight traders, who are mostly attention-driven and retail, and intraday traders, whose flow is confirmed by participation. A strongly negative value means trading hours keep reversing the overnight gaps, so gap-driven moves are not being confirmed. A value near zero or positive means intraday flow is following through on the overnight moves. The output is bounded in [-1, 1] and uses no volume or ranking. Hyperparameters: correlation window 20 days, overnight lag 1 day.",
+  "decision": false,
+  "hypothesis": "Rather than adopting the proposed VolW_CLV_5D, which is a shorter-window copy of the relative-volume-weighted CLV level that already failed in round 3, test one structurally new factor that applies the validated volume-confirmation idea to the unused $open field. IntraOvernight_Spread_10D, the 10-day mean intraday log return LOG($close/$open) minus the 10-day mean overnight log return LOG($open/DELAY($close,1)), should be positively related to next 1-5 day returns. The reasoning is that price moves made during trading hours are confirmed by actual participation (volume), while overnight gaps occur with no trading and reflect unconfirmed, attention-driven repricing that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r1_t1/workspace/f5356eb6bbac4dfeb7c04ea80edfaf01",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

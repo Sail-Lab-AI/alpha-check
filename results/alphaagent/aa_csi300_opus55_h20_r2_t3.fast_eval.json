@@ -1,0 +1,124 @@
+{
+  "validation": {
+    "ic": 0.027967996895313263,
+    "ic_std": 0.1511014997959137,
+    "icir": 0.18509410517492172,
+    "ric": 0.03396642953157425,
+    "ric_std": 0.1553429365158081,
+    "ricir": 0.21865448338629634,
+    "ret": -0.03433704958297312,
+    "ret_std": 0.002639816142618656,
+    "retir": -0.10839470038783114,
+    "ret_sharpe": -1.720712423324585,
+    "ret_mdd": 0.273033082485199
+  },
+  "test": {
+    "ic": 0.022543087601661682,
+    "ic_std": 0.15487752854824066,
+    "icir": 0.1455542828773901,
+    "ric": 0.03054780699312687,
+    "ric_std": 0.16716806590557098,
+    "ricir": 0.18273709651209671,
+    "ret": 0.033090938261011615,
+    "ret_std": 0.0027058555278927088,
+    "retir": 0.05053463235274504,
+    "ret_sharpe": 0.8022124171257019,
+    "ret_mdd": 0.2797275185585022
+  },
+  "n_fallback_days": 0,
+  "n_factors": 15,
+  "n_library": 15,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "PV_Corr_20",
+      "test_ric": 0.03596181422472,
+      "test_ricir": 0.225680410861969,
+      "mine_ric": 0.06681806594133377
+    },
+    {
+      "name": "PV_RankCorr_Return_LogVolChg_20D",
+      "test_ric": 0.006370224058628082,
+      "test_ricir": 0.06721149384975433,
+      "mine_ric": 0.01862255483865738
+    },
+    {
+      "name": "PV_Corr_Weighted_Volume_Surge_20D",
+      "test_ric": 0.033366359770298004,
+      "test_ricir": 0.21984565258026123,
+      "mine_ric": 0.05981416627764702
+    },
+    {
+      "name": "PV_RankCorr_Softsign_Direction_10D",
+      "test_ric": -0.000356383592588827,
+      "test_ricir": -0.005016640294343233,
+      "mine_ric": 0.006420223042368889
+    },
+    {
+      "name": "PV_RankCorr_Signed_5D",
+      "test_ric": 0.006411701440811157,
+      "test_ricir": 0.08769874274730682,
+      "mine_ric": 0.005338107701390982
+    },
+    {
+      "name": "PV_RankCorr_ClippedZ_Direction_20D",
+      "test_ric": -0.0066196802072227,
+      "test_ricir": -0.10191813856363297,
+      "mine_ric": 0.010198348201811314
+    },
+    {
+      "name": "PV_LogCorr_20D",
+      "test_ric": 0.03691042587161064,
+      "test_ricir": 0.2335280179977417,
+      "mine_ric": 0.06749434024095535
+    },
+    {
+      "name": "PV_DeltaLogVolCorr_10D",
+      "test_ric": 0.014642719179391861,
+      "test_ricir": 0.16110683977603912,
+      "mine_ric": 0.017498020082712173
+    },
+    {
+      "name": "PV_RankCentered_DirInteract_10D",
+      "test_ric": -0.003180054947733879,
+      "test_ricir": -0.04308164864778519,
+      "mine_ric": 0.008434752002358437
+    },
+    {
+      "name": "PV_AbnVolCorr_20D",
+      "test_ric": 0.029003292322158813,
+      "test_ricir": 0.265652596950531,
+      "mine_ric": 0.038990821689367294
+    },
+    {
+      "name": "PV_DeltaLogVolCorr_20D_Smooth5",
+      "test_ric": 0.001833782996982336,
+      "test_ricir": 0.0186300091445446,
+      "mine_ric": 0.01958395354449749
+    },
+    {
+      "name": "PV_LogCorr_60D",
+      "test_ric": -0.0058937761932611465,
+      "test_ricir": -0.03402038663625717,
+      "mine_ric": 0.05343402549624443
+    },
+    {
+      "name": "PV_SignedVolRatioSurprise_10D",
+      "test_ric": 0.022917600348591805,
+      "test_ricir": 0.23394310474395752,
+      "mine_ric": -0.003474791534245014
+    },
+    {
+      "name": "PV_SignedVolMedianSurprise_10D",
+      "test_ric": 0.023616641759872437,
+      "test_ricir": 0.24830420315265656,
+      "mine_ric": -0.0019323782762512565
+    },
+    {
+      "name": "PV_CLVWeightedVolSurprise_10D",
+      "test_ric": -0.001556325820274651,
+      "test_ricir": -0.00836099311709404,
+      "mine_ric": 0.009462648071348667
+    }
+  ]
+}

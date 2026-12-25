@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Typical_Price_LogVolume_Correlation_10D",
+  "expression": "TS_CORR(($high + $low + $close) / 3, LOG($volume + 1), 10)",
+  "proposed_expression": "TS_CORR(($high + $low + $close) / 3, LOG($volume + 1), 10)",
+  "description": "10-day rolling correlation between the typical price ((high + low + close) / 3) and log-transformed volume. A high positive value means recent price levels have risen together with volume (crowded, liquidity-demanding moves), which the hypothesis expects to be followed by lower returns; the factor is therefore expected to relate negatively to next several days' return. The typical price and log volume replace raw close and raw volume to reduce the effect of volume skewness and to avoid the duplicated expression.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price gains are accompanied by abnormally high volume (strong positive price-volume co-movement over the past 10 to 20 trading days) tend to earn lower returns over the next several days, while stocks whose price moves are weakly or negatively correlated with volume tend to earn higher returns; factors that measure price-volume correlation, volume-weighted return and volume-confirmed reversal should therefore predict cross-sectional short-horizon returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/efc25aa385b04a93a4bec875cc8f9e6c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Correlation_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "20-day rolling correlation between the daily return and the daily percentage change in volume. A strongly positive value means up-days coincide with volume expansion and down-days with volume contraction, signalling attention-driven price pressure that tends to partially reverse; the factor is expected to relate negatively to next several days' return.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price gains are accompanied by abnormally high volume (strong positive price-volume co-movement over the past 10 to 20 trading days) tend to earn lower returns over the next several days, while stocks whose price moves are weakly or negatively correlated with volume tend to earn higher returns; factors that measure price-volume correlation, volume-weighted return and volume-confirmed reversal should therefore predict cross-sectional short-horizon returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/f726d657867c42d2bf0aeb36faf4eeaf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Abnormal_Volume_Scaled_Return_5D_20D",
+  "expression": "($close / DELAY($close, 5) - 1) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "($close / DELAY($close, 5) - 1) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "5-day cumulative return multiplied by the abnormal volume ratio (5-day mean volume divided by 20-day mean volume). Price moves on abnormally high volume are amplified and moves on low volume are dampened, giving a volume-confirmed short-term reversal signal; the factor is expected to relate negatively to next several days' return.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price gains are accompanied by abnormally high volume (strong positive price-volume co-movement over the past 10 to 20 trading days) tend to earn lower returns over the next several days, while stocks whose price moves are weakly or negatively correlated with volume tend to earn higher returns; factors that measure price-volume correlation, volume-weighted return and volume-confirmed reversal should therefore predict cross-sectional short-horizon returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/20c45109e64646a0b0ac4ed376abd4fa",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_LogVolChange_Corr_10D",
+  "expression": "TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 10)",
+  "description": "10-day rolling Pearson correlation between the daily return and the daily change in log volume. Both inputs are stationary, and the log transform (with +1 offset) keeps volume spikes and zero-volume days from dominating the short-window correlation. A high value means up days coincided with volume expansion (volume-confirmed run-up), which the hypothesis expects to precede lower returns over the next several days.",
+  "decision": false,
+  "hypothesis": "Short-horizon cross-sectional returns are predicted by the interaction between return direction and abnormal volume, beyond plain short-term reversal: stocks whose positive returns over the past 5 to 20 trading days are concentrated on abnormally high-volume days are expected to underperform over the next several days, and this should be measurable with stationary, de-meaned, volatility-normalised and outlier-robust price-volume factors (return vs log-volume-change correlation, volume-weighted minus equal-weighted return, up-day volume share, excess-volume-scaled reversal, rank-based price-volume correlation).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/4ccd449d36624a979790d3a074d6378c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Weighted_Return_Premium_10D",
+  "expression": "TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)",
+  "proposed_expression": "TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)",
+  "description": "Volume-weighted mean daily return over the past 10 days minus the equal-weighted mean daily return over the same window. Subtracting the equal-weighted mean removes the plain short-term reversal component, so the remainder reflects the covariance between returns and volume. Positive values mean gains were concentrated on high-volume days, which the hypothesis expects to precede lower returns.",
+  "decision": false,
+  "hypothesis": "Short-horizon cross-sectional returns are predicted by the interaction between return direction and abnormal volume, beyond plain short-term reversal: stocks whose positive returns over the past 5 to 20 trading days are concentrated on abnormally high-volume days are expected to underperform over the next several days, and this should be measurable with stationary, de-meaned, volatility-normalised and outlier-robust price-volume factors (return vs log-volume-change correlation, volume-weighted minus equal-weighted return, up-day volume share, excess-volume-scaled reversal, rank-based price-volume correlation).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/243ad2e7ed8e46fb87a32ee7a1c7a4e8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Robust_Excess_Volume_Reversal_5D_20D",
+  "expression": "($close / DELAY($close, 5) - 1) * LOG((TS_MEAN($volume, 5) + 1) / (TS_MEDIAN($volume, 20) + 1)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "($close / DELAY($close, 5) - 1) * LOG((TS_MEAN($volume, 5) + 1) / (TS_MEDIAN($volume, 20) + 1)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "5-day cumulative return multiplied by a zero-centred, outlier-robust abnormal-volume measure and divided by 20-day return volatility. The abnormal-volume term is the log of 5-day mean volume over 20-day median volume, so it is zero under normal volume and the plain 5-day reversal component is removed. Dividing by 20-day return standard deviation makes the signal comparable across stocks. High values (price run-up on abnormally high volume) are expected to precede lower returns.",
+  "decision": false,
+  "hypothesis": "Short-horizon cross-sectional returns are predicted by the interaction between return direction and abnormal volume, beyond plain short-term reversal: stocks whose positive returns over the past 5 to 20 trading days are concentrated on abnormally high-volume days are expected to underperform over the next several days, and this should be measurable with stationary, de-meaned, volatility-normalised and outlier-robust price-volume factors (return vs log-volume-change correlation, volume-weighted minus equal-weighted return, up-day volume share, excess-volume-scaled reversal, rank-based price-volume correlation).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/d8fc90da24264b98aaf591914f570f24",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpDay_Volume_Share_Excess_20D",
+  "expression": "SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20",
+  "proposed_expression": "SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20",
+  "description": "Share of 20-day volume traded on up days (daily return > 0) minus the share of up days in the same window. The factor is zero-centred and bounded in (-1, 1). A positive value means up days carried more volume than their count implies, i.e. positive returns were concentrated on high-volume days. Because it conditions on return sign, it separates buying pressure on heavy volume from declines on light volume. Expected relation to next-several-days return is negative, to be verified by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume interaction framework, any predictive content for next-several-days cross-sectional returns is asymmetric in return sign and only detectable with longer, more robust estimation: stocks whose positive returns over the past 5 to 20 trading days are concentrated on abnormally high-volume days are expected to underperform, so factors that condition on return sign, use 20-day windows, are scaled by 20-day return volatility and measure abnormal volume against a non-overlapping baseline should add information where symmetric 10-day versions did not.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/1215272cac214d268c500ad6bfb1a519",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolNorm_Volume_Weighted_Return_Premium_20D",
+  "expression": "(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "20-day volume-weighted mean daily return minus the 20-day equal-weighted mean daily return, divided by 20-day return volatility. The difference isolates the return-volume covariance (returns earned on heavy-volume days) from plain reversal. Volatility scaling makes it comparable across stocks so high-volatility names do not dominate the cross-section. Expected relation to next-several-days return is negative, to be verified by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume interaction framework, any predictive content for next-several-days cross-sectional returns is asymmetric in return sign and only detectable with longer, more robust estimation: stocks whose positive returns over the past 5 to 20 trading days are concentrated on abnormally high-volume days are expected to underperform, so factors that condition on return sign, use 20-day windows, are scaled by 20-day return volatility and measure abnormal volume against a non-overlapping baseline should add information where symmetric 10-day versions did not.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/eeda0bac486b4c53bebd60b596e4fcf2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Asym_Excess_Volume_Runup_5D_20D",
+  "expression": "MAX($close / DELAY($close, 5) - 1, 0) * MAX(LOG((TS_MEAN($volume, 5) + 1) / (DELAY(TS_MEDIAN($volume, 20), 5) + 1)), 0) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "MAX($close / DELAY($close, 5) - 1, 0) * MAX(LOG((TS_MEAN($volume, 5) + 1) / (DELAY(TS_MEDIAN($volume, 20), 5) + 1)), 0) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Isolates the up-move, high-volume quadrant. It multiplies the positive part of the 5-day cumulative return by the positive part of the log ratio of 5-day mean volume to a 20-day median volume baseline, then divides by 20-day return volatility. The baseline is lagged by 5 days so it ends before the signal window starts and does not shrink the abnormal-volume term. The factor is zero for stocks without both a 5-day run-up and abnormally high volume, so its coverage of non-zero values should be reported. Expected relation to next-several-days return is negative, to be verified by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume interaction framework, any predictive content for next-several-days cross-sectional returns is asymmetric in return sign and only detectable with longer, more robust estimation: stocks whose positive returns over the past 5 to 20 trading days are concentrated on abnormally high-volume days are expected to underperform, so factors that condition on return sign, use 20-day windows, are scaled by 20-day return volatility and measure abnormal volume against a non-overlapping baseline should add information where symmetric 10-day versions did not.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/474c491b31e94de6851e5a4aa5a72de5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpDay_RelVolume_20D_L20",
+  "expression": "LOG(((TS_SUM((($return > 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return > 0) ? (1) : (0)), 20) + 1) + 1) / (DELAY(TS_MEDIAN($volume, 20), 20) + 1))",
+  "proposed_expression": "LOG(((TS_SUM((($return > 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return > 0) ? (1) : (0)), 20) + 1) + 1) / (DELAY(TS_MEDIAN($volume, 20), 20) + 1))",
+  "description": "Up-leg of the asymmetric abnormal-volume test. It is the log ratio of the shrunk mean volume on up days (return > 0) over the past 20 trading days to a lagged, non-overlapping baseline: the 20-day median volume ending 20 days ago. The conditional mean is shrunk with one pseudo-observation equal to the 20-day unconditional mean volume, so it stays defined and stable when there are few or no up days. The factor is dense and continuous, and is not a mirror image of the down-leg because both legs are compared with the same lagged baseline rather than de-meaned against each other. Expected relation to next-several-days return is negative (heavy up-day volume precedes underperformance); this sign is unverified and must be checked by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume interaction framework, abnormal volume on up days and abnormal volume on down days over the past 20 trading days, each measured as a separate conditional mean against a lagged non-overlapping baseline, carry different information for next-several-days cross-sectional returns: heavy up-day volume is expected to precede underperformance, while heavy down-day volume is expected to have a weaker or opposite relation. Dense continuous factors (the two legs, their spread, and the 5-day return and 5-day abnormal volume supplied as separate unmultiplied components) should expose this asymmetry where mirror-image covariance factors and sparse rectified products did not. The direction is still unverified and must be checked by single-factor rank IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/376cd66119f1423a86b611c0f4e445ff",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "DownDay_RelVolume_20D_L20",
+  "expression": "LOG(((TS_SUM((($return < 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return < 0) ? (1) : (0)), 20) + 1) + 1) / (DELAY(TS_MEDIAN($volume, 20), 20) + 1))",
+  "proposed_expression": "LOG(((TS_SUM((($return < 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return < 0) ? (1) : (0)), 20) + 1) + 1) / (DELAY(TS_MEDIAN($volume, 20), 20) + 1))",
+  "description": "Down-leg of the asymmetric abnormal-volume test. It is the log ratio of the shrunk mean volume on down days (return < 0) over the past 20 trading days to the same lagged, non-overlapping baseline: the 20-day median volume ending 20 days ago. The conditional mean is shrunk with one pseudo-observation equal to the 20-day unconditional mean volume. Because it uses the same baseline as the up-leg and is not de-meaned against it, the two legs are not constrained to offset, so the model can weight them differently. The sign is left open (heavy down-day volume may reflect capitulation followed by rebound, or information-driven continuation) and must be checked by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume interaction framework, abnormal volume on up days and abnormal volume on down days over the past 20 trading days, each measured as a separate conditional mean against a lagged non-overlapping baseline, carry different information for next-several-days cross-sectional returns: heavy up-day volume is expected to precede underperformance, while heavy down-day volume is expected to have a weaker or opposite relation. Dense continuous factors (the two legs, their spread, and the 5-day return and 5-day abnormal volume supplied as separate unmultiplied components) should expose this asymmetry where mirror-image covariance factors and sparse rectified products did not. The direction is still unverified and must be checked by single-factor rank IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/5ddc71e88f4841ed926a3c853d125573",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpDown_RelVolume_Spread_20D",
+  "expression": "LOG(((TS_SUM((($return > 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return > 0) ? (1) : (0)), 20) + 1) + 1) / ((TS_SUM((($return < 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return < 0) ? (1) : (0)), 20) + 1) + 1))",
+  "proposed_expression": "LOG(((TS_SUM((($return > 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return > 0) ? (1) : (0)), 20) + 1) + 1) / ((TS_SUM((($return < 0) ? ($volume) : (0)), 20) + TS_MEAN($volume, 20)) / (TS_SUM((($return < 0) ? (1) : (0)), 20) + 1) + 1))",
+  "description": "Direct asymmetry measure: the log ratio of the shrunk mean up-day volume to the shrunk mean down-day volume over the past 20 trading days. Each conditional mean is shrunk with one pseudo-observation equal to the 20-day unconditional mean volume. It equals UpDay_RelVolume_20D_L20 minus DownDay_RelVolume_20D_L20 because the lagged baseline cancels, so attribution should use either the two legs or the spread, not both. It is supplied as an explicit difference feature, which a tree model cannot easily build from the two legs by axis-aligned splits. Expected relation to next-several-days return is negative (volume concentrated on up days relative to down days precedes underperformance); this sign is unverified and must be checked by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume interaction framework, abnormal volume on up days and abnormal volume on down days over the past 20 trading days, each measured as a separate conditional mean against a lagged non-overlapping baseline, carry different information for next-several-days cross-sectional returns: heavy up-day volume is expected to precede underperformance, while heavy down-day volume is expected to have a weaker or opposite relation. Dense continuous factors (the two legs, their spread, and the 5-day return and 5-day abnormal volume supplied as separate unmultiplied components) should expose this asymmetry where mirror-image covariance factors and sparse rectified products did not. The direction is still unverified and must be checked by single-factor rank IC.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/d99f8d17a8264255b7e54121e4e38c7a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "AbnVolume_Level_20D_L20",
+  "expression": "LOG((TS_MEAN($volume, 20) + 1) / (DELAY(TS_MEDIAN($volume, 20), 20) + 1))",
+  "proposed_expression": "LOG((TS_MEAN($volume, 20) + 1) / (DELAY(TS_MEDIAN($volume, 20), 20) + 1))",
+  "description": "Unconditional abnormal-volume level: log ratio of the 20-day mean volume to the 20-day median volume measured over the preceding, non-overlapping 20 days (lagged by 20 days). This is the common component shared by the up-day and down-day volume legs, supplied as its own factor so the asymmetry (spread) factor can be attributed separately. Dense, scale-free and defined for every stock with 40 days of history. Sign is open (liquidity pressure predicts negative, the high-volume return premium predicts positive) and must be verified by single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume asymmetry framework, whether volume over the past 5 to 10 trading days concentrated on up days or on down days is expected to carry information for next-several-days cross-sectional returns that is distinct from both the common abnormal-volume level and plain 5-day reversal; supplying level, asymmetry and 5-day return as separate dense factors, with shorter windows and stronger shrinkage for the asymmetry, should expose this signal if it exists. The expected sign (up-day volume concentration precedes underperformance) is still unverified after four joint runs and counts as supported only if the spread factors show non-zero single-factor rank IC beyond the level factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/c3f871d9f5be42f69f2d69f9045d4c93",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "UpDown_RelVolume_Spread_10D_K3",
+  "expression": "LOG(((TS_SUM((($return > 0) ? ($volume) : (0)), 10) + 3 * TS_MEAN($volume, 10)) / (TS_SUM((($return > 0) ? (1) : (0)), 10) + 3) + 1) / ((TS_SUM((($return < 0) ? ($volume) : (0)), 10) + 3 * TS_MEAN($volume, 10)) / (TS_SUM((($return < 0) ? (1) : (0)), 10) + 3) + 1))",
+  "proposed_expression": "LOG(((TS_SUM((($return > 0) ? ($volume) : (0)), 10) + 3 * TS_MEAN($volume, 10)) / (TS_SUM((($return > 0) ? (1) : (0)), 10) + 3) + 1) / ((TS_SUM((($return < 0) ? ($volume) : (0)), 10) + 3 * TS_MEAN($volume, 10)) / (TS_SUM((($return < 0) ? (1) : (0)), 10) + 3) + 1))",
+  "description": "Up-minus-down volume asymmetry over 10 days: log ratio of the shrunk mean volume on up days ($return > 0) to the shrunk mean volume on down days ($return < 0). Each conditional mean is stabilised with 3 pseudo-observations equal to the 10-day mean volume, so a leg with only one or two days is not driven by a single volume spike; this shrinkage also compresses the spread toward zero. The common abnormal-volume level cancels in the ratio, so the factor isolates where volume concentrated rather than how much volume there was. Positive values mean volume concentrated on up days. Expected negative relation to next-several-days return, but unverified; it counts as supported only if its single-factor rank IC is non-zero beyond the level factor.",
+  "decision": false,
+  "hypothesis": "Within the price-volume asymmetry framework, whether volume over the past 5 to 10 trading days concentrated on up days or on down days is expected to carry information for next-several-days cross-sectional returns that is distinct from both the common abnormal-volume level and plain 5-day reversal; supplying level, asymmetry and 5-day return as separate dense factors, with shorter windows and stronger shrinkage for the asymmetry, should expose this signal if it exists. The expected sign (up-day volume concentration precedes underperformance) is still unverified after four joint runs and counts as supported only if the spread factors show non-zero single-factor rank IC beyond the level factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/16b6da75bdf24276b1b0fc1c903dd0a5",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Return_5D",
+  "expression": "$close / DELAY($close, 5) - 1",
+  "proposed_expression": "$close / DELAY($close, 5) - 1",
+  "description": "Plain 5-day close-to-close return, supplied as an unmultiplied plain-reversal control. It lets a tree model learn the return-by-volume quadrants itself when combined with the level and spread factors, and it lets attribution check whether any joint gain comes from ordinary 5-day reversal rather than from volume asymmetry. Expected negative relation to next-several-days return (short-term reversal); any improvement must not be attributed to volume without checking this factor's single-factor rank IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume asymmetry framework, whether volume over the past 5 to 10 trading days concentrated on up days or on down days is expected to carry information for next-several-days cross-sectional returns that is distinct from both the common abnormal-volume level and plain 5-day reversal; supplying level, asymmetry and 5-day return as separate dense factors, with shorter windows and stronger shrinkage for the asymmetry, should expose this signal if it exists. The expected sign (up-day volume concentration precedes underperformance) is still unverified after four joint runs and counts as supported only if the spread factors show non-zero single-factor rank IC beyond the level factor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t5/workspace/988f15ff1ed94c22a4edc77e9d05d632",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

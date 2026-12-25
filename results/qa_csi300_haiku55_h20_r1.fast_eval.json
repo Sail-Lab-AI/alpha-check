@@ -1,0 +1,226 @@
+{
+  "validation": {
+    "ic": 0.03578711673617363,
+    "ic_std": 0.136022686958313,
+    "icir": 0.26309667553576077,
+    "ric": 0.045381393283605576,
+    "ric_std": 0.15567514300346375,
+    "ricir": 0.29151341959965854,
+    "ret": -0.00560686195967719,
+    "ret_std": 0.002721332246437669,
+    "retir": -0.0171694763567146,
+    "ret_sharpe": -0.27255696058273315,
+    "ret_mdd": 0.20489701628684998
+  },
+  "test": {
+    "ic": 0.04246995598077774,
+    "ic_std": 0.16156408190727234,
+    "icir": 0.26286755991441735,
+    "ric": 0.041132040321826935,
+    "ric_std": 0.1751447468996048,
+    "ricir": 0.2348459833934063,
+    "ret": 0.06942371517652646,
+    "ret_std": 0.0035834452137351036,
+    "retir": 0.08005559984614165,
+    "ret_sharpe": 1.270843267440796,
+    "ret_mdd": 0.2622241675853729
+  },
+  "n_fallback_days": 1084,
+  "n_factors": 32,
+  "n_library": 32,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Absorption_Volume_Reversal_10D",
+      "test_ric": 0.01691647805273533,
+      "test_ricir": 0.17717841267585754,
+      "mine_ric": 0.02204974740743637
+    },
+    {
+      "name": "Absorption_Day_Count_10D",
+      "test_ric": 0.016574792563915253,
+      "test_ricir": 0.17833182215690613,
+      "mine_ric": 0.02119295485317707
+    },
+    {
+      "name": "Liquidity_Scaled_Absorption_10D",
+      "test_ric": 0.013545454479753971,
+      "test_ricir": 0.1479354053735733,
+      "mine_ric": 0.016672618687152863
+    },
+    {
+      "name": "PV_State_Accumulation_Distribution_20D_60D",
+      "test_ric": 0.013525844551622868,
+      "test_ricir": 0.11881628632545471,
+      "mine_ric": 0.025243030861020088
+    },
+    {
+      "name": "Volume_ZScore_60D",
+      "test_ric": -0.01737978495657444,
+      "test_ricir": -0.14351245760917664,
+      "mine_ric": -0.023153305053710938
+    },
+    {
+      "name": "Return_20D",
+      "test_ric": -0.03728344663977623,
+      "test_ricir": -0.183803528547287,
+      "mine_ric": -0.037979356944561005
+    },
+    {
+      "name": "Held_Gap_Signal_5D",
+      "test_ric": 0.003995564300566912,
+      "test_ricir": 0.03110136277973652,
+      "mine_ric": -0.0032067226711660624
+    },
+    {
+      "name": "Held_Gap_Signal_10D",
+      "test_ric": -0.0012950238306075335,
+      "test_ricir": -0.010409635491669178,
+      "mine_ric": -0.005824191961437464
+    },
+    {
+      "name": "Held_Gap_Signal_20D",
+      "test_ric": -0.008791735395789146,
+      "test_ricir": -0.07542175054550171,
+      "mine_ric": -0.012764149345457554
+    },
+    {
+      "name": "Overnight_Intraday_Gap_Spread_ZScore_20D",
+      "test_ric": 0.0452999509871006,
+      "test_ricir": 0.29196104407310486,
+      "mine_ric": 0.03529555723071098
+    },
+    {
+      "name": "Overnight_Intraday_Gap_Spread_ZScore_10D",
+      "test_ric": 0.025584368035197258,
+      "test_ricir": 0.15207695960998535,
+      "mine_ric": 0.027597349137067795
+    },
+    {
+      "name": "Overnight_Dominance_Consistency_ZScore_20D",
+      "test_ric": 0.04580976441502571,
+      "test_ricir": 0.29573166370391846,
+      "mine_ric": 0.033468376845121384
+    },
+    {
+      "name": "Overnight_Gap_Volatility_Std_Trend_Signal_20D",
+      "test_ric": 0.01145064365118742,
+      "test_ricir": 0.11238183081150055,
+      "mine_ric": 0.005317303352057934
+    },
+    {
+      "name": "Volume_Gated_Gap_Trend_Signal_5D_Sum",
+      "test_ric": -0.0010087148984894156,
+      "test_ricir": -0.011557307094335556,
+      "mine_ric": -0.0008269730606116354
+    },
+    {
+      "name": "Gap_Hold_Ratio_Threshold_Mean_10D",
+      "test_ric": 0.0052644130773842335,
+      "test_ricir": 0.06818308681249619,
+      "mine_ric": 0.012056021951138973
+    },
+    {
+      "name": "Composite_Gap_Absorption_Signal_10D",
+      "test_ric": 0.026996374130249023,
+      "test_ricir": 0.16013263165950775,
+      "mine_ric": 0.028931964188814163
+    },
+    {
+      "name": "Overnight_Intraday_Gap_Zscore_10D",
+      "test_ric": 0.025584623217582703,
+      "test_ricir": 0.15207840502262115,
+      "mine_ric": 0.02759765274822712
+    },
+    {
+      "name": "Liquidity_Scaled_Absorption_Ratio_10D",
+      "test_ric": 0.04682666063308716,
+      "test_ricir": 0.33724740147590637,
+      "mine_ric": 0.004311020486056805
+    },
+    {
+      "name": "Realized_Skew_Rank_20D",
+      "test_ric": 0.022436166182160378,
+      "test_ricir": 0.1910371333360672,
+      "mine_ric": 0.019081072881817818
+    },
+    {
+      "name": "Realized_Skew_Rank_20D_Smoothed_5D",
+      "test_ric": 0.02094372548162937,
+      "test_ricir": 0.1777365505695343,
+      "mine_ric": 0.014733627438545227
+    },
+    {
+      "name": "Mean_Median_Gap_Lottery_Rank_20D",
+      "test_ric": 0.0001263701997231692,
+      "test_ricir": 0.001584347803145647,
+      "mine_ric": 0.013227500021457672
+    },
+    {
+      "name": "CLV_Compression_Parkinson_Composite_10D",
+      "test_ric": 0.008225125260651112,
+      "test_ricir": 0.043049395084381104,
+      "mine_ric": -0.004074620082974434
+    },
+    {
+      "name": "Parkinson_Volatility_Compression_Ratio_5_60D",
+      "test_ric": -0.00559390289708972,
+      "test_ricir": -0.03600195422768593,
+      "mine_ric": -0.001421632943674922
+    },
+    {
+      "name": "Close_Location_Value_CS_ZScore_10D",
+      "test_ric": 0.008129918947815895,
+      "test_ricir": 0.04255503788590431,
+      "mine_ric": -0.004174709320068359
+    },
+    {
+      "name": "Gap_Reversal_Vol_Scaled_Held_5D",
+      "test_ric": -0.002138122683390975,
+      "test_ricir": -0.021670568734407425,
+      "mine_ric": -0.01309728343039751
+    },
+    {
+      "name": "Closing_Location_Value_10D",
+      "test_ric": -0.008129858411848545,
+      "test_ricir": -0.042554713785648346,
+      "mine_ric": 0.004174663685262203
+    },
+    {
+      "name": "Parkinson_Regime_Gated_CLV_10D",
+      "test_ric": -0.007240499835461378,
+      "test_ricir": -0.039551492780447006,
+      "mine_ric": -0.004196919966489077
+    },
+    {
+      "name": "MMG20_Smoothed_Rank_5D",
+      "test_ric": -0.0013029467081651092,
+      "test_ricir": -0.01616564951837063,
+      "mine_ric": -0.013233563862740993
+    },
+    {
+      "name": "Overnight_Gap_Rank_10D",
+      "test_ric": 0.014355451799929142,
+      "test_ricir": 0.10792939364910126,
+      "mine_ric": 0.013759298250079155
+    },
+    {
+      "name": "Liquidity_Scaled_MMG_Rank_5D",
+      "test_ric": -0.007648871745914221,
+      "test_ricir": -0.09709508717060089,
+      "mine_ric": -0.0017615644028410316
+    },
+    {
+      "name": "VWAP60_Cost_Basis_Deviation_Gated_Amihud",
+      "test_ric": 0.028329936787486076,
+      "test_ricir": 0.15290150046348572,
+      "mine_ric": 0.02258741669356823
+    },
+    {
+      "name": "VWAP60_Deviation_Reversion_Gated_Amihud_Quintile",
+      "test_ric": 0.026568086817860603,
+      "test_ricir": 0.14364080131053925,
+      "mine_ric": 0.024288557469844818
+    }
+  ]
+}

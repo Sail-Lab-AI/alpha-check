@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Momentum_Gap_5D",
+  "expression": "($close / (DELAY($close, 5) + 1e-8) - 1) - ($volume / (DELAY($volume, 5) + 1e-8) - 1)",
+  "proposed_expression": "($close / (DELAY($close, 5) + 1e-8) - 1) - ($volume / (DELAY($volume, 5) + 1e-8) - 1)",
+  "description": "Price-volume momentum divergence over a 5-trading-day look-back. It is the 5-day price return minus the 5-day volume change. A large positive value means price has risen faster than volume, which the hypothesis associates with weaker subsequent returns over the next 5 trading days. Denominators carry a small constant to avoid division by zero.",
+  "decision": false,
+  "hypothesis": "Stocks whose 10-day price momentum rises while 10-day volume momentum falls (price-volume divergence) will underperform over the next 5 trading days, so the factor Factor = ($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1) should have a negative cross-sectional rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/e325b6912e244473988f1c88a8a959bc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Momentum_Gap_10D",
+  "expression": "($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1)",
+  "proposed_expression": "($close / (DELAY($close, 10) + 1e-8) - 1) - ($volume / (DELAY($volume, 10) + 1e-8) - 1)",
+  "description": "Price-volume momentum divergence over a 10-trading-day look-back, the window specified in the hypothesis. It is the 10-day price return minus the 10-day volume change. A large positive value indicates price advancing without matching volume participation, which the hypothesis expects to predict underperformance over the next 5 trading days. Denominators carry a small constant to avoid division by zero.",
+  "decision": false,
+  "hypothesis": "Stocks whose 10-day price momentum rises while 10-day volume momentum falls (price-volume divergence) will underperform over the next 5 trading days, so the factor Factor = ($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1) should have a negative cross-sectional rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/8ef4757cdbb8435f8b8878ca9f4acef1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Momentum_Gap_20D",
+  "expression": "($close / (DELAY($close, 20) + 1e-8) - 1) - ($volume / (DELAY($volume, 20) + 1e-8) - 1)",
+  "proposed_expression": "($close / (DELAY($close, 20) + 1e-8) - 1) - ($volume / (DELAY($volume, 20) + 1e-8) - 1)",
+  "description": "Price-volume momentum divergence over a 20-trading-day look-back. It is the 20-day price return minus the 20-day volume change. It captures the same price-volume confirmation logic over a longer, monthly-scale window to test whether the divergence effect persists at longer horizons. Denominators carry a small constant to avoid division by zero.",
+  "decision": false,
+  "hypothesis": "Stocks whose 10-day price momentum rises while 10-day volume momentum falls (price-volume divergence) will underperform over the next 5 trading days, so the factor Factor = ($close/DELAY($close,10)-1) - ($volume/DELAY($volume,10)-1) should have a negative cross-sectional rank correlation with 5-day forward returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/b560f5d4f5064f73a52b6e55dfc34be7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Clipped_Smoothed_PV_Gap_5D_3D",
+  "expression": "((DELAY($close,7)>0)&&(DELAY($volume,7)>0))?((($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8)))) + DELAY(($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8)))),1) + DELAY(($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8)))),2))/3):0",
+  "proposed_expression": "((DELAY($close,7)>0)&&(DELAY($volume,7)>0))?((($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8)))) + DELAY(($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8)))),1) + DELAY(($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8)))),2))/3):0",
+  "description": "A 5-day price-volume gap factor. For each instrument, it compares the 5-day price ratio with the 5-day volume ratio after clipping the volume ratio to [0.5, 2] to limit single-day volume shocks. The gap is then averaged over days t, t-1 and t-2 (a 3-day smoothing window). The factor is set to 0 unless the 7-day lagged close and volume are both positive, which guarantees all DELAY terms used are valid. A negative rank IC with the 5-day forward return is expected.",
+  "decision": true,
+  "hypothesis": "Replacing the unsmoothed 10-day price-volume gap with a 5-day gap, where the volume ratio is clipped to [0.5, 2] and the gap is averaged over days t, t-1 and t-2, will give a negative rank correlation with the next 5-day return and a higher IR and lower max drawdown than the raw 10-day gap, using only DELAY, arithmetic and conditional operators.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/418e1969fc7e4362a80af3d45642c532",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Clipped_Unsmoothed_PV_Gap_5D",
+  "expression": "((DELAY($close,5)>0)&&(DELAY($volume,5)>0))?(($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8))))):0",
+  "proposed_expression": "((DELAY($close,5)>0)&&(DELAY($volume,5)>0))?(($close/(DELAY($close,5)+1e-8))-((($volume/(DELAY($volume,5)+1e-8))>2)?2:((($volume/(DELAY($volume,5)+1e-8))<0.5)?0.5:($volume/(DELAY($volume,5)+1e-8))))):0",
+  "description": "A 5-day price-volume gap factor with the same clipped volume ratio as the smoothed version, but with no smoothing. It uses only the current-day gap, so it isolates the effect of smoothing when compared with the smoothed clipped factor. The factor is set to 0 where the 5-day lagged close or volume is not positive.",
+  "decision": true,
+  "hypothesis": "Replacing the unsmoothed 10-day price-volume gap with a 5-day gap, where the volume ratio is clipped to [0.5, 2] and the gap is averaged over days t, t-1 and t-2, will give a negative rank correlation with the next 5-day return and a higher IR and lower max drawdown than the raw 10-day gap, using only DELAY, arithmetic and conditional operators.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/6990ba55dd0d4e6a862c16041c54118e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Unclipped_Smoothed_PV_Gap_5D_3D",
+  "expression": "((DELAY($close,7)>0)&&(DELAY($volume,7)>0))?((($close/(DELAY($close,5)+1e-8))-($volume/(DELAY($volume,5)+1e-8)) + DELAY(($close/(DELAY($close,5)+1e-8))-($volume/(DELAY($volume,5)+1e-8)),1) + DELAY(($close/(DELAY($close,5)+1e-8))-($volume/(DELAY($volume,5)+1e-8)),2))/3):0",
+  "proposed_expression": "((DELAY($close,7)>0)&&(DELAY($volume,7)>0))?((($close/(DELAY($close,5)+1e-8))-($volume/(DELAY($volume,5)+1e-8)) + DELAY(($close/(DELAY($close,5)+1e-8))-($volume/(DELAY($volume,5)+1e-8)),1) + DELAY(($close/(DELAY($close,5)+1e-8))-($volume/(DELAY($volume,5)+1e-8)),2))/3):0",
+  "description": "A 5-day price-volume gap factor with the same 3-day smoothing as the clipped smoothed version, but with no volume clipping. Comparing it with the smoothed clipped factor isolates the effect of clipping extreme volume ratios. The factor is set to 0 unless the 7-day lagged close and volume are both positive.",
+  "decision": true,
+  "hypothesis": "Replacing the unsmoothed 10-day price-volume gap with a 5-day gap, where the volume ratio is clipped to [0.5, 2] and the gap is averaged over days t, t-1 and t-2, will give a negative rank correlation with the next 5-day return and a higher IR and lower max drawdown than the raw 10-day gap, using only DELAY, arithmetic and conditional operators.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/15d70a32a6b44e8897ae9a5fefcbf754",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_Smoothed_Gap_Range_Scaled_Neg_5D",
+  "expression": "-TS_MEAN($close/DELAY($close,5)-MIN(MAX($volume/DELAY($volume,5),0.5),2),3)/(TS_SUM(($high-$low)/$close,5)/5+0.001)",
+  "proposed_expression": "-TS_MEAN($close/DELAY($close,5)-MIN(MAX($volume/DELAY($volume,5),0.5),2),3)/(TS_SUM(($high-$low)/$close,5)/5+0.001)",
+  "description": "Measures the 5-day price-volume gap, where the price ratio over 5 days is compared with the volume ratio over 5 days clipped to [0.5, 2]. The gap is smoothed with a 3-day moving average, negated so that larger values predict lower forward returns, and divided by the 5-day average intraday range ($high-$low)/$close plus 0.001 to scale out high-volatility names. The clipping is written with MIN(MAX(.)) rather than conditionals, and the range average is written as a 5-day sum divided by 5.",
+  "decision": true,
+  "hypothesis": "Dividing the clipped, 3-day smoothed 5-day price-volume gap by the 5-day average daily high-low range (plus 0.001) and negating the result gives a factor with a negative rank IC against the next 5-day return, and its max drawdown magnitude falls to 0.15 or less while IR stays at or above 0.546 and annualized return stays at or above 0.068.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/7adb7835196a475f8bfa3a510b3f8081",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_Smoothed_Gap_Return_Scaled_Neg_5D",
+  "expression": "-TS_MEAN($close/DELAY($close,5)-MIN(MAX($volume/DELAY($volume,5),0.5),2),3)/(TS_MEAN(ABS($return),5)+0.001)",
+  "proposed_expression": "-TS_MEAN($close/DELAY($close,5)-MIN(MAX($volume/DELAY($volume,5),0.5),2),3)/(TS_MEAN(ABS($return),5)+0.001)",
+  "description": "Same clipped 5-day price-volume gap, smoothed over 3 days and negated, but scaled by the 5-day mean absolute daily return instead of the intraday range. This isolates the effect of the volatility proxy by replacing only the scaling term. The absolute return is used as a close-to-close volatility measure, with a 0.001 stabilizer.",
+  "decision": true,
+  "hypothesis": "Dividing the clipped, 3-day smoothed 5-day price-volume gap by the 5-day average daily high-low range (plus 0.001) and negating the result gives a factor with a negative rank IC against the next 5-day return, and its max drawdown magnitude falls to 0.15 or less while IR stays at or above 0.546 and annualized return stays at or above 0.068.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/44cbd17f8e224c7ebb3fe1acc3e359d5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Clipped_Smoothed_Gap_Neg_5D_Unscaled",
+  "expression": "-TS_MEAN($close/DELAY($close,5)-MIN(MAX($volume/DELAY($volume,5),0.5),2),3)",
+  "proposed_expression": "-TS_MEAN($close/DELAY($close,5)-MIN(MAX($volume/DELAY($volume,5),0.5),2),3)",
+  "description": "Unscaled control version of the clipped, 3-day smoothed 5-day price-volume gap with the sign flipped. It has no volatility normalization, so it serves as the baseline for checking whether range or return scaling changes drawdown, IR, and rank IC in a separate static run.",
+  "decision": true,
+  "hypothesis": "Dividing the clipped, 3-day smoothed 5-day price-volume gap by the 5-day average daily high-low range (plus 0.001) and negating the result gives a factor with a negative rank IC against the next 5-day return, and its max drawdown magnitude falls to 0.15 or less while IR stays at or above 0.546 and annualized return stays at or above 0.068.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/451938c3602c4df9b4a12b04e7beab15",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Range_Scaled_Clipped_Gap_5D_Smoothed_Eps001",
+  "expression": "-TS_MEAN(($close/DELAY($close,5)-1)-(((($volume/DELAY($volume,5))>2)?2:((($volume/DELAY($volume,5))<0.5)?0.5:($volume/DELAY($volume,5))))-1), 5) / (TS_MEAN(($high-$low)/$close, 5) + 0.01)",
+  "proposed_expression": "-TS_MEAN(($close/DELAY($close,5)-1)-(((($volume/DELAY($volume,5))>2)?2:((($volume/DELAY($volume,5))<0.5)?0.5:($volume/DELAY($volume,5))))-1), 5) / (TS_MEAN(($high-$low)/$close, 5) + 0.01)",
+  "description": "Measures the 5-day price-volume gap, where the 5-day price change is compared with the volume-implied change after clipping the volume ratio to [0.5, 2]. The gap is averaged over a 5-day window, then divided by the 5-day average normalized daily range plus a stabilizer of 0.01, and negated. Large gaps on low-range days are damped, which targets the drawdown from extreme scores. The expression is valid only where DELAY($close,5) > 0 and DELAY($volume,5) > 0.",
+  "decision": false,
+  "hypothesis": "Winsorizing the unscaled 5-day smoothed price-volume gap at plus or minus 0.05 (5-day moving average, negated) gives a factor with a positive rank IC against the next 5-day return, IR at or above 0.546, annualized return at or above 0.068, and max drawdown magnitude at or below 0.20, outperforming the range-scaled variant whose drawdown was -0.323.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/21bde357cd214cf7acfe7e915f116b44",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Return_Volatility_Scaled_Clipped_Gap_5D_Smoothed",
+  "expression": "-TS_MEAN(($close/DELAY($close,5)-1)-(((($volume/DELAY($volume,5))>2)?2:((($volume/DELAY($volume,5))<0.5)?0.5:($volume/DELAY($volume,5))))-1), 5) / (TS_STD($return, 5) + 0.001)",
+  "proposed_expression": "-TS_MEAN(($close/DELAY($close,5)-1)-(((($volume/DELAY($volume,5))>2)?2:((($volume/DELAY($volume,5))<0.5)?0.5:($volume/DELAY($volume,5))))-1), 5) / (TS_STD($return, 5) + 0.001)",
+  "description": "Measures the same clipped 5-day price-volume gap, averaged over 5 days, and scales it by the 5-day standard deviation of daily returns plus a small stabilizer of 0.001. Unlike the range-based denominator, this uses the close-to-close volatility of the stock, so names with large return swings receive proportionally smaller exposure. The result is negated so that a larger price-over-volume momentum gap maps to a lower score.",
+  "decision": false,
+  "hypothesis": "Winsorizing the unscaled 5-day smoothed price-volume gap at plus or minus 0.05 (5-day moving average, negated) gives a factor with a positive rank IC against the next 5-day return, IR at or above 0.546, annualized return at or above 0.068, and max drawdown magnitude at or below 0.20, outperforming the range-scaled variant whose drawdown was -0.323.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/86836986c2ca43ed9260ba92cc2066a4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Winsorized_Clipped_Gap_5D_Smoothed_Unscaled",
+  "expression": "-MAX(MIN(TS_MEAN(($close/DELAY($close,5)-1)-(((($volume/DELAY($volume,5))>2)?2:((($volume/DELAY($volume,5))<0.5)?0.5:($volume/DELAY($volume,5))))-1), 5), 0.05), -0.05)",
+  "proposed_expression": "-MAX(MIN(TS_MEAN(($close/DELAY($close,5)-1)-(((($volume/DELAY($volume,5))>2)?2:((($volume/DELAY($volume,5))<0.5)?0.5:($volume/DELAY($volume,5))))-1), 5), 0.05), -0.05)",
+  "description": "Measures the clipped 5-day price-volume gap, averaged over 5 days, and winsorizes the averaged value to the range [-0.05, 0.05] without any denominator. The clip isolates the effect of tail control on drawdown from the effect of rescaling. The result is negated so that a larger price-over-volume momentum gap maps to a lower score. The expression is valid only where DELAY($close,5) > 0 and DELAY($volume,5) > 0.",
+  "decision": false,
+  "hypothesis": "Winsorizing the unscaled 5-day smoothed price-volume gap at plus or minus 0.05 (5-day moving average, negated) gives a factor with a positive rank IC against the next 5-day return, IR at or above 0.546, annualized return at or above 0.068, and max drawdown magnitude at or below 0.20, outperforming the range-scaled variant whose drawdown was -0.323.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/33f7c600034649e3957eb25e959f9105",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Clipped_PV_Gap_MinMax_Smooth3_Winsor010_5D",
+  "expression": "-MIN(MAX((($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),1) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),2))/3, -0.10), 0.10)",
+  "proposed_expression": "-MIN(MAX((($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),1) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),2))/3, -0.10), 0.10)",
+  "description": "Negated, 3-day smoothed 5-day price-volume gap. The 5-day price ratio is compared with the volume ratio clipped to [0.5, 2] using MIN/MAX instead of a conditional chain. The gap is averaged over days t, t-1 and t-2, negated, and winsorized at a fixed symmetric bound of ±0.10. Positive values indicate that price rose more than volume-implied activity, which is expected to reverse over the next 5 days. The factor is defined only where the 5-day lagged close and volume are positive, and the 1e-8 stabilizers guard against division by zero.",
+  "decision": false,
+  "hypothesis": "Keeping the clipped 5-day price-volume gap (volume ratio clipped to [0.5, 2]) with 3-day smoothing and negation, and replacing the fixed ±0.05 winsorization with a wider fixed symmetric bound of ±0.10 on the negated factor, gives a positive raw rank IC against the next 5-day return, IR at or above 0.546, annualized return at or above 0.068, and max drawdown magnitude at or below 0.20, while preserving the unscaled baseline's return and IR.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/39818077d7e7414a983cf01d654bc93f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Clipped_PV_Gap_MinMax_Smooth3_Winsor008_5D",
+  "expression": "-MIN(MAX((($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),1) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),2))/3, -0.08), 0.08)",
+  "proposed_expression": "-MIN(MAX((($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),1) + DELAY(($close/(DELAY($close,5)+1e-8)-MIN(MAX($volume/(DELAY($volume,5)+1e-8),0.5),2)),2))/3, -0.08), 0.08)",
+  "description": "Same construction as the ±0.10 variant, with a tighter fixed symmetric winsorization bound of ±0.08. It is a separate static factor for the bound sweep {0.08, 0.10}. The 5-day price-volume gap uses the volume ratio clipped to [0.5, 2] via MIN/MAX, is averaged over days t, t-1 and t-2, negated, and then clipped at ±0.08 to limit the influence of extreme single-name gaps while keeping most of the reversal signal.",
+  "decision": false,
+  "hypothesis": "Keeping the clipped 5-day price-volume gap (volume ratio clipped to [0.5, 2]) with 3-day smoothing and negation, and replacing the fixed ±0.05 winsorization with a wider fixed symmetric bound of ±0.10 on the negated factor, gives a positive raw rank IC against the next 5-day return, IR at or above 0.546, annualized return at or above 0.068, and max drawdown magnitude at or below 0.20, while preserving the unscaled baseline's return and IR.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t5/workspace/f9b29b24d49d4e559fc6f0a13cc74657",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

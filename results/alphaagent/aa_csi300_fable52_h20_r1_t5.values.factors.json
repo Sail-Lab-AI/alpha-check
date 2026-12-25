@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Price_Volume_Change_Correlation_20D",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 20)",
+  "description": "20-day rolling correlation between the daily return and the daily percentage change in volume. A strongly positive value means price moves are confirmed by expanding volume, so the trend is expected to persist. A negative value signals price-volume divergence and weak conviction, so the move is expected to reverse.",
+  "decision": true,
+  "hypothesis": "Price moves confirmed by abnormally high volume tend to persist over the next several days, while price moves on shrinking volume (price-volume divergence) tend to reverse; therefore factors combining short-term returns (5-20 days) with relative volume (volume divided by its 20-day mean) and the rolling 10/20-day correlation between price and volume changes should predict cross-sectional next-several-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/4b0bdcb2c17d4874a5bc0c2656a3dee0",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Momentum_5D",
+  "expression": "TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "5-day cumulative return multiplied by relative volume, defined as the 5-day mean volume divided by the 20-day mean volume. Moves that come with abnormally high volume are amplified and moves on shrinking volume are dampened, so the factor captures volume-confirmed short-term momentum.",
+  "decision": true,
+  "hypothesis": "Price moves confirmed by abnormally high volume tend to persist over the next several days, while price moves on shrinking volume (price-volume divergence) tend to reverse; therefore factors combining short-term returns (5-20 days) with relative volume (volume divided by its 20-day mean) and the rolling 10/20-day correlation between price and volume changes should predict cross-sectional next-several-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/7127a77d2e84471db8e1bea5dcd963b9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_Spread_10D",
+  "expression": "TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)",
+  "proposed_expression": "TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)",
+  "description": "10-day volume-weighted average return minus the 10-day equal-weighted average return. A positive value means the high-volume days carried above-average returns, i.e. the high-conviction component of the move is positive and expected to continue. A negative value means returns came mostly on low-volume days or high-volume days were down days.",
+  "decision": true,
+  "hypothesis": "Price moves confirmed by abnormally high volume tend to persist over the next several days, while price moves on shrinking volume (price-volume divergence) tend to reverse; therefore factors combining short-term returns (5-20 days) with relative volume (volume divided by its 20-day mean) and the rolling 10/20-day correlation between price and volume changes should predict cross-sectional next-several-day returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/cc5c170830f041c8b870b5228c154a73",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Log_Volume_Change_Return_Correlation_10D",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "description": "10-day rolling correlation between the daily return and the daily log volume change. The log volume change is roughly symmetric and much less heavy-tailed than the percentage change, so one or two volume spikes cannot dominate the short window. Positive values mean up days coincide with expanding volume and down days with contracting volume (volume-confirmed buying), which is expected to go with higher next-several-day returns; negative values indicate price-volume divergence or volume-confirmed selling.",
+  "decision": false,
+  "hypothesis": "Robust, volatility-normalized and sign-aware price-volume interaction factors (log-volume-change correlation, signed volume-confirmed momentum using the log relative-volume ratio, up-volume share, and standardized volume-weighted return spread over 5-20 day windows) predict next-several-day cross-sectional returns better than raw return-times-volume-ratio products and raw percentage-volume-change correlations, because they separate volume-confirmed moves (expected to persist) from volume-divergent moves (expected to reverse).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/ed7ad224e6234db1972fbdac102e1f7c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Signed_Volume_Confirmed_Momentum_5D",
+  "expression": "(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEAN($volume, 5) + 1e-8) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "5-day cumulative return scaled by 20-day return volatility, multiplied by the log ratio of 5-day mean volume to 20-day mean volume. The log relative-volume term is centered at zero, so the factor is a true interaction: positive for up moves on expanding volume (confirmed, expected to persist) and for down moves on shrinking volume (weak selling, expected to revert upward); negative for down moves on expanding volume and for up moves on shrinking volume (divergence, expected to reverse). Volatility scaling stops high-volatility stocks from dominating the cross-section.",
+  "decision": false,
+  "hypothesis": "Robust, volatility-normalized and sign-aware price-volume interaction factors (log-volume-change correlation, signed volume-confirmed momentum using the log relative-volume ratio, up-volume share, and standardized volume-weighted return spread over 5-20 day windows) predict next-several-day cross-sectional returns better than raw return-times-volume-ratio products and raw percentage-volume-change correlations, because they separate volume-confirmed moves (expected to persist) from volume-divergent moves (expected to reverse).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/751b32fcfcde4c098db322f23ece3028",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Up_Volume_Share_10D",
+  "expression": "SUMIF($volume, 10, $return > 0) / (TS_SUM($volume, 10) + 1e-8)",
+  "proposed_expression": "SUMIF($volume, 10, $return > 0) / (TS_SUM($volume, 10) + 1e-8)",
+  "description": "Share of total 10-day volume that traded on days with a positive return. It is bounded in [0, 1] and robust to outliers, and it measures accumulation-versus-distribution asymmetry that correlation-type factors do not capture. Values well above 0.5 indicate accumulation (volume concentrated on up days) and are expected to go with higher next-several-day returns; values well below 0.5 indicate distribution.",
+  "decision": false,
+  "hypothesis": "Robust, volatility-normalized and sign-aware price-volume interaction factors (log-volume-change correlation, signed volume-confirmed momentum using the log relative-volume ratio, up-volume share, and standardized volume-weighted return spread over 5-20 day windows) predict next-several-day cross-sectional returns better than raw return-times-volume-ratio products and raw percentage-volume-change correlations, because they separate volume-confirmed moves (expected to persist) from volume-divergent moves (expected to reverse).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/5ea6fba2f48b4816b753d2c8a284defe",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Std_Volume_Weighted_Return_Spread_20D",
+  "expression": "(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Standardized spread between the 20-day volume-weighted average return and the 20-day equal-weighted average return, divided by the 20-day return standard deviation. The spread equals Cov(return, volume) / (Mean(volume) * Std(return)), so it removes the average return level (pure price direction) and the volatility-level effect. It is positive when larger-return days carry more volume (accumulation) and negative when lower-return days carry more volume (distribution). Window is fixed at 20 days, eps = 1e-8.",
+  "decision": true,
+  "hypothesis": "Volume-asymmetry factors predict next-several-day cross-sectional returns more stably than the earlier 5-10 day price-volume products when they are purged of the pure price-direction component, estimated over 20-day windows, and kept as separate high-volume-day and low-volume-day components instead of being multiplied into one product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/4374d46499374cc48c4fd10fb25c7ece",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "High_Volume_Day_Return_20D",
+  "expression": "SUMIF($return, 20, $volume > TS_MEAN($volume, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "SUMIF($return, 20, $volume > TS_MEAN($volume, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Sum of daily returns over the past 20 days, counting only days whose volume was above its own trailing 20-day mean volume, divided by the 20-day return standard deviation. It isolates the price move that occurred on high-participation days, so the model can learn a separate persistence or reversal effect for volume-confirmed moves instead of a single price-volume product. Window is fixed at 20 days for the sum, the volume baseline and the volatility scaling, eps = 1e-8.",
+  "decision": true,
+  "hypothesis": "Volume-asymmetry factors predict next-several-day cross-sectional returns more stably than the earlier 5-10 day price-volume products when they are purged of the pure price-direction component, estimated over 20-day windows, and kept as separate high-volume-day and low-volume-day components instead of being multiplied into one product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/4ca4b19673ce4587ac6d7cd000514960",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Low_Volume_Day_Return_20D",
+  "expression": "SUMIF($return, 20, $volume <= TS_MEAN($volume, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "SUMIF($return, 20, $volume <= TS_MEAN($volume, 20)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Sum of daily returns over the past 20 days, counting only days whose volume was at or below its own trailing 20-day mean volume, divided by the 20-day return standard deviation. It isolates the price move that occurred on low-participation days, which is expected to reflect weak-conviction drift and tend to revert. Keeping it separate from the high-volume-day component lets the model fit a different sign for each volume state. Window is fixed at 20 days for the sum, the volume baseline and the volatility scaling, eps = 1e-8.",
+  "decision": true,
+  "hypothesis": "Volume-asymmetry factors predict next-several-day cross-sectional returns more stably than the earlier 5-10 day price-volume products when they are purged of the pure price-direction component, estimated over 20-day windows, and kept as separate high-volume-day and low-volume-day components instead of being multiplied into one product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/dc3e1f17ea974925b8e62183b6e76633",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "High_Low_Volume_Mean_Return_Gap_20D",
+  "expression": "(SUMIF($return, 20, $volume > TS_MEDIAN($volume, 20)) / (COUNT($volume > TS_MEDIAN($volume, 20), 20) + 1e-8) - SUMIF($return, 20, $volume <= TS_MEDIAN($volume, 20)) / (COUNT($volume <= TS_MEDIAN($volume, 20), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(SUMIF($return, 20, $volume > TS_MEDIAN($volume, 20)) / (COUNT($volume > TS_MEDIAN($volume, 20), 20) + 1e-8) - SUMIF($return, 20, $volume <= TS_MEDIAN($volume, 20)) / (COUNT($volume <= TS_MEDIAN($volume, 20), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Direction-neutral volume-asymmetry factor. Over the past 20 days it takes the mean daily return on high-volume days (volume above its own trailing 20-day median) minus the mean daily return on low-volume days (volume at or below that median), scaled by 20-day return volatility. Because it is a difference of conditional means rather than a pair of complementary sums, the total 20-day return cannot be rebuilt from it. The median threshold puts roughly 10 days in each state, so both conditional means carry similar estimation noise. Positive values mean returns were earned mainly on high-volume (information-driven) days.",
+  "decision": true,
+  "hypothesis": "Within the 20-day volume-asymmetry framework, the predictive power for next-several-day cross-sectional returns comes from the difference in returns between high-volume and low-volume days and from the return-volume co-movement, not from the total 20-day return that the separate high-volume-day and low-volume-day return sums jointly reconstruct; direction-neutral, median-balanced and log-robust factors should therefore preserve or improve on IC 0.0350 and IR 1.50.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/225bae20492f45bca3c1ecc317ca7f48",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Return_LogVolume_Corr_20D",
+  "expression": "TS_CORR($return, LOG($volume + 1), 20)",
+  "proposed_expression": "TS_CORR($return, LOG($volume + 1), 20)",
+  "description": "20-day rolling Pearson correlation between daily return and the log of daily volume. It isolates the return-volume co-movement part of the standardized volume-weighted return spread, without the volume-dispersion term (Std(volume)/Mean(volume)). The log transform compresses right-skewed volume so one or two spike days do not dominate the estimate. The factor is bounded in [-1, 1] and unaffected by the level of the 20-day return. Positive values mean higher-volume days tended to have higher returns (accumulation).",
+  "decision": true,
+  "hypothesis": "Within the 20-day volume-asymmetry framework, the predictive power for next-several-day cross-sectional returns comes from the difference in returns between high-volume and low-volume days and from the return-volume co-movement, not from the total 20-day return that the separate high-volume-day and low-volume-day return sums jointly reconstruct; direction-neutral, median-balanced and log-robust factors should therefore preserve or improve on IC 0.0350 and IR 1.50.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/7f97847207dd45db97b8424f2bec106c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Up_Day_Volume_Share_Excess_20D",
+  "expression": "SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20",
+  "proposed_expression": "SUMIF($volume, 20, $return > 0) / (TS_SUM($volume, 20) + 1e-8) - COUNT($return > 0, 20) / 20",
+  "description": "Direction-purged accumulation measure. It is the share of total 20-day volume traded on up days (return > 0) minus the share of up days in the same 20-day window. Subtracting the up-day count share removes the mechanical link between up-volume share and recent return direction. What remains is whether up days carried more volume per day than down days. Positive values indicate heavier participation on up days (accumulation), negative values indicate heavier participation on down days (distribution).",
+  "decision": true,
+  "hypothesis": "Within the 20-day volume-asymmetry framework, the predictive power for next-several-day cross-sectional returns comes from the difference in returns between high-volume and low-volume days and from the return-volume co-movement, not from the total 20-day return that the separate high-volume-day and low-volume-day return sums jointly reconstruct; direction-neutral, median-balanced and log-robust factors should therefore preserve or improve on IC 0.0350 and IR 1.50.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/2ed156e598c74655bacc336c5eaf471c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Intraday_Return_AbnVolume_Corr_20D",
+  "expression": "TS_CORR($close / $open - 1, LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 20)",
+  "proposed_expression": "TS_CORR($close / $open - 1, LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 60), 1) + 1)), 20)",
+  "description": "20-day rolling correlation between the intraday return (close/open - 1), which is the part of the daily price move actually traded with that day's volume, and abnormal log volume measured against the stock's own lagged 60-day mean volume. The baseline is lagged by one day so the current day is not in its own baseline, which separates day-level volume surprises from slow volume trends. A higher value means intraday gains tend to occur on abnormally high volume (accumulation) and intraday losses on abnormally low volume. The overnight-return contrast factor from the hypothesis is omitted here because of the three-factor limit.",
+  "decision": false,
+  "hypothesis": "Within the 20-day volume-asymmetry framework, the direction-neutral price-volume signal predicts next-several-day cross-sectional returns better when volume is measured as abnormal log volume relative to the stock's own lagged 60-day baseline, when the return leg is restricted to the intraday return (close/open - 1) that is actually traded with that day's volume (with the overnight gap kept as a separate contrast factor), when high- and low-volume days are defined by top and bottom 30% volume ranks instead of a median split, and when up-day versus down-day volume is compared through a log ratio of conditional mean volumes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/97ffd22563ea49efaec2096196556fac",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "High_Low_Volume_Tercile_Return_Gap_20D",
+  "expression": "(SUMIF($return, 20, $volume > TS_QUANTILE($volume, 20, 0.7)) / (COUNT($volume > TS_QUANTILE($volume, 20, 0.7), 20) + 1e-8) - SUMIF($return, 20, $volume <= TS_QUANTILE($volume, 20, 0.3)) / (COUNT($volume <= TS_QUANTILE($volume, 20, 0.3), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(SUMIF($return, 20, $volume > TS_QUANTILE($volume, 20, 0.7)) / (COUNT($volume > TS_QUANTILE($volume, 20, 0.7), 20) + 1e-8) - SUMIF($return, 20, $volume <= TS_QUANTILE($volume, 20, 0.3)) / (COUNT($volume <= TS_QUANTILE($volume, 20, 0.3), 20) + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Difference between the mean daily return on high-volume days and the mean daily return on low-volume days over the past 20 days, divided by 20-day return volatility. A day is high-volume if its volume is above the 70th percentile of its trailing 20-day volume (top 30% rank) and low-volume if it is at or below the 30th percentile (bottom 30% rank). Near-median days, whose volume label is mostly noise, are dropped. The rolling-quantile threshold is equivalent to the TS_RANK top/bottom 30% rule in the hypothesis and avoids ambiguity about whether TS_RANK returns a percentile or an ordinal rank. The factor is direction-neutral by construction because it is a gap of conditional means, not a sum of returns.",
+  "decision": false,
+  "hypothesis": "Within the 20-day volume-asymmetry framework, the direction-neutral price-volume signal predicts next-several-day cross-sectional returns better when volume is measured as abnormal log volume relative to the stock's own lagged 60-day baseline, when the return leg is restricted to the intraday return (close/open - 1) that is actually traded with that day's volume (with the overnight gap kept as a separate contrast factor), when high- and low-volume days are defined by top and bottom 30% volume ranks instead of a median split, and when up-day versus down-day volume is compared through a log ratio of conditional mean volumes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/86da1d4861234642b61d785271fdd063",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Up_Down_Mean_Volume_LogRatio_20D",
+  "expression": "LOG((SUMIF($volume, 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8) + 1) / (SUMIF($volume, 20, $return < 0) / (COUNT($return < 0, 20) + 1e-8) + 1))",
+  "proposed_expression": "LOG((SUMIF($volume, 20, $return > 0) / (COUNT($return > 0, 20) + 1e-8) + 1) / (SUMIF($volume, 20, $return < 0) / (COUNT($return < 0, 20) + 1e-8) + 1))",
+  "description": "Log ratio of the mean volume on up days (return > 0) to the mean volume on down days (return < 0) over the past 20 days. Because it compares conditional mean volumes, it does not depend mechanically on how many up days there were. The log makes it symmetric around zero and less sensitive to a single volume spike than a linear up-day volume share. Positive values mean up days carry more volume than down days (accumulation); negative values mean distribution.",
+  "decision": false,
+  "hypothesis": "Within the 20-day volume-asymmetry framework, the direction-neutral price-volume signal predicts next-several-day cross-sectional returns better when volume is measured as abnormal log volume relative to the stock's own lagged 60-day baseline, when the return leg is restricted to the intraday return (close/open - 1) that is actually traded with that day's volume (with the overnight gap kept as a separate contrast factor), when high- and low-volume days are defined by top and bottom 30% volume ranks instead of a median split, and when up-day versus down-day volume is compared through a log ratio of conditional mean volumes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r1_t5/workspace/7e65246c08324e4fb80a1df5b564eff3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

@@ -1,0 +1,196 @@
+{
+  "validation": {
+    "ic": -0.003651328617706895,
+    "ic_std": 0.06170085817575455,
+    "icir": -0.059177922733361435,
+    "ric": -0.01087842509150505,
+    "ric_std": 0.14107614755630493,
+    "ricir": -0.07711030730523287,
+    "ret": 0.03881543797130386,
+    "ret_std": 0.002160445088520646,
+    "retir": 0.14334900018223867,
+    "ret_sharpe": 2.27559494972229,
+    "ret_mdd": 0.1284157931804657
+  },
+  "test": {
+    "ic": 0.014621137641370296,
+    "ic_std": 0.06907185167074203,
+    "icir": 0.2116801169754021,
+    "ric": 0.011574148200452328,
+    "ric_std": 0.0672498345375061,
+    "ricir": 0.17210671639641395,
+    "ret": 0.14561056660022587,
+    "ret_std": 0.002310650423169136,
+    "retir": 0.25173289085795403,
+    "ret_sharpe": 3.996135711669922,
+    "ret_mdd": 0.11688900738954544
+  },
+  "n_fallback_days": 0,
+  "n_factors": 27,
+  "n_library": 27,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Volume_Weighted_CLV_Illiquidity_Rank_20D",
+      "test_ric": 0.005396723747253418,
+      "test_ricir": 0.048835963010787964,
+      "mine_ric": -0.005993104539811611
+    },
+    {
+      "name": "Volume_Weighted_CLV_Rank_20D",
+      "test_ric": 0.005362240131944418,
+      "test_ricir": 0.0416116937994957,
+      "mine_ric": -0.006525889039039612
+    },
+    {
+      "name": "Mean_CLV_Illiquidity_Product_Rank_20D",
+      "test_ric": 0.006865226663649082,
+      "test_ricir": 0.06417819857597351,
+      "mine_ric": -0.004886308219283819
+    },
+    {
+      "name": "Volume_Spike_Close_Reversal_5D",
+      "test_ric": 0.0018106555799022317,
+      "test_ricir": 0.03158349543809891,
+      "mine_ric": -0.0037020298186689615
+    },
+    {
+      "name": "Market_Vol_Weighted_Volume_Reversal_5D",
+      "test_ric": 0.0018106555799022317,
+      "test_ricir": 0.03158349543809891,
+      "mine_ric": -0.0037020298186689615
+    },
+    {
+      "name": "Overnight_Intraday_Imbalance_20D",
+      "test_ric": -0.016817957162857056,
+      "test_ricir": -0.137591153383255,
+      "mine_ric": 0.002017584629356861
+    },
+    {
+      "name": "Residualized_Overnight_Intraday_Imbalance_20D",
+      "test_ric": -0.011574231088161469,
+      "test_ricir": -0.17210811376571655,
+      "mine_ric": -0.009420184418559074
+    },
+    {
+      "name": "Gap_Sign_Persistence_20D",
+      "test_ric": 0.0001809489040169865,
+      "test_ricir": 0.021740145981311798,
+      "mine_ric": 0.00036357357748784125
+    },
+    {
+      "name": "Agreement_Gated_CLV_Amihud_Overnight_Fusion_20D_60D",
+      "test_ric": -0.005246186628937721,
+      "test_ricir": -0.05521749332547188,
+      "mine_ric": -0.0037768674083054066
+    },
+    {
+      "name": "Volume_Weighted_CLV_Amihud_Channel_20D_60D",
+      "test_ric": 0.014023550786077976,
+      "test_ricir": 0.19096802175045013,
+      "mine_ric": 0.005471562966704369
+    },
+    {
+      "name": "Overnight_Intraday_Imbalance_Channel_20D_60D",
+      "test_ric": 0.002698518568649888,
+      "test_ricir": 0.02959250658750534,
+      "mine_ric": 0.011279644444584846
+    },
+    {
+      "name": "Slow_Close_Location_Illiquidity_Rank_S20",
+      "test_ric": -0.0005359923234209418,
+      "test_ricir": -0.004371253773570061,
+      "mine_ric": -0.0060800351202487946
+    },
+    {
+      "name": "Volume_Shock_Close_Failure_Reversal_F5",
+      "test_ric": 0.006325891707092524,
+      "test_ricir": 0.10381825268268585,
+      "mine_ric": -0.003876754781231284
+    },
+    {
+      "name": "Volume_Shock_Regime_Gate_5D",
+      "test_ric": 0.000855284568388015,
+      "test_ricir": 0.010583934374153614,
+      "mine_ric": -0.004668417852371931
+    },
+    {
+      "name": "Spike_Reversal_Alignment_Score_60D_20D",
+      "test_ric": -0.002404560800641775,
+      "test_ricir": -0.032206472009420395,
+      "mine_ric": 0.0017056589713320136
+    },
+    {
+      "name": "Volume_Spike_Tail_Shock_Reversal_60D_20D",
+      "test_ric": -0.005148969125002623,
+      "test_ricir": -0.07527559250593185,
+      "mine_ric": 0.003563511185348034
+    },
+    {
+      "name": "Gap_Fade_Retracement_20D",
+      "test_ric": 0.009076688438653946,
+      "test_ricir": 0.09957334399223328,
+      "mine_ric": -0.00011557256220839918
+    },
+    {
+      "name": "Gap_Continuation_Retracement_20D",
+      "test_ric": 0.0032628586050122976,
+      "test_ricir": 0.03310662880539894,
+      "mine_ric": 0.0005729238619096577
+    },
+    {
+      "name": "Gap_Fade_Sum_20D_Normalized",
+      "test_ric": 0.0029046572744846344,
+      "test_ricir": 0.021957144141197205,
+      "mine_ric": 0.006138379219919443
+    },
+    {
+      "name": "VWCLV_Amihud_Product_20D",
+      "test_ric": 0.005396723747253418,
+      "test_ricir": 0.048835963010787964,
+      "mine_ric": -0.005993104539811611
+    },
+    {
+      "name": "Overnight_Intraday_Imbalance_20D",
+      "test_ric": -0.01681787520647049,
+      "test_ricir": -0.13759060204029083,
+      "mine_ric": 0.002017567167058587
+    },
+    {
+      "name": "Volume_Shock_Close_Failure_Reversal_60D",
+      "test_ric": 0.003182104090228677,
+      "test_ricir": 0.06107513606548309,
+      "mine_ric": -0.005252652335911989
+    },
+    {
+      "name": "Volume_Weighted_CLV_Illiquidity_Composite_20D",
+      "test_ric": -0.0005358753260225058,
+      "test_ricir": -0.004370297770947218,
+      "mine_ric": -0.006080173887312412
+    },
+    {
+      "name": "Return_Concentration_Volume_Gated_Reversal_20D",
+      "test_ric": -0.0020977724343538284,
+      "test_ricir": -0.026613567024469376,
+      "mine_ric": 0.003412430640310049
+    },
+    {
+      "name": "Absorption_Anchor_Distance_EMA29_60D",
+      "test_ric": -0.00046825726167298853,
+      "test_ricir": -0.003217236837372184,
+      "mine_ric": -0.007832233794033527
+    },
+    {
+      "name": "Absorption_Count_Anchor_Distance_40D",
+      "test_ric": -0.008183077909052372,
+      "test_ricir": -0.06628450006246567,
+      "mine_ric": -0.004694553557783365
+    },
+    {
+      "name": "Concentration_Adjusted_Anchor_Distance_20D",
+      "test_ric": -0.00029470602748915553,
+      "test_ricir": -0.0020214386750012636,
+      "mine_ric": -0.007828760892152786
+    }
+  ]
+}

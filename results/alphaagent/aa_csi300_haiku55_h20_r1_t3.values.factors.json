@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Intraday_Move_Clipped_1D",
+  "expression": "MAX(MIN(($close - $open) / ($open + 1e-8) * $volume / (DELAY($volume, 1) + 1e-8), 5), -5)",
+  "proposed_expression": "MAX(MIN(($close - $open) / ($open + 1e-8) * $volume / (DELAY($volume, 1) + 1e-8), 5), -5)",
+  "description": "Directly implements the volume-confirmed intraday move hypothesis. It multiplies the intraday return (close minus open, divided by open) by the ratio of today's volume to yesterday's volume (1-day lag), then clips the product to [-5, 5] to limit the influence of volume spikes on event days. A small constant prevents division by zero.",
+  "decision": true,
+  "hypothesis": "A volume-confirmed intraday price move, defined as the intraday return (close minus open, divided by open) multiplied by the ratio of today's volume to yesterday's volume, positively predicts the next 5 trading days' returns of an instrument.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/e55ae66d875e48a8b34c3ee03fe89596",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Intraday_Move_LogRatio_SMA5",
+  "expression": "TS_MEAN(($close - $open) / ($open + 1e-8) * LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(($close - $open) / ($open + 1e-8) * LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 5)",
+  "description": "Smoothed variant of the volume-confirmed intraday move. It replaces the raw volume ratio with its natural logarithm, which compresses unbounded volume spikes and keeps the sign symmetric around equal volume, multiplies it by the intraday return, and averages the result over the past 5 trading days to reduce high-frequency noise.",
+  "decision": true,
+  "hypothesis": "A volume-confirmed intraday price move, defined as the intraday return (close minus open, divided by open) multiplied by the ratio of today's volume to yesterday's volume, positively predicts the next 5 trading days' returns of an instrument.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/8dfc17974d4d4c099fccf144ca07279e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Confirmed_Intraday_Move_CS_Rank_1D",
+  "expression": "RANK(($close - $open) / ($open + 1e-8) * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8)))",
+  "proposed_expression": "RANK(($close - $open) / ($open + 1e-8) * (DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8)))",
+  "description": "Cross-sectional rank version of the volume-confirmed intraday move. It uses the percentage change in volume (DELTA of volume divided by lagged volume, equivalent to the volume ratio minus one) instead of the raw ratio, multiplies it by the intraday return, and ranks the result across instruments on each day to obtain a bounded, outlier-robust signal comparable across the cross-section.",
+  "decision": true,
+  "hypothesis": "A volume-confirmed intraday price move, defined as the intraday return (close minus open, divided by open) multiplied by the ratio of today's volume to yesterday's volume, positively predicts the next 5 trading days' returns of an instrument.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/6b968619a1e14379aa2dfdf9c03159fa",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "CS_Rank_Intraday_Return_Times_Volume_Change_SMA5",
+  "expression": "TS_MEAN(RANK(($close - $open) / ($open + 1e-8)) * RANK(($volume - DELAY($volume, 1)) / (DELAY($volume, 1) + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(($close - $open) / ($open + 1e-8)) * RANK(($volume - DELAY($volume, 1)) / (DELAY($volume, 1) + 1e-8)), 5)",
+  "description": "Cross-sectionally ranks the intraday return and the day-over-day relative volume change separately each day, multiplies the two ranks, and averages the product over the past 5 trading days. The rank product is high when an instrument has both a strong relative intraday move and a strong relative volume surge, and it is bounded and outlier-robust by construction. The 5-day mean aligns the signal with the 5-day forward return horizon.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranking each day's product of the intraday return ((close-open)/open) and ln(volume_t/volume_{t-1}), then averaging those daily ranks over the past 5 trading days, produces a higher mean rank IC with forward 5-day returns than the 1D clipped, LogRatio_SMA5, or CS_Rank variants.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/2ab273e8b829463eb5db08bc9610affa",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volume_Sign_Agreement_Intraday_Magnitude_Rank_SMA5",
+  "expression": "TS_MEAN(RANK(SIGN($close - $open) * SIGN($volume - DELAY($volume, 1)) * ABS($close - $open) / ($open + 1e-8)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(SIGN($close - $open) * SIGN($volume - DELAY($volume, 1)) * ABS($close - $open) / ($open + 1e-8)), 5)",
+  "description": "Builds a sign-agreement signal: it takes the product of the sign of the intraday move and the sign of the day-over-day volume change, scaled by the absolute intraday return. Same-sign days (volume-confirmed moves) are positive and opposite-sign days are negative, so the magnitude is kept but the direction is decided by volume confirmation. The result is cross-sectionally ranked each day and averaged over 5 trading days.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranking each day's product of the intraday return ((close-open)/open) and ln(volume_t/volume_{t-1}), then averaging those daily ranks over the past 5 trading days, produces a higher mean rank IC with forward 5-day returns than the 1D clipped, LogRatio_SMA5, or CS_Rank variants.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/971d471f8f924fe6a6412cc003d45147",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Range_Normalized_Intraday_Volume_Shock_Median_SMA5",
+  "expression": "TS_MEDIAN(RANK((($close - $open) / ($high - $low + 1e-8)) * (($volume - DELAY($volume, 1)) / (DELAY($volume, 1) + 1e-8))), 5)",
+  "proposed_expression": "TS_MEDIAN(RANK((($close - $open) / ($high - $low + 1e-8)) * (($volume - DELAY($volume, 1)) / (DELAY($volume, 1) + 1e-8))), 5)",
+  "description": "Normalizes the intraday move by the candle's high-low range rather than the open price, so the move is expressed as a position within the day's range. This is multiplied by the relative day-over-day volume change, cross-sectionally ranked each day, and smoothed with a 5-day rolling median to reduce the influence of single-day outliers.",
+  "decision": true,
+  "hypothesis": "Cross-sectionally ranking each day's product of the intraday return ((close-open)/open) and ln(volume_t/volume_{t-1}), then averaging those daily ranks over the past 5 trading days, produces a higher mean rank IC with forward 5-day returns than the 1D clipped, LogRatio_SMA5, or CS_Rank variants.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/cce1816cba024e338e532ade6e69fd27",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CS_Winsorized_LogVolRatio_Rank_Product_SMA5",
+  "expression": "TS_MEAN(RANK((($close-$open)/($open+1e-8)) * MAX(MIN(ZSCORE(LOG($volume/(DELAY($volume,1)+1e-8))), 2.326), -2.326)), 5)",
+  "proposed_expression": "TS_MEAN(RANK((($close-$open)/($open+1e-8)) * MAX(MIN(ZSCORE(LOG($volume/(DELAY($volume,1)+1e-8))), 2.326), -2.326)), 5)",
+  "description": "Daily rank-product factor with winsorized log volume change, averaged over 5 trading days. Each day, the log day-over-day volume ratio is cross-sectionally standardized and clipped at ±2.326 (approximately the 1st and 99th percentiles under a normal assumption) to limit the influence of extreme volume events. The clipped value is multiplied by the intraday return (close-open)/open, the product is cross-sectionally ranked within each day, and the ranks are averaged over the past 5 trading days per instrument. Hyperparameters: clip bound 2.326, volume lag 1 day, rank window 5 days (TS_MEAN window 5, min_periods 5 implied by the first 5 valid days being NaN). A small constant is added to denominators for numerical stability.",
+  "decision": false,
+  "hypothesis": "Winsorizing ln(volume_t/volume_{t-1}) at the cross-sectional 1st and 99th percentiles on each trading day, multiplying it by the intraday return ((close-open)/open), cross-sectionally ranking that product each day, and averaging the ranks over the past 5 trading days produces a higher mean rank IC with forward 5-day returns than the unwinsorized Hypothesis 2 factor (mean IC 0.0063).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/910bc436c7634cc4af085f0e37194478",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CS_Winsorized_LogVolRatio_Rank_Product_SMA10",
+  "expression": "TS_MEAN(RANK((($close-$open)/($open+1e-8)) * MAX(MIN(ZSCORE(LOG($volume/(DELAY($volume,1)+1e-8))), 2.326), -2.326)), 10)",
+  "proposed_expression": "TS_MEAN(RANK((($close-$open)/($open+1e-8)) * MAX(MIN(ZSCORE(LOG($volume/(DELAY($volume,1)+1e-8))), 2.326), -2.326)), 10)",
+  "description": "Robustness variant of the winsorized rank-product factor with a static 10-day averaging window. Each day, the cross-sectionally standardized log volume ratio is clipped at ±2.326, multiplied by the intraday return (close-open)/open, cross-sectionally ranked, and averaged over the past 10 trading days per instrument. Hyperparameters: clip bound 2.326, volume lag 1 day, averaging window 10 days.",
+  "decision": false,
+  "hypothesis": "Winsorizing ln(volume_t/volume_{t-1}) at the cross-sectional 1st and 99th percentiles on each trading day, multiplying it by the intraday return ((close-open)/open), cross-sectionally ranking that product each day, and averaging the ranks over the past 5 trading days produces a higher mean rank IC with forward 5-day returns than the unwinsorized Hypothesis 2 factor (mean IC 0.0063).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/aa9ad9eea9c14d65bd2533191206c14f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CS_Winsorized_LogVolRatio_Rank_Product_SMA20",
+  "expression": "TS_MEAN(RANK((($close-$open)/($open+1e-8)) * MAX(MIN(ZSCORE(LOG($volume/(DELAY($volume,1)+1e-8))), 2.326), -2.326)), 20)",
+  "proposed_expression": "TS_MEAN(RANK((($close-$open)/($open+1e-8)) * MAX(MIN(ZSCORE(LOG($volume/(DELAY($volume,1)+1e-8))), 2.326), -2.326)), 20)",
+  "description": "Robustness variant of the winsorized rank-product factor with a static 20-day averaging window. Each day, the cross-sectionally standardized log volume ratio is clipped at ±2.326, multiplied by the intraday return (close-open)/open, cross-sectionally ranked, and averaged over the past 20 trading days per instrument. Hyperparameters: clip bound 2.326, volume lag 1 day, averaging window 20 days.",
+  "decision": false,
+  "hypothesis": "Winsorizing ln(volume_t/volume_{t-1}) at the cross-sectional 1st and 99th percentiles on each trading day, multiplying it by the intraday return ((close-open)/open), cross-sectionally ranking that product each day, and averaging the ranks over the past 5 trading days produces a higher mean rank IC with forward 5-day returns than the unwinsorized Hypothesis 2 factor (mean IC 0.0063).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/4a1897de3fb845f8b9b83a2e405db30c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RankBounded_VolumeConfirm_IntradayRank_Mean5D",
+  "expression": "TS_MEAN(RANK((($close - $open) / ($open + 1e-8)) * (2 * RANK(LOG($volume / (DELAY($volume, 1) + 1e-8))) - 1)), 5)",
+  "proposed_expression": "TS_MEAN(RANK((($close - $open) / ($open + 1e-8)) * (2 * RANK(LOG($volume / (DELAY($volume, 1) + 1e-8))) - 1)), 5)",
+  "description": "Measures volume-confirmed intraday direction with the volume term bounded cross-sectionally. Each day, the log day-over-day volume ratio is converted into a cross-sectional rank and rescaled to [-1, 1], which bounds extreme volume events without a normal-distribution assumption. The bounded volume term is multiplied by the intraday return ((close-open)/open), the product is cross-sectionally ranked each day (pct), and the daily ranks are averaged over the past 5 trading days. Hyperparameters: volume lag = 1 day, rank-average window = 5 days, epsilon = 1e-8 for denominators. The first 5 valid days per instrument are NaN because of the rolling window. Because the expression has no direct cross-sectional percentile operator, the rank transform is used as a distribution-free substitute for 1st/99th percentile winsorization.",
+  "decision": false,
+  "hypothesis": "Replacing the z-score clip with true cross-sectional 1st and 99th percentile winsorization of each day's log volume ratio, then multiplying by the intraday return, ranking cross-sectionally, and averaging over 5 days, keeps mean rank IC at or above 0.0063 and raises annualized return above 0.111 and information ratio above 1.72 (Hypothesis 2 baseline).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/450f51ad5a0e4c57ba7e112a799673db",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RankBounded_VolumeConfirm_IntradayRank_Mean3D",
+  "expression": "TS_MEAN(RANK((($close - $open) / ($open + 1e-8)) * (2 * RANK(LOG($volume / (DELAY($volume, 1) + 1e-8))) - 1)), 3)",
+  "proposed_expression": "TS_MEAN(RANK((($close - $open) / ($open + 1e-8)) * (2 * RANK(LOG($volume / (DELAY($volume, 1) + 1e-8))) - 1)), 3)",
+  "description": "Static 3-day robustness variant of the rank-bounded volume-confirmed intraday signal. The volume term is converted to a cross-sectional rank rescaled to [-1, 1], multiplied by the intraday return ((close-open)/open), and the product is cross-sectionally ranked each day. The daily ranks are then averaged over the past 3 trading days. Hyperparameters: volume lag = 1 day, rank-average window = 3 days, epsilon = 1e-8. The first 3 valid days per instrument are NaN. This is a separate static factor, not a parameter variant of the 5-day factor, and it tests whether a shorter horizon keeps the IC while improving annualized return and information ratio.",
+  "decision": false,
+  "hypothesis": "Replacing the z-score clip with true cross-sectional 1st and 99th percentile winsorization of each day's log volume ratio, then multiplying by the intraday return, ranking cross-sectionally, and averaging over 5 days, keeps mean rank IC at or above 0.0063 and raises annualized return above 0.111 and information ratio above 1.72 (Hypothesis 2 baseline).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/4b7a3890c01a4ff6903336a8ecd93b0a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RankBounded_VolumeConfirm_IntradayRank_EMA5",
+  "expression": "EMA(RANK((($close - $open) / ($open + 1e-8)) * (2 * RANK(LOG($volume / (DELAY($volume, 1) + 1e-8))) - 1)), 5)",
+  "proposed_expression": "EMA(RANK((($close - $open) / ($open + 1e-8)) * (2 * RANK(LOG($volume / (DELAY($volume, 1) + 1e-8))) - 1)), 5)",
+  "description": "Static exponentially weighted variant of the rank-bounded volume-confirmed intraday signal. The volume term is converted to a cross-sectional rank rescaled to [-1, 1], multiplied by the intraday return ((close-open)/open), and the product is cross-sectionally ranked each day. The daily ranks are then smoothed with an exponential moving average of span 5 (decay factor 2/(5+1)), so recent days receive more weight than older days. Hyperparameters: volume lag = 1 day, EMA window = 5, epsilon = 1e-8. This is a separate static factor from the simple-mean variants and tests whether decaying weights improve drawdown and turnover while keeping the rank IC.",
+  "decision": false,
+  "hypothesis": "Replacing the z-score clip with true cross-sectional 1st and 99th percentile winsorization of each day's log volume ratio, then multiplying by the intraday return, ranking cross-sectionally, and averaging over 5 days, keeps mean rank IC at or above 0.0063 and raises annualized return above 0.111 and information ratio above 1.72 (Hypothesis 2 baseline).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/214868e5c4334e73b1fabe43f244f371",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Demeaned_Winsorized_Volume_Confirmed_Return_TSMean5",
+  "expression": "TS_MEAN(((($close - $open) / ($open + 1e-8)) * MIN(MAX((LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8)), PERCENTILE((LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8)), 0.01)), PERCENTILE((LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8)), 0.99))) - MEAN(((($close - $open) / ($open + 1e-8)) * MIN(MAX((LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8)), PERCENTILE((LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8)), 0.01)), PERCENTILE((LOG($volume + 1e-8) - LOG(DELAY($volume, 1) + 1e-8)), 0.99)))), 5)",
+  "proposed_expression": "TS_MEAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99)) - MEAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99))), 5)",
+  "description": "Measures volume-confirmed intraday price pressure per instrument. Each day, the intraday return is multiplied by the log day-over-day volume change, which is winsorized at that day's cross-sectional 1st and 99th percentiles. The product is then demeaned across instruments on each day to remove the market-wide volume and return component. The factor is the 5-day simple moving average of this demeaned, winsorized product, with window = 5 and min_periods = 5.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally demeaning each day's product of the intraday return ((close-open)/open) and the log volume ratio LN(volume_t/volume_{t-1}) clipped at that day's 1st and 99th cross-sectional percentiles, then averaging over 5 trading days without ranking, produces a rank IC of at least 0.0063, an annualized return above 0.111, and an information ratio above 1.72, which are the Hypothesis 2 baseline values.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/b2f742f5ffff47ee9f1917adb0654995",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.18552036355504983
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Demeaned_Winsorized_Volume_Confirmed_Return_DecayLinear5",
+  "expression": "DECAYLINEAR((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99)) - MEAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99))), 5)",
+  "proposed_expression": "DECAYLINEAR((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99)) - MEAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99))), 5)",
+  "description": "Same demeaned, percentile-winsorized volume-confirmed intraday return product as the 5-day mean factor, but smoothed with a linearly decaying weighted average over 5 days so that the most recent days receive higher weight. This tests whether recency weighting changes the IC and portfolio profile while keeping the same signal construction. Window = 5.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally demeaning each day's product of the intraday return ((close-open)/open) and the log volume ratio LN(volume_t/volume_{t-1}) clipped at that day's 1st and 99th cross-sectional percentiles, then averaging over 5 trading days without ranking, produces a rank IC of at least 0.0063, an annualized return above 0.111, and an information ratio above 1.72, which are the Hypothesis 2 baseline values.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/b3964b9e30c84d8a956983e11cd04425",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.13594924479034098
+  }
+ },
+ {
+  "round": 4,
+  "name": "CS_Demeaned_Winsorized_Volume_Confirmed_Return_TSMedian5",
+  "expression": "TS_MEDIAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99)) - MEAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99))), 5)",
+  "proposed_expression": "TS_MEDIAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99)) - MEAN((($close-$open)/($open+1e-8)) * MIN(MAX(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.01)), PERCENTILE(LOG($volume+1e-8)-LOG(DELAY($volume,1)+1e-8), 0.99))), 5)",
+  "description": "Same demeaned, percentile-winsorized volume-confirmed intraday return product as the 5-day mean factor, but aggregated with a 5-day rolling median instead of a mean. The median reduces the influence of any single extreme day within the window, which tests whether the portfolio drawdown deterioration seen in earlier variants comes from outlier days. Window = 5.",
+  "decision": false,
+  "hypothesis": "Cross-sectionally demeaning each day's product of the intraday return ((close-open)/open) and the log volume ratio LN(volume_t/volume_{t-1}) clipped at that day's 1st and 99th cross-sectional percentiles, then averaging over 5 trading days without ranking, produces a rank IC of at least 0.0063, an annualized return above 0.111, and an information ratio above 1.72, which are the Hypothesis 2 baseline values.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t3/workspace/993ab1fe79554e5ea488bf3cb5fbdc24",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.18552036355504983
+  }
+ }
+]

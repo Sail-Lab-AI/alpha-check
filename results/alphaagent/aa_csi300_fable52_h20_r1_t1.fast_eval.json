@@ -1,0 +1,123 @@
+{
+  "validation": {
+    "ic": 0.03115229867398739,
+    "ic_std": 0.12835340201854706,
+    "icir": 0.2427072300700365,
+    "ric": 0.03986533358693123,
+    "ric_std": 0.13347265124320984,
+    "ricir": 0.2986779180274903,
+    "ret": -0.02572186233010143,
+    "ret_std": 0.0024012355133891106,
+    "retir": -0.08926606805357158,
+    "ret_sharpe": -1.4170548915863037,
+    "ret_mdd": 0.22577886283397675
+  },
+  "test": {
+    "ic": 0.035099975764751434,
+    "ic_std": 0.14729389548301697,
+    "icir": 0.2382989169350774,
+    "ric": 0.04718482121825218,
+    "ric_std": 0.1527111977338791,
+    "ricir": 0.3089807552978428,
+    "ret": 0.05273997361655347,
+    "ret_std": 0.002711741253733635,
+    "retir": 0.08036672930168183,
+    "ret_sharpe": 1.2757823467254639,
+    "ret_mdd": 0.2557586133480072
+  },
+  "n_fallback_days": 0,
+  "n_factors": 14,
+  "n_library": 14,
+  "skipped": [
+    [
+      "Return_LogRelVolume_Corr_20D",
+      "duplicate factor name"
+    ]
+  ],
+  "single_factor": [
+    {
+      "name": "Typical_Price_LogVolume_Correlation_10D",
+      "test_ric": -0.03675958514213562,
+      "test_ricir": -0.2448413372039795,
+      "mine_ric": -0.05895911157131195
+    },
+    {
+      "name": "Volume_Weighted_Return_Gap_20D",
+      "test_ric": -0.044974155724048615,
+      "test_ricir": -0.41593584418296814,
+      "mine_ric": -0.03984783589839935
+    },
+    {
+      "name": "Abnormal_Volume_Conditioned_Reversal_5D",
+      "test_ric": 0.04834360629320145,
+      "test_ricir": 0.48095789551734924,
+      "mine_ric": -0.009486095048487186
+    },
+    {
+      "name": "Return_VolumeChange_Correlation_10D",
+      "test_ric": -0.014642719179391861,
+      "test_ricir": -0.16110683977603912,
+      "mine_ric": -0.017498020082712173
+    },
+    {
+      "name": "Standardized_Volume_Weighted_Return_Gap_20D",
+      "test_ric": -0.03581741079688072,
+      "test_ricir": -0.29892680048942566,
+      "mine_ric": -0.05086071044206619
+    },
+    {
+      "name": "High_Minus_Low_Volume_Day_Return_20D",
+      "test_ric": 0.00955903623253107,
+      "test_ricir": 0.10064110904932022,
+      "mine_ric": -0.019912825897336006
+    },
+    {
+      "name": "Volume_Regime_Mean_Return_Gap_20D",
+      "test_ric": -0.026315510272979736,
+      "test_ricir": -0.26971498131752014,
+      "mine_ric": -0.03511437401175499
+    },
+    {
+      "name": "Volume_Regime_Mean_Return_Gap_10D",
+      "test_ric": -0.01933327503502369,
+      "test_ricir": -0.1977417916059494,
+      "mine_ric": -0.028177708387374878
+    },
+    {
+      "name": "Count_Adjusted_High_Volume_Return_20D",
+      "test_ric": -0.025467218831181526,
+      "test_ricir": -0.25563469529151917,
+      "mine_ric": -0.03386954590678215
+    },
+    {
+      "name": "Balanced_Volume_Regime_Return_Gap_20D",
+      "test_ric": -0.026163505390286446,
+      "test_ricir": -0.2715475857257843,
+      "mine_ric": -0.03491835296154022
+    },
+    {
+      "name": "Return_LogRelVolume_Corr_20D",
+      "test_ric": -0.02661658078432083,
+      "test_ricir": -0.2450566291809082,
+      "mine_ric": -0.03870908543467522
+    },
+    {
+      "name": "Count_Adjusted_High_Volume_Return_40D",
+      "test_ric": -0.030224012210965157,
+      "test_ricir": -0.311480849981308,
+      "mine_ric": -0.03191382810473442
+    },
+    {
+      "name": "Return_LogRelVolume_Corr_10D",
+      "test_ric": -0.019196607172489166,
+      "test_ricir": -0.17984697222709656,
+      "mine_ric": -0.03350693732500076
+    },
+    {
+      "name": "Return_LogRelVolume_Corr_40D",
+      "test_ric": -0.03574081137776375,
+      "test_ricir": -0.3448610305786133,
+      "mine_ric": -0.037990305572748184
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "validation": {
+    "ic": -6.01761627194719e-08,
+    "ic_std": 1.0,
+    "icir": -6.01761627194719e-08,
+    "ric": 0.012205571867525578,
+    "ric_std": 0.1537047177553177,
+    "ricir": 0.079409220782381,
+    "ret": 0.04424677160568535,
+    "ret_std": 0.002113346243277192,
+    "retir": 0.16704917771806724,
+    "ret_sharpe": 2.6518235206604004,
+    "ret_mdd": 0.12241791188716888
+  },
+  "test": {
+    "ic": 0.0011164805619046092,
+    "ic_std": 0.013729269616305828,
+    "icir": 0.08132119137485652,
+    "ric": 0.011556070297956467,
+    "ric_std": 0.06631484627723694,
+    "ricir": 0.174260681381134,
+    "ret": 0.154238433286082,
+    "ret_std": 0.002323699649423361,
+    "retir": 0.2651514035670979,
+    "ret_sharpe": 4.209148406982422,
+    "ret_mdd": 0.11638587713241577
+  },
+  "n_fallback_days": 0,
+  "n_factors": 33,
+  "n_library": 33,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "PV_Corr_20D",
+      "test_ric": -0.005923118907958269,
+      "test_ricir": -0.07519735395908356,
+      "mine_ric": -0.004747126251459122
+    },
+    {
+      "name": "VWAPDev_5D",
+      "test_ric": 0.0016697851242497563,
+      "test_ricir": 0.013901129364967346,
+      "mine_ric": -0.0095435855910182
+    },
+    {
+      "name": "PV_Corr20_VWAPDev5_Signal",
+      "test_ric": -0.0027093077078461647,
+      "test_ricir": -0.02749210223555565,
+      "mine_ric": -0.009737951681017876
+    },
+    {
+      "name": "HV_minus_LV_Ret_60D",
+      "test_ric": 0.01722293347120285,
+      "test_ricir": 0.2005157172679901,
+      "mine_ric": 0.010274700820446014
+    },
+    {
+      "name": "HighVolRet_60D",
+      "test_ric": -0.012244616635143757,
+      "test_ricir": -0.17810270190238953,
+      "mine_ric": -0.008906012400984764
+    },
+    {
+      "name": "HV_minus_LV_Ret_120D",
+      "test_ric": 0.01801089569926262,
+      "test_ricir": 0.2265709936618805,
+      "mine_ric": 0.010050518438220024
+    },
+    {
+      "name": "Neg_UpperTail_MaxQuantile_20D",
+      "test_ric": 0.016489293426275253,
+      "test_ricir": 0.20914466679096222,
+      "mine_ric": 0.010053989477455616
+    },
+    {
+      "name": "Neg_UpTailVarShare_20D",
+      "test_ric": 0.016029303893446922,
+      "test_ricir": 0.24278618395328522,
+      "mine_ric": 0.006250725127756596
+    },
+    {
+      "name": "Neg_IdioVol_MktAdj_20D",
+      "test_ric": -0.005400203634053469,
+      "test_ricir": -0.05868149921298027,
+      "mine_ric": 0.006890126038342714
+    },
+    {
+      "name": "ShadowImbalance_Filtered_20D",
+      "test_ric": -0.009350201115012169,
+      "test_ricir": -0.10603298991918564,
+      "mine_ric": 0.002151344669982791
+    },
+    {
+      "name": "UpperShadow_Filtered_20D",
+      "test_ric": 0.0036472207866609097,
+      "test_ricir": 0.04046029597520828,
+      "mine_ric": -0.004277313593775034
+    },
+    {
+      "name": "RangeNoiseRatio_20D",
+      "test_ric": 0.015143507160246372,
+      "test_ricir": 0.22097235918045044,
+      "mine_ric": 0.01044697966426611
+    },
+    {
+      "name": "Neg_HVUpTailShare_20D",
+      "test_ric": 0.01921520195901394,
+      "test_ricir": 0.3384808897972107,
+      "mine_ric": 0.005611649248749018
+    },
+    {
+      "name": "Neg_HVMaxRet_20D",
+      "test_ric": 0.02118629217147827,
+      "test_ricir": 0.3283168375492096,
+      "mine_ric": 0.006115973927080631
+    },
+    {
+      "name": "Neg_VolWeightedUpTail_20D",
+      "test_ric": 0.016989395022392273,
+      "test_ricir": 0.2786159813404083,
+      "mine_ric": 0.005981180351227522
+    },
+    {
+      "name": "VolShadow_10D",
+      "test_ric": -0.0020364534575492144,
+      "test_ricir": -0.02128966711461544,
+      "mine_ric": 0.0006538818124681711
+    },
+    {
+      "name": "VolShadowGated_10D",
+      "test_ric": -0.003838381264358759,
+      "test_ricir": -0.030360545963048935,
+      "mine_ric": 0.008148028515279293
+    },
+    {
+      "name": "PVCorr_VWAPDev_Backbone",
+      "test_ric": 2.2487221940536983e-05,
+      "test_ricir": 0.00020489163580350578,
+      "mine_ric": -0.010594785213470459
+    },
+    {
+      "name": "FIP_InfoDiscreteness_120D_L10",
+      "test_ric": -0.002600455190986395,
+      "test_ricir": -0.05283991992473602,
+      "mine_ric": 0.003223084146156907
+    },
+    {
+      "name": "SmoothMom_EfficiencyRatio_120D_L10",
+      "test_ric": -0.008176618255674839,
+      "test_ricir": -0.04808584973216057,
+      "mine_ric": -0.005822689738124609
+    },
+    {
+      "name": "Overnight_CLV_Persistence_60D_L5",
+      "test_ric": -0.04106387495994568,
+      "test_ricir": -0.24651698768138885,
+      "mine_ric": 0.0014019075315445662
+    },
+    {
+      "name": "MAX_Lottery_Quantile_60D",
+      "test_ric": 0.015105990692973137,
+      "test_ricir": 0.19519555568695068,
+      "mine_ric": 0.00967244990170002
+    },
+    {
+      "name": "Idiosyncratic_Volatility_EWMkt_60D",
+      "test_ric": 0.0113748200237751,
+      "test_ricir": 0.16845206916332245,
+      "mine_ric": 0.009185533970594406
+    },
+    {
+      "name": "High52W_Proximity_252D",
+      "test_ric": -0.0032432200387120247,
+      "test_ricir": -0.014682923443615437,
+      "mine_ric": -0.0014393585734069347
+    },
+    {
+      "name": "Neg_GatedHVShare_20D",
+      "test_ric": 0.015640439465641975,
+      "test_ricir": 0.25090739130973816,
+      "mine_ric": 0.007238045800477266
+    },
+    {
+      "name": "Neg_FadedLottery_20D",
+      "test_ric": 0.014806541614234447,
+      "test_ricir": 0.22718623280525208,
+      "mine_ric": 0.006056351587176323
+    },
+    {
+      "name": "Neg_GatedFadedLottery_20D",
+      "test_ric": 0.014997810125350952,
+      "test_ricir": 0.2365064024925232,
+      "mine_ric": 0.006975257769227028
+    },
+    {
+      "name": "SmoothRev_20D",
+      "test_ric": -0.019742971286177635,
+      "test_ricir": -0.40703627467155457,
+      "mine_ric": 0.0038437554612755775
+    },
+    {
+      "name": "OvernightTugOfWar_20D",
+      "test_ric": 0.013775543309748173,
+      "test_ricir": 0.09399042278528214,
+      "mine_ric": -0.006807280704379082
+    },
+    {
+      "name": "DistributionGatedReversal_20D10D",
+      "test_ric": -0.019897423684597015,
+      "test_ricir": -0.3573976755142212,
+      "mine_ric": 0.003682046663016081
+    },
+    {
+      "name": "TugOfWar_20D",
+      "test_ric": 0.01407505664974451,
+      "test_ricir": 0.09580785036087036,
+      "mine_ric": -0.006914815865457058
+    },
+    {
+      "name": "CloseLocation_10D",
+      "test_ric": 0.004785623867064714,
+      "test_ricir": 0.041163090616464615,
+      "mine_ric": -0.008492371998727322
+    },
+    {
+      "name": "GapGiveback_20D",
+      "test_ric": 0.0010462756035849452,
+      "test_ricir": 0.008530469611287117,
+      "mine_ric": 0.004106185398995876
+    }
+  ]
+}

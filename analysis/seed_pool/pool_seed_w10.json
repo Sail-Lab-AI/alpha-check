@@ -1,0 +1,33 @@
+{
+ "exprs": [
+  "Div($high,$close)",
+  "Div(Sub($high,$low),$open)",
+  "Div(Sub(Less($open,$close),$low),$open)",
+  "Div(Sub(Less($open,$close),$low),Add(Sub($high,$low),1e-06))",
+  "Div(Sub($close,$open),Add(Sub($high,$low),1e-06))",
+  "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+  "Div(Sub(Sub(Mul(2.0,$close),$high),$low),Add(Sub($high,$low),1e-06))",
+  "Div(Sub($high,GetGreater($open,$close)),$open)",
+  "Div(Sub($high,GetGreater($open,$close)),Add(Sub($high,$low),1e-06))",
+  "Div(TsStd($close,10),$close)",
+  "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+  "Sub(TsMean(Greater($close,Ref($close,1)),10),TsMean(Less($close,Ref($close,1)),10))",
+  "TsMean(Less($close,Ref($close,1)),10)",
+  "TsMean(Greater($close,Ref($close,1)),10)",
+  "Div(TsMean($close,10),$close)",
+  "Div(TsMax($high,10),$close)",
+  "TsRank($close,10)",
+  "Div(Sub($close,TsMin($low,10)),Add(Sub(TsMax($high,10),TsMin($low,10)),1e-06))",
+  "Div(Sub(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10)),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+  "Div(TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+  "Div(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+  "Div(TsStd(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),10),Add(TsMean(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),10),1e-06))",
+  "Div(TsMean($volume,10),Add($volume,1e-06))",
+  "Div(TsStd($volume,10),Add($volume,1e-06))",
+  "Div(Sub(TsSum(GetGreater(Sub($volume,Ref($volume,1)),0.0),10),TsSum(GetGreater(Sub(Ref($volume,1),$volume),0.0),10)),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+  "Div(TsSum(GetGreater(Sub($volume,Ref($volume,1)),0.0),10),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+  "Div(TsSum(GetGreater(Sub(Ref($volume,1),$volume),0.0),10),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+  "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+  "TsCorr($close,Log(Add($volume,1.0)),10)"
+ ]
+}

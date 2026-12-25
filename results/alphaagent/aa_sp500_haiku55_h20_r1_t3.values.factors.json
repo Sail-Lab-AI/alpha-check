@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Divergence_Gated_Return_5D",
+  "expression": "((($close / DELAY($close, 5) - 1) > 0) && ($volume < DELAY($volume, 5))) ? ($close / DELAY($close, 5) - 1) : 0",
+  "proposed_expression": "((($close / DELAY($close, 5) - 1) > 0) && ($volume < DELAY($volume, 5))) ? ($close / DELAY($close, 5) - 1) : 0",
+  "description": "Price-volume divergence factor over a 5-day window. It takes the 5-day price return when the stock is up over the past 5 days while its volume is lower than 5 days earlier (a rally on shrinking volume), and returns 0 otherwise. The factor is designed to capture rallies with weak participation, which are expected to reverse over the next 5 trading days.",
+  "decision": true,
+  "hypothesis": "Stocks whose 5-day price return is positive while 5-day volume is contracting (price up on shrinking volume) will have lower average returns over the next 5 trading days, so the factor value is the 5-day return when this divergence holds and 0 otherwise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/8fe32b3438f2481cb836f31fb956d1cb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Divergence_Volume_Contraction_Weighted_5D",
+  "expression": "((($close / DELAY($close, 5) - 1) > 0) && ($volume < DELAY($volume, 5))) ? (($close / DELAY($close, 5) - 1) * (1 - $volume / (DELAY($volume, 5) + 1e-8))) : 0",
+  "proposed_expression": "((($close / DELAY($close, 5) - 1) > 0) && ($volume < DELAY($volume, 5))) ? (($close / DELAY($close, 5) - 1) * (1 - $volume / (DELAY($volume, 5) + 1e-8))) : 0",
+  "description": "Magnitude-weighted variant of the 5-day price-volume divergence factor. It keeps the same gating condition (5-day price gain with 5-day volume contraction), but scales the 5-day return by the relative volume contraction, so that rallies on sharper drops in participation carry larger weight. The factor is 0 when the divergence condition does not hold.",
+  "decision": true,
+  "hypothesis": "Stocks whose 5-day price return is positive while 5-day volume is contracting (price up on shrinking volume) will have lower average returns over the next 5 trading days, so the factor value is the 5-day return when this divergence holds and 0 otherwise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/50fc8bdda258404db65ea1377ba95b91",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "CS_Rank_PV_Divergence_Gated_Return_5D",
+  "expression": "RANK(((($close / DELAY($close, 5) - 1) > 0) && ($volume < DELAY($volume, 5))) ? ($close / DELAY($close, 5) - 1) : 0)",
+  "proposed_expression": "RANK(((($close / DELAY($close, 5) - 1) > 0) && ($volume < DELAY($volume, 5))) ? ($close / DELAY($close, 5) - 1) : 0)",
+  "description": "Cross-sectionally ranked version of the 5-day price-volume divergence signal. The gated 5-day return (rally on shrinking volume, otherwise 0) is converted to a cross-sectional rank on each day, which makes the signal comparable across instruments with different volatility and volume scales.",
+  "decision": true,
+  "hypothesis": "Stocks whose 5-day price return is positive while 5-day volume is contracting (price up on shrinking volume) will have lower average returns over the next 5 trading days, so the factor value is the 5-day return when this divergence holds and 0 otherwise.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/dc9ed6180de240079efcbd9dc8fa178a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Contraction_Weighted_5D_Return_Factor",
+  "expression": "($close / DELAY($close, 5) - 1) * (DELAY($volume, 5) - $volume) / (DELAY($volume, 5) + $volume + 1e-8)",
+  "proposed_expression": "($close / DELAY($close, 5) - 1) * (DELAY($volume, 5) - $volume) / (DELAY($volume, 5) + $volume + 1e-8)",
+  "description": "A continuous, ungated version of the 5-day return signal that scales the 5-day price return by a normalized volume-contraction ratio. The contraction term is positive when volume is below its level 5 days earlier and negative when volume is above it, so the product is large and positive for rallies on strongly shrinking volume and large and negative for declines on shrinking volume. The scale is bounded in [-1, 1], which keeps the factor stable.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day price return is positive while 5-day volume is contracting (volume below its level 5 trading days earlier) will show a positive cross-sectional relationship with their next 5-day returns, so rallies on shrinking volume continue rather than reverse, and the continuation strengthens as the volume contraction deepens.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/8d5c6b9498234ecb83a8b804d0cf9ade",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Cross_Sectional_Rank_Contraction_Factor_5D",
+  "expression": "(RANK($close / DELAY($close, 5) - 1) - 0.5) * (RANK(DELAY($volume, 5) - $volume) - 0.5)",
+  "proposed_expression": "(RANK($close / DELAY($close, 5) - 1) - 0.5) * (RANK(DELAY($volume, 5) - $volume) - 0.5)",
+  "description": "A cross-sectional factor that combines the rank of each stock's 5-day price return with the rank of its 5-day volume contraction. Both ranks are centered at 0.5 so that the product is positive when a stock is both high on the return ranking and high on the contraction ranking (rallying on shrinking volume relative to peers), and negative when a stock has low returns with strong contraction, or high returns with strong volume expansion. The rank transform removes outlier and scale effects.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day price return is positive while 5-day volume is contracting (volume below its level 5 trading days earlier) will show a positive cross-sectional relationship with their next 5-day returns, so rallies on shrinking volume continue rather than reverse, and the continuation strengthens as the volume contraction deepens.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/a293b7cb4f1e4a7d8b0c0c74adba41ba",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Volatility_Normalized_Contraction_Return_Factor_5D",
+  "expression": "($close / DELAY($close, 5) - 1) * (DELAY($volume, 5) - $volume) / (DELAY($volume, 5) + $volume + 1e-8) / (TS_STD($return, 5) + 1e-8)",
+  "proposed_expression": "($close / DELAY($close, 5) - 1) * (DELAY($volume, 5) - $volume) / (DELAY($volume, 5) + $volume + 1e-8) / (TS_STD($return, 5) + 1e-8)",
+  "description": "A volatility-adjusted version of the contraction-weighted 5-day return. The contraction-weighted return is divided by the 5-day time-series standard deviation of daily returns, so that rallies on shrinking volume are compared on a risk-adjusted basis. This tests whether the continuation effect is concentrated in high-volatility periods, which is relevant to the observed drawdown deterioration.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day price return is positive while 5-day volume is contracting (volume below its level 5 trading days earlier) will show a positive cross-sectional relationship with their next 5-day returns, so rallies on shrinking volume continue rather than reverse, and the continuation strengthens as the volume contraction deepens.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/75030679663c44589f308441d0699eb0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Contraction_Gated_Log_Volume_Rally_20D",
+  "expression": "MAX(DELTA($close, 5) / DELAY($close, 5), 0) * MAX(LOG(TS_MEAN($volume, 20) / ($volume + 1e-8)), 0) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "MAX(DELTA($close, 5) / DELAY($close, 5), 0) * MAX(LOG(TS_MEAN($volume, 20) / ($volume + 1e-8)), 0) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor measures the 5-day price rally on a per-unit-risk basis, gated to rallies that occur while volume is contracting relative to its 20-day mean. The contraction depth is measured as a log ratio of the 20-day mean volume to current volume, so the rally is only rewarded when participation is below normal. Scaling by the 20-day return standard deviation makes the rally comparable across volatile and calm stocks. The 5-day return is written as DELTA over the lagged close, which is a structurally different expression from the previously flagged gate.",
+  "decision": false,
+  "hypothesis": "Stocks with a positive 5-day price return on volume below their 20-day average volume will show a positive cross-sectional relationship with next 5-day returns, and this continuation is stronger when the 5-day return is scaled by 20-day return volatility and the contraction is measured as a log ratio against the 20-day volume baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/d5b6ddf2384e4f0fab0e227facafd0fc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Median_Baseline_Log_Dryup_Rally_20D",
+  "expression": "(DELTA($close, 5) / DELAY($close, 5)) * LOG(TS_MEDIAN($volume, 20) / ($volume + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "(DELTA($close, 5) / DELAY($close, 5)) * LOG(TS_MEDIAN($volume, 20) / ($volume + 1e-8)) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor uses a continuous, non-gated version of the rally-on-dryup signal. The 5-day rally is multiplied by the log ratio of a 20-day median volume baseline to current volume, which is robust to single-day volume spikes in the baseline. Expansion days produce negative contributions, so the factor ranks rallies on quiet volume above rallies on heavy volume. The result is divided by 20-day return volatility to standardize the signal across instruments.",
+  "decision": false,
+  "hypothesis": "Stocks with a positive 5-day price return on volume below their 20-day average volume will show a positive cross-sectional relationship with next 5-day returns, and this continuation is stronger when the 5-day return is scaled by 20-day return volatility and the contraction is measured as a log ratio against the 20-day volume baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/2e804a164d044c49945227fdaced4867",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Volume_Rank_Dryup_Momentum_20D",
+  "expression": "TS_PCTCHANGE($close, 5) * (1 - TS_RANK($volume, 20) / 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_PCTCHANGE($close, 5) * (1 - TS_RANK($volume, 20) / 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "This factor combines the unscaled 5-day percentage change in close with a time-series rank-based measure of volume quietness over the past 20 days. A low current volume relative to its own 20-day history yields a value near 1, while a high volume yields a value near 0, so the term acts as a soft contraction weight rather than a hard gate. The product is normalized by 20-day return volatility to limit the influence of high-volatility names.",
+  "decision": false,
+  "hypothesis": "Stocks with a positive 5-day price return on volume below their 20-day average volume will show a positive cross-sectional relationship with next 5-day returns, and this continuation is stronger when the 5-day return is scaled by 20-day return volatility and the contraction is measured as a log ratio against the 20-day volume baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/363de71c7c4b461c98fcdbc9dfe22dd1",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Continuous_VolScaled_Dryup_Momentum_20D",
+  "expression": "MAX(MIN(ZSCORE((($close/DELAY($close, 5) - 1) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEAN($volume, 20) + 1) / ($volume + 1))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE((($close/DELAY($close, 5) - 1) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEAN($volume, 20) + 1) / ($volume + 1))), 3), -3)",
+  "description": "A continuous, sign-preserving price-volume signal. It scales the 5-day return by 20-day return volatility and multiplies it by the log ratio of the 20-day mean volume to current volume, so negative-return and expanding-volume observations keep their information instead of being set to zero. The product is z-scored across instruments each day and clipped at ±3 to winsorize cross-sectional outliers.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day price return is scaled by 20-day return volatility and multiplied by the log ratio of the 20-day mean volume to current volume will show a positive cross-sectional relationship with their next 5-day returns, so a continuous, sign-preserving price-volume signal outperforms the gated version that sets negative-return and expanding-volume observations to zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/3a467880c54946439fd6b9891016700a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Continuous_VolScaled_Dryup_Momentum_10D",
+  "expression": "MAX(MIN(ZSCORE((($close/DELAY($close, 5) - 1) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEAN($volume, 10) + 1) / ($volume + 1))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE((($close/DELAY($close, 5) - 1) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEAN($volume, 10) + 1) / ($volume + 1))), 3), -3)",
+  "description": "The same continuous, sign-preserving price-volume construction as the 20-day version, but with a 10-day mean volume baseline. This tests whether a shorter abnormal-volume baseline captures the contraction effect more quickly. The output is cross-sectionally z-scored and clipped at ±3 each day.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day price return is scaled by 20-day return volatility and multiplied by the log ratio of the 20-day mean volume to current volume will show a positive cross-sectional relationship with their next 5-day returns, so a continuous, sign-preserving price-volume signal outperforms the gated version that sets negative-return and expanding-volume observations to zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/79b49f9ec1be4f8a9320d664f40bd425",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Median_Baseline_VolScaled_Dryup_Momentum_20D",
+  "expression": "MAX(MIN(ZSCORE((($close/DELAY($close, 5) - 1) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEDIAN($volume, 20) + 1) / ($volume + 1))), 3), -3)",
+  "proposed_expression": "MAX(MIN(ZSCORE((($close/DELAY($close, 5) - 1) / (TS_STD($return, 20) + 1e-8)) * LOG((TS_MEDIAN($volume, 20) + 1) / ($volume + 1))), 3), -3)",
+  "description": "A robust variant of the continuous price-volume signal. It uses the 20-day median volume as the abnormal-volume baseline, which is less sensitive to single-day volume spikes than the mean. The 5-day return is scaled by 20-day return volatility and combined with the log ratio of the baseline to current volume, then z-scored and clipped cross-sectionally at ±3.",
+  "decision": false,
+  "hypothesis": "Stocks whose 5-day price return is scaled by 20-day return volatility and multiplied by the log ratio of the 20-day mean volume to current volume will show a positive cross-sectional relationship with their next 5-day returns, so a continuous, sign-preserving price-volume signal outperforms the gated version that sets negative-return and expanding-volume observations to zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/27dce2e288ed4712911250998c5b947e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Split_Rank_Dryup_Mean20_Std20",
+  "expression": "2 * RANK(((DELTA($close, 5) / DELAY($close, 5)) > 0) ? (((DELTA($close, 5) / DELAY($close, 5)) / (TS_STD($return, 20) + 1e-8)) * (LOG(TS_MEAN($volume, 20) + 1) - LOG($volume + 1))) : ((DELTA($close, 5) / DELAY($close, 5)) / (TS_STD($return, 20) + 1e-8))) - 1",
+  "proposed_expression": "2 * RANK(((DELTA($close, 5) / DELAY($close, 5)) > 0) ? (((DELTA($close, 5) / DELAY($close, 5)) / (TS_STD($return, 20) + 1e-8)) * (LOG(TS_MEAN($volume, 20) + 1) - LOG($volume + 1))) : ((DELTA($close, 5) / DELAY($close, 5)) / (TS_STD($return, 20) + 1e-8))) - 1",
+  "description": "Sign-split rank signal for the 5-day return with a 20-day volume baseline. On 5-day rallies, the volatility-scaled return is multiplied by the log ratio of the 20-day mean volume to current volume, so low-turnover rallies receive a larger positive value. On 5-day declines, the volatility-scaled return is kept without the volume term. The result is cross-sectionally ranked each day and mapped to [-1, 1]. Hyperparameters: N_ret = 5, N_vol = 20, N_std = 20, volume floor = 1.",
+  "decision": false,
+  "hypothesis": "Stocks with a positive 5-day return on volume below their 20-day mean volume will show a positive cross-sectional relationship with next 5-day returns, while stocks with a negative 5-day return will carry a separate volume-free risk-adjusted component, and cross-sectional rank normalization of this split signal will raise IC and annualized return relative to the continuous z-scored version in Hypothesis 4 while keeping its drawdown and information-ratio benefits.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/146ea0c91c1b47dc8b04770c288768cb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Split_Rank_Dryup_Median20_MAD20",
+  "expression": "2 * RANK(((DELTA($close, 5) / DELAY($close, 5)) > 0) ? (((DELTA($close, 5) / DELAY($close, 5)) / (TS_MAD($return, 20) + 1e-8)) * (LOG(TS_MEDIAN($volume, 20) + 1) - LOG($volume + 1))) : ((DELTA($close, 5) / DELAY($close, 5)) / (TS_MAD($return, 20) + 1e-8))) - 1",
+  "proposed_expression": "2 * RANK(((DELTA($close, 5) / DELAY($close, 5)) > 0) ? (((DELTA($close, 5) / DELAY($close, 5)) / (TS_MAD($return, 20) + 1e-8)) * (LOG(TS_MEDIAN($volume, 20) + 1) - LOG($volume + 1))) : ((DELTA($close, 5) / DELAY($close, 5)) / (TS_MAD($return, 20) + 1e-8))) - 1",
+  "description": "Median-baseline variant of the sign-split rank signal. The 5-day return is scaled by the 20-day rolling median absolute deviation of daily returns, a more outlier-robust volatility estimate. The volume term uses the 20-day median volume as the abnormal-volume baseline and applies only to 5-day rallies. Declines keep the scaled return alone. The result is cross-sectionally ranked and mapped to [-1, 1]. Hyperparameters: N_ret = 5, N_vol = 20 (median), N_mad = 20, volume floor = 1.",
+  "decision": false,
+  "hypothesis": "Stocks with a positive 5-day return on volume below their 20-day mean volume will show a positive cross-sectional relationship with next 5-day returns, while stocks with a negative 5-day return will carry a separate volume-free risk-adjusted component, and cross-sectional rank normalization of this split signal will raise IC and annualized return relative to the continuous z-scored version in Hypothesis 4 while keeping its drawdown and information-ratio benefits.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/997696c89a89411d8449550c247435c6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Split_Rank_Dryup_Mean10_Var20",
+  "expression": "2 * RANK(((DELTA($close, 5) / DELAY($close, 5)) > 0) ? (((DELTA($close, 5) / DELAY($close, 5)) / (SQRT(TS_VAR($return, 20)) + 1e-8)) * (LOG(TS_MEAN($volume, 10) + 1) - LOG($volume + 1))) : ((DELTA($close, 5) / DELAY($close, 5)) / (SQRT(TS_VAR($return, 20)) + 1e-8))) - 1",
+  "proposed_expression": "2 * RANK(((DELTA($close, 5) / DELAY($close, 5)) > 0) ? (((DELTA($close, 5) / DELAY($close, 5)) / (SQRT(TS_VAR($return, 20)) + 1e-8)) * (LOG(TS_MEAN($volume, 10) + 1) - LOG($volume + 1))) : ((DELTA($close, 5) / DELAY($close, 5)) / (SQRT(TS_VAR($return, 20)) + 1e-8))) - 1",
+  "description": "Short-baseline ablation of the sign-split rank signal. The 5-day return is scaled by the 20-day return volatility, computed as the square root of the rolling variance. The volume term uses a 10-day mean volume baseline and applies only to 5-day rallies. Declines keep the scaled return alone. The result is cross-sectionally ranked and mapped to [-1, 1] to test whether the 20-day baseline is necessary. Hyperparameters: N_ret = 5, N_vol = 10, N_var = 20, volume floor = 1.",
+  "decision": false,
+  "hypothesis": "Stocks with a positive 5-day return on volume below their 20-day mean volume will show a positive cross-sectional relationship with next 5-day returns, while stocks with a negative 5-day return will carry a separate volume-free risk-adjusted component, and cross-sectional rank normalization of this split signal will raise IC and annualized return relative to the continuous z-scored version in Hypothesis 4 while keeping its drawdown and information-ratio benefits.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r1_t3/workspace/96207bc19427472f9fb63ac3fcdd237d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

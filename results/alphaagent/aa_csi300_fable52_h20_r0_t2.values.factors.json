@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_10D",
+  "expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)",
+  "description": "Negative of the 10-day rolling correlation between daily return and the daily log change of volume (a robust proxy for the daily percentage change in volume). A high positive correlation means recent price moves are volume-confirmed and crowded, which is expected to reverse; a low or negative correlation means price-volume divergence, which is expected to precede higher returns. The sign is flipped so that higher factor values imply higher expected returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are not confirmed by volume, measured as a low or negative 10-day or 20-day rolling correlation between daily return and daily volume change, will earn higher returns over the next several days, while stocks whose price rises are strongly volume-confirmed (high positive correlation combined with an abnormal volume surge versus the 20-day average) will subsequently reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/c795bfd3274240ccaa8ee9bd4f6cd18f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Detrended_Price_Volume_Corr_20D",
+  "expression": "-1 * TS_COVARIANCE($close / (TS_MEAN($close, 20) + 1e-8), $volume / (TS_MEAN($volume, 20) + 1e-8), 20) / (TS_STD($close / (TS_MEAN($close, 20) + 1e-8), 20) * TS_STD($volume / (TS_MEAN($volume, 20) + 1e-8), 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_CORR($close / (TS_MEAN($close, 20) + 1e-8), $volume / (TS_MEAN($volume, 20) + 1e-8), 20)",
+  "description": "Negative of the 20-day rolling correlation between the close price relative to its 20-day mean and volume relative to its 20-day mean. Normalising both series by their own rolling means removes scale and slow trend effects, so the correlation captures whether price deviations coincide with abnormal volume. A strongly positive correlation (volume-confirmed moves) is expected to be followed by reversal, so the sign is flipped to make higher values indicate higher expected returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are not confirmed by volume, measured as a low or negative 10-day or 20-day rolling correlation between daily return and daily volume change, will earn higher returns over the next several days, while stocks whose price rises are strongly volume-confirmed (high positive correlation combined with an abnormal volume surge versus the 20-day average) will subsequently reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/608e639c7f004063b86ad9ccf42b8677",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Reversal_5D",
+  "expression": "-1 * RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "proposed_expression": "-1 * RANK(TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5))",
+  "description": "Volume-weighted short-term reversal factor. Each daily return over the past 5 days is weighted by that day's volume relative to its 20-day average and then summed, so returns on abnormally high volume (attention-driven, liquidity-pressure moves) receive more weight. The sum is cross-sectionally ranked and negated, so stocks with strong high-volume price surges get low values (expected reversal) and stocks with high-volume sell-offs get high values (expected rebound).",
+  "decision": true,
+  "hypothesis": "Stocks whose recent price moves are not confirmed by volume, measured as a low or negative 10-day or 20-day rolling correlation between daily return and daily volume change, will earn higher returns over the next several days, while stocks whose price rises are strongly volume-confirmed (high positive correlation combined with an abnormal volume surge versus the 20-day average) will subsequently reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/37bddf0f6fae44e0b6c3d7a2922f03de",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Abnormal_Volume_Return_5D",
+  "expression": "-1 * RANK(TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5))",
+  "proposed_expression": "-1 * RANK(TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5))",
+  "description": "Negative cross-sectional rank of the 5-day sum of daily returns weighted by abnormal relative volume (volume over its 20-day mean, minus 1). Subtracting 1 removes the equal-weighted 5-day reversal component, so the factor mainly reflects whether recent returns were earned on abnormally high-volume days. Stocks whose gains were concentrated on abnormal-volume days are expected to underperform, so the factor should relate positively to the next several days' returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume confirmation framework, the predictive content for next several days' returns comes from the abnormal-volume component of recent returns and from the explicit interaction between return/volume-change correlation and a volume surge, not only from plain short-term reversal: stocks whose last 5 days' returns were earned disproportionately on days with volume above its 20-day mean, and stocks with a high 10-day return/volume-change correlation while 5-day volume is elevated versus 20-day volume, are expected to underperform, while stocks with price-volume divergence (low or negative correlation) are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/57a43792186e406d93dac7a87bfd3f9b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Corr_x_VolumeSurge_10D_20D",
+  "expression": "-1 * RANK(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)) * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "-1 * RANK(TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)) * RANK(TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Explicit interaction between price-volume confirmation and a volume surge. The confirmation term is the cross-sectional rank of the 10-day correlation between daily return and the daily log volume ratio (today's volume over yesterday's). The surge term is the cross-sectional rank of 5-day mean volume over 20-day mean volume. The negative product is lowest when high confirmation coincides with elevated volume, which is the attention-driven case expected to reverse, so the factor should relate positively to the next several days' returns. The volume change is written as a log ratio rather than a difference of logs to avoid the flagged duplicated sub-expression.",
+  "decision": false,
+  "hypothesis": "Within the price-volume confirmation framework, the predictive content for next several days' returns comes from the abnormal-volume component of recent returns and from the explicit interaction between return/volume-change correlation and a volume surge, not only from plain short-term reversal: stocks whose last 5 days' returns were earned disproportionately on days with volume above its 20-day mean, and stocks with a high 10-day return/volume-change correlation while 5-day volume is elevated versus 20-day volume, are expected to underperform, while stocks with price-volume divergence (low or negative correlation) are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/d20f7d0f96e34064ab03675d213933f1",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_RankCorr_Return_Volume_10D",
+  "expression": "-1 * TS_COVARIANCE(TS_RANK($return, 10), TS_RANK($volume, 10), 10) / (TS_STD(TS_RANK($return, 10), 10) * TS_STD(TS_RANK($volume, 10), 10) + 0.000001)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK($return, 10), TS_RANK($volume, 10), 10)",
+  "description": "Negative approximate rank correlation between returns and volume over 10 days. Both series are first converted to their 10-day time-series ranks, which limits the influence of single volume spikes or extreme return days on a short-window Pearson correlation. A high value indicates price-volume divergence (low or negative rank correlation), which is expected to precede higher returns over the next several days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume confirmation framework, the predictive content for next several days' returns comes from the abnormal-volume component of recent returns and from the explicit interaction between return/volume-change correlation and a volume surge, not only from plain short-term reversal: stocks whose last 5 days' returns were earned disproportionately on days with volume above its 20-day mean, and stocks with a high 10-day return/volume-change correlation while 5-day volume is elevated versus 20-day volume, are expected to underperform, while stocks with price-volume divergence (low or negative correlation) are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/ff6317852ab74e149413e15db384c126",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "HighVol_Return_5D_20D",
+  "expression": "-RANK(TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 5))",
+  "proposed_expression": "-RANK(TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? ($return) : (0)), 5))",
+  "description": "High-volume part of the 5-day reversal signal. It sums the daily returns of the last 5 days only on days when volume exceeds the prior 20-day mean volume (baseline lagged by one day so a surge is not diluted by its own volume), then ranks cross-sectionally and negates. The one-sided indicator weight is non-negative, so return direction is preserved and volume only selects which returns count. Returns earned on abnormal-volume days are expected to reflect attention-driven overreaction and reverse more strongly, so the factor should relate positively to the next several days' returns.",
+  "decision": false,
+  "hypothesis": "Volume acts as a conditioner of short-term reversal rather than as a standalone signal orthogonal to it: the part of a stock's last-5-day return earned on days when volume exceeds its prior 20-day mean reverses more strongly over the next several days than the part earned on normal or low-volume days, and a high 20-day return/volume-change correlation predicts underperformance only while 5-day average volume is above the preceding 20-day baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/0063af0c8b1c4ff8b2a14628cea9402d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "LowVol_Return_5D_20D",
+  "expression": "-RANK(TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (0) : ($return)), 5))",
+  "proposed_expression": "-RANK(TS_SUM((($volume > DELAY(TS_MEAN($volume, 20), 1)) ? (0) : ($return)), 5))",
+  "description": "Normal- and low-volume part of the 5-day reversal signal, complementary to HighVol_Return_5D_20D. It sums the daily returns of the last 5 days only on days when volume is at or below the prior 20-day mean volume (baseline lagged by one day), then ranks cross-sectionally and negates. The high-volume and low-volume sums add up to the full 5-day return, so the plain reversal information is kept and the model can assign a different reversal strength to each part. This part is expected to relate positively to the next several days' returns, but more weakly than the high-volume part.",
+  "decision": false,
+  "hypothesis": "Volume acts as a conditioner of short-term reversal rather than as a standalone signal orthogonal to it: the part of a stock's last-5-day return earned on days when volume exceeds its prior 20-day mean reverses more strongly over the next several days than the part earned on normal or low-volume days, and a high 20-day return/volume-change correlation predicts underperformance only while 5-day average volume is above the preceding 20-day baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/a300b92a0f294b53a307a8a6ed091abb",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "SurgeGated_Corr_20D",
+  "expression": "(TS_MEAN($volume, 5) > DELAY(TS_MEAN($volume, 20), 5)) ? (0.5 - RANK(TS_CORR($return, LOG($volume + 1) - LOG(DELAY($volume, 1) + 1), 20))) : (0)",
+  "proposed_expression": "(TS_MEAN($volume, 5) > DELAY(TS_MEAN($volume, 20), 5)) ? (0.5 - RANK(TS_CORR($return, LOG($volume + 1) - LOG(DELAY($volume, 1) + 1), 20))) : (0)",
+  "description": "Surge-gated price-volume confirmation. It computes the 20-day correlation between daily return and the daily log volume change, written as a difference of logs, ranks it cross-sectionally and centers it as 0.5 minus the rank. The signal is active only when the 5-day mean volume exceeds the 20-day mean volume of the preceding non-overlapping window; otherwise it takes the neutral value 0. This is the hypothesis's -RANK / -0.5 form shifted by a constant 0.5, and it assumes RANK returns a percentile in [0,1]. During a surge, high confirmation (high correlation) gives a negative value (expected underperformance) and divergence gives a positive value.",
+  "decision": false,
+  "hypothesis": "Volume acts as a conditioner of short-term reversal rather than as a standalone signal orthogonal to it: the part of a stock's last-5-day return earned on days when volume exceeds its prior 20-day mean reverses more strongly over the next several days than the part earned on normal or low-volume days, and a high 20-day return/volume-change correlation predicts underperformance only while 5-day average volume is above the preceding 20-day baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/a9e7e05211264c00802f8a0cc0ba3e48",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "ExcessVolWeighted_Return_10D_20D",
+  "expression": "-1 * RANK(TS_SUM($return * ((($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) > 3) ? (2) : ((($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) > 1) ? ($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8) - 1) : (0))), 10))",
+  "proposed_expression": "-1 * RANK(TS_SUM($return * ((($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) > 3) ? (2) : ((($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8)) > 1) ? ($volume / (DELAY(TS_MEAN($volume, 20), 1) + 1e-8) - 1) : (0))), 10))",
+  "description": "Volume-surge-conditioned reversal. Each of the last 10 daily returns is weighted by a non-negative, capped excess-volume term: 0 when volume is at or below its prior 20-day mean (baseline lagged one day so the surge is not diluted by its own volume), rising linearly with the surge and capped at 2 once volume exceeds 3x the baseline. The weighted returns are summed, cross-sectionally ranked and negated, so stocks whose recent gains were earned on large volume surges score low (expected to reverse) and stocks whose losses came on surges score high. The 10-day window reduces the mass of stocks with no surge day that would tie at exactly zero. Expected to relate positively to the next several days' returns.",
+  "decision": false,
+  "hypothesis": "Volume conditions short-term reversal in proportion to the size of the volume surge: the part of a stock's last 5 or 10 days of returns earned on days when volume exceeds its prior 20-day mean, weighted by the capped excess volume ratio, reverses over the next several days more strongly than plain 5-day reversal alone predicts, and a high 20-day return/volume-change correlation predicts underperformance in proportion to how elevated 5-day volume is versus the preceding 20-day baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/01a738b7a4c445749c7962405daac9bc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Reversal_5D",
+  "expression": "-1 * RANK(TS_SUM($return, 5))",
+  "proposed_expression": "-1 * RANK(TS_SUM($return, 5))",
+  "description": "Plain short-term reversal baseline: the negated cross-sectional rank of the 5-day cumulative (summed) daily return. It carries the directional reversal information for all stocks, including those with no volume-surge day, so that the model can learn the volume-conditioned term as an increment over plain reversal rather than as a substitute. Expected to relate positively to the next several days' returns.",
+  "decision": false,
+  "hypothesis": "Volume conditions short-term reversal in proportion to the size of the volume surge: the part of a stock's last 5 or 10 days of returns earned on days when volume exceeds its prior 20-day mean, weighted by the capped excess volume ratio, reverses over the next several days more strongly than plain 5-day reversal alone predicts, and a high 20-day return/volume-change correlation predicts underperformance in proportion to how elevated 5-day volume is versus the preceding 20-day baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/ab072e95882b4e2f8c210118d9f48afc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "SurgeScaled_InvCorr_20D",
+  "expression": "(RANK(TS_CORR($return, LOG((DELAY($volume, 1) + 1) / ($volume + 1)), 20)) - 0.5) * RANK(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "proposed_expression": "(RANK(TS_CORR($return, LOG((DELAY($volume, 1) + 1) / ($volume + 1)), 20)) - 0.5) * RANK(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "description": "Surge-scaled price-volume confirmation. The 20-day correlation between daily return and the inverted log volume change (log of yesterday's volume over today's volume, which is the negative of the usual return/volume-change correlation) is cross-sectionally ranked and centered at 0.5. A stock with a high return/volume-change correlation (strong volume confirmation) therefore gets a negative value and a diverging stock a positive value. This centered rank is multiplied by the cross-sectional rank of surge intensity, defined as 5-day mean volume over the preceding non-overlapping 20-day mean volume. The signal shrinks smoothly toward zero when there is no surge and is largest in magnitude when 5-day volume is most elevated. Expected to relate positively to the next several days' returns.",
+  "decision": false,
+  "hypothesis": "Volume conditions short-term reversal in proportion to the size of the volume surge: the part of a stock's last 5 or 10 days of returns earned on days when volume exceeds its prior 20-day mean, weighted by the capped excess volume ratio, reverses over the next several days more strongly than plain 5-day reversal alone predicts, and a high 20-day return/volume-change correlation predicts underperformance in proportion to how elevated 5-day volume is versus the preceding 20-day baseline.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/e02ca6c8a1af4a7e94002c2346d9a054",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "HighVolReturn_5D_20D",
+  "expression": "TS_SUM(((20 * $volume > DELAY(TS_SUM($volume, 20), 1)) ? $return : 0), 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(((20 * $volume > DELAY(TS_SUM($volume, 20), 1)) ? $return : 0), 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Volatility-scaled high-volume component of the last-5-day return: the sum of daily returns on days when volume exceeds its lagged 20-day mean (the baseline excludes the current day), divided by 20-day return volatility. The surge condition is written as 20 * volume > lagged 20-day volume sum, which is algebraically the same as volume > lagged 20-day mean. No cross-sectional rank is applied, so this factor plus LowVolReturn_5D_20D equals the volatility-scaled plain 5-day reversal exactly. Expected to relate negatively to the next several days' returns, and more strongly than the low-volume component.",
+  "decision": false,
+  "hypothesis": "The predictive content of volume-conditioned reversal lies in how a stock's last-5-day return is composed, not in its volume-weighted level: the volatility-scaled part of the return earned on days when volume exceeds its lagged 20-day mean reverses more strongly over the next several days than the part earned on the remaining days, and the direction of returns on surge days (a bounded surge-return share) adds information beyond a matched plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/011a16bcb611427ca1752784a7563cd9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LowVolReturn_5D_20D",
+  "expression": "TS_SUM(((20 * $volume > DELAY(TS_SUM($volume, 20), 1)) ? 0 : $return), 5) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM(((20 * $volume > DELAY(TS_SUM($volume, 20), 1)) ? 0 : $return), 5) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Volatility-scaled low-volume component of the last-5-day return: the sum of daily returns on days when volume does not exceed its lagged 20-day mean, divided by 20-day return volatility. It is the exact complement of HighVolReturn_5D_20D over the same 5-day window and with the same scaling, so the two sum to the volatility-scaled plain 5-day reversal and a model can give them different loadings. Expected to relate negatively to the next several days' returns, but more weakly than the high-volume component.",
+  "decision": false,
+  "hypothesis": "The predictive content of volume-conditioned reversal lies in how a stock's last-5-day return is composed, not in its volume-weighted level: the volatility-scaled part of the return earned on days when volume exceeds its lagged 20-day mean reverses more strongly over the next several days than the part earned on the remaining days, and the direction of returns on surge days (a bounded surge-return share) adds information beyond a matched plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/a73b6ebb185641ed8e00f2c3b0b2d6df",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "SurgeReturnShare_5D_20D",
+  "expression": "TS_SUM($return * ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 2) ? 2 : ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 0) ? ((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) : 0)), 5) / (TS_SUM(ABS($return) * ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 2) ? 2 : ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 0) ? ((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) : 0)), 5) + 1e-8)",
+  "proposed_expression": "TS_SUM($return * ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 2) ? 2 : ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 0) ? ((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) : 0)), 5) / (TS_SUM(ABS($return) * ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 2) ? 2 : ((((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) > 0) ? ((20 * $volume - DELAY(TS_SUM($volume, 20), 1)) / (DELAY(TS_SUM($volume, 20), 1) + 1e-8)) : 0)), 5) + 1e-8)",
+  "description": "Bounded surge-day return direction over the last 5 days. Each daily return is weighted by the capped excess-volume weight W = min(max(E, 0), 2), where E = (20 * volume - lagged 20-day volume sum) / lagged 20-day volume sum, i.e. the excess of volume over its lagged 20-day mean as a fraction of that mean. The weighted return sum is divided by the weighted absolute-return sum, so the factor lies in [-1, 1], measures the direction rather than the size of surge-day returns, and equals 0 when no surge day occurs in the window. Expected to relate negatively to the next several days' returns and to overlap less with plain 5-day reversal.",
+  "decision": false,
+  "hypothesis": "The predictive content of volume-conditioned reversal lies in how a stock's last-5-day return is composed, not in its volume-weighted level: the volatility-scaled part of the return earned on days when volume exceeds its lagged 20-day mean reverses more strongly over the next several days than the part earned on the remaining days, and the direction of returns on surge days (a bounded surge-return share) adds information beyond a matched plain 5-day reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t2/workspace/ef82a62ba6ea4f09a599315a3084803a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

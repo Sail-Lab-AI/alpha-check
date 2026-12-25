@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "proposed_expression": "TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 20)",
+  "description": "20-day rolling Pearson correlation between daily close-to-close returns and the daily percentage change in volume. High positive values mean recent price moves have been confirmed by volume surges, which suggests attention-driven crowded trading. The hypothesis predicts these stocks will underperform over the next 5 days, so the expected IC is negative.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close-to-close returns ($return) and the daily percentage change in volume is a negative predictor of next-5-day returns: stocks whose price moves have recently been strongly accompanied by volume surges (high positive price-volume correlation) will underperform, while stocks with weak or negative price-volume correlation will outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/21453a14128e4acbaa457c32135133df",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_10D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 10)",
+  "description": "Short-window variant of the price-volume co-movement factor. It is the 10-day rolling correlation between daily returns and the log change in volume. The log change dampens extreme volume spikes, and the shorter window captures the most recent bursts of volume-confirmed speculative trading. A negative relation with next-5-day returns is expected.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close-to-close returns ($return) and the daily percentage change in volume is a negative predictor of next-5-day returns: stocks whose price moves have recently been strongly accompanied by volume surges (high positive price-volume correlation) will underperform, while stocks with weak or negative price-volume correlation will outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/0144230c40c447df80d35cb8956bed47",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_20D",
+  "expression": "((TS_STD(RANK($return), 20) > 1e-6) && (TS_STD(RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8)), 20) > 1e-6) && (ABS(TS_CORR(RANK($return), RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8)), 20)) <= 1)) ? (TS_CORR(RANK($return), RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8)), 20)) : (0)",
+  "proposed_expression": "TS_CORR(RANK($return), RANK($volume / (TS_MEDIAN($volume, 20) + 1e-8)), 20)",
+  "description": "Rank-based (Spearman-like) robust version of price-volume co-movement. Each day, returns and relative volume (volume divided by its 20-day median) are cross-sectionally ranked. The 20-day time-series correlation of these ranks is then computed. Ranking reduces the influence of outliers in both returns and volume. Stocks whose relative return ranks consistently move with their relative volume ranks are expected to reverse and underperform over the next 5 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close-to-close returns ($return) and the daily percentage change in volume is a negative predictor of next-5-day returns: stocks whose price moves have recently been strongly accompanied by volume surges (high positive price-volume correlation) will underperform, while stocks with weak or negative price-volume correlation will outperform in the cross-section.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/3e937a30a730420abc72bafc335a9682",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AbnCorr_40D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40)",
+  "description": "40-day rolling Pearson correlation between daily returns and log abnormal volume. Abnormal volume is today's volume relative to its own 20-day mean, log-transformed with +1 smoothing. Measuring volume against a baseline removes the mechanical mean reversion of day-over-day volume changes, and the 40-day window lowers estimation noise. A high positive value marks price moves confirmed by abnormal attention, which are expected to reverse over the next 5 days, so the factor should have a negative IC.",
+  "decision": false,
+  "hypothesis": "The rolling correlation between daily returns and log abnormal volume (volume relative to its own 20-day mean) negatively predicts next-5-day cross-sectional returns, and the effect is strongest when high co-movement coincides with a large 20-day run-up; scaling that run-up by its own volatility should keep the predictive gain while reducing the drawdown seen with raw price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/79ab3d475d554f108d08a125468b7444",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_Crowd_VolAdj_20D",
+  "expression": "TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20) * TS_SUM($return, 20) / (TS_STD($return, 20) * SQRT(20) + 1e-8)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20) * TS_SUM($return, 20) / (TS_STD($return, 20) * SQRT(20) + 1e-8)",
+  "description": "Volatility-adjusted crowding factor. It multiplies the 20-day correlation between returns and log abnormal volume (20-day volume baseline) by the t-stat-like 20-day run-up, which is the 20-day cumulative return divided by (20-day return std times sqrt(20)). The factor is high when a statistically large rally is accompanied by abnormal volume, the crowded, attention-driven case expected to reverse within about 5 days. Scaling the run-up by its own volatility keeps the factor from being dominated by high-volatility trending names, which should reduce drawdown. Expected IC is negative.",
+  "decision": false,
+  "hypothesis": "The rolling correlation between daily returns and log abnormal volume (volume relative to its own 20-day mean) negatively predicts next-5-day cross-sectional returns, and the effect is strongest when high co-movement coincides with a large 20-day run-up; scaling that run-up by its own volatility should keep the predictive gain while reducing the drawdown seen with raw price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/1070636618c242cb8220ac32d9a2fc97",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AbsAbnCov_Shift_10_40",
+  "expression": "TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10) - TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40)",
+  "proposed_expression": "TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10) - TS_CORR(ABS($return), LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 40)",
+  "description": "Change in attention intensity, measured as the 10-day rolling correlation of absolute daily return with log abnormal volume minus the 40-day version of the same correlation. Abnormal volume is volume relative to its 20-day mean. A positive value means price-move magnitude has recently become more tightly tied to abnormal volume than its longer-run norm, which signals fresh crowding that matters for a 5-day horizon. This unsigned variant separates attention intensity from directional information flow. Its sign is exploratory, but a negative IC is expected.",
+  "decision": false,
+  "hypothesis": "The rolling correlation between daily returns and log abnormal volume (volume relative to its own 20-day mean) negatively predicts next-5-day cross-sectional returns, and the effect is strongest when high co-movement coincides with a large 20-day run-up; scaling that run-up by its own volatility should keep the predictive gain while reducing the drawdown seen with raw price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/aa3ee70d705d4efb891db2805fb47d5e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_MktAdjRankCorr_20D",
+  "expression": "(ABS(TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20)) <= 1) ? (TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20)) : (0)",
+  "proposed_expression": "TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20)",
+  "description": "Rank correlation over 20 days between market-adjusted returns and lagged-baseline log abnormal volume. Market-adjusted return is the daily return minus the cross-sectional mean return. Abnormal volume is log volume relative to the previous day's 20-day mean volume, so today's volume does not dilute its own surprise. Both series are time-series ranked over 20 days before correlating, which gives a Spearman-like estimate that is robust to volume spikes and return outliers. High positive values mean stock-specific moves are being confirmed by unusual volume (attention-driven trading), which is expected to reverse over the next 5 days. Expected sign: negative.",
+  "decision": false,
+  "hypothesis": "A one-sided, rank-normalized crowding signal negatively predicts next-5-day cross-sectional returns. The signal is active only when two conditions hold together: (1) a stock's market-adjusted 10-day run-up is positive and statistically large; (2) its market-adjusted returns are positively rank-correlated over 20 days with lagged-baseline log abnormal volume. Isolating crowded, volume-confirmed rallies this way should restore the predictive gain lost by the symmetric signed product without the drawdown of raw price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/4b38b98490f646a5bc77d9fdfe0df481",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_CrowdRally_Gated_10D",
+  "expression": "((TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20) > 0) && (TS_SUM($return - MEAN($return), 10) / (TS_STD($return - MEAN($return), 20) * SQRT(10) + 1e-8) > 0)) ? (RANK(TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20)) * RANK(TS_SUM($return - MEAN($return), 10) / (TS_STD($return - MEAN($return), 20) * SQRT(10) + 1e-8))) : (0)",
+  "proposed_expression": "((TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20) > 0) && (TS_SUM($return - MEAN($return), 10) / (TS_STD($return - MEAN($return), 20) * SQRT(10) + 1e-8) > 0)) ? (RANK(TS_CORR(TS_RANK($return - MEAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)), 20), 20)) * RANK(TS_SUM($return - MEAN($return), 10) / (TS_STD($return - MEAN($return), 20) * SQRT(10) + 1e-8))) : (0)",
+  "description": "One-sided crowding signal. It is non-zero only when two conditions hold together: (1) the 20-day rank correlation between market-adjusted returns and lagged-baseline log abnormal volume is positive; (2) the 10-day market-adjusted run-up, scaled by 20-day volatility of market-adjusted returns times sqrt(10), is positive. When both hold, the value is the product of the cross-sectional percentile ranks of the two components; otherwise it is 0. Gating at zero excludes volume-confirmed selloffs, which tend to rebound, so the signal isolates crowded, attention-driven rallies expected to reverse over the next 5 days. Ranking both components bounds the heavy tails. Expected sign: negative.",
+  "decision": false,
+  "hypothesis": "A one-sided, rank-normalized crowding signal negatively predicts next-5-day cross-sectional returns. The signal is active only when two conditions hold together: (1) a stock's market-adjusted 10-day run-up is positive and statistically large; (2) its market-adjusted returns are positively rank-correlated over 20 days with lagged-baseline log abnormal volume. Isolating crowded, volume-confirmed rallies this way should restore the predictive gain lost by the symmetric signed product without the drawdown of raw price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/1b3d2d8aa781482da03a22ec0f68a40b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_AttnShift_5_40",
+  "expression": "EMA(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)) * ABS($return - MEAN($return)), 5) - EMA(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)) * ABS($return - MEAN($return)), 40)",
+  "proposed_expression": "EMA(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)) * ABS($return - MEAN($return)), 5) - EMA(LOG(($volume + 1) / (DELAY(TS_MEAN($volume, 20), 1) + 1)) * ABS($return - MEAN($return)), 40)",
+  "description": "Smooth attention-surge measure. It is the 5-day EMA minus the 40-day EMA of the product of lagged-baseline log abnormal volume and the absolute market-adjusted return. Large positive values indicate a fresh burst of stock-specific attention (unusual volume paired with large idiosyncratic moves) relative to the longer-run norm. It replaces the noisy 10-minus-40 correlation difference with a low-estimation-error EMA difference. Expected sign: negative (exploratory).",
+  "decision": false,
+  "hypothesis": "A one-sided, rank-normalized crowding signal negatively predicts next-5-day cross-sectional returns. The signal is active only when two conditions hold together: (1) a stock's market-adjusted 10-day run-up is positive and statistically large; (2) its market-adjusted returns are positively rank-correlated over 20 days with lagged-baseline log abnormal volume. Isolating crowded, volume-confirmed rallies this way should restore the predictive gain lost by the symmetric signed product without the drawdown of raw price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/3447600a4e0e4715be05da3e5c28bf57",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_CrowdRally_Soft_10D",
+  "expression": "RANK(TS_CORR(TS_RANK($return - MEDIAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 20), 20)) * RANK(TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8)) * (1 / (1 + EXP(-2 * (TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8) - 1))))",
+  "proposed_expression": "RANK(TS_CORR(TS_RANK($return - MEDIAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 20), 20)) * RANK(TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8)) * (1 / (1 + EXP(-2 * (TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8) - 1))))",
+  "description": "Short-side crowded-rally factor (expected negative IC against the next-5-day return). It is a soft-gated, continuous rank product. The first part is the cross-sectional rank of a 20-day Spearman-style correlation between idiosyncratic returns and lagged-baseline abnormal volume. The second part is the cross-sectional rank of a volatility-scaled 10-day idiosyncratic run-up. The product is multiplied by a sigmoid gate centered at t-stat = 1 with slope 2. High values mark stocks whose large positive idiosyncratic run-up came with abnormal volume concentrated on up days. Such rallies are attention-driven and tend to reverse within 5 days. Two changes from the flagged duplicate keep the signal robust and new: returns are adjusted by the cross-sectional median rather than the mean, and abnormal volume uses a lagged 20-day median baseline instead of a mean. Both reduce outlier influence.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed idiosyncratic moves reverse asymmetrically over the next 5 days and should be modeled as two separate, continuous, soft-gated factors rather than one hard-gated signal. (A) A crowded rally, where a statistically large positive market-adjusted 10-day run-up comes with positive return/abnormal-volume rank correlation (volume concentrated on up days), predicts underperformance. (B) A capitulation selloff, where a statistically large negative run-up comes with negative return/abnormal-volume rank correlation (volume concentrated on down days), predicts outperformance. (C) A directional attention shift, EMA5(AV·AR) − EMA40(AV·AR), adds a smooth, signed measure of fresh volume-backed moves. Supplying a graded long-side signal alongside the short-side crowding signal should keep the round-3 IC gain while recovering top-k excess return and IR above the round-1 SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/e8a0c9727ac44891baf775511faf786c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_Capitulation_Soft_10D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEDIAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 20), 20)) * RANK(-1 * TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8)) * (1 / (1 + EXP(2 * (TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8) + 1))))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return - MEDIAN($return), 20), TS_RANK(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)), 20), 20)) * RANK(-1 * TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8)) * (1 / (1 + EXP(2 * (TS_SUM($return - MEDIAN($return), 10) / (TS_STD($return - MEDIAN($return), 20) * SQRT(10) + 1e-8) + 1))))",
+  "description": "Long-side capitulation factor (expected positive IC against the next-5-day return). It mirrors the crowded-rally factor with matching signs. It takes the cross-sectional rank of the negative 20-day return/abnormal-volume rank correlation, so high values mean abnormal volume is concentrated on down days. This is multiplied by the cross-sectional rank of the negative volatility-scaled 10-day idiosyncratic run-up. A sigmoid gate centered at t-stat = -1 with slope 2 then emphasizes statistically large selloffs. High values flag volume-confirmed panic or forced selling, which tends to rebound as liquidity providers step in. The factor is graded and non-sparse, which gives a long-only top-k portfolio usable long-side alpha.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed idiosyncratic moves reverse asymmetrically over the next 5 days and should be modeled as two separate, continuous, soft-gated factors rather than one hard-gated signal. (A) A crowded rally, where a statistically large positive market-adjusted 10-day run-up comes with positive return/abnormal-volume rank correlation (volume concentrated on up days), predicts underperformance. (B) A capitulation selloff, where a statistically large negative run-up comes with negative return/abnormal-volume rank correlation (volume concentrated on down days), predicts outperformance. (C) A directional attention shift, EMA5(AV·AR) − EMA40(AV·AR), adds a smooth, signed measure of fresh volume-backed moves. Supplying a graded long-side signal alongside the short-side crowding signal should keep the round-3 IC gain while recovering top-k excess return and IR above the round-1 SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/50b7a984f8a54f2ab4e15b6b3738ceee",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_DirAttnShift_5_40",
+  "expression": "EMA(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)) * ($return - MEDIAN($return)), 5) - EMA(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)) * ($return - MEDIAN($return)), 40)",
+  "proposed_expression": "EMA(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)) * ($return - MEDIAN($return)), 5) - EMA(LOG(($volume + 1) / (DELAY(TS_MEDIAN($volume, 20), 1) + 1)) * ($return - MEDIAN($return)), 40)",
+  "description": "Directional attention shift (expected negative IC). It is the 5-day EMA minus the 40-day EMA of the product of abnormal volume and idiosyncratic return. Abnormal volume is log volume relative to its lagged 20-day median, and idiosyncratic return is the return minus the cross-sectional median. A large positive value means fresh, volume-backed up-moves relative to the stock's longer-run norm, which signals crowding that should reverse. A large negative value means fresh volume-backed down-moves, which are rebound candidates. This smooth, signed measure replaces the unsigned |AR| attention shift used in round 3.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed idiosyncratic moves reverse asymmetrically over the next 5 days and should be modeled as two separate, continuous, soft-gated factors rather than one hard-gated signal. (A) A crowded rally, where a statistically large positive market-adjusted 10-day run-up comes with positive return/abnormal-volume rank correlation (volume concentrated on up days), predicts underperformance. (B) A capitulation selloff, where a statistically large negative run-up comes with negative return/abnormal-volume rank correlation (volume concentrated on down days), predicts outperformance. (C) A directional attention shift, EMA5(AV·AR) − EMA40(AV·AR), adds a smooth, signed measure of fresh volume-backed moves. Supplying a graded long-side signal alongside the short-side crowding signal should keep the round-3 IC gain while recovering top-k excess return and IR above the round-1 SOTA.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/59ece8e7cfb343c18966e1297d33290a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_PostClimaxCapitulation_10D",
+  "expression": "RANK(TS_SUM(MEDIAN($return)-$return, 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)) * RANK(TS_MAX(LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1), 5) - (LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1))) * RANK(-1*TS_STD($return-MEDIAN($return), 20)) * RANK(TS_SUM($return-MEDIAN($return), 3)/(TS_STD($return-MEDIAN($return), 20)*1.7321+1e-8)) / (1+EXP(1-TS_SUM(MEDIAN($return)-$return, 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)))",
+  "proposed_expression": "RANK(TS_SUM(MEDIAN($return)-$return, 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)) * RANK(TS_MAX(LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1), 5) - (LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1))) * RANK(-1*TS_STD($return-MEDIAN($return), 20)) * RANK(TS_SUM($return-MEDIAN($return), 3)/(TS_STD($return-MEDIAN($return), 20)*1.7321+1e-8)) / (1+EXP(1-TS_SUM(MEDIAN($return)-$return, 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)))",
+  "description": "Long-side capitulation factor that tries to buy only after selling is exhausted. It multiplies five terms. (1) The cross-sectional rank of the negative 10-day market-median-adjusted run-up t-stat, measuring how large the idiosyncratic selloff was. (2) The rank of how far today's log abnormal volume has faded below its 5-day maximum, signalling that the volume climax has passed. Abnormal volume here is today's log volume minus the lagged 20-day median of log volume. (3) The rank of negative 20-day idiosyncratic volatility, which penalizes high-volatility falling knives. (4) The rank of the 3-day volatility-scaled idiosyncratic return, signalling short-term stabilization. (5) A slope-1 sigmoid gate centered at a 10-day t-stat of -1. Hyperparameters: run-up window 10, volatility window 20, volume median baseline 20 (lagged 1 day), climax window 5, stabilization window 3, gate center 1, gate slope 1. Expected positive IC with the next-5-day return, with the top quintile showing below-median 20-day volatility.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed idiosyncratic selloffs predict next-5-day outperformance only once selling pressure is exhausted, meaning abnormal volume has faded from its 5-day climax and volatility is relatively low. A post-climax, volatility-penalized capitulation factor should therefore turn the IC gain from the crowding/capitulation framework into long-only top-k alpha. A volatility-normalized, cross-sectionally ranked directional attention shift should add short-side information without the hidden high-volatility exposure that deepened drawdown in the soft-gated mirror-factor round.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/fab5270aae5a4da0adcb900868fe2535",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_DirAttnShift_VolNorm_5_40",
+  "expression": "RANK(EMA((LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1))*($return-MEDIAN($return))/(TS_STD($return-MEDIAN($return), 20)+1e-8), 5) - EMA((LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1))*($return-MEDIAN($return))/(TS_STD($return-MEDIAN($return), 20)+1e-8), 40))",
+  "proposed_expression": "RANK(EMA((LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1))*($return-MEDIAN($return))/(TS_STD($return-MEDIAN($return), 20)+1e-8), 5) - EMA((LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1))*($return-MEDIAN($return))/(TS_STD($return-MEDIAN($return), 20)+1e-8), 40))",
+  "description": "Volatility-normalized directional attention shift. The daily input is log abnormal volume times the idiosyncratic (cross-sectional median-adjusted) return, divided by the stock's 20-day idiosyncratic volatility. This makes extreme values reflect surprise rather than each stock's volatility level. The factor is the difference between the 5-day and 40-day EMAs of this input, ranked cross-sectionally, so it is scale-free. Abnormal volume is log volume minus the lagged 20-day median of log volume. Hyperparameters: EMA spans 5 and 40, volatility window 20, volume baseline 20 (lagged 1 day). Expected negative IC with the next-5-day return.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed idiosyncratic selloffs predict next-5-day outperformance only once selling pressure is exhausted, meaning abnormal volume has faded from its 5-day climax and volatility is relatively low. A post-climax, volatility-penalized capitulation factor should therefore turn the IC gain from the crowding/capitulation framework into long-only top-k alpha. A volatility-normalized, cross-sectionally ranked directional attention shift should add short-side information without the hidden high-volatility exposure that deepened drawdown in the soft-gated mirror-factor round.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/52903dc086a74e20958ddc629bfa1d4e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CrowdRally_Soft_10D",
+  "expression": "RANK(TS_CORR(TS_RANK($return-MEDIAN($return), 20), TS_RANK(LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1), 20), 20)) * RANK(TS_SUM($return-MEDIAN($return), 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)) / (1+EXP(2-2*TS_SUM($return-MEDIAN($return), 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)))",
+  "proposed_expression": "RANK(TS_CORR(TS_RANK($return-MEDIAN($return), 20), TS_RANK(LOG($volume+1)-DELAY(TS_MEDIAN(LOG($volume+1), 20), 1), 20), 20)) * RANK(TS_SUM($return-MEDIAN($return), 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)) / (1+EXP(2-2*TS_SUM($return-MEDIAN($return), 10)/(TS_STD($return-MEDIAN($return), 20)*3.1623+1e-8)))",
+  "description": "Short-side crowded-rally reference factor. It multiplies three terms. (1) The cross-sectional rank of the 20-day correlation between the time-series ranks of idiosyncratic return and log abnormal volume. (2) The rank of the 10-day volatility-scaled idiosyncratic run-up t-stat. (3) A slope-2 sigmoid gate centered at a t-stat of +1. High values flag statistically large rallies whose abnormal volume falls on up days. Hyperparameters: correlation window 20, time-series rank window 20, run-up window 10, volatility window 20, volume baseline 20 (lagged 1 day), gate center 1, slope 2. Expected IC below -0.01 with the next-5-day return.",
+  "decision": false,
+  "hypothesis": "Volume-confirmed idiosyncratic selloffs predict next-5-day outperformance only once selling pressure is exhausted, meaning abnormal volume has faded from its 5-day climax and volatility is relatively low. A post-climax, volatility-penalized capitulation factor should therefore turn the IC gain from the crowding/capitulation framework into long-only top-k alpha. A volatility-normalized, cross-sectionally ranked directional attention shift should add short-side information without the hidden high-volatility exposure that deepened drawdown in the soft-gated mirror-factor round.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t0/workspace/5d05355123374ff9a66a8b6d8c4ed20d"
+ }
+]

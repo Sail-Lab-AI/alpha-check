@@ -1,0 +1,207 @@
+[
+ {
+  "round": 0,
+  "name": "PV_CORR_10",
+  "expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "proposed_expression": "TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10)",
+  "description": "Rolling 10-day Pearson correlation between the daily stock return and the daily log change in trading volume. A strongly positive value indicates price gains occurring on rising volume (continuation regime), while a strongly negative value indicates price gains occurring on falling volume (reversal regime). Small constants are added to volume to avoid log(0) and division by zero.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 10-day rolling correlation between daily $return and daily log volume change (log($volume/DELAY($volume,1))) predicts the next 5-day cumulative return: a strongly positive correlation (price gains on rising volume) predicts continuation, while a strongly negative correlation (price gains on falling volume) predicts reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/1153865c36014ddbbf865f9f74201853",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_CORR_10_SMOOTH_5",
+  "expression": "TS_MEAN(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10), 5)",
+  "proposed_expression": "TS_MEAN(TS_CORR($return, LOG(($volume + 1e-8) / (DELAY($volume, 1) + 1e-8)), 10), 5)",
+  "description": "A smoothed version of the 10-day price-volume correlation. The 10-day rolling correlation between daily return and log volume change is averaged over the past 5 days to reduce noise in the price-volume regime signal while preserving its continuation/reversal interpretation.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 10-day rolling correlation between daily $return and daily log volume change (log($volume/DELAY($volume,1))) predicts the next 5-day cumulative return: a strongly positive correlation (price gains on rising volume) predicts continuation, while a strongly negative correlation (price gains on falling volume) predicts reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/3f07f464f74b4295907497ac75b97b68",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_CORR_10_ZSCORE_20",
+  "expression": "TS_ZSCORE(TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 10), 20)",
+  "proposed_expression": "TS_ZSCORE(TS_CORR($return, DELTA(LOG($volume + 1e-8), 1), 10), 20)",
+  "description": "Time-series standardized version of the 10-day price-volume correlation. The 10-day rolling correlation between daily return and the daily change in log volume is z-scored against its own 20-day history, so that the signal measures whether the current price-volume co-movement is unusually strong or weak relative to its recent regime.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 10-day rolling correlation between daily $return and daily log volume change (log($volume/DELAY($volume,1))) predicts the next 5-day cumulative return: a strongly positive correlation (price gains on rising volume) predicts continuation, while a strongly negative correlation (price gains on falling volume) predicts reversal.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/840429d2367b400291eaa5099f725bbc",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_CORR_10_Price_Volume_Correlation_10D",
+  "expression": "TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10)",
+  "proposed_expression": "TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10)",
+  "description": "Rolling 10-day Pearson correlation between daily returns and daily log volume change for each instrument. Positive values indicate that price gains coincide with rising volume (continuation regime), and negative values indicate that price gains coincide with falling volume (reversal regime). The 1e-8 constant guards against division by zero when lagged volume is zero.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 10-day rolling Pearson correlation between daily $return and LOG_VOL_CHG (PV_CORR_10), when standardized against its own trailing 20-day history (PV_CORR_ZSCORE_20), predicts the forward 5-day cumulative return with higher mean IC and information ratio than the raw PV_CORR_10, and the 5-day smoothed variant (PV_CORR_10_SMOOTH_5) has lower IC standard deviation across periods than the raw PV_CORR_10.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/1dba6bfa75914d29913d3940fb76d140",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_CORR_ZSCORE_20_Price_Volume_Correlation_Zscore_20D",
+  "expression": "(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10) - TS_MEAN(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10), 20)) / (TS_STD(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10), 20) + 1e-8)",
+  "proposed_expression": "(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10) - TS_MEAN(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10), 20)) / (TS_STD(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10), 20) + 1e-8)",
+  "description": "Standardizes the 10-day price-volume correlation against its own trailing 20-day history for each instrument. The value measures how far the current price-volume correlation regime deviates from its recent baseline, removing slow-moving instrument-specific level effects. The 1e-8 constant prevents division by zero when the trailing standard deviation is zero.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 10-day rolling Pearson correlation between daily $return and LOG_VOL_CHG (PV_CORR_10), when standardized against its own trailing 20-day history (PV_CORR_ZSCORE_20), predicts the forward 5-day cumulative return with higher mean IC and information ratio than the raw PV_CORR_10, and the 5-day smoothed variant (PV_CORR_10_SMOOTH_5) has lower IC standard deviation across periods than the raw PV_CORR_10.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/6f60374de8184ef097ce1966ab24cd6b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_CORR_10_SMOOTH_5_Price_Volume_Correlation_Smoothed_5D",
+  "expression": "TS_MEAN(TS_CORR($return, $volume, 10), 5)",
+  "proposed_expression": "TS_MEAN(TS_CORR($return, LOG($volume / (DELAY($volume, 1) + 1e-8)), 10), 5)",
+  "description": "Five-day moving average of the rolling 10-day price-volume correlation for each instrument. Averaging adjacent correlation estimates reduces sampling noise from overlapping 10-day windows, at the cost of slower response to regime changes.",
+  "decision": true,
+  "hypothesis": "For each instrument, the 10-day rolling Pearson correlation between daily $return and LOG_VOL_CHG (PV_CORR_10), when standardized against its own trailing 20-day history (PV_CORR_ZSCORE_20), predicts the forward 5-day cumulative return with higher mean IC and information ratio than the raw PV_CORR_10, and the 5-day smoothed variant (PV_CORR_10_SMOOTH_5) has lower IC standard deviation across periods than the raw PV_CORR_10.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/af09ab8959e1445ea32c66f7d92f1f2c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Corr_Raw_10D_DeltaVol",
+  "expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10)",
+  "description": "Baseline price-volume correlation for each instrument. It is the 10-day rolling Pearson correlation between the daily return and the relative volume change (a first-difference approximation of log volume change). A positive value means price gains are accompanied by rising volume, which is the continuation regime. Hyperparameters: correlation window n = 10 days, volume-change lag = 1 day.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 10-day rolling Pearson correlation between $return and LOG_VOL_CHG (PV_CORR_10), evaluated alone, yields a higher mean daily cross-sectional IC and higher ICIR against the forward 5-day cumulative return when z-scored over its trailing 20-day window (PV_CORR_ZSCORE_20) than when used raw, and the 5-day smoothed variant (PV_CORR_10_SMOOTH_5) has a lower IC standard deviation across days than raw PV_CORR_10.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/715f3ca6cbe6437d9ab75e02de7c3bbf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Corr_ZScore_20D_Of_10D",
+  "expression": "(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10) - TS_MEAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 20)) / (TS_STD(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 20) + 1e-8)",
+  "proposed_expression": "(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10) - TS_MEAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 20)) / (TS_STD(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 20) + 1e-8)",
+  "description": "Trailing-window z-score of the 10-day price-volume correlation. Each day's 10-day correlation is standardized against its own mean and standard deviation over the past 20 days, which removes slow instrument-specific baseline correlation and isolates regime deviations. Hyperparameters: inner correlation window = 10 days, z-score lookback = 20 days, volume-change lag = 1 day.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 10-day rolling Pearson correlation between $return and LOG_VOL_CHG (PV_CORR_10), evaluated alone, yields a higher mean daily cross-sectional IC and higher ICIR against the forward 5-day cumulative return when z-scored over its trailing 20-day window (PV_CORR_ZSCORE_20) than when used raw, and the 5-day smoothed variant (PV_CORR_10_SMOOTH_5) has a lower IC standard deviation across days than raw PV_CORR_10.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/ecd2ee18e5714e04bbb99b46cf80cb0a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_Corr_Smooth_5D_Of_10D",
+  "expression": "TS_MEAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 5)",
+  "proposed_expression": "TS_MEAN(TS_CORR($return, DELTA($volume, 1) / (DELAY($volume, 1) + 1e-8), 10), 5)",
+  "description": "Five-day moving average of the 10-day price-volume correlation. Averaging overlapping rolling correlations reduces sampling noise and day-to-day IC volatility, at the cost of slower regime response. Hyperparameters: inner correlation window = 10 days, smoothing window = 5 days, volume-change lag = 1 day.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 10-day rolling Pearson correlation between $return and LOG_VOL_CHG (PV_CORR_10), evaluated alone, yields a higher mean daily cross-sectional IC and higher ICIR against the forward 5-day cumulative return when z-scored over its trailing 20-day window (PV_CORR_ZSCORE_20) than when used raw, and the 5-day smoothed variant (PV_CORR_10_SMOOTH_5) has a lower IC standard deviation across days than raw PV_CORR_10.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/9218ed560ef9496fb813bed6bf73204d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_SignCorr_20_Z60_Rank",
+  "expression": "RANK((TS_CORR(SIGN($return), SIGN($volume - DELAY($volume, 1)), 20) - TS_MEAN(TS_CORR(SIGN($return), SIGN($volume - DELAY($volume, 1)), 20), 60)) / (TS_STD(TS_CORR(SIGN($return), SIGN($volume - DELAY($volume, 1)), 20), 60) + 1e-8))",
+  "proposed_expression": "RANK((TS_CORR(SIGN($return), SIGN($volume - DELAY($volume, 1)), 20) - TS_MEAN(TS_CORR(SIGN($return), SIGN($volume - DELAY($volume, 1)), 20), 60)) / (TS_STD(TS_CORR(SIGN($return), SIGN($volume - DELAY($volume, 1)), 20), 60) + 1e-8))",
+  "description": "Sign-based rank proxy of the price-volume relationship. For each instrument, the factor takes the 20-day correlation between the sign of the daily return and the sign of the daily volume change. Signs are used instead of log volume change to limit the influence of volume spikes, which is the same robustness goal as a Spearman correlation. The 20-day correlation is standardized against its own trailing 60-day mean and standard deviation, and the result is ranked cross-sectionally each day. Hyperparameters: correlation window n = 20, z-score lookback m = 60.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Spearman rank correlation between daily $return and LOG_VOL_CHG (PV_RANKCORR_20), converted to a cross-sectional rank each day and z-scored over its trailing 60-day history (PV_RANKCORR_20_Z60), has higher ICIR against the forward 5-day cumulative return than the raw 10-day Pearson correlation PV_CORR_10 when each is evaluated alone, and adds positive mean IC when appended to the SOTA factor set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/d60410f56e6746d2a501ee960af969b8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_RankVolCorr_20_Robust60",
+  "expression": "RANK((TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20) - TS_MEDIAN(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20), 60)) / (TS_MAD(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20), 60) + 1e-8))",
+  "proposed_expression": "RANK((TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20) - TS_MEDIAN(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20), 60)) / (TS_MAD(TS_CORR(TS_RANK($return, 20), TS_RANK($volume, 20), 20), 60) + 1e-8))",
+  "description": "Rank-based price-volume co-movement over a 20-day window. The factor takes the 20-day correlation between the time-series ranks of the daily return and the time-series ranks of the volume level. Ranking both series before correlating makes the measure a Spearman-type correlation that is insensitive to volume outliers. The correlation is standardized using the trailing 60-day median and median absolute deviation (MAD), which are robust to outliers, and the result is ranked cross-sectionally each day. Hyperparameters: rank window n = 20, correlation window n = 20, robust normalization lookback m = 60.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Spearman rank correlation between daily $return and LOG_VOL_CHG (PV_RANKCORR_20), converted to a cross-sectional rank each day and z-scored over its trailing 60-day history (PV_RANKCORR_20_Z60), has higher ICIR against the forward 5-day cumulative return than the raw 10-day Pearson correlation PV_CORR_10 when each is evaluated alone, and adds positive mean IC when appended to the SOTA factor set.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/67fe36277ccc418b8abf9c47c6574f5f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_RANKCORR_20_Z60",
+  "expression": "MIN(MAX((TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA(LOG(MAX($volume, 0.00000001)), 1), 20), 20) - TS_MEAN(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA(LOG(MAX($volume, 0.00000001)), 1), 20), 20), 60)) / (TS_STD(TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA(LOG(MAX($volume, 0.00000001)), 1), 20), 20), 60) + 0.00000001), -10), 10)",
+  "proposed_expression": "TS_ZSCORE(TS_CORR(TS_RANK($return, 20), TS_RANK(LOG(MAX($volume, 1e-8) / MAX(DELAY($volume, 1), 1e-8)), 20), 20), 60)",
+  "description": "Rolling 20-day Spearman-style rank correlation between daily $return and the daily log volume change, standardized by a time-series z-score over its own trailing 60-day history. Ranks are taken within each instrument's 20-day window, and the z-score is kept as a time-series operation (no cross-sectional step). Targets the price-volume co-movement regime relative to the instrument's recent baseline.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Spearman rank correlation between daily $return and LOG_VOL_CHG (PV_RANKCORR_20), standardized by a time-series z-score over its own trailing 60-day history (PV_RANKCORR_20_Z60), has higher ICIR against the forward 5-day cumulative return than the raw 10-day Pearson correlation PV_CORR_10 when each is evaluated alone, and when its cross-sectionally standardized values are appended to the SOTA factor set, mean daily IC rises by at least 0.005 over SOTA alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/4ac85a0b7a654dd6a75b27f6fc1e171f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_RANKCORR_20_RAW",
+  "expression": null,
+  "proposed_expression": "TS_CORR(TS_RANK($return, 20), TS_RANK(LOG(MAX($volume, 1e-8) / MAX(DELAY($volume, 1), 1e-8)), 20), 20)",
+  "description": "Raw (un-standardized) rolling 20-day Spearman-style rank correlation between daily $return and the daily log volume change. This is the level counterpart of PV_RANKCORR_20_Z60 and is evaluated separately as the baseline for the time-series z-score transform. Less sensitive to volume spikes than a Pearson correlation over the same window.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Spearman rank correlation between daily $return and LOG_VOL_CHG (PV_RANKCORR_20), standardized by a time-series z-score over its own trailing 60-day history (PV_RANKCORR_20_Z60), has higher ICIR against the forward 5-day cumulative return than the raw 10-day Pearson correlation PV_CORR_10 when each is evaluated alone, and when its cross-sectionally standardized values are appended to the SOTA factor set, mean daily IC rises by at least 0.005 over SOTA alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/85cb33555ac042b6902e236e99ef2461"
+ },
+ {
+  "round": 4,
+  "name": "PV_CORR_10_RELCHG",
+  "expression": "TS_CORR($return, ($volume - DELAY($volume, 1)) / MAX(DELAY($volume, 1), 1e-8), 10)",
+  "proposed_expression": "TS_CORR($return, ($volume - DELAY($volume, 1)) / MAX(DELAY($volume, 1), 1e-8), 10)",
+  "description": "Baseline 10-day Pearson correlation between daily $return and the relative volume change (V_t - V_{t-1}) / V_{t-1}. Serves as the single-factor reference for the rank-correlation hypothesis, using the same return and volume-change inputs over a shorter window.",
+  "decision": false,
+  "hypothesis": "For each instrument, the 20-day rolling Spearman rank correlation between daily $return and LOG_VOL_CHG (PV_RANKCORR_20), standardized by a time-series z-score over its own trailing 60-day history (PV_RANKCORR_20_Z60), has higher ICIR against the forward 5-day cumulative return than the raw 10-day Pearson correlation PV_CORR_10 when each is evaluated alone, and when its cross-sectionally standardized values are appended to the SOTA factor set, mean daily IC rises by at least 0.005 over SOTA alone.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_haiku55_h20_r1_t2/workspace/fc2d4bc64b1b4c71a2ad274c05caca28",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

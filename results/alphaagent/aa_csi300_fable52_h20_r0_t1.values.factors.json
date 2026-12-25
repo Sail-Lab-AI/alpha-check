@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Close_Volume_Corr_10D",
+  "expression": "-1 * TS_CORR($close, $volume, 10)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 10)",
+  "description": "Negative of the 10-day rolling correlation between daily close price and daily volume. A strongly negative price-volume correlation (price falling as volume rises, or price rising on shrinking volume) gives a high factor value and is expected to precede higher returns over the next several days. Price rises accompanied by surging volume (crowded, attention-driven buying) give a low factor value and are expected to revert.",
+  "decision": true,
+  "hypothesis": "Price-volume divergence predicts short-term cross-sectional returns: stocks with a strongly negative 10-day rolling correlation between daily close and daily volume, and stocks whose 5-day cumulative return was negative on abnormally high volume (5-day mean volume divided by 20-day mean volume above 1), will earn higher returns over the next several days than stocks whose price increases came with rising volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/af1062a22d5d4597acde547fbdcbbd89",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Reversal_5D_20D",
+  "expression": "-1 * TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "-1 * TS_SUM($return, 5) * (TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Negative of the 5-day cumulative return multiplied by the abnormal volume ratio (5-day mean volume divided by 20-day mean volume). Stocks that fell over the last 5 days on abnormally high volume (ratio above 1) get large positive values, reflecting liquidity-driven capitulation that is expected to rebound. Stocks that rose on abnormally high volume get large negative values. Moves on low relative volume are down-weighted because less liquidity pressure is involved.",
+  "decision": true,
+  "hypothesis": "Price-volume divergence predicts short-term cross-sectional returns: stocks with a strongly negative 10-day rolling correlation between daily close and daily volume, and stocks whose 5-day cumulative return was negative on abnormally high volume (5-day mean volume divided by 20-day mean volume above 1), will earn higher returns over the next several days than stocks whose price increases came with rising volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/c929bae92206499fb25805178a0616a2",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_10D",
+  "expression": "-1 * TS_CORR($return, TS_PCTCHANGE($volume, 1), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, TS_PCTCHANGE($volume, 1), 10)",
+  "description": "Negative of the 10-day rolling correlation between daily return and the daily percentage change of volume. Unlike the level-based close-volume correlation, this uses changes in both series, so it is not driven by shared trends. A high value means returns tended to be negative on days when volume expanded (or positive when volume contracted), which is expected to precede higher returns over the next several days.",
+  "decision": true,
+  "hypothesis": "Price-volume divergence predicts short-term cross-sectional returns: stocks with a strongly negative 10-day rolling correlation between daily close and daily volume, and stocks whose 5-day cumulative return was negative on abnormally high volume (5-day mean volume divided by 20-day mean volume above 1), will earn higher returns over the next several days than stocks whose price increases came with rising volume.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/e4b00a7bfca343d38b6a50f22d630161",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Reversal_5D",
+  "expression": "-1 * TS_SUM($return, 5)",
+  "proposed_expression": "-1 * TS_SUM($return, 5)",
+  "description": "Ablation control: plain 5-day short-term reversal, defined as the negative of the 5-day cumulative daily return. It contains no volume information, so comparing it with the volume-conditioned factors shows how much predictive power volume adds beyond ordinary reversal. Expected to relate positively to next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, the predictive power beyond plain 5-day reversal comes from (a) asymmetric capitulation, meaning negative 5-day cumulative returns on 5-day mean volume above the 20-day mean, scaled by excess volume, and (b) robustly measured return-volume co-movement (log volume changes, cross-sectional ranks, down-day volume share); conditional, outlier-robust and volatility-normalized versions of these factors should raise IC and information ratio above the first-round joint result when tested alongside a pure 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/f252fe30c7db48f3957cd29c49559273",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Conditional_Capitulation_5D_20D",
+  "expression": "((TS_SUM($return, 5) < 0) && (TS_SUM($volume, 5) * 4 > TS_SUM($volume, 20))) ? (-1 * TS_SUM($return, 5) * (TS_SUM($volume, 5) * 4 / (TS_SUM($volume, 20) + 1e-8) - 1)) : 0",
+  "proposed_expression": "((TS_SUM($return, 5) < 0) && (TS_SUM($volume, 5) * 4 > TS_SUM($volume, 20))) ? (-1 * TS_SUM($return, 5) * (TS_SUM($volume, 5) * 4 / (TS_SUM($volume, 20) + 1e-8) - 1)) : 0",
+  "description": "Asymmetric capitulation factor. It is non-zero only when the 5-day cumulative return is negative and 5-day volume exceeds its 20-day baseline, that is, when 4 times the 5-day volume sum is above the 20-day volume sum (equivalent to a 5-day/20-day mean volume ratio above 1). In that case it equals the size of the 5-day decline multiplied by excess volume (ratio minus 1); otherwise it is 0. The volume ratio is built from rolling sums rather than rolling means to avoid the duplicated sub-expression while keeping the same economic meaning. Expected to relate positively to next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, the predictive power beyond plain 5-day reversal comes from (a) asymmetric capitulation, meaning negative 5-day cumulative returns on 5-day mean volume above the 20-day mean, scaled by excess volume, and (b) robustly measured return-volume co-movement (log volume changes, cross-sectional ranks, down-day volume share); conditional, outlier-robust and volatility-normalized versions of these factors should raise IC and information ratio above the first-round joint result when tested alongside a pure 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/2b808f63b750441c88a3ea2c6d424b27",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_Return_LogVolChange_Corr_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "Robust return-volume co-movement factor: the negative of the 20-day rolling correlation between daily return and the daily log change of volume. The log change with a +1 offset is symmetric, much less right-skewed than percentage change, and stays finite on zero-volume days. The 20-day window reduces estimation noise relative to 10 days. Higher values mean price rises came with shrinking volume and declines with expanding volume, which is expected to relate positively to next-several-day returns.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, the predictive power beyond plain 5-day reversal comes from (a) asymmetric capitulation, meaning negative 5-day cumulative returns on 5-day mean volume above the 20-day mean, scaled by excess volume, and (b) robustly measured return-volume co-movement (log volume changes, cross-sectional ranks, down-day volume share); conditional, outlier-robust and volatility-normalized versions of these factors should raise IC and information ratio above the first-round joint result when tested alongside a pure 5-day reversal control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/cdd2af3f35cc47d78f270f01f83e2854",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "VolNorm_VolumeWeighted_Reversal_5D_20D",
+  "expression": "-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8) * LOG(1 + TS_SUM($volume, 5) / (0.25 * TS_SUM($volume, 20) + 1e-8))",
+  "proposed_expression": "-1 * TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8) * LOG(1 + TS_SUM($volume, 5) / (0.25 * TS_SUM($volume, 20) + 1e-8))",
+  "description": "Continuous, non-gated volume-conditioned reversal. The negative 5-day cumulative return is divided by 20-day daily-return volatility so that high-volatility stocks do not dominate the cross-section, then multiplied by a log-compressed ratio of 5-day volume to its 20-day pro-rata baseline (0.25 times the 20-day volume sum), so the weight is non-negative and volume spikes have bounded influence. The ratio is written as TS_SUM over 0.25 * TS_SUM to avoid the flagged duplicated sub-expression while keeping the same economic meaning. Expected to relate positively to next-several-day returns (declines on abnormally heavy volume rebound); the direction should be confirmed by per-factor IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, volume information predicts next-several-day cross-sectional returns better when it is encoded in continuous, bounded and volatility-normalized form than as a hard-thresholded product: a 5-day reversal scaled by 20-day return volatility and a log-compressed 5-day/20-day volume ratio, the share of 20-day volume traded on down days, and the negative 20-day correlation between cross-sectional ranks of return and relative volume should jointly recover most of the gap between the failed conditional-capitulation set (IC 0.0113, IR 0.283) and the best first-round result (IC 0.0514, IR 1.29).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/d6808cb7d1b848b78dc2230592804eb4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DownDay_Volume_Share_20D",
+  "expression": "SUMIF($volume, 20, $return < 0) / (TS_SUM($volume, 20) + 1e-8)",
+  "proposed_expression": "SUMIF($volume, 20, $return < 0) / (TS_SUM($volume, 20) + 1e-8)",
+  "description": "Share of the past 20 days' total volume that was traded on days with a negative daily return. It is bounded in [0, 1] and measures selling pressure through how volume is distributed across up and down days, not through return size, so it has little mechanical overlap with plain 5-day reversal. A high value means volume was concentrated on down days; it should relate positively to next-several-day returns only if selling pressure reverses, which per-factor IC should confirm.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, volume information predicts next-several-day cross-sectional returns better when it is encoded in continuous, bounded and volatility-normalized form than as a hard-thresholded product: a 5-day reversal scaled by 20-day return volatility and a log-compressed 5-day/20-day volume ratio, the share of 20-day volume traded on down days, and the negative 20-day correlation between cross-sectional ranks of return and relative volume should jointly recover most of the gap between the failed conditional-capitulation set (IC 0.0113, IR 0.283) and the best first-round result (IC 0.0514, IR 1.29).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/c594c02eb77049fab516aba4fb34c54b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_RankCorr_Return_RelVolume_20D",
+  "expression": "-1 * TS_COVARIANCE(RANK($return), RANK($volume / (TS_MEAN($volume, 20) + 1e-8)), 20) / (TS_STD(RANK($return), 20) * TS_STD(RANK($volume / (TS_MEAN($volume, 20) + 1e-8)), 20) + 1e-6)",
+  "proposed_expression": "-1 * TS_CORR(RANK($return), RANK($volume / (TS_MEAN($volume, 20) + 1e-8)), 20)",
+  "description": "Negative 20-day rolling correlation between the cross-sectional rank of daily return and the cross-sectional rank of relative volume (daily volume divided by its 20-day mean). Ranking each day across stocks removes common market-wide moves and limits the influence of single outlier days in heavy-tailed returns and volume. A high value means the stock tended to underperform peers on its relatively heavy-volume days (price-volume divergence), which is expected to relate positively to next-several-day returns; the direction should be confirmed by per-factor IC.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, volume information predicts next-several-day cross-sectional returns better when it is encoded in continuous, bounded and volatility-normalized form than as a hard-thresholded product: a 5-day reversal scaled by 20-day return volatility and a log-compressed 5-day/20-day volume ratio, the share of 20-day volume traded on down days, and the negative 20-day correlation between cross-sectional ranks of return and relative volume should jointly recover most of the gap between the failed conditional-capitulation set (IC 0.0113, IR 0.283) and the best first-round result (IC 0.0514, IR 1.29).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/b22167e5f8a243569052bd8877736ead",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Log_Volume_Surge_5D_20D",
+  "expression": "LOG(TS_MEAN($volume, 5) + 1) - LOG(TS_MEAN($volume, 20) + 1)",
+  "proposed_expression": "LOG(TS_MEAN($volume, 5) + 1) - LOG(TS_MEAN($volume, 20) + 1)",
+  "description": "Direction-free abnormal volume: the log of 5-day mean volume minus the log of 20-day mean volume. It is centered near 0 (positive for a surge, negative for a dry-up) and has no return term, so it tests whether abnormal volume predicts next-several-day returns independently of short-term reversal. Adding 1 inside each log keeps the value finite on zero-volume (suspended) days. The sign is not assumed and should be read from this factor's individual IC. Note on coverage: because of the 2-3 factor limit, this set contains only the three volume factors of the hypothesis. The volatility-normalized reversal control and the 10-day close-volume correlation anchor are not included and must be added separately for the reversal-only comparison.",
+  "decision": false,
+  "hypothesis": "In the price-volume divergence framework, abnormal volume carries information about next-several-day cross-sectional returns beyond short-term reversal only when it enters as its own centered factor or as a centered rank interaction that can flip as well as scale the reversal leg, not as an always-positive multiplier; so a set of five factors (a volatility-normalized 5-day reversal control, a direction-free log 5-day/20-day volume surge, a centered rank interaction of the two, a volatility-scaled 20-day signed volume imbalance, and the negative 10-day close-volume correlation from the only successful set as an anchor) should give at least one volume factor a stable-signed individual IC and a combined IC above the reversal control alone, with IC 0.0514 and IR 1.29 as the level to beat.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/1799006b6c924e4bbbe75c5ad64bb800",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Rank_Interaction_Reversal_Volume_5D_20D",
+  "expression": "(RANK(LOG(DELAY($close, 5) / ($close + 1e-8)) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (RANK(LOG(TS_MEAN($volume, 5) + 1) - LOG(TS_MEAN($volume, 20) + 1)) - 0.5)",
+  "proposed_expression": "(RANK(LOG(DELAY($close, 5) / ($close + 1e-8)) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (RANK(LOG(TS_MEAN($volume, 5) + 1) - LOG(TS_MEAN($volume, 20) + 1)) - 0.5)",
+  "description": "Centered rank interaction between volatility-normalized 5-day reversal and abnormal volume. The reversal leg is the negative 5-day log price change divided by 20-day return volatility; the volume leg is the log 5-day/20-day mean volume surge. Each leg is a cross-sectional percentile rank minus 0.5 (assuming RANK returns a percentile in [0, 1]), so the product is bounded in [-0.25, 0.25]. The product is positive for losers on heavy volume and winners on light volume, and negative for losers on light volume and winners on heavy volume, so volume can flip as well as scale the reversal leg. The sign is left to the model and read from per-factor IC.",
+  "decision": false,
+  "hypothesis": "In the price-volume divergence framework, abnormal volume carries information about next-several-day cross-sectional returns beyond short-term reversal only when it enters as its own centered factor or as a centered rank interaction that can flip as well as scale the reversal leg, not as an always-positive multiplier; so a set of five factors (a volatility-normalized 5-day reversal control, a direction-free log 5-day/20-day volume surge, a centered rank interaction of the two, a volatility-scaled 20-day signed volume imbalance, and the negative 10-day close-volume correlation from the only successful set as an anchor) should give at least one volume factor a stable-signed individual IC and a combined IC above the reversal control alone, with IC 0.0514 and IR 1.29 as the level to beat.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/d7e97556b8634b26b6f1b195cf2b811e",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Signed_Volume_Imbalance_20D",
+  "expression": "TS_SUM($volume * $return / (TS_STD($return, 20) + 1e-8), 20) / (TS_SUM($volume, 20) + 1e-8)",
+  "proposed_expression": "TS_SUM($volume * $return / (TS_STD($return, 20) + 1e-8), 20) / (TS_SUM($volume, 20) + 1e-8)",
+  "description": "Volatility-scaled signed volume imbalance over 20 days: each day's volume is weighted by its return divided by 20-day return volatility, summed over 20 days and divided by total 20-day volume. It uses return magnitude instead of a binary down-day indicator, so it measures whether volume concentrated on large up moves (buying pressure, positive) or large down moves (selling pressure, negative) rather than counting down days. The sign is not assumed and should be read from this factor's individual IC.",
+  "decision": false,
+  "hypothesis": "In the price-volume divergence framework, abnormal volume carries information about next-several-day cross-sectional returns beyond short-term reversal only when it enters as its own centered factor or as a centered rank interaction that can flip as well as scale the reversal leg, not as an always-positive multiplier; so a set of five factors (a volatility-normalized 5-day reversal control, a direction-free log 5-day/20-day volume surge, a centered rank interaction of the two, a volatility-scaled 20-day signed volume imbalance, and the negative 10-day close-volume correlation from the only successful set as an anchor) should give at least one volume factor a stable-signed individual IC and a combined IC above the reversal control alone, with IC 0.0514 and IR 1.29 as the level to beat.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/74e28bca853042d48f6af88ada46f169",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "VolNorm_LogReversal_5D_20D",
+  "expression": "LOG(DELAY($close, 5) / $close) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "LOG(DELAY($close, 5) / $close) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Control factor: plain 5-day log reversal scaled by 20-day daily return volatility. It contains no volume term, so the model can separate the main reversal effect from the volume-dependent part carried by the interaction factor. Positive values mark stocks that fell over the last 5 days relative to their normal volatility.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, abnormal volume adds information about next-several-day cross-sectional returns as a modifier of short-term reversal, and this is detectable only when the plain reversal leg is in the same factor set: a set of (1) a 5-day log reversal normalized by 20-day return volatility as control, (2) a centered cross-sectional rank interaction between that reversal and the log 5-day/20-day mean-volume ratio, and (3) a 20-day volume-weighted minus equal-weighted standardized return (where volume was concentrated, with the 20-day price trend removed) should give a joint IC clearly above 0.0076 with positive IR, moving toward the best result so far (IC 0.0514, IR 1.29).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/8cc6e49be3b3416988ebe7d26b438d29",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Rank_Interaction_Reversal_VolumeSurge_5D_20D",
+  "expression": "(RANK(LOG(DELAY($close, 5) / $close) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (RANK(LOG((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 20) + 1))) - 0.5)",
+  "proposed_expression": "(RANK(LOG(DELAY($close, 5) / $close) / (TS_STD($return, 20) + 1e-8)) - 0.5) * (RANK(LOG((TS_MEAN($volume, 5) + 1) / (TS_MEAN($volume, 20) + 1))) - 0.5)",
+  "description": "Centered cross-sectional rank interaction between the volatility-normalized 5-day log reversal and the abnormal volume surge (log of 5-day mean volume over 20-day mean volume, +1 smoothed so zero-volume days stay finite). Both legs are percentile ranks minus 0.5 (assuming RANK returns a percentile in [0, 1]), so the product is bounded and positive for 'loser on heavy volume' and 'winner on light volume'. Used with the plain reversal control, it lets the model learn whether volume scales or flips short-term reversal. The surge is written as a single log of a smoothed ratio to avoid the flagged difference-of-logs sub-expression.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, abnormal volume adds information about next-several-day cross-sectional returns as a modifier of short-term reversal, and this is detectable only when the plain reversal leg is in the same factor set: a set of (1) a 5-day log reversal normalized by 20-day return volatility as control, (2) a centered cross-sectional rank interaction between that reversal and the log 5-day/20-day mean-volume ratio, and (3) a 20-day volume-weighted minus equal-weighted standardized return (where volume was concentrated, with the 20-day price trend removed) should give a joint IC clearly above 0.0076 with positive IR, moving toward the best result so far (IC 0.0514, IR 1.29).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/9007909a25ae404c950ca4d4d541477d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Volume_Concentration_Imbalance_Cov_20D",
+  "expression": "TS_COVARIANCE($volume, $return / (TS_STD($return, 20) + 1e-8), 20) / (TS_MEAN($volume, 20) + 1e-8)",
+  "proposed_expression": "TS_COVARIANCE($volume, $return / (TS_STD($return, 20) + 1e-8), 20) / (TS_MEAN($volume, 20) + 1e-8)",
+  "description": "Volume-concentration imbalance with the 20-day price trend removed. It is the 20-day covariance between daily volume and the volatility-standardized daily return, divided by 20-day mean volume. Up to a constant factor from the covariance divisor, this equals the volume-weighted minus equal-weighted mean of standardized returns, so it shows whether heavy-volume days were up days (positive) or down days (negative) without embedding the 20-day trend. It is scale-free across stocks and uses the covariance form to avoid the flagged volume-weighted sum sub-expression.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, abnormal volume adds information about next-several-day cross-sectional returns as a modifier of short-term reversal, and this is detectable only when the plain reversal leg is in the same factor set: a set of (1) a 5-day log reversal normalized by 20-day return volatility as control, (2) a centered cross-sectional rank interaction between that reversal and the log 5-day/20-day mean-volume ratio, and (3) a 20-day volume-weighted minus equal-weighted standardized return (where volume was concentrated, with the 20-day price trend removed) should give a joint IC clearly above 0.0076 with positive IR, moving toward the best result so far (IC 0.0514, IR 1.29).",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r0_t1/workspace/8343ef7a67a44a65afedbb0eb81e9886",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

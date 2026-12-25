@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "((TS_STD($close, 20) > 0.000001 * TS_MEAN($close, 20)) && (TS_STD($volume, 20) > 0.000001 * TS_MEAN($volume, 20))) ? (-TS_CORR($close, $volume, 20)) : 0",
+  "proposed_expression": "-TS_CORR($close, $volume, 20)",
+  "description": "Negative 20-day rolling Pearson correlation between daily close price and daily volume, computed per instrument over the current day and the prior 19 trading days. A high value means price and volume move in opposite directions (capitulation on high volume, or quiet strength on low volume), which the hypothesis links to higher subsequent returns. A low value means price rises with surging volume (attention-driven overreaction), which the hypothesis links to later reversal.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume, PV_CORR_20 = -CORR($close, $volume, 20), predicts next-period returns cross-sectionally: stocks whose prices rise together with surging volume are driven by attention-based overreaction and later underperform, while stocks with negative price-volume correlation (price weakness on high volume, i.e., capitulation, or price strength on low volume) later outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/41117bc952724e62a56a93aad9f424ab",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_Rank_20D",
+  "expression": "RANK(-TS_CORR(TS_RANK($close, 20), TS_RANK($volume, 20), 20))",
+  "proposed_expression": "RANK(-TS_CORR(TS_RANK($close, 20), TS_RANK($volume, 20), 20))",
+  "description": "Robust variant of the price-volume correlation factor. Within each 20-day window, close price and volume are first converted to 20-day time-series ranks. Their negative 20-day correlation is then taken, which behaves like a Spearman-style correlation. This limits the effect of single extreme volume spikes and price jumps. Finally, the value is ranked cross-sectionally so stocks are comparable on each day. Higher values indicate stronger negative rank co-movement between price and volume, which the hypothesis expects to precede higher returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume, PV_CORR_20 = -CORR($close, $volume, 20), predicts next-period returns cross-sectionally: stocks whose prices rise together with surging volume are driven by attention-based overreaction and later underperform, while stocks with negative price-volume correlation (price weakness on high volume, i.e., capitulation, or price strength on low volume) later outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/4e778ecf689e4626a2a2456e6f4a72ef",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Ret_LogVolChg_Corr_20D",
+  "expression": "-TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "proposed_expression": "-TS_CORR($return, DELTA(LOG($volume + 1), 1), 20)",
+  "description": "Negative 20-day rolling correlation between the daily return and the daily change in log volume. Using returns and log-volume changes instead of price and volume levels removes trend effects in the levels. The factor therefore captures whether up-days come with volume surges (attention-driven overreaction, which should reverse) or down-days come with volume surges (capitulation, which should be followed by outperformance). A constant 1 is added to volume to avoid taking the log of zero.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling Pearson correlation between daily close price and daily volume, PV_CORR_20 = -CORR($close, $volume, 20), predicts next-period returns cross-sectionally: stocks whose prices rise together with surging volume are driven by attention-based overreaction and later underperform, while stocks with negative price-volume correlation (price weakness on high volume, i.e., capitulation, or price strength on low volume) later outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/d77a2f37c60e49c280f5354fd926d709",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AbnVol_Corr_20D_Rank",
+  "expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20))",
+  "description": "Cross-sectional percentile rank of the negative 20-day rolling correlation between daily return and relative (abnormal) volume. Relative volume is today's volume divided by its own 20-day mean, which removes stock-specific liquidity levels and slow volume trends. A high rank means abnormal volume tends to coincide with down-days (capitulation, expected to outperform). A low rank means abnormal volume coincides with up-days (attention-driven overreaction, expected to underperform). Ranking limits the influence of extreme correlations in thin names.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily return and abnormal (relative) volume, PV_AbnVol_Corr_20D = -TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20), predicts next 1 to 5 day cross-sectional returns more robustly than level-based price-volume correlation. Stocks whose up-days coincide with abnormal volume spikes (attention-driven overreaction) subsequently underperform. Stocks whose abnormal volume coincides with down-days (capitulation or exhausted selling) subsequently outperform. The effect is strongest when it is conditioned on a prior 20-day run-up and when the factor is cross-sectionally ranked to limit outlier-driven drawdowns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/a07788d070b8443bb9bff37bbf935238",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AbnVol_Attn_20D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20) * SIGN(TS_SUM($return, 20))",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20) * SIGN(TS_SUM($return, 20))",
+  "description": "Attention-overreaction conditioned version. It takes the negative 20-day correlation between daily return and relative volume (volume divided by its 20-day mean) and multiplies it by the sign of the cumulative 20-day return. The reversal signal keeps its sign for stocks that ran up over the prior 20 days and flips for stocks that sold off. The aim is to target the classic high-volume run-up setup and to avoid broad bets against quiet stocks.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily return and abnormal (relative) volume, PV_AbnVol_Corr_20D = -TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20), predicts next 1 to 5 day cross-sectional returns more robustly than level-based price-volume correlation. Stocks whose up-days coincide with abnormal volume spikes (attention-driven overreaction) subsequently underperform. Stocks whose abnormal volume coincides with down-days (capitulation or exhausted selling) subsequently outperform. The effect is strongest when it is conditioned on a prior 20-day run-up and when the factor is cross-sectionally ranked to limit outlier-driven drawdowns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/0cd7b9216a9e4a2f907bb6c8e6b41396",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_AbnVol_Corr_40D",
+  "expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 40)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 40)",
+  "description": "A longer-window, more stable variant. It is the negative 40-day rolling correlation between daily return and relative volume, where relative volume is today's volume divided by its 20-day mean. The longer correlation window trades responsiveness for estimation stability. It tests parameter sensitivity and whether drawdown can be reduced while keeping the abnormal-volume reversal channel.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily return and abnormal (relative) volume, PV_AbnVol_Corr_20D = -TS_CORR($return, $volume / (TS_MEAN($volume, 20) + 1e-8), 20), predicts next 1 to 5 day cross-sectional returns more robustly than level-based price-volume correlation. Stocks whose up-days coincide with abnormal volume spikes (attention-driven overreaction) subsequently underperform. Stocks whose abnormal volume coincides with down-days (capitulation or exhausted selling) subsequently outperform. The effect is strongest when it is conditioned on a prior 20-day run-up and when the factor is cross-sectionally ranked to limit outlier-driven drawdowns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/55aca4a672154311b4755dc32cb269a6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_LogAbnVol_Attn_Rank_20D",
+  "expression": "(RANK(-TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 20)) - 0.5) * (0.5 + RANK(TS_SUM($return, 20)))",
+  "proposed_expression": "(RANK(-TS_CORR($return, LOG($volume / (TS_MEAN($volume, 20) + 1e-8) + 1e-8), 20)) - 0.5) * (0.5 + RANK(TS_SUM($return, 20)))",
+  "description": "Continuously conditioned attention-overreaction reversal signal. The core is the negative 20-day rolling correlation between daily return and log relative volume, where relative volume is today's volume divided by its 20-day mean. The core is cross-sectionally ranked and centered to [-0.5, 0.5]. It is then multiplied by a run-up weight, 0.5 + RANK(20-day cumulative return), which lies in [0.5, 1.5] and is always positive. The weight emphasizes high-volume run-up names, where overreaction evidence is strongest, and never inverts the capitulation-rebound side. This replaces the hard SIGN switch. The log transform keeps a few extreme volume spikes from dominating the correlation. Hyperparameters: correlation window 20, volume baseline 20, run-up lookback 20. A higher value predicts a higher next 1 to 5 day return.",
+  "decision": true,
+  "hypothesis": "A smoothly conditioned and fully cross-sectionally ranked version of the abnormal-volume reversal signal will raise IR and keep the lower drawdown. The core signal is the negative rolling correlation between daily return and volume relative to its own rolling mean. Ranking bounds its magnitude, a continuous run-up weight that never flips sign replaces the hard SIGN switch, log relative volume tames spike skew, 5-day temporal smoothing reduces rank churn, and a slower 60-day volume baseline with a 30-day correlation window better isolates true attention spikes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/b5d2281a06074695ad649ddd6b953edd",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_LogMedAbnVol_Corr_20D_Smooth5",
+  "expression": "TS_MEAN(RANK(-TS_CORR($return, LOG($volume / (TS_MEDIAN($volume, 20) + 1e-8) + 1e-8), 20)), 5)",
+  "proposed_expression": "TS_MEAN(RANK(-TS_CORR($return, LOG($volume / (TS_MEDIAN($volume, 20) + 1e-8) + 1e-8), 20)), 5)",
+  "description": "Temporally smoothed, ranked abnormal-volume reversal signal. Relative volume uses a robust 20-day median baseline instead of the mean, so the baseline itself is not inflated by past spikes. It is log-transformed to tame heavy-tailed volume. The negative 20-day correlation between daily return and this log relative volume is ranked cross-sectionally each day. The rank is then averaged over 5 days to reduce rank churn and turnover noise that damages IR. Hyperparameters: median baseline 20, correlation window 20, smoothing window 5. A higher value predicts a higher next 1 to 5 day return.",
+  "decision": true,
+  "hypothesis": "A smoothly conditioned and fully cross-sectionally ranked version of the abnormal-volume reversal signal will raise IR and keep the lower drawdown. The core signal is the negative rolling correlation between daily return and volume relative to its own rolling mean. Ranking bounds its magnitude, a continuous run-up weight that never flips sign replaces the hard SIGN switch, log relative volume tames spike skew, 5-day temporal smoothing reduces rank churn, and a slower 60-day volume baseline with a 30-day correlation window better isolates true attention spikes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/c9dc197c8d634c86a0618daa4651c463",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_AbnVol60_Corr_30D_Rank",
+  "expression": "RANK(-TS_CORR($return, $volume / (TS_MEAN($volume, 60) + 1e-8), 30))",
+  "proposed_expression": "RANK(-TS_CORR($return, $volume / (TS_MEAN($volume, 60) + 1e-8), 30))",
+  "description": "Ranked abnormal-volume reversal signal with a slower volume baseline and an intermediate correlation window. Volume is divided by its 60-day mean, so sustained high-volume regimes are not treated as normal and genuine attention shocks stand out. The negative 30-day correlation between daily return and this relative volume is then ranked cross-sectionally. The 30-day window sits between the responsive 20-day and the stable 40-day windows. Hyperparameters: volume baseline 60, correlation window 30. A higher value predicts a higher next 1 to 5 day return.",
+  "decision": true,
+  "hypothesis": "A smoothly conditioned and fully cross-sectionally ranked version of the abnormal-volume reversal signal will raise IR and keep the lower drawdown. The core signal is the negative rolling correlation between daily return and volume relative to its own rolling mean. Ranking bounds its magnitude, a continuous run-up weight that never flips sign replaces the hard SIGN switch, log relative volume tames spike skew, 5-day temporal smoothing reduces rank churn, and a slower 60-day volume baseline with a 30-day correlation window better isolates true attention spikes.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/e202b3b774f04f439e308d31085b2b0b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_LogMedAbnVol_Corr20_Smooth5_VolAdj",
+  "expression": "(TS_MEAN(RANK(-TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8)), 20)), 5) - 0.5) * (1.5 - RANK(TS_STD($return, 20)))",
+  "proposed_expression": "(TS_MEAN(RANK(-TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8)), 20)), 5) - 0.5) * (1.5 - RANK(TS_STD($return, 20)))",
+  "description": "Risk-conditioned abnormal-volume reversal factor. The core is the cross-sectional rank of the negative 20-day correlation between daily return and log relative volume, where relative volume is measured against a 20-day median baseline. The core is smoothed over 5 days and centered at zero by subtracting 0.5. It is then scaled by a sign-preserving inverse-volatility weight in [0.5, 1.5], defined as 1.5 minus the cross-sectional rank of 20-day return volatility. This shifts exposure toward stable names whose reversal is less crash-prone, without flipping the capitulation side. Hyperparameters: correlation window 20, median baseline 20, smoothing window 5, volatility lookback 20, weight range [0.5, 1.5].",
+  "decision": false,
+  "hypothesis": "Keep the ranked, log-median abnormal-volume reversal core, the 5-day smoothed cross-sectional rank of -TS_CORR($return, LOG($volume/TS_MEDIAN($volume,20)), 20), which drove the IR and return gains. Then replace the drawdown-inducing run-up amplification with explicit risk conditioning: either inverse-volatility down-weighting by a continuous weight in [0.5, 1.5] that never flips sign, or partial cross-sectional momentum offsetting. This should bring max drawdown back toward or below -12.4% while keeping IR at or above 0.615 and annualized excess return near 7.8%. Lighter 3-day smoothing should partly recover the IC lost to over-smoothing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/4868c82e53c4408db397fe836598ada3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_LogMedAbnVol_Corr20_Smooth3",
+  "expression": "TS_MEAN(RANK(-TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8)), 20)), 3)",
+  "proposed_expression": "TS_MEAN(RANK(-TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8)), 20)), 3)",
+  "description": "Lighter-smoothed version of the ranked log-median abnormal-volume reversal core. It takes the 3-day mean of the cross-sectional rank of the negative 20-day correlation between daily return and log volume relative to its 20-day median. The shorter 3-day smoothing reduces the lag on fresh volume shocks, aiming to recover the IC lost to 5-day smoothing while keeping most of the reduction in rank churn. Hyperparameters: correlation window 20, median baseline 20, smoothing window 3.",
+  "decision": false,
+  "hypothesis": "Keep the ranked, log-median abnormal-volume reversal core, the 5-day smoothed cross-sectional rank of -TS_CORR($return, LOG($volume/TS_MEDIAN($volume,20)), 20), which drove the IR and return gains. Then replace the drawdown-inducing run-up amplification with explicit risk conditioning: either inverse-volatility down-weighting by a continuous weight in [0.5, 1.5] that never flips sign, or partial cross-sectional momentum offsetting. This should bring max drawdown back toward or below -12.4% while keeping IR at or above 0.615 and annualized excess return near 7.8%. Lighter 3-day smoothing should partly recover the IC lost to over-smoothing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/952cdbdc1d334cd2a2156cb602f7b9a5",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_LogMedAbnVol_Corr20_Smooth5_MomNeutral",
+  "expression": "TS_MEAN(RANK(-TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8)), 20)), 5) - 0.5 * (RANK(TS_SUM($return, 20)) - 0.5)",
+  "proposed_expression": "TS_MEAN(RANK(-TS_CORR($return, LOG(($volume + 1e-8) / (TS_MEDIAN($volume, 20) + 1e-8)), 20)), 5) - 0.5 * (RANK(TS_SUM($return, 20)) - 0.5)",
+  "description": "Momentum-offset abnormal-volume reversal factor. The core is the 5-day smoothed cross-sectional rank of the negative 20-day correlation between daily return and log volume relative to its 20-day median. From this core, 0.5 times the centered cross-sectional rank of the 20-day cumulative return is subtracted. This partially offsets the hidden momentum tilt instead of amplifying it, which targets the drawdowns caused by momentum crashes. Hyperparameters: correlation window 20, median baseline 20, smoothing window 5, run-up lookback 20, offset coefficient 0.5.",
+  "decision": false,
+  "hypothesis": "Keep the ranked, log-median abnormal-volume reversal core, the 5-day smoothed cross-sectional rank of -TS_CORR($return, LOG($volume/TS_MEDIAN($volume,20)), 20), which drove the IR and return gains. Then replace the drawdown-inducing run-up amplification with explicit risk conditioning: either inverse-volatility down-weighting by a continuous weight in [0.5, 1.5] that never flips sign, or partial cross-sectional momentum offsetting. This should bring max drawdown back toward or below -12.4% while keeping IR at or above 0.615 and annualized excess return near 7.8%. Lighter 3-day smoothing should partly recover the IC lost to over-smoothing.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/d2ab901873d54c3eb345629d979adff0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_LogMedAbnVol_Corr20_Sum5_VolGate60",
+  "expression": "(TS_SUM(RANK(-TS_CORR($return, LOG($volume+1) - LOG(TS_MEDIAN($volume,20)+1), 20)), 5)/5 - 0.5) * (1.2 - 0.4*RANK(TS_STD($return,60)))",
+  "proposed_expression": "(TS_SUM(RANK(-TS_CORR($return, LOG($volume+1) - LOG(TS_MEDIAN($volume,20)+1), 20)), 5)/5 - 0.5) * (1.2 - 0.4*RANK(TS_STD($return,60)))",
+  "description": "This factor applies a mild, sign-preserving 60-day volatility gate to the SOTA abnormal-volume reversal core. The core is the 20-day correlation between daily return and log abnormal volume, where abnormal volume is log volume minus the log of its 20-day median. The correlation is negated and cross-sectionally ranked, then averaged over 5 days by writing the mean as TS_SUM/5. The smoothed rank is centered at 0.5. It is then multiplied by a weight in [0.8, 1.2] that falls as the stock's 60-day return volatility rank rises. Because the weight never flips sign, high-volatility capitulation names stay near the top. Only structurally crash-prone names are trimmed at the margin. Higher values predict higher next 1 to 5 day returns. Hyperparameters: 20-day median volume baseline, 20-day correlation window, 5-day smoothing, 60-day volatility lookback, weight range [0.8, 1.2].",
+  "decision": true,
+  "hypothesis": "Adding one new factor to the SOTA set will lower max drawdown at or below the SOTA level while keeping return and IR. The factor is PV_LogMedAbnVol_Corr20_Smooth5_VolGate60 = (TS_MEAN(RANK(-TS_CORR($return, LOG(($volume+1e-8)/(TS_MEDIAN($volume,20)+1e-8)), 20)), 5) - 0.5) * (1.2 - 0.4*RANK(TS_STD($return,60))). It is the unchanged 5-day smoothed abnormal-volume reversal core, mildly weighted by 60-day volatility. The weight stays in [0.8, 1.2] and never flips sign, so high-volatility capitulation names stay in the top ranks while structurally crash-prone names are trimmed only at the margin.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/6d3366fa8af241afb78b7ec9059d5a5a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_LogMedAbnVol_Corr20_Smooth5_RangeGate60",
+  "expression": "(TS_MEAN(RANK(TS_CORR(-$return, LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20)), 5) - 0.5) * (1.2 - 0.4*RANK(TS_MEAN(($high-$low)/($close+1e-8), 60)))",
+  "proposed_expression": "(TS_MEAN(RANK(TS_CORR(-$return, LOG(($volume+1)/(TS_MEDIAN($volume,20)+1)), 20)), 5) - 0.5) * (1.2 - 0.4*RANK(TS_MEAN(($high-$low)/($close+1e-8), 60)))",
+  "description": "This factor keeps the same 5-day smoothed, ranked reversal core: the correlation of negative return with log volume relative to its 20-day median. It replaces the return-volatility gate with a 60-day average normalized intraday range, (high - low)/close. Intraday range measures persistent structural riskiness, including intraday swings, and is less tied to the close-to-close shocks that coincide with the volume events. The weight stays in [0.8, 1.2] and never flips sign. Higher values predict higher next 1 to 5 day returns. Hyperparameters: 20-day median baseline, 20-day correlation window, 5-day smoothing, 60-day range lookback, weight range [0.8, 1.2].",
+  "decision": true,
+  "hypothesis": "Adding one new factor to the SOTA set will lower max drawdown at or below the SOTA level while keeping return and IR. The factor is PV_LogMedAbnVol_Corr20_Smooth5_VolGate60 = (TS_MEAN(RANK(-TS_CORR($return, LOG(($volume+1e-8)/(TS_MEDIAN($volume,20)+1e-8)), 20)), 5) - 0.5) * (1.2 - 0.4*RANK(TS_STD($return,60))). It is the unchanged 5-day smoothed abnormal-volume reversal core, mildly weighted by 60-day volatility. The weight stays in [0.8, 1.2] and never flips sign, so high-volatility capitulation names stay in the top ranks while structurally crash-prone names are trimmed only at the margin.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/3065e696fafc43cc9ebb06a5eae28dd9",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_LogMedAbnVol_Corr20_Sum5_VolGate120_HW10",
+  "expression": "(TS_SUM(RANK(TS_CORR($return, LOG(TS_MEDIAN($volume,20)+1) - LOG($volume+1), 20)), 5)/5 - 0.5) * (1.1 - 0.2*RANK(TS_STD($return,120)))",
+  "proposed_expression": "(TS_SUM(RANK(TS_CORR($return, LOG(TS_MEDIAN($volume,20)+1) - LOG($volume+1), 20)), 5)/5 - 0.5) * (1.1 - 0.2*RANK(TS_STD($return,120)))",
+  "description": "This factor is a gentler, slower volatility-gated variant of the SOTA abnormal-volume reversal core. The core correlates daily return with the log of the 20-day median volume minus log volume, which is the sign-flipped abnormal volume. That yields the same reversal direction as negating the correlation. The correlation is ranked and averaged over 5 days via TS_SUM/5, then centered. It is weighted by 1.1 - 0.2*RANK(120-day return volatility), so the weight lies in [0.9, 1.1]. The half-width is 0.1 and the volatility lookback is 120 days, to target only very persistent risk and keep tail ordering nearly intact. Higher values predict higher next 1 to 5 day returns. Hyperparameters: 20-day median baseline, 20-day correlation window, 5-day smoothing, 120-day volatility lookback, weight range [0.9, 1.1].",
+  "decision": true,
+  "hypothesis": "Adding one new factor to the SOTA set will lower max drawdown at or below the SOTA level while keeping return and IR. The factor is PV_LogMedAbnVol_Corr20_Smooth5_VolGate60 = (TS_MEAN(RANK(-TS_CORR($return, LOG(($volume+1e-8)/(TS_MEDIAN($volume,20)+1e-8)), 20)), 5) - 0.5) * (1.2 - 0.4*RANK(TS_STD($return,60))). It is the unchanged 5-day smoothed abnormal-volume reversal core, mildly weighted by 60-day volatility. The weight stays in [0.8, 1.2] and never flips sign, so high-volatility capitulation names stay in the top ranks while structurally crash-prone names are trimmed only at the margin.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r0_t4/workspace/c665966bf6e345658df155727ff90377",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

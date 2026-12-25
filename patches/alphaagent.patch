@@ -1,0 +1,231 @@
+diff --git a/alphaagent/components/coder/factor_coder/factor_ast.py b/alphaagent/components/coder/factor_coder/factor_ast.py
+index 2d37282..a74b078 100755
+--- a/alphaagent/components/coder/factor_coder/factor_ast.py
++++ b/alphaagent/components/coder/factor_coder/factor_ast.py
+@@ -158,6 +158,22 @@ def create_binary_op_node(tokens):
+         result = BinaryOpNode(tokens[i], result, unwrap(tokens[i+1]))
+     return result
+ 
++def create_unary_op_node(tokens):
++    # Local fix (not in the official code): the official grammar has no unary sign, so every expression
++    # with a minus in front of a variable, function or bracket (e.g. "-RANK($close)") failed here although
++    # the calculation parser (expr_parser.py) accepts it; the proposal loop then asked the model again and
++    # again with the same prompt. A unary minus is kept as the one-argument function NEG, so all tree
++    # functions below (size, equality, node counts) handle it without change; a signed number stays a number.
++    tokens = tokens[0]
++    op, operand = tokens[0], tokens[1]
++    while isinstance(operand, (list, ParseResults)):
++        operand = operand[0]
++    if op == "+":
++        return operand
++    if isinstance(operand, NumberNode):
++        return NumberNode(-operand.value)
++    return FunctionNode("NEG", [operand])
++
+ def create_conditional_node(tokens):
+     tokens = tokens[0]
+     def unwrap(arg):
+@@ -191,6 +207,7 @@ operand = function_call | var | number | ("(" + expr + ")").setParseAction(lambd
+ expr <<= infixNotation(
+     operand,
+     [
++        (oneOf("- +"), 1, opAssoc.RIGHT, create_unary_op_node),  # local fix, see create_unary_op_node
+         (mul_div, 2, opAssoc.LEFT, create_binary_op_node),
+         (add_sub, 2, opAssoc.LEFT, create_binary_op_node),
+         (comparison, 2, opAssoc.LEFT, create_binary_op_node),
+diff --git a/alphaagent/oai/llm_utils.py b/alphaagent/oai/llm_utils.py
+index 1022e67..9a4adf5 100755
+--- a/alphaagent/oai/llm_utils.py
++++ b/alphaagent/oai/llm_utils.py
+@@ -723,6 +723,48 @@ class APIBackend:
+             resp = json.loads(response.read().decode())["output"]
+             if LLM_SETTINGS.log_llm_chat_content:
+                 logger.info(f"{LogColors.CYAN}Response:{resp}{LogColors.END}", tag="llm_messages")
++        elif str(model).startswith("claude"):
++            # Local addition (not part of the official code): Claude through the Anthropic SDK.
++            # Sampling parameters (temperature, seed, penalties) and response_format are not sent:
++            # current Claude models reject sampling parameters. Usage goes to LLM_USAGE_LOG.
++            # LLM_MAX_CALLS (optional) stops the whole process once that many calls were made.
++            import anthropic, time as _time
++            global _CLAUDE_CALLS
++            _CLAUDE_CALLS = globals().get("_CLAUDE_CALLS", 0) + 1
++            _max_calls = int(os.environ.get("LLM_MAX_CALLS", "0") or 0)
++            if _max_calls and _CLAUDE_CALLS > _max_calls:
++                raise SystemExit(f"LLM_MAX_CALLS={_max_calls} reached, stopping.")
++            if not hasattr(self, "_claude_client"):
++                self._claude_client = anthropic.Anthropic(max_retries=5, timeout=900.0)
++            system_text = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
++            turns = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]
++            if json_mode and add_json_in_prompt and turns:
++                turns[-1] = dict(turns[-1], content=turns[-1]["content"] + "\nPlease respond in json format.")
++            ckw = dict(model=model, max_tokens=max(int(max_tokens or 0), 16000), messages=turns)
++            if system_text:
++                ckw["system"] = system_text
++            try:
++                response = self._claude_client.messages.create(**ckw)
++            except anthropic.RateLimitError:
++                _time.sleep(30)
++                response = self._claude_client.messages.create(**ckw)
++            resp = "".join(b.text for b in response.content if b.type == "text").strip()
++            finish_reason = "length" if response.stop_reason == "max_tokens" else "stop"
++            usage_log = os.environ.get("LLM_USAGE_LOG")
++            if usage_log:
++                with open(usage_log, "a") as _f:
++                    _f.write(json.dumps({"time": _time.time(), "tag": tag, "model": response.model,
++                                         "stop_reason": response.stop_reason,
++                                         "input_tokens": response.usage.input_tokens,
++                                         "output_tokens": response.usage.output_tokens}) + "\n")
++            if LLM_SETTINGS.log_llm_chat_content:
++                logger.info(f"{LogColors.CYAN}Response:{resp}{LogColors.END}", tag="llm_messages")
++            if json_mode or reasoning_flag:
++                # same post-processing as the official OpenAI branch below
++                json_start = resp.find('{')
++                json_end = resp.rfind('}') + 1
++                resp = resp[json_start:json_end]
++                json.loads(resp)
+         else:
+             kwargs = dict(
+                 model=model,
+diff --git a/alphaagent/scenarios/qlib/experiment/factor_template/conf.yaml b/alphaagent/scenarios/qlib/experiment/factor_template/conf.yaml
+index 5761144..5536496 100755
+--- a/alphaagent/scenarios/qlib/experiment/factor_template/conf.yaml
++++ b/alphaagent/scenarios/qlib/experiment/factor_template/conf.yaml
+@@ -6,15 +6,16 @@
+ # benchmark: &benchmark SPX
+ 
+ qlib_init:
+-    provider_uri: "~/.qlib/qlib_data/cn_data"
++    provider_uri: "/path/to/alpha-check/data/qlib/cn_data"
+     region: cn
++    kernels: 4
+ 
+-market: &market csi500
+-benchmark: &benchmark SH000905
++market: &market csi300
++benchmark: &benchmark SH000300
+ 
+ data_handler_config: &data_handler_config
+-    start_time: 2019-01-01
+-    end_time: 2025-03-31
++    start_time: 2010-01-01
++    end_time: 2020-12-31
+     instruments: *market
+     data_loader:
+         class: qlib.contrib.data.loader.QlibDataLoader
+@@ -22,7 +23,7 @@ data_handler_config: &data_handler_config
+             config:
+                 feature: ["($close-$open)/$open", "$volume/Mean($volume, 20)", "($high-$low)/Ref($close, 1)", "$close/Ref($close, 1)-1"] # "$high", "$low", "$close", "$volume"
+                 label: 
+-                    - ["Ref($close, -2)/Ref($close, -1) - 1"]
++                    - ["Ref($close, -21)/Ref($close, -1) - 1"]
+                     - ["LABEL0"]
+ 
+     learn_processors:
+@@ -65,8 +66,8 @@ port_analysis_config: &port_analysis_config
+             topk: 100
+             n_drop: 5
+     backtest:
+-        start_time: 2024-01-01
+-        end_time: 2025-03-31
++        start_time: 2019-01-01
++        end_time: 2020-12-31
+         account: 10000000
+         benchmark: *benchmark
+         exchange_kwargs:
+@@ -93,7 +94,7 @@ task:
+             lambda_l2: 580.9768
+             max_depth: 4
+             num_leaves: 210
+-            num_threads: 20
++            num_threads: 4
+     # model:
+         # class: LGBModel
+         # module_path: qlib.contrib.model.gbdt
+@@ -106,7 +107,7 @@ task:
+         #     lambda_l2: 580.9768
+         #     max_depth: 8
+         #     num_leaves: 210
+-        #     num_threads: 20
++        #     num_threads: 4
+     # model:
+     #     class: XGBModel
+     #     module_path: qlib.contrib.model.xgboost
+@@ -127,9 +128,9 @@ task:
+                 module_path: qlib.contrib.data.handler
+                 kwargs: *data_handler_config
+             segments:
+-                train: [2019-01-01, 2023-06-01]
+-                valid: [2023-06-01, 2023-12-31]
+-                test: [2024-01-01, 2025-03-31]
++                train: [2010-01-01, 2017-12-31]
++                valid: [2018-01-01, 2018-12-31]
++                test: [2019-01-01, 2020-12-31]
+     record: 
+         - class: SignalRecord
+           module_path: qlib.workflow.record_temp
+diff --git a/alphaagent/scenarios/qlib/experiment/factor_template/conf_cn_combined_kdd_ver.yaml b/alphaagent/scenarios/qlib/experiment/factor_template/conf_cn_combined_kdd_ver.yaml
+index 0eea6fa..932607c 100755
+--- a/alphaagent/scenarios/qlib/experiment/factor_template/conf_cn_combined_kdd_ver.yaml
++++ b/alphaagent/scenarios/qlib/experiment/factor_template/conf_cn_combined_kdd_ver.yaml
+@@ -1,13 +1,14 @@
+ qlib_init:
+-    provider_uri: "~/.qlib/qlib_data/cn_data"
++    provider_uri: "/path/to/alpha-check/data/qlib/cn_data"
+     region: cn
++    kernels: 4
+ 
+-market: &market csi500
+-benchmark: &benchmark SH000905
++market: &market csi300
++benchmark: &benchmark SH000300
+ 
+ data_handler_config: &data_handler_config
+-    start_time: 2015-01-01
+-    end_time: 2025-03-31
++    start_time: 2010-01-01
++    end_time: 2020-12-31
+     instruments: *market
+     data_loader:
+         class: NestedDataLoader
+@@ -20,7 +21,7 @@ data_handler_config: &data_handler_config
+                         # ["($close-$open)/$open", "$volume/Mean($volume, 20)", "($high-$low)/Ref($close, 1)", "$close/Ref($close, 1)-1"]
+                         # "($close - $open) / $open", "$close / Ref($close, 1) - 1", "$volume / Mean($volume, 20)", "($high - $low) / Ref($close, 1)"
+                         label: 
+-                            - ["Ref($close, -2)/Ref($close, -1) - 1"]
++                            - ["Ref($close, -21)/Ref($close, -1) - 1"]
+                             - ["LABEL0"]
+                 - class: qlib.data.dataset.loader.StaticDataLoader
+                   kwargs:
+@@ -57,8 +58,8 @@ port_analysis_config: &port_analysis_config
+             topk: 50
+             n_drop: 5
+     backtest:
+-        start_time: 2021-01-01
+-        end_time: 2024-12-30
++        start_time: 2019-01-01
++        end_time: 2020-12-31
+         # start_time: 2020-01-01
+         # end_time: 2024-12-30
+         account: 100000000
+@@ -82,7 +83,7 @@ task:
+             lambda_l2: 580.9768
+             max_depth: 4
+             num_leaves: 210
+-            num_threads: 20
++            num_threads: 4
+     dataset:
+         class: DatasetH
+         module_path: qlib.data.dataset
+@@ -95,9 +96,9 @@ task:
+                 # train: [2015-01-01, 2019-12-31]
+                 # valid: [2020-01-01, 2020-12-31]
+                 # test: [2021-01-01, 2025-03-31]
+-                train: [2015-01-01, 2019-12-31]
+-                valid: [2020-01-01, 2020-12-31]
+-                test: [2021-01-01, 2024-12-30]
++                train: [2010-01-01, 2017-12-31]
++                valid: [2018-01-01, 2018-12-31]
++                test: [2019-01-01, 2020-12-31]
+     record: 
+         - class: SignalRecord
+           module_path: qlib.workflow.record_temp

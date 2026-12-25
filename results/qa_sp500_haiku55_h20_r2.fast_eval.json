@@ -1,0 +1,220 @@
+{
+  "validation": {
+    "ic": 0.012762839905917645,
+    "ic_std": 0.13008038699626923,
+    "icir": 0.09811502103144643,
+    "ric": 0.011009354144334793,
+    "ric_std": 0.15485259890556335,
+    "ricir": 0.07109570147446367,
+    "ret": 0.04335894815934201,
+    "ret_std": 0.002093453658744693,
+    "retir": 0.1652527883852362,
+    "ret_sharpe": 2.6233067512512207,
+    "ret_mdd": 0.12326912581920624
+  },
+  "test": {
+    "ic": 0.01164262741804123,
+    "ic_std": 0.06462281942367554,
+    "icir": 0.1801627895822784,
+    "ric": 0.014435891062021255,
+    "ric_std": 0.0697280541062355,
+    "ricir": 0.2070313197042209,
+    "ret": 0.14484547041744614,
+    "ret_std": 0.002312849508598447,
+    "retir": 0.25017209247028244,
+    "ret_sharpe": 3.97135853767395,
+    "ret_mdd": 0.1159127801656723
+  },
+  "n_fallback_days": 0,
+  "n_factors": 31,
+  "n_library": 31,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Absorption_Score_10D",
+      "test_ric": 0.0031326052267104387,
+      "test_ricir": 0.026357615366578102,
+      "mine_ric": -0.008291144855320454
+    },
+    {
+      "name": "CLV_Volume_Imbalance_10D",
+      "test_ric": 0.0008949477924033999,
+      "test_ricir": 0.007525264751166105,
+      "mine_ric": -0.008663929998874664
+    },
+    {
+      "name": "HighVol_Regime_Volume_Return_Interaction_20D",
+      "test_ric": -0.0003134390863124281,
+      "test_ricir": -0.004588115029036999,
+      "mine_ric": 0.0003864625468850136
+    },
+    {
+      "name": "LowBreadth_Regime_Volume_Return_Interaction_50MA",
+      "test_ric": 0.0032789469696581364,
+      "test_ricir": 0.06478583812713623,
+      "mine_ric": 0.00010912159632425755
+    },
+    {
+      "name": "Abnormal_Volume_Return_Interaction_60D_5D",
+      "test_ric": -0.003686050185933709,
+      "test_ricir": -0.0397406667470932,
+      "mine_ric": 0.0022782296873629093
+    },
+    {
+      "name": "Overnight_Gap_Zscore_20D",
+      "test_ric": -0.01704789325594902,
+      "test_ricir": -0.07314064353704453,
+      "mine_ric": -0.0006844308227300644
+    },
+    {
+      "name": "Overnight_Gap_Zscore_10D",
+      "test_ric": -0.019601544365286827,
+      "test_ricir": -0.09075617790222168,
+      "mine_ric": 0.00032371198176406324
+    },
+    {
+      "name": "Overnight_Gap_Zscore_40D",
+      "test_ric": -0.016877971589565277,
+      "test_ricir": -0.06914923340082169,
+      "mine_ric": -0.0009796170052140951
+    },
+    {
+      "name": "Gap_Retracement_Conditional_Mean_10D",
+      "test_ric": -0.004776854533702135,
+      "test_ricir": -0.058880217373371124,
+      "mine_ric": 2.7329238946549594e-05
+    },
+    {
+      "name": "Gap_Hold_Frequency_10D",
+      "test_ric": 0.01635514199733734,
+      "test_ricir": 0.1518062800168991,
+      "mine_ric": -0.0012377469101920724
+    },
+    {
+      "name": "Gap_Absorption_Sum_10D",
+      "test_ric": 0.004168916027992964,
+      "test_ricir": 0.04451490193605423,
+      "mine_ric": 0.001432556426152587
+    },
+    {
+      "name": "Gap_Retracement_Mean_10D",
+      "test_ric": 0.004776879213750362,
+      "test_ricir": 0.0588805228471756,
+      "mine_ric": -2.732230132096447e-05
+    },
+    {
+      "name": "Log_Amihud_Illiquidity_20D",
+      "test_ric": -0.02672887220978737,
+      "test_ricir": -0.3544834554195404,
+      "mine_ric": 0.0014225690392777324
+    },
+    {
+      "name": "Overnight_Gap_Score_20D",
+      "test_ric": -0.017047973349690437,
+      "test_ricir": -0.0731411799788475,
+      "mine_ric": -0.000683728139847517
+    },
+    {
+      "name": "Volume_Confirmed_Gap_Sign_20D",
+      "test_ric": 0.002429703949019313,
+      "test_ricir": 0.03085130825638771,
+      "mine_ric": -0.002422741148620844
+    },
+    {
+      "name": "Volatility_Regime_Discounted_Gap_20D",
+      "test_ric": -0.004914287012070417,
+      "test_ricir": -0.03248490393161774,
+      "mine_ric": -0.003018933581188321
+    },
+    {
+      "name": "Parkinson_CC_Vol_Ratio_10D",
+      "test_ric": 0.01443596463650465,
+      "test_ricir": 0.20703276991844177,
+      "mine_ric": 0.011206801049411297
+    },
+    {
+      "name": "Relative_Volume_Shock_3D",
+      "test_ric": 0.003787063527852297,
+      "test_ricir": 0.04657401144504547,
+      "mine_ric": -0.004599117208272219
+    },
+    {
+      "name": "Lottery_Max_Return_Inverse_20D",
+      "test_ric": 0.015513073652982712,
+      "test_ricir": 0.20821888744831085,
+      "mine_ric": 0.008121851831674576
+    },
+    {
+      "name": "CLV_Volume_Flow_Rank_20D",
+      "test_ric": 0.005362240131944418,
+      "test_ricir": 0.0416116937994957,
+      "mine_ric": -0.006525889039039612
+    },
+    {
+      "name": "CLV_Volume_Flow_TSZ_60D",
+      "test_ric": 0.011135736480355263,
+      "test_ricir": 0.09850814193487167,
+      "mine_ric": -0.008701973594725132
+    },
+    {
+      "name": "Amihud_Illiquidity_Rank_20D",
+      "test_ric": -0.026728862896561623,
+      "test_ricir": -0.3544832170009613,
+      "mine_ric": 0.001422567991539836
+    },
+    {
+      "name": "Overnight_Gap_Parkinson_Ratio_20D",
+      "test_ric": -0.017047692090272903,
+      "test_ricir": -0.07313983142375946,
+      "mine_ric": -0.0006843302398920059
+    },
+    {
+      "name": "Volume_Gated_Overnight_Gap_Parkinson_10D",
+      "test_ric": -0.0018653332954272628,
+      "test_ricir": -0.021418046206235886,
+      "mine_ric": -0.005372881889343262
+    },
+    {
+      "name": "Lottery_Max_Return_Penalty_20D",
+      "test_ric": 0.016509417444467545,
+      "test_ricir": 0.20968857407569885,
+      "mine_ric": 0.010138273239135742
+    },
+    {
+      "name": "CLV_Volume_Flow_20D_Rank",
+      "test_ric": 0.005362240131944418,
+      "test_ricir": 0.0416116937994957,
+      "mine_ric": -0.006525889039039612
+    },
+    {
+      "name": "Amihud_Illiquidity_20D_Rank",
+      "test_ric": -0.026728862896561623,
+      "test_ricir": -0.3544832170009613,
+      "mine_ric": 0.001422567991539836
+    },
+    {
+      "name": "Gap_Absorption_Volume_10D_Rank",
+      "test_ric": 0.006542867515236139,
+      "test_ricir": 0.08087243884801865,
+      "mine_ric": 0.0013655247166752815
+    },
+    {
+      "name": "Signed_Volume_Imbalance_20D",
+      "test_ric": -0.016314169391989708,
+      "test_ricir": -0.246578648686409,
+      "mine_ric": -0.006071822717785835
+    },
+    {
+      "name": "Amihud_Price_Impact_Log_20D",
+      "test_ric": 0.02672935463488102,
+      "test_ricir": 0.3544877767562866,
+      "mine_ric": -0.0014232975663617253
+    },
+    {
+      "name": "Absorption_Imbalance_Impact_Spread_20D",
+      "test_ric": -0.0017139300471171737,
+      "test_ricir": -0.023584717884659767,
+      "mine_ric": -0.007578714285045862
+    }
+  ]
+}

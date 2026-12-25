@@ -1,0 +1,197 @@
+[
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Close_Location_Ratio_10D",
+  "expression": "TS_MEAN((((($close - $low) - ($high - $close)) / ($high - $low + 0.001)) * $volume), 10) / (TS_MEAN($volume, 10) + 1e-8)",
+  "proposed_expression": "TS_MEAN((((($close - $low) - ($high - $close)) / ($high - $low + 0.001)) * $volume), 10) / (TS_MEAN($volume, 10) + 1e-8)",
+  "description": "This factor measures the volume-weighted close location within the daily range over a 10-day look-back window. The close location value (CLV) is +1 when the close equals the daily high and -1 when it equals the daily low. Each CLV is weighted by the day's volume, and the result is normalized by the 10-day average volume so that the signal is comparable across stocks of different liquidity. High values indicate persistent closes near the high on heavy volume (accumulation), and low values indicate persistent closes near the low on heavy volume (distribution). The 0.001 epsilon prevents division by zero on limit or flat days.",
+  "decision": true,
+  "hypothesis": "Stocks whose volume-weighted close location over the past 10 trading days is high (closes consistently near the daily high, on heavy volume) will outperform over the next 5 trading days, while stocks with a low value (closes near the daily low on heavy volume) will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/b9c5fa796df34a46ab9f0acbb37ff42a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Close_Location_Median_10D",
+  "expression": "TS_MEDIAN((((($close - $low) - ($high - $close)) / ($high - $low + 0.001)) * $volume), 10) / (TS_MEDIAN($volume, 10) + 1e-8)",
+  "proposed_expression": "TS_MEDIAN((((($close - $low) - ($high - $close)) / ($high - $low + 0.001)) * $volume), 10) / (TS_MEDIAN($volume, 10) + 1e-8)",
+  "description": "This factor is a robust variant of the volume-weighted close location signal over a 10-day look-back window. It uses the same close location value (CLV), weighted by daily volume, but replaces the rolling mean with a rolling median in both the numerator and the volume normalizer. The median reduces the influence of single extreme-volume or limit-move days. The 0.001 epsilon prevents division by zero on flat or limit days.",
+  "decision": true,
+  "hypothesis": "Stocks whose volume-weighted close location over the past 10 trading days is high (closes consistently near the daily high, on heavy volume) will outperform over the next 5 trading days, while stocks with a low value (closes near the daily low on heavy volume) will underperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/238d93c9c26048b99e0fa262e5acdd08",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Log_Volume_Midpoint_Deviation_Mean_10D",
+  "expression": "TS_MEAN((($close - ($high + $low) / 2) / ($high - $low + 0.001)) * LOG(1 + $volume), 10) / (TS_MEAN(LOG(1 + $volume), 10) + 1e-8)",
+  "proposed_expression": "TS_MEAN((($close - ($high + $low) / 2) / ($high - $low + 0.001)) * LOG(1 + $volume), 10) / (TS_MEAN(LOG(1 + $volume), 10) + 1e-8)",
+  "description": "Log-compressed volume-weighted average of the intraday close offset from the daily midpoint over the past 10 days, normalized by the average log-volume weight. The midpoint-offset form is structurally different from the flagged close-location sub-expression, and the log(1+volume) weight limits the leverage of single-day volume spikes on the 10-day average.",
+  "decision": true,
+  "hypothesis": "Replacing the raw volume weight in the 10-day close-location factor with a log-compressed volume weight, F_t = MEAN(CLV_t*LOG(1+$volume),10)/MEAN(LOG(1+$volume),10), will shallow the max drawdown toward the SOTA level (-9.8%) while keeping a positive 5-day rank IC and annualized return near the mean-volume version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/62089243a8b24a5d84e03943b14bb190",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Log_Volume_Midpoint_Deviation_Median_10D",
+  "expression": "TS_MEDIAN((($close - ($high + $low) / 2) / ($high - $low + 0.001)) * LOG(1 + $volume), 10)",
+  "proposed_expression": "TS_MEDIAN((($close - ($high + $low) / 2) / ($high - $low + 0.001)) * LOG(1 + $volume), 10)",
+  "description": "Robust median variant of the log-volume-weighted midpoint-offset factor over the past 10 days. Taking the rolling median of the weighted offset suppresses the influence of a single extreme day, addressing the drawdown concern raised for the mean-based aggregation.",
+  "decision": true,
+  "hypothesis": "Replacing the raw volume weight in the 10-day close-location factor with a log-compressed volume weight, F_t = MEAN(CLV_t*LOG(1+$volume),10)/MEAN(LOG(1+$volume),10), will shallow the max drawdown toward the SOTA level (-9.8%) while keeping a positive 5-day rank IC and annualized return near the mean-volume version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/c41eb995cf2548cba0a3f31ebf1eb365",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Log_Volume_Midpoint_Deviation_Sum_5D",
+  "expression": "TS_SUM((($close - ($high + $low) / 2) / ($high - $low + 0.001)) * LOG(1 + $volume), 5) / (TS_SUM(LOG(1 + $volume), 5) + 1e-8)",
+  "proposed_expression": "TS_SUM((($close - ($high + $low) / 2) / ($high - $low + 0.001)) * LOG(1 + $volume), 5) / (TS_SUM(LOG(1 + $volume), 5) + 1e-8)",
+  "description": "Short-window (5-day) log-volume-weighted midpoint-offset factor, normalized by the cumulative log-volume weight. The shorter window targets the 5-day forward horizon and captures recent accumulation or distribution pressure while the log compression dampens event-driven volume spikes.",
+  "decision": true,
+  "hypothesis": "Replacing the raw volume weight in the 10-day close-location factor with a log-compressed volume weight, F_t = MEAN(CLV_t*LOG(1+$volume),10)/MEAN(LOG(1+$volume),10), will shallow the max drawdown toward the SOTA level (-9.8%) while keeping a positive 5-day rank IC and annualized return near the mean-volume version.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/c2ae33ce6c794fb793d527dfee9da513",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Log_Volume_EWM_CLV_Ratio_H5",
+  "expression": "EMA((2*$close-$high-$low)/($high-$low+0.001)*LOG(1+$volume), 14) / (EMA(LOG(1+$volume), 14) + 1e-8)",
+  "proposed_expression": "EMA((2*$close-$high-$low)/($high-$low+0.001)*LOG(1+$volume), 14) / (EMA(LOG(1+$volume), 14) + 1e-8)",
+  "description": "Exponentially weighted accumulation/distribution score. Each day's close-location value (CLV), computed as (2*close - high - low)/(high - low), is weighted by LOG(1+volume) and smoothed with an EMA whose decay approximates a 5-day half-life (n=14, alpha=2/15, close to the exact alpha of about 0.129). The result is divided by the EMA of the same log-volume weights, so the output is a volume-weighted average of CLV that gives more influence to recent days and less to single high-volume spikes. The 1e-8 constant guards against division by zero.",
+  "decision": true,
+  "hypothesis": "Replacing the 10-day log-volume-weighted mean with an exponentially weighted mean (half-life 5 days) of the log-volume-weighted close-location value, F_t = EWM(CLV_t*LOG(1+$volume), halflife=5)/EWM(LOG(1+$volume), halflife=5), will keep a positive 5-day rank IC of at least 0.01 and make the long-short max drawdown shallower than -20%, and the drawdown gain will not be matched by the equal-weight CLV control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/182e06dbb83844f8a88dbdd9e6bcf081",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Equal_Weight_EWM_CLV_H5",
+  "expression": "EMA((2*$close-$high-$low)/($high-$low+0.001), 14)",
+  "proposed_expression": "EMA((2*$close-$high-$low)/($high-$low+0.001), 14)",
+  "description": "Equal-weight control for the log-volume EWM factor. It applies the same 14-period EMA (approximately 5-day half-life) to the close-location value (CLV) with no volume weighting, isolating the effect of the log-volume weight. The CLV is written in the form (2*close - high - low)/(high - low), which is structurally different from the previously used nested-difference form.",
+  "decision": true,
+  "hypothesis": "Replacing the 10-day log-volume-weighted mean with an exponentially weighted mean (half-life 5 days) of the log-volume-weighted close-location value, F_t = EWM(CLV_t*LOG(1+$volume), halflife=5)/EWM(LOG(1+$volume), halflife=5), will keep a positive 5-day rank IC of at least 0.01 and make the long-short max drawdown shallower than -20%, and the drawdown gain will not be matched by the equal-weight CLV control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/11981c1d301e41cdb9f55c03efedb409",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Log_Volume_TS_Mean_ClosePos_10D",
+  "expression": "TS_MEAN((($close-$low)/($high-$low+0.001))*LOG(1+$volume), 10) / (TS_MEAN(LOG(1+$volume), 10) + 1e-8)",
+  "proposed_expression": "TS_MEAN((($close-$low)/($high-$low+0.001))*LOG(1+$volume), 10) / (TS_MEAN(LOG(1+$volume), 10) + 1e-8)",
+  "description": "Fixed-window control for the log-volume weighting. It computes the 10-day log-volume-weighted mean of the close position within the daily range, p_t = (close - low)/(high - low), which is an affine transform of CLV (CLV = 2p - 1). Because the weighted mean is affine-invariant in rank, this measures the same accumulation signal as the CLV version, but over a simple 10-day rolling window instead of an EWM. It is used to compare the EWM aggregation with a plain rolling mean under the same log-volume weight.",
+  "decision": true,
+  "hypothesis": "Replacing the 10-day log-volume-weighted mean with an exponentially weighted mean (half-life 5 days) of the log-volume-weighted close-location value, F_t = EWM(CLV_t*LOG(1+$volume), halflife=5)/EWM(LOG(1+$volume), halflife=5), will keep a positive 5-day rank IC of at least 0.01 and make the long-short max drawdown shallower than -20%, and the drawdown gain will not be matched by the equal-weight CLV control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/3861718814a2448db2abd86344bde276",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Capped_LogVolume_RangePos_Mean_10D",
+  "expression": "TS_SUM(($close - $low) / ($high - $low + 1e-8) * MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) / (TS_SUM(MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM(($close - $low) / ($high - $low + 1e-8) * MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) / (TS_SUM(MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) + 1e-8)",
+  "description": "Volume-weighted mean of the intraday range position (where the close sits within the daily high-low range, scaled to [0,1]) over 10 days. Each day's weight is the log(1+volume), capped at the instrument's trailing 60-day 90th percentile of log(1+volume), so single-day volume spikes cannot dominate the window. Because the range position is a linear transform of CLV, the ratio ranks identically to the CLV-based factor.",
+  "decision": false,
+  "hypothesis": "Capping the log-volume weight at each instrument's trailing 60-day 90th percentile, inside a 10-day mean of log-volume-weighted close location, will keep the 5-day rank IC at or above 0.011 and make the long-short max drawdown shallower than -20%, outperforming the uncapped log-volume mean and the equal-weight CLV control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/d7ea86dc854a4ede987226666f43278a",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Capped_LogVolume_RangePos_Median_10D",
+  "expression": "TS_MEDIAN(($close - $low) / ($high - $low + 1e-8) * MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) / (TS_MEDIAN(MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) + 1e-8)",
+  "proposed_expression": "TS_MEDIAN(($close - $low) / ($high - $low + 1e-8) * MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) / (TS_MEDIAN(MIN(LOG(1 + $volume), TS_QUANTILE(LOG(1 + $volume), 60, 0.9)), 10) + 1e-8)",
+  "description": "Median-aggregated variant of the capped log-volume range-position factor. It applies the same 60-day trailing 90th-percentile cap to log(1+volume) weights and takes the 10-day median of the weighted range position divided by the 10-day median of the weights. The median further suppresses residual outlier days within the window, testing whether robust aggregation reduces drawdown relative to the mean.",
+  "decision": false,
+  "hypothesis": "Capping the log-volume weight at each instrument's trailing 60-day 90th percentile, inside a 10-day mean of log-volume-weighted close location, will keep the 5-day rank IC at or above 0.011 and make the long-short max drawdown shallower than -20%, outperforming the uncapped log-volume mean and the equal-weight CLV control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/0303a01e7d374954a22a1e33d3cb10b7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Capped_RelVolume_RangePos_Mean_10D",
+  "expression": "TS_SUM(($close - $low) / ($high - $low + 1e-8) * MIN($volume / (TS_MEAN($volume, 60) + 1e-8), TS_QUANTILE($volume / (TS_MEAN($volume, 60) + 1e-8), 60, 0.9)), 10) / (TS_SUM(MIN($volume / (TS_MEAN($volume, 60) + 1e-8), TS_QUANTILE($volume / (TS_MEAN($volume, 60) + 1e-8), 60, 0.9)), 10) + 1e-8)",
+  "proposed_expression": "TS_SUM(($close - $low) / ($high - $low + 1e-8) * MIN($volume / (TS_MEAN($volume, 60) + 1e-8), TS_QUANTILE($volume / (TS_MEAN($volume, 60) + 1e-8), 60, 0.9)), 10) / (TS_SUM(MIN($volume / (TS_MEAN($volume, 60) + 1e-8), TS_QUANTILE($volume / (TS_MEAN($volume, 60) + 1e-8), 60, 0.9)), 10) + 1e-8)",
+  "description": "Volume-weighted mean of the intraday range position over 10 days, where the weight is the volume relative to its own trailing 60-day mean, capped at the instrument's trailing 60-day 90th percentile of that relative volume. This replaces the log transform with a scale-normalized relative-volume cap, so the cap threshold adapts to each instrument's typical trading activity.",
+  "decision": false,
+  "hypothesis": "Capping the log-volume weight at each instrument's trailing 60-day 90th percentile, inside a 10-day mean of log-volume-weighted close location, will keep the 5-day rank IC at or above 0.011 and make the long-short max drawdown shallower than -20%, outperforming the uncapped log-volume mean and the equal-weight CLV control.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/06983fc36b2147fd9a9d198ecc89a23c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Capped_LogVolume_Upper_Shadow_Ratio_10D",
+  "expression": "TS_MEAN((($close - $high) / ($high - $low + 0.001)) * MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) / (TS_MEAN(MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) + 1e-8)",
+  "proposed_expression": "TS_MEAN(-($high - $close) / ($high - $low + 0.001) * MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) / (TS_MEAN(MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) + 1e-8)",
+  "description": "Measures the 10-day volume-share-weighted position of each day's close relative to its daily high, where the weight is log(1+volume) capped at each stock's trailing 120-day 95th percentile of log volume. The cap limits the influence of rare event days (earnings, index rebalances, block trades) on the rolling average. The expression is a rescaled form of the close-location value, equal to (CLV_t - 1)/2, so higher values indicate closes nearer the daily low, and the ranking is equivalent to the signed close-location factor.",
+  "decision": false,
+  "hypothesis": "Capping each instrument's log(1+$volume) weight at its trailing 120-day 95th percentile, inside a 10-day mean of CLV-weighted values, will keep the 5-day rank IC at or above 0.011 and make the long-short max drawdown shallower than -27.5% (the uncapped LVM run in the same experiment), without the IC and return loss seen with the 90th-percentile, 60-day cap.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/9740cb376ca04c499a588d0792cbb02b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Capped_LogVolume_Body_Ratio_10D",
+  "expression": "TS_MEAN(($close - $open) / ($high - $low + 0.001) * MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) / (TS_MEAN(MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) + 1e-8)",
+  "proposed_expression": "TS_MEAN(($close - $open) / ($high - $low + 0.001) * MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) / (TS_MEAN(MIN(LOG($volume + 1), TS_QUANTILE(LOG($volume + 1), 120, 0.95)), 10) + 1e-8)",
+  "description": "Measures the 10-day volume-weighted candle body direction, where each day's body fraction (close minus open, scaled by the daily range) is averaged with a log(1+volume) weight capped at each stock's trailing 120-day 95th percentile. The body-based signal differs from the close-location signal because it measures the open-to-close move rather than the close's position inside the range. Positive values indicate that bullish bodies dominate on heavy but non-extreme volume days.",
+  "decision": false,
+  "hypothesis": "Capping each instrument's log(1+$volume) weight at its trailing 120-day 95th percentile, inside a 10-day mean of CLV-weighted values, will keep the 5-day rank IC at or above 0.011 and make the long-short max drawdown shallower than -27.5% (the uncapped LVM run in the same experiment), without the IC and return loss seen with the 90th-percentile, 60-day cap.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_haiku55_h20_r2_t1/workspace/3407efeb194b40e6b2f05b7ec2352faf",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

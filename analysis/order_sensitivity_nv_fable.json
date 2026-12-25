@@ -1,0 +1,110 @@
+[
+ {
+  "tag": "fable52_nv-hypothesis_r0",
+  "saved_order": 4.172780737280846,
+  "shuffled_mean": 4.639208503067493,
+  "shuffled_sd": 0.5486264988508507,
+  "shuffled_min": 3.501875326037407,
+  "shuffled_max": 5.4967764765024185,
+  "all_factors": 4.87414263188839
+ },
+ {
+  "tag": "fable52_nv-hypothesis_r1",
+  "saved_order": 5.17144501209259,
+  "shuffled_mean": 5.605997461825609,
+  "shuffled_sd": 0.8418973298241441,
+  "shuffled_min": 4.520142078399658,
+  "shuffled_max": 7.156367599964142,
+  "all_factors": 6.51538223028183
+ },
+ {
+  "tag": "fable52_nv-hypothesis_r2",
+  "saved_order": 5.561930686235428,
+  "shuffled_mean": 5.518668293952942,
+  "shuffled_sd": 0.8553204492967296,
+  "shuffled_min": 3.6540161818265915,
+  "shuffled_max": 7.141520828008652,
+  "all_factors": 5.424123257398605
+ },
+ {
+  "tag": "fable52_nv-memory_r0",
+  "saved_order": 2.66825333237648,
+  "shuffled_mean": 4.461743962019682,
+  "shuffled_sd": 0.7113853361715697,
+  "shuffled_min": 2.7720078825950623,
+  "shuffled_max": 5.496716126799583,
+  "all_factors": 4.577551782131195
+ },
+ {
+  "tag": "fable52_nv-memory_r1",
+  "saved_order": 5.346854031085968,
+  "shuffled_mean": 4.696260187774897,
+  "shuffled_sd": 0.5600299520455371,
+  "shuffled_min": 3.683820739388466,
+  "shuffled_max": 5.868581682443619,
+  "all_factors": 4.551399499177933
+ },
+ {
+  "tag": "fable52_nv-memory_r2",
+  "saved_order": 4.7810714691877365,
+  "shuffled_mean": 5.175000391900539,
+  "shuffled_sd": 0.7513623895269275,
+  "shuffled_min": 3.5452011972665787,
+  "shuffled_max": 6.5660253167152405,
+  "all_factors": 5.264034122228622
+ },
+ {
+  "tag": "fable52_nv-nofeedback_r0",
+  "saved_order": 5.19622415304184,
+  "shuffled_mean": 5.026224199682474,
+  "shuffled_sd": 0.5099642857882141,
+  "shuffled_min": 4.05883863568306,
+  "shuffled_max": 5.803542211651802,
+  "all_factors": 5.669840425252914
+ },
+ {
+  "tag": "fable52_nv-nofeedback_r1",
+  "saved_order": 5.548807233572006,
+  "shuffled_mean": 4.998128358274698,
+  "shuffled_sd": 0.5721748740855741,
+  "shuffled_min": 4.192783683538437,
+  "shuffled_max": 6.177207827568054,
+  "all_factors": 5.503345653414726
+ },
+ {
+  "tag": "fable52_nv-nofeedback_r2",
+  "saved_order": 5.6555237621068954,
+  "shuffled_mean": 5.19463112577796,
+  "shuffled_sd": 0.6418760144086935,
+  "shuffled_min": 3.9193853735923767,
+  "shuffled_max": 6.6953957080841064,
+  "all_factors": 4.992013797163963
+ },
+ {
+  "tag": "fable52_nv-parent_r0",
+  "saved_order": 5.503689870238304,
+  "shuffled_mean": 5.242930967360735,
+  "shuffled_sd": 0.3781720206101876,
+  "shuffled_min": 4.2342908680438995,
+  "shuffled_max": 5.768440663814545,
+  "all_factors": 4.221807047724724
+ },
+ {
+  "tag": "fable52_nv-parent_r1",
+  "saved_order": 5.9220802038908005,
+  "shuffled_mean": 5.694273579865694,
+  "shuffled_sd": 0.35932484107772017,
+  "shuffled_min": 4.977188631892204,
+  "shuffled_max": 6.357895582914352,
+  "all_factors": 4.786050692200661
+ },
+ {
+  "tag": "fable52_nv-parent_r2",
+  "saved_order": 5.044342577457428,
+  "shuffled_mean": 4.817608874291182,
+  "shuffled_sd": 0.5411087692137363,
+  "shuffled_min": 3.8441676646471024,
+  "shuffled_max": 5.6111931800842285,
+  "all_factors": 4.0780313313007355
+ }
+]

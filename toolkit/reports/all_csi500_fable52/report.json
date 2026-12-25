@@ -1,0 +1,3416 @@
+{
+ "manifest": {
+  "market": "csi500",
+  "qlib_path": "../../data/qlib/cn_data",
+  "metric": "ic",
+  "label_days": 20,
+  "order_shuffles": 20,
+  "seed": 0,
+  "periods": {
+   "mining_start": "2010-01-01",
+   "valid_start": "2021-01-01",
+   "valid_end": "2022-06-30",
+   "test_start": "2022-07-01",
+   "test_end": "2025-06-30"
+  },
+  "seed_pool": "../../analysis/seed_pool/pool_seed_w10.json",
+  "prices": {
+   "claude-fable-5-2": [
+    8,
+    40
+   ],
+   "claude-opus-5-5": [
+    4,
+    20
+   ],
+   "claude-haiku-5-5": [
+    0.1,
+    0.5
+   ],
+   "deepseek/deepseek-chat-v3.1": [
+    0.25,
+    0.95
+   ]
+  },
+  "method": {
+   "name": "AlphaPROBE, Fable 5.2",
+   "runs": [
+    {
+     "pool": "../../pools/csi500_fable52_paper_emb4b_r0/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_paper_emb4b_r0/pool_1.json",
+      "75": "../../pools/csi500_fable52_paper_emb4b_r0/pool_5.json",
+      "150": "../../pools/csi500_fable52_paper_emb4b_r0/pool_10.json",
+      "225": "../../pools/csi500_fable52_paper_emb4b_r0/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_paper_emb4b_r0/llm_usage.jsonl"
+    },
+    {
+     "pool": "../../pools/csi500_fable52_paper_emb4b_r1/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_paper_emb4b_r1/pool_1.json",
+      "75": "../../pools/csi500_fable52_paper_emb4b_r1/pool_5.json",
+      "150": "../../pools/csi500_fable52_paper_emb4b_r1/pool_10.json",
+      "225": "../../pools/csi500_fable52_paper_emb4b_r1/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_paper_emb4b_r1/llm_usage.jsonl"
+    },
+    {
+     "pool": "../../pools/csi500_fable52_paper_emb4b_r2/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_paper_emb4b_r2/pool_1.json",
+      "75": "../../pools/csi500_fable52_paper_emb4b_r2/pool_5.json",
+      "150": "../../pools/csi500_fable52_paper_emb4b_r2/pool_10.json",
+      "225": "../../pools/csi500_fable52_paper_emb4b_r2/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_paper_emb4b_r2/llm_usage.jsonl"
+    }
+   ]
+  },
+  "baseline": {
+   "name": "Naive loop, Fable 5.2",
+   "runs": [
+    {
+     "pool": "../../pools/csi500_fable52_naive_r0/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_naive_r0/pool_1.json",
+      "75": "../../pools/csi500_fable52_naive_r0/pool_5.json",
+      "150": "../../pools/csi500_fable52_naive_r0/pool_10.json",
+      "225": "../../pools/csi500_fable52_naive_r0/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_naive_r0/llm_usage.jsonl"
+    },
+    {
+     "pool": "../../pools/csi500_fable52_naive_r1/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_naive_r1/pool_1.json",
+      "75": "../../pools/csi500_fable52_naive_r1/pool_5.json",
+      "150": "../../pools/csi500_fable52_naive_r1/pool_10.json",
+      "225": "../../pools/csi500_fable52_naive_r1/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_naive_r1/llm_usage.jsonl"
+    },
+    {
+     "pool": "../../pools/csi500_fable52_naive_r2/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_naive_r2/pool_1.json",
+      "75": "../../pools/csi500_fable52_naive_r2/pool_5.json",
+      "150": "../../pools/csi500_fable52_naive_r2/pool_10.json",
+      "225": "../../pools/csi500_fable52_naive_r2/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_naive_r2/llm_usage.jsonl"
+    },
+    {
+     "pool": "../../pools/csi500_fable52_naive_r3/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_naive_r3/pool_1.json",
+      "75": "../../pools/csi500_fable52_naive_r3/pool_5.json",
+      "150": "../../pools/csi500_fable52_naive_r3/pool_10.json",
+      "225": "../../pools/csi500_fable52_naive_r3/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_naive_r3/llm_usage.jsonl"
+    },
+    {
+     "pool": "../../pools/csi500_fable52_naive_r4/pool_20.json",
+     "snapshots": {
+      "15": "../../pools/csi500_fable52_naive_r4/pool_1.json",
+      "75": "../../pools/csi500_fable52_naive_r4/pool_5.json",
+      "150": "../../pools/csi500_fable52_naive_r4/pool_10.json",
+      "225": "../../pools/csi500_fable52_naive_r4/pool_15.json"
+     },
+     "usage": "../../pools/csi500_fable52_naive_r4/llm_usage.jsonl"
+    }
+   ]
+  }
+ },
+ "metric": "ic",
+ "checks": {
+  "C1_seed_reference": {
+   "test": 5.17544150352478,
+   "test_ric": 8.448715507984161,
+   "net_ar": 0.07488291895535559,
+   "method_minus_seed": -0.2588772525389986,
+   "baseline_minus_seed": 0.5691817402839661,
+   "method_runs_above_seed": 1,
+   "baseline_runs_above_seed": 5
+  },
+  "C2_matched_baseline": {
+   "method_mean": 4.916564250985782,
+   "method_sd": 1.1481170419990798,
+   "n_method": 3,
+   "baseline_mean": 5.744623243808746,
+   "baseline_sd": 0.3361104254386925,
+   "n_baseline": 5,
+   "difference": -0.8280589928229647,
+   "welch_t": -1.2182806896849818
+  },
+  "C3_order_sensitivity": {
+   "method": {
+    "applicable": 3,
+    "not_applicable": 0,
+    "reason": null,
+    "saved_mean": 4.916564250985782,
+    "shuffled_mean": 4.9781925107042,
+    "order_sd": 0.609757401327815,
+    "all_passing_mean": 4.846344391504924,
+    "shuffled_means": [
+     4.8844668082892895,
+     5.066680200397968,
+     4.983430523425341
+    ]
+   },
+   "baseline": {
+    "applicable": 5,
+    "not_applicable": 0,
+    "reason": null,
+    "saved_mean": 5.744623243808746,
+    "shuffled_mean": 5.241619799286127,
+    "order_sd": 0.6589307625067864,
+    "all_passing_mean": 5.372662469744682,
+    "shuffled_means": [
+     5.059213861823082,
+     5.178330224007368,
+     5.130723770707846,
+     5.3123486414551735,
+     5.527482498437166
+    ]
+   },
+   "difference_shuffled": -0.2634272885819273,
+   "welch_t_shuffled": -2.690213293448077
+  },
+  "C4_noise": {
+   "method": {
+    "run_sd": 1.1481170419990798,
+    "run_sd_shuffled": 0.09121955738156107,
+    "order_sd": 0.609757401327815,
+    "n": 3
+   },
+   "baseline": {
+    "run_sd": 0.3361104254386925,
+    "run_sd_shuffled": 0.18459108686205872,
+    "order_sd": 0.6589307625067864,
+    "n": 5
+   },
+   "difference": -0.8280589928229647,
+   "within_run_noise": true,
+   "within_order_noise": false
+  },
+  "C5_course_of_search": {
+   "method": {
+    "course": {
+     "15": {
+      "test": 4.890626793106397,
+      "mining_abs_ric": 2.7287244175871215,
+      "n": 3
+     },
+     "75": {
+      "test": 5.151234194636345,
+      "mining_abs_ric": 3.4123516331116357,
+      "n": 3
+     },
+     "150": {
+      "test": 4.995267962416013,
+      "mining_abs_ric": 3.5316631197929382,
+      "n": 3
+     },
+     "225": {
+      "test": 4.964589451750119,
+      "mining_abs_ric": 3.71259314318498,
+      "n": 3
+     },
+     "final": {
+      "test": 4.916564250985782,
+      "mining_abs_ric": 3.9847999811172485,
+      "n": 3
+     }
+    },
+    "first_snapshot": "15",
+    "final_minus_first": 0.025937457879384358,
+    "final_minus_first_sd": 1.0941395107747105,
+    "mining_final_minus_first": 1.256075563530127
+   },
+   "baseline": {
+    "course": {
+     "15": {
+      "test": 5.046394765377045,
+      "mining_abs_ric": 2.8909314423799515,
+      "n": 5
+     },
+     "75": {
+      "test": 5.870746895670891,
+      "mining_abs_ric": 3.6682456731796265,
+      "n": 5
+     },
+     "150": {
+      "test": 6.042005270719528,
+      "mining_abs_ric": 4.079327955842018,
+      "n": 5
+     },
+     "225": {
+      "test": 5.864397659897804,
+      "mining_abs_ric": 4.122665226459503,
+      "n": 5
+     },
+     "final": {
+      "test": 5.744623243808746,
+      "mining_abs_ric": 4.262273758649826,
+      "n": 5
+     }
+    },
+    "first_snapshot": "15",
+    "final_minus_first": 0.6982284784317017,
+    "final_minus_first_sd": 0.23954065982967743,
+    "mining_final_minus_first": 1.3713423162698746
+   }
+  },
+  "C7_factor_level": {
+   "method": {
+    "mining_abs_ric": 3.9847999811172485,
+    "test_abs_ric": 4.051513597369194,
+    "test_ric_with_mining_sign": 3.919572507341703,
+    "usable_on_mining": 47.0,
+    "sign_kept": 0.9075717329978943,
+    "mean_abs_corr": 0.23142241962151985,
+    "tokens": 15.06,
+    "with_volume": 16.333333333333332
+   },
+   "baseline": {
+    "mining_abs_ric": 4.262273758649826,
+    "test_abs_ric": 5.476710870862007,
+    "test_ric_with_mining_sign": 5.4179176688194275,
+    "usable_on_mining": 48.0,
+    "sign_kept": 0.9833333373069764,
+    "mean_abs_corr": 0.2779366429537943,
+    "tokens": 13.203999999999999,
+    "with_volume": 21.4
+   },
+   "seed_pool": {
+    "mining_abs_ric": 2.292671613395214,
+    "test_abs_ric": 2.9795560985803604,
+    "test_ric_with_mining_sign": 2.971099689602852,
+    "usable_on_mining": 15,
+    "sign_kept": 1.0,
+    "mean_abs_corr": 0.2307137085558617,
+    "tokens": 13.413793103448276,
+    "with_volume": 8
+   }
+  },
+  "C8_cost": {
+   "method": {
+    "runs_with_log": 3,
+    "calls": 300.0,
+    "input_tokens": 986531.6666666666,
+    "output_tokens": 684595.0,
+    "usd": 35.276053333333316
+   },
+   "baseline": {
+    "runs_with_log": 5,
+    "calls": 300.0,
+    "input_tokens": 732991.8,
+    "output_tokens": 387986.4,
+    "usd": 21.383390400000003
+   }
+  },
+  "C6_later_period": null
+ },
+ "warnings": [
+  "C4: the difference to the baseline (-0.83) is less than two standard errors of the run-to-run spread",
+  "C6: no later_end given; nothing is evaluated after the test period"
+ ],
+ "runs": {
+  "method": [
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_paper_emb4b_r0/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.02094479463994503,
+      "ic_std": 0.09849626570940018,
+      "icir": 0.21264557076447746,
+      "ric": 0.03685736656188965,
+      "ric_std": 0.10217153280973434,
+      "ricir": 0.36074007649984163,
+      "days": 360,
+      "min_daily_pred_std": 0.003463178873062134
+     },
+     "test": {
+      "ic": 0.041473302990198135,
+      "ic_std": 0.13564862310886383,
+      "icir": 0.3057406853065809,
+      "ric": 0.05576440319418907,
+      "ric_std": 0.126972496509552,
+      "ricir": 0.4391849000936512,
+      "days": 726,
+      "min_daily_pred_std": 0.0031657605431973934
+     }
+    },
+    "passing_per_day": 45.16528925619835,
+    "passing_max": 46,
+    "validation": 2.094479463994503,
+    "test": 4.1473302990198135,
+    "order": {
+     "applicable": true,
+     "saved": 4.1473302990198135,
+     "shuffled_mean": 4.8844668082892895,
+     "shuffled_sd": 0.6563229218337975,
+     "shuffled_min": 3.430062159895897,
+     "shuffled_max": 5.874365940690041,
+     "all_passing": 4.632611945271492,
+     "n_orders": 20,
+     "seed": 0
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.04628908629691086,
+      "mdd": 0.3188565505370009,
+      "sr": 0.21800291440792666,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.059175452085600704,
+      "mdd": 0.3110680688969981,
+      "sr": 0.27868151831043364,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 3.921119123697281,
+     "test_abs_ric": 3.8433481007814407,
+     "test_ric_with_mining_sign": 3.661143407225609,
+     "usable_on_mining": 46,
+     "sign_kept": 0.8913043737411499,
+     "mean_abs_corr": 0.210003647289864,
+     "tokens": 15.32,
+     "with_volume": 18,
+     "factors": [
+      {
+       "name": "Sub(Div(TsSum(Mul(Greater($close,$open),$volume),10),Add(TsSum($volume,10),0.0001)),TsMean(Greater($close,$open),10))",
+       "mining_ric": -0.06397935748100281,
+       "test_ric": -0.05629563331604004
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Sub($close,$low),Sub($high,$close)),$volume),20),Add(TsSum(Mul(Sub($high,$low),$volume),20),0.0001))",
+       "mining_ric": -0.03415699303150177,
+       "test_ric": -0.037143170833587646
+      },
+      {
+       "name": "Sub(Rank(Div(Sub($vwap,$low),Add(Sub($high,$low),0.0001))),Rank(Div(Sub($close,$low),Add(Sub($high,$low),0.0001))))",
+       "mining_ric": 0.02299467660486698,
+       "test_ric": 0.008781550452113152
+      },
+      {
+       "name": "Div(TsSum(Mul($volume,Sub($close,$open)),30),Add(TsSum(Mul($volume,Abs(Sub($close,$open))),30),0.0001))",
+       "mining_ric": -0.04646029323339462,
+       "test_ric": -0.06289058178663254
+      },
+      {
+       "name": "TsCorr(TsRank($close,10),TsRank($volume,10),10)",
+       "mining_ric": -0.05511697381734848,
+       "test_ric": -0.037000928074121475
+      },
+      {
+       "name": "Rank(Div(TsStd(Log(Div($open,Ref($close,1))),20),Add(TsStd(Log(Div($close,$open)),20),0.0001)))",
+       "mining_ric": -0.027883071452379227,
+       "test_ric": 0.007852919399738312
+      },
+      {
+       "name": "Div(Sub(Log(Div($open,Ref($close,1))),Log(Div($close,$open))),Add(Log(Div($high,$low)),0.01))",
+       "mining_ric": 0.02008819207549095,
+       "test_ric": 0.01000969111919403
+      },
+      {
+       "name": "TsWMA(Div(Sub($close,$vwap),Add(Sub($high,$low),0.0001)),5)",
+       "mining_ric": -0.027623489499092102,
+       "test_ric": -0.006192066241055727
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Div(Log(Div($close,Ref($close,1))),Add(Log(Div($high,$low)),0.0001))",
+       "mining_ric": -0.0008593115489929914,
+       "test_ric": -0.0009038494317792356
+      },
+      {
+       "name": "Div(Sub($vwap,Ref($vwap,1)),Add(Sub($high,$low),0.0001))",
+       "mining_ric": -0.0016903034411370754,
+       "test_ric": -0.00027307416894473135
+      },
+      {
+       "name": "TsMean(Add(Mul(Log(Div($high,$close)),Log(Div($high,$open))),Mul(Log(Div($low,$close)),Log(Div($low,$open)))),10)",
+       "mining_ric": -0.07158032059669495,
+       "test_ric": -0.1156843975186348
+      },
+      {
+       "name": "TsCorr(Log(Div($close,Ref($close,1))),Div(Sub($high,$low),$vwap),20)",
+       "mining_ric": -0.04940027743577957,
+       "test_ric": -0.0475994236767292
+      },
+      {
+       "name": "Div(TsStd(GetLess(Log(Div($close,Ref($close,1))),0.0),20),Add(TsStd(Log(Div($close,Ref($close,1))),20),0.0001))",
+       "mining_ric": 0.04409898445010185,
+       "test_ric": 0.03732391819357872
+      },
+      {
+       "name": "Div(TsStd(Log(Div($open,Ref($close,1))),10),Add(TsStd(Log(Div($close,$open)),10),0.0001))",
+       "mining_ric": -0.02922220528125763,
+       "test_ric": 0.009047325700521469
+      },
+      {
+       "name": "Sub(Rank(Div(Sub($close,$vwap),$vwap)),Rank(Div(Sub($open,Ref($close,1)),Ref($close,1))))",
+       "mining_ric": -0.029762815684080124,
+       "test_ric": -0.016517484560608864
+      },
+      {
+       "name": "Div(Sub($open,Ref($close,1)),Ref($close,1))",
+       "mining_ric": 0.019337935373187065,
+       "test_ric": 0.01585986465215683
+      },
+      {
+       "name": "Div(Sub(TsWMA($vwap,30),TsMin($low,30)),Add(Sub(TsMax($high,30),TsMin($low,30)),0.0001))",
+       "mining_ric": 0.023104054853320122,
+       "test_ric": -0.01728954166173935
+      },
+      {
+       "name": "Div(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),Add(TsMed(Sub($high,$low),30),0.0001))",
+       "mining_ric": -0.028010888025164604,
+       "test_ric": -0.028964603319764137
+      },
+      {
+       "name": "Div(TsStd(Mul(Div(Sub($high,$low),$open),$volume),30),Add(TsMean(Mul(Div(Sub($high,$low),$open),$volume),30),0.0001))",
+       "mining_ric": -0.0404285229742527,
+       "test_ric": -0.04064226523041725
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "Rank(TsWMA(Mul(Div(Sub($close,$vwap),$vwap),Div($volume,Add(TsMean($volume,30),0.0001))),30))",
+       "mining_ric": -0.04002158343791962,
+       "test_ric": -0.05001970753073692
+      },
+      {
+       "name": "Sub(Rank(TsMean(Div(Sub($close,$open),$open),20)),Rank(TsMean(Div(Sub($open,Ref($close,1)),Ref($close,1)),20)))",
+       "mining_ric": -0.042684826999902725,
+       "test_ric": -0.053019311279058456
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul(Div(Sub($close,$open),$open),$volume),30),TsSum($volume,30)),TsMean(Div(Sub($close,$open),$open),30))",
+       "mining_ric": -0.05131583660840988,
+       "test_ric": -0.07520837336778641
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$vwap),$vwap),20)",
+       "mining_ric": -0.030025148764252663,
+       "test_ric": -0.02260628528892994
+      },
+      {
+       "name": "TsEMA(Sub(Greater($close,$vwap),Greater($vwap,$open)),20)",
+       "mining_ric": -0.03551407903432846,
+       "test_ric": 0.005834425333887339
+      },
+      {
+       "name": "TsIr(Div(Sub($close,$vwap),$vwap),20)",
+       "mining_ric": -0.03028469905257225,
+       "test_ric": -0.03625096380710602
+      },
+      {
+       "name": "Sub(TsEMA(Log(Div($close,$open)),30),TsEMA(Log(Div($open,Ref($close,1))),30))",
+       "mining_ric": -0.053346049040555954,
+       "test_ric": -0.058845143765211105
+      },
+      {
+       "name": "Div(TsSum(Sub($close,$open),20),Add(TsSum(Sub($high,$low),20),0.0001))",
+       "mining_ric": -0.045093338936567307,
+       "test_ric": -0.04696362093091011
+      },
+      {
+       "name": "Rank(TsEMA(Div(Sub($close,$vwap),$vwap),20))",
+       "mining_ric": -0.041477859020233154,
+       "test_ric": -0.02951280027627945
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$open),30),Add(TsMean(Div(Sub($high,$low),$open),30),0.0001))",
+       "mining_ric": -0.02872290275990963,
+       "test_ric": -0.04506940767168999
+      },
+      {
+       "name": "Rank(TsCorr(Rank($close),Rank($volume),20))",
+       "mining_ric": -0.05739124119281769,
+       "test_ric": -0.03319953754544258
+      },
+      {
+       "name": "Sub(Log(Div($close,$vwap)),Log(Div($open,Ref($close,1))))",
+       "mining_ric": -0.03462507575750351,
+       "test_ric": -0.015593836084008217
+      },
+      {
+       "name": "Rank(TsCorr(Div($volume,Add(Ref($volume,1),1.0)),Div(Sub($close,$open),$open),30))",
+       "mining_ric": -0.04225558042526245,
+       "test_ric": -0.03837721794843674
+      },
+      {
+       "name": "Div(Sub(Div(TsSum(Mul($vwap,$volume),30),TsSum($volume,30)),TsMean($close,30)),Add(TsStd($close,30),0.0001))",
+       "mining_ric": -0.05492604523897171,
+       "test_ric": -0.023124348372220993
+      },
+      {
+       "name": "TsCorr(Rank(Div($close,Ref($close,1))),Rank(Div($volume,Ref($volume,1))),30)",
+       "mining_ric": -0.04773392900824547,
+       "test_ric": -0.03336653113365173
+      },
+      {
+       "name": "TsMean(Pow(Log(Div($high,$low)),2.0),20)",
+       "mining_ric": -0.0691690444946289,
+       "test_ric": -0.12469978630542755
+      },
+      {
+       "name": "TsCorr(Div($close,$open),Div($high,$low),30)",
+       "mining_ric": -0.0509163923561573,
+       "test_ric": -0.05661138892173767
+      },
+      {
+       "name": "Div(Sub($open,Ref($close,1)),Add(Sub(Ref($high,1),Ref($low,1)),0.0001))",
+       "mining_ric": 0.013491259887814522,
+       "test_ric": 0.010330709628760815
+      },
+      {
+       "name": "Mul(Sign(Sub($close,Ref($close,1))),Div(Abs(Sub($vwap,Ref($vwap,1))),Add(Sub($high,$low),0.0001)))",
+       "mining_ric": -0.001345676719211042,
+       "test_ric": -0.0013096269685775042
+      },
+      {
+       "name": "Div(TsCov(Sub(Div($close,Ref($close,1)),1.0),SLog1p(Sub(Div($volume,Ref($volume,1)),1.0)),30),Add(TsVar(SLog1p(Sub(Div($volume,Ref($volume,1)),1.0)),30),0.0001))",
+       "mining_ric": -0.07224974781274796,
+       "test_ric": -0.07008830457925797
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub($vwap,$close),$volume),20),Add(TsSum(Mul(Sub($high,$low),$volume),20),0.0001))",
+       "mining_ric": 0.03306702524423599,
+       "test_ric": 0.0438486784696579
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul(Sub(Div($close,Ref($close,1)),1.0),$volume),30),TsSum($volume,30)),TsMean(Sub(Div($close,Ref($close,1)),1.0),30))",
+       "mining_ric": -0.05681191012263298,
+       "test_ric": -0.07173040509223938
+      },
+      {
+       "name": "Rank(Div(TsMad($volume,30),Add(TsMed($volume,30),0.0001)))",
+       "mining_ric": -0.0483836829662323,
+       "test_ric": -0.05032498389482498
+      },
+      {
+       "name": "Div(TsMad(Div(Sub($open,Ref($close,1)),Ref($close,1)),20),Add(TsMad(Div(Sub($close,$open),$open),20),0.0001))",
+       "mining_ric": -0.029427025467157364,
+       "test_ric": 0.005526963155716658
+      },
+      {
+       "name": "Sub(Rank(Div(Sub($vwap,Ref($close,1)),Ref($close,1))),Rank(Div(Sub($close,$vwap),$vwap)))",
+       "mining_ric": 0.022920692339539528,
+       "test_ric": 0.0050699408166110516
+      },
+      {
+       "name": "TsCorr(Div(Sub($vwap,TsMin($low,20)),Add(Sub(TsMax($high,20),TsMin($low,20)),0.0001)),$volume,20)",
+       "mining_ric": -0.037695758044719696,
+       "test_ric": -0.037903621792793274
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 4.709521308541298,
+      "n_factors": 50,
+      "mining_abs_ric": 2.923697791993618
+     },
+     "75": {
+      "test": 4.359713196754456,
+      "n_factors": 50,
+      "mining_abs_ric": 3.4103788435459137
+     },
+     "150": {
+      "test": 4.2152028530836105,
+      "n_factors": 50,
+      "mining_abs_ric": 3.382083773612976
+     },
+     "225": {
+      "test": 4.198998585343361,
+      "n_factors": 50,
+      "mining_abs_ric": 3.409193828701973
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 987903,
+     "output_tokens": 692647,
+     "usd": 35.609103999999974
+    }
+   },
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_paper_emb4b_r1/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.022670451551675797,
+      "ic_std": 0.10189784318208694,
+      "icir": 0.22248215314199243,
+      "ric": 0.03662934899330139,
+      "ric_std": 0.09528525173664093,
+      "ricir": 0.38441782254552165,
+      "days": 360,
+      "min_daily_pred_std": 0.002565206727012992
+     },
+     "test": {
+      "ic": 0.06236265227198601,
+      "ic_std": 0.12231945246458054,
+      "icir": 0.5098342987599954,
+      "ric": 0.07893744856119156,
+      "ric_std": 0.10475040972232819,
+      "ricir": 0.7535765136426532,
+      "days": 726,
+      "min_daily_pred_std": 0.0024465173482894897
+     }
+    },
+    "passing_per_day": 45.97382920110193,
+    "passing_max": 47,
+    "validation": 2.2670451551675797,
+    "test": 6.236265227198601,
+    "order": {
+     "applicable": true,
+     "saved": 6.236265227198601,
+     "shuffled_mean": 5.066680200397968,
+     "shuffled_sd": 0.6723162328831929,
+     "shuffled_min": 3.5256747156381607,
+     "shuffled_max": 6.4202941954135895,
+     "all_passing": 4.926097393035889,
+     "n_orders": 20,
+     "seed": 1
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.08721832239089043,
+      "mdd": 0.2925237174210287,
+      "sr": 0.4000411689635638,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.10010468817958029,
+      "mdd": 0.28547233062335964,
+      "sr": 0.459147216620644,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 3.9232678711414337,
+     "test_abs_ric": 4.093597829341888,
+     "test_ric_with_mining_sign": 3.9898741990327835,
+     "usable_on_mining": 46,
+     "sign_kept": 0.9130434989929199,
+     "mean_abs_corr": 0.24402478623063598,
+     "tokens": 15.32,
+     "with_volume": 14,
+     "factors": [
+      {
+       "name": "TsSkew(Div(Sub($close,$open),$open),30)",
+       "mining_ric": -0.03515372797846794,
+       "test_ric": -0.03573263809084892
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "Div(Sub($open,Ref($close,1)),Ref($close,1))",
+       "mining_ric": 0.019337935373187065,
+       "test_ric": 0.01585986465215683
+      },
+      {
+       "name": "TsWMA(Div(Sub($close,$vwap),Add(Sub($high,$low),Mul(0.0001,$close))),5)",
+       "mining_ric": -0.027628224343061447,
+       "test_ric": -0.006208966951817274
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Div($close,$vwap),1.0),$volume),20),Add(TsSum($volume,20),0.0001))",
+       "mining_ric": -0.0414176881313324,
+       "test_ric": -0.05033501982688904
+      },
+      {
+       "name": "Div(TsEMA(Sub($close,$open),30),Add(TsEMA(Sub($high,$low),30),0.0001))",
+       "mining_ric": -0.0476020984351635,
+       "test_ric": -0.05120231583714485
+      },
+      {
+       "name": "TsMean(Pow(Log(Div($high,$low)),2.0),20)",
+       "mining_ric": -0.0691690444946289,
+       "test_ric": -0.12469978630542755
+      },
+      {
+       "name": "Div(Sub($close,$vwap),Add(TsStd(Sub($close,$vwap),20),0.0001))",
+       "mining_ric": -0.022313758730888367,
+       "test_ric": -0.009731677360832691
+      },
+      {
+       "name": "Div(TsStd(Mul(Div(Sub($high,$low),$vwap),Div($volume,TsMean($volume,30))),30),Add(TsMean(Mul(Div(Sub($high,$low),$vwap),Div($volume,TsMean($volume,30))),30),0.0001))",
+       "mining_ric": -0.03275791183114052,
+       "test_ric": -0.03835524246096611
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Div(Sub(Add($high,$low),Add(Ref($high,1),Ref($low,1))),Add(Add(Sub($high,$low),Sub(Ref($high,1),Ref($low,1))),Mul(0.0001,$close)))",
+       "mining_ric": -0.007627973333001137,
+       "test_ric": -0.0022719057742506266
+      },
+      {
+       "name": "Rank(TsMean(Div(Sub($close,$vwap),Add(Sub($high,$low),0.0001)),5))",
+       "mining_ric": -0.02345120906829834,
+       "test_ric": -0.005620545241981745
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "Div(TsSum(Mul($volume,Log(Div($close,$open))),20),TsSum($volume,20))",
+       "mining_ric": -0.06334114819765091,
+       "test_ric": -0.06558346748352051
+      },
+      {
+       "name": "TsCorr(Div($close,$open),Div($high,$low),30)",
+       "mining_ric": -0.0509163923561573,
+       "test_ric": -0.05661138892173767
+      },
+      {
+       "name": "Sub(Rank(TsSum(Log(Div($close,$open)),20)),Rank(TsSum(Log(Div($open,Ref($close,1))),20)))",
+       "mining_ric": -0.042624738067388535,
+       "test_ric": -0.05150638893246651
+      },
+      {
+       "name": "TsCorr(Div(Sub($high,$low),$close),Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.04839599132537842,
+       "test_ric": -0.04627351462841034
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul(Log(Div($close,$open)),$volume),30),TsSum($volume,30)),TsMean(Log(Div($close,$open)),30))",
+       "mining_ric": -0.050470173358917236,
+       "test_ric": -0.07355722784996033
+      },
+      {
+       "name": "Div(TsStd(Div($open,Ref($close,1)),10),Add(TsStd(Div($close,$open),10),0.0001))",
+       "mining_ric": -0.02770950086414814,
+       "test_ric": 0.009965818375349045
+      },
+      {
+       "name": "Div(TsMad(Log(Div($open,Ref($close,1))),20),Add(TsMad(Log(Div($close,$open)),20),0.0001))",
+       "mining_ric": -0.03112821653485298,
+       "test_ric": 0.0039840140379965305
+      },
+      {
+       "name": "Div(Sub(Log(Div($open,Ref($close,1))),Log(Div($close,$open))),Add(Log(Div($high,$low)),0.01))",
+       "mining_ric": 0.02008819207549095,
+       "test_ric": 0.01000969111919403
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsIr(Sub(Log(Div($close,$open)),Log(Div($open,Ref($close,1)))),5)",
+       "mining_ric": -0.028261246159672737,
+       "test_ric": -0.01960994489490986
+      },
+      {
+       "name": "Div(TsMean(Abs(Sub($open,Ref($close,1))),30),Add(TsMean(Sub($high,$low),30),0.0001))",
+       "mining_ric": -0.03417524695396423,
+       "test_ric": -0.009998207911849022
+      },
+      {
+       "name": "Div(TsMean(Pow(GetLess(Log(Div($close,Ref($close,1))),0.0),2.0),20),Add(TsMean(Pow(Log(Div($close,Ref($close,1))),2.0),20),0.0001))",
+       "mining_ric": 0.0351109504699707,
+       "test_ric": -0.0041281068697571754
+      },
+      {
+       "name": "Rank(Div(TsStd(Log(Div($open,Ref($close,1))),20),Add(TsStd(Log(Div($close,$open)),20),0.0001)))",
+       "mining_ric": -0.027883071452379227,
+       "test_ric": 0.007852919399738312
+      },
+      {
+       "name": "TsIr(Div(Sub($close,$vwap),$vwap),20)",
+       "mining_ric": -0.03028469905257225,
+       "test_ric": -0.03625096380710602
+      },
+      {
+       "name": "Rank(TsMean(Pow(Log(Div($high,$low)),2.0),20))",
+       "mining_ric": -0.06801449507474899,
+       "test_ric": -0.12345251441001892
+      },
+      {
+       "name": "Div(TsSum(GetGreater(Sub($close,$open),0.0),20),Add(TsSum(Abs(Sub($close,$open)),20),0.0001))",
+       "mining_ric": -0.04410380870103836,
+       "test_ric": -0.04538680240511894
+      },
+      {
+       "name": "Mul(Div(Sub($close,$vwap),$vwap),Div($volume,Add(TsMean($volume,5),0.0001)))",
+       "mining_ric": -0.022546133026480675,
+       "test_ric": -0.007707931101322174
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul(Sub(Div($close,Ref($close,1)),1.0),$volume),30),TsSum($volume,30)),TsMean(Sub(Div($close,Ref($close,1)),1.0),30))",
+       "mining_ric": -0.05681191012263298,
+       "test_ric": -0.07173040509223938
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Div($close,$open),1.0),Div($volume,TsMean($volume,20))),20),Add(TsSum(Mul(Abs(Sub(Div($close,$open),1.0)),Div($volume,TsMean($volume,20))),20),0.0001))",
+       "mining_ric": -0.046315550804138184,
+       "test_ric": -0.05049831047654152
+      },
+      {
+       "name": "Rank(Div(TsSum(Mul($volume,Sub($close,$open)),30),Add(TsSum(Mul($volume,Abs(Sub($close,$open))),30),Mul(0.0001,TsSum(Mul($volume,$close),30)))))",
+       "mining_ric": -0.04671841487288475,
+       "test_ric": -0.0631115585565567
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),30),Add(TsStd(GetGreater(Sub(Div($close,Ref($close,1)),1.0),0.0),30),0.0001))",
+       "mining_ric": 0.04449809342622757,
+       "test_ric": 0.05187983810901642
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub($close,$vwap),Add(Sub($high,$low),0.0001)),$volume),5),Add(TsSum($volume,5),0.0001))",
+       "mining_ric": -0.022967498749494553,
+       "test_ric": -0.007445364259183407
+      },
+      {
+       "name": "Rank(TsEMA(Log(Div($close,$vwap)),20))",
+       "mining_ric": -0.040348608046770096,
+       "test_ric": -0.027664268389344215
+      },
+      {
+       "name": "TsCorr(Log(Div(Add($volume,1.0),Add(Ref($volume,1),1.0))),Div(Sub($close,$open),$open),30)",
+       "mining_ric": -0.046310264617204666,
+       "test_ric": -0.040879279375076294
+      },
+      {
+       "name": "Rank(Sub(TsMean(Pow(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),2.0),20),TsMean(Pow(GetGreater(Sub(Div($close,Ref($close,1)),1.0),0.0),2.0),20)))",
+       "mining_ric": 0.06608249992132187,
+       "test_ric": 0.0630384087562561
+      },
+      {
+       "name": "Div(Sub($open,Ref($close,1)),Add(Sub(Ref($high,1),Ref($low,1)),0.0001))",
+       "mining_ric": 0.013491259887814522,
+       "test_ric": 0.010330709628760815
+      },
+      {
+       "name": "TsMean(Add(Mul(Log(Div($high,$close)),Log(Div($high,$open))),Mul(Log(Div($low,$close)),Log(Div($low,$open)))),10)",
+       "mining_ric": -0.07158032059669495,
+       "test_ric": -0.1156843975186348
+      },
+      {
+       "name": "Sub(Log(Div($open,Ref($close,1))),Log(Div($close,$open)))",
+       "mining_ric": 0.02366611361503601,
+       "test_ric": 0.011962304823100567
+      },
+      {
+       "name": "TsEMA(Mul(Sub(Div($volume,TsMean($volume,30)),1.0),Div(Sub($close,$vwap),$vwap)),30)",
+       "mining_ric": -0.03807639703154564,
+       "test_ric": -0.05389757081866264
+      },
+      {
+       "name": "TsCorr(Rank(Div($close,Ref($close,1))),Rank(Div($volume,Ref($volume,1))),30)",
+       "mining_ric": -0.04773392900824547,
+       "test_ric": -0.03336653113365173
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$vwap),$vwap),20)",
+       "mining_ric": -0.030025148764252663,
+       "test_ric": -0.02260628528892994
+      },
+      {
+       "name": "Div(TsMad(Sub($close,Ref($close,1)),30),TsMed($vwap,30))",
+       "mining_ric": -0.057835523039102554,
+       "test_ric": -0.11318027973175049
+      },
+      {
+       "name": "Div(Sub(Sub(Mul(2.0,$vwap),Ref($high,1)),Ref($low,1)),Add(Sub(Ref($high,1),Ref($low,1)),Mul(0.0001,$close)))",
+       "mining_ric": -0.0071952491998672485,
+       "test_ric": -0.0032478368375450373
+      },
+      {
+       "name": "Div(Sub($open,Ref($close,1)),Add(Sub($high,$low),0.0001))",
+       "mining_ric": 0.014621100388467312,
+       "test_ric": 0.009738792665302753
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Div($close,Ref($close,1)),20),0.0001))",
+       "mining_ric": 0.04579824209213257,
+       "test_ric": 0.04064174368977547
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 4.947904124855995,
+      "n_factors": 50,
+      "mining_abs_ric": 2.7715949341654778
+     },
+     "75": {
+      "test": 6.361024081707001,
+      "n_factors": 50,
+      "mining_abs_ric": 3.4713879227638245
+     },
+     "150": {
+      "test": 6.498274207115173,
+      "n_factors": 50,
+      "mining_abs_ric": 3.4959714859724045
+     },
+     "225": {
+      "test": 6.34722113609314,
+      "n_factors": 50,
+      "mining_abs_ric": 3.861883655190468
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 974972,
+     "output_tokens": 673081,
+     "usd": 34.72301599999999
+    }
+   },
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_paper_emb4b_r2/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.02420908585190773,
+      "ic_std": 0.1086340844631195,
+      "icir": 0.22284981708596754,
+      "ric": 0.04045897722244263,
+      "ric_std": 0.11390449106693268,
+      "ricir": 0.3552008954472926,
+      "days": 360,
+      "min_daily_pred_std": 0.0023005527909845114
+     },
+     "test": {
+      "ic": 0.0436609722673893,
+      "ic_std": 0.12748220562934875,
+      "icir": 0.342486796897227,
+      "ric": 0.07030782848596573,
+      "ric_std": 0.12767018377780914,
+      "ricir": 0.5506988899485411,
+      "days": 726,
+      "min_daily_pred_std": 0.0020603614393621683
+     }
+    },
+    "passing_per_day": 47.55922865013774,
+    "passing_max": 48,
+    "validation": 2.420908585190773,
+    "test": 4.36609722673893,
+    "order": {
+     "applicable": true,
+     "saved": 4.36609722673893,
+     "shuffled_mean": 4.983430523425341,
+     "shuffled_sd": 0.5006330492664546,
+     "shuffled_min": 3.7724297493696213,
+     "shuffled_max": 6.055150926113129,
+     "all_passing": 4.98032383620739,
+     "n_orders": 20,
+     "seed": 2
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.06747887885459546,
+      "mdd": 0.3054561965376551,
+      "sr": 0.31171450272354395,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.08036524464328523,
+      "mdd": 0.29751518027986756,
+      "sr": 0.37123923249801183,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 4.110012948513031,
+     "test_abs_ric": 4.217594861984253,
+     "test_ric_with_mining_sign": 4.107699915766716,
+     "usable_on_mining": 49,
+     "sign_kept": 0.918367326259613,
+     "mean_abs_corr": 0.24023882534405958,
+     "tokens": 14.54,
+     "with_volume": 17,
+     "factors": [
+      {
+       "name": "Div(TsMean(Pow(GetLess(Log(Div($close,Ref($close,1))),0.0),2.0),20),Add(TsMean(Pow(Log(Div($close,Ref($close,1))),2.0),20),0.0001))",
+       "mining_ric": 0.0351109504699707,
+       "test_ric": -0.0041281068697571754
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "Sub(Div(TsWMA($volume,30),TsMean($volume,30)),1.0)",
+       "mining_ric": -0.02947276085615158,
+       "test_ric": -0.04059672728180885
+      },
+      {
+       "name": "Sub(Log(Div($open,Ref($close,1))),Log(Div($close,$open)))",
+       "mining_ric": 0.02366611361503601,
+       "test_ric": 0.011962304823100567
+      },
+      {
+       "name": "Rank(Div(TsSum(Mul(Sub($close,$open),$volume),20),TsSum(Mul($open,$volume),20)))",
+       "mining_ric": -0.06157129257917404,
+       "test_ric": -0.06407175958156586
+      },
+      {
+       "name": "TsMean(Mul(Div(Sub($close,$vwap),Add(Sub($high,$low),Mul(0.0001,$vwap))),Div($volume,TsMean($volume,5))),5)",
+       "mining_ric": -0.026517311111092567,
+       "test_ric": -0.00923511479049921
+      },
+      {
+       "name": "Rank(Div(TsSum(Mul(Sub($vwap,$close),$volume),20),Add(TsSum(Mul(Sub($high,$low),$volume),20),0.0001)))",
+       "mining_ric": 0.03255363553762436,
+       "test_ric": 0.04380125179886818
+      },
+      {
+       "name": "Div(Log(Div($open,Ref($close,1))),Add(Log(Div(Ref($high,1),Ref($low,1))),0.0001))",
+       "mining_ric": 0.013536120764911175,
+       "test_ric": 0.010469053871929646
+      },
+      {
+       "name": "Rank(TsEMA(Div(Sub($close,$vwap),Add(Sub($high,$low),0.0001)),5))",
+       "mining_ric": -0.027792446315288544,
+       "test_ric": -0.006935599260032177
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub($close,$open),$volume),30),TsSum(Mul(Add(Sub($high,$low),Mul(0.0001,$close)),$volume),30))",
+       "mining_ric": -0.04684765636920929,
+       "test_ric": -0.06436354666948318
+      },
+      {
+       "name": "Rank(Div(TsEMA(Sub($vwap,$close),20),Add(TsEMA(Sub($high,$low),20),0.0001)))",
+       "mining_ric": 0.03387058898806572,
+       "test_ric": 0.030162028968334198
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "Div(Sub(Log(Div($close,$open)),Log(Div($open,Ref($close,1)))),Add(Log(Div($high,$low)),0.0001))",
+       "mining_ric": -0.018189314752817154,
+       "test_ric": -0.00832357071340084
+      },
+      {
+       "name": "Div(TsMad(Div(Sub($open,Ref($close,1)),Ref($close,1)),20),Add(TsMad(Div(Sub($close,$open),$open),20),0.0001))",
+       "mining_ric": -0.029427025467157364,
+       "test_ric": 0.005526963155716658
+      },
+      {
+       "name": "Div(TsStd(Log(Div($open,Ref($close,1))),20),Add(TsStd(Log(Div($close,Ref($close,1))),20),0.0001))",
+       "mining_ric": -0.029031042009592056,
+       "test_ric": -0.0014476210344582796
+      },
+      {
+       "name": "TsMean(Pow(Log(Div($high,$low)),2.0),20)",
+       "mining_ric": -0.0691690444946289,
+       "test_ric": -0.12469978630542755
+      },
+      {
+       "name": "Div(TsCov(Div($close,Ref($close,1)),$volume,30),TsMean($volume,30))",
+       "mining_ric": -0.056811943650245667,
+       "test_ric": -0.07173044234514236
+      },
+      {
+       "name": "Div(TsEMA(Sub($close,$open),30),Add(TsEMA(Sub($high,$low),30),0.0001))",
+       "mining_ric": -0.0476020984351635,
+       "test_ric": -0.05120231583714485
+      },
+      {
+       "name": "Mul(Rank(Div($vwap,$close)),Rank(Sub(0.0,TsMax(Div($high,$open),20))))",
+       "mining_ric": 0.068764828145504,
+       "test_ric": 0.08925212919712067
+      },
+      {
+       "name": "Sub(Log(Div($open,Ref($close,1))),Log(Div(Ref($close,1),Ref($open,1))))",
+       "mining_ric": 0.01764354296028614,
+       "test_ric": 0.007196520920842886
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsCorr(Rank(Div($close,Ref($close,1))),Rank(Div($volume,Ref($volume,1))),30)",
+       "mining_ric": -0.04773392900824547,
+       "test_ric": -0.03336653113365173
+      },
+      {
+       "name": "TsIr(Div(Sub($close,$vwap),$vwap),20)",
+       "mining_ric": -0.03028469905257225,
+       "test_ric": -0.03625096380710602
+      },
+      {
+       "name": "Mul(Rank(Div($vwap,$close)),Rank(Sub(0.0,TsSkew(Div($close,$open),30))))",
+       "mining_ric": 0.0416589193046093,
+       "test_ric": 0.04041541740298271
+      },
+      {
+       "name": "TsIr(Log(Div($close,$open)),20)",
+       "mining_ric": -0.04369071125984192,
+       "test_ric": -0.04499319940805435
+      },
+      {
+       "name": "Rank(Div(TsStd(Log(Div($open,Ref($close,1))),20),Add(TsStd(Log(Div($close,$open)),20),0.0001)))",
+       "mining_ric": -0.027883071452379227,
+       "test_ric": 0.007852919399738312
+      },
+      {
+       "name": "Sub(Rank(Div(Sub($close,$low),Add(Sub($high,$low),0.0001))),Rank(Div(Sub($vwap,$low),Add(Sub($high,$low),0.0001))))",
+       "mining_ric": -0.02299467846751213,
+       "test_ric": -0.00878154207020998
+      },
+      {
+       "name": "Div(TsStd(Mul(Div(Sub($high,$low),$open),Div($volume,TsMean($volume,30))),30),Add(TsMean(Mul(Div(Sub($high,$low),$open),Div($volume,TsMean($volume,30))),30),0.0001))",
+       "mining_ric": -0.03453653305768967,
+       "test_ric": -0.03997175768017769
+      },
+      {
+       "name": "Mul(Rank(Div(Sub($vwap,$close),Add(Sub($high,$low),Mul(0.0001,$close)))),Rank(Sub(0.0,TsMax(Div($close,$open),30))))",
+       "mining_ric": 0.05798441916704178,
+       "test_ric": 0.08336687833070755
+      },
+      {
+       "name": "TsCorr(Div($vwap,$close),Div($high,$low),20)",
+       "mining_ric": 0.041594233363866806,
+       "test_ric": 0.044243525713682175
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$vwap),$vwap),20)",
+       "mining_ric": -0.030025148764252663,
+       "test_ric": -0.02260628528892994
+      },
+      {
+       "name": "Mul(Rank(Div($vwap,$close)),Rank(Div(TsMean($close,30),$close)))",
+       "mining_ric": 0.05219827964901924,
+       "test_ric": 0.04861842095851898
+      },
+      {
+       "name": "Div(TsSum(Mul($volume,Div(Sub($close,$vwap),$vwap)),20),TsSum($volume,20))",
+       "mining_ric": -0.04141813516616821,
+       "test_ric": -0.05033507198095322
+      },
+      {
+       "name": "TsCorr(Sub(Div($close,Ref($close,1)),1.0),Div(Sub($high,$low),$vwap),20)",
+       "mining_ric": -0.04958012327551842,
+       "test_ric": -0.04817835986614227
+      },
+      {
+       "name": "TsCorr(Div($volume,Add(Ref($volume,1),0.0001)),Div(Sub($close,$open),$open),30)",
+       "mining_ric": -0.041709329932928085,
+       "test_ric": -0.037674129009246826
+      },
+      {
+       "name": "Div(TsMad(Mul(Div(Sub($high,$low),$vwap),$volume),30),Add(TsMed(Mul(Div(Sub($high,$low),$vwap),$volume),30),Mul(0.0001,TsMean($volume,30))))",
+       "mining_ric": -0.045246753841638565,
+       "test_ric": -0.04523380473256111
+      },
+      {
+       "name": "Mul(Rank(Div($vwap,$close)),Rank(Sub(0.0,TsStd(Div(Sub($high,$low),$vwap),30))))",
+       "mining_ric": 0.06675130873918533,
+       "test_ric": 0.09570306539535522
+      },
+      {
+       "name": "TsCorr(Div(Sub($close,$open),$open),Div(Sub($high,$low),$open),30)",
+       "mining_ric": -0.05191754549741745,
+       "test_ric": -0.06032408028841019
+      },
+      {
+       "name": "TsCorr(Ref(Log(Div($close,Ref($close,1))),1),Log(Div($high,$low)),20)",
+       "mining_ric": -0.03299127146601677,
+       "test_ric": -0.024198615923523903
+      },
+      {
+       "name": "Mul(Rank(TsWMA(Div(Sub($vwap,$close),Add(Sub($high,$low),0.0001)),20)),Rank(Sub(0.0,TsStd(Div($high,$low),20))))",
+       "mining_ric": 0.06353675574064255,
+       "test_ric": 0.08698222041130066
+      },
+      {
+       "name": "Sub(TsSum(Log(Div($close,$open)),20),TsSum(Log(Div($open,Ref($close,1))),20))",
+       "mining_ric": -0.050835903733968735,
+       "test_ric": -0.05521406605839729
+      },
+      {
+       "name": "Div(TsMad($volume,30),TsMed($volume,30))",
+       "mining_ric": -0.051007211208343506,
+       "test_ric": -0.05261019244790077
+      },
+      {
+       "name": "Mul(Sub(Div($close,$vwap),1.0),Div($volume,TsMean($volume,5)))",
+       "mining_ric": -0.02254630997776985,
+       "test_ric": -0.007707902230322361
+      },
+      {
+       "name": "TsWMA(Mul(Sub(Div($vwap,$close),1.0),Div($volume,TsMean($volume,30))),30)",
+       "mining_ric": 0.04110603407025337,
+       "test_ric": 0.04903191328048706
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": 0.04579850286245346,
+       "test_ric": 0.040641773492097855
+      },
+      {
+       "name": "Div(TsStd(Div($open,Ref($close,1)),10),Add(TsStd(Div($close,$open),10),0.0001))",
+       "mining_ric": -0.02770950086414814,
+       "test_ric": 0.009965818375349045
+      },
+      {
+       "name": "TsCorr(Div(Sub(Sub($close,$low),Sub($high,$close)),Add(Sub($high,$low),0.0001)),Log(Add(Div($volume,Ref($volume,1)),1.0)),30)",
+       "mining_ric": -0.03464524820446968,
+       "test_ric": -0.045426152646541595
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 5.014454945921898,
+      "n_factors": 50,
+      "mining_abs_ric": 2.490880526602268
+     },
+     "75": {
+      "test": 4.732965305447578,
+      "n_factors": 50,
+      "mining_abs_ric": 3.3552881330251694
+     },
+     "150": {
+      "test": 4.272326827049255,
+      "n_factors": 50,
+      "mining_abs_ric": 3.716934099793434
+     },
+     "225": {
+      "test": 4.347548633813858,
+      "n_factors": 50,
+      "mining_abs_ric": 3.8667019456624985
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 996720,
+     "output_tokens": 688057,
+     "usd": 35.496039999999994
+    }
+   }
+  ],
+  "baseline": [
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_naive_r0/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.0017964545404538512,
+      "ic_std": 0.10899332165718079,
+      "icir": 0.016482244170007786,
+      "ric": 0.030261196196079254,
+      "ric_std": 0.10933714359998703,
+      "ricir": 0.2767695880806131,
+      "days": 360,
+      "min_daily_pred_std": 0.0022400864399969578
+     },
+     "test": {
+      "ic": 0.05545402318239212,
+      "ic_std": 0.13829827308654785,
+      "icir": 0.4009740826459104,
+      "ric": 0.0813492015004158,
+      "ric_std": 0.13362662494182587,
+      "ricir": 0.6087798860132181,
+      "days": 726,
+      "min_daily_pred_std": 0.0020206477493047714
+     }
+    },
+    "passing_per_day": 46.63223140495868,
+    "passing_max": 48,
+    "validation": 0.17964545404538512,
+    "test": 5.545402318239212,
+    "order": {
+     "applicable": true,
+     "saved": 5.545402318239212,
+     "shuffled_mean": 5.059213861823082,
+     "shuffled_sd": 0.531282506396394,
+     "shuffled_min": 4.05578650534153,
+     "shuffled_max": 5.8332789689302444,
+     "all_passing": 5.101960152387619,
+     "n_orders": 20,
+     "seed": 0
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.06396334477658965,
+      "mdd": 0.295233498929129,
+      "sr": 0.3126691974793692,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.07684971056527946,
+      "mdd": 0.28717616229391707,
+      "sr": 0.3756539747842847,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 3.9577025920152664,
+     "test_abs_ric": 5.036038160324097,
+     "test_ric_with_mining_sign": 5.036038160324097,
+     "usable_on_mining": 48,
+     "sign_kept": 1.0,
+     "mean_abs_corr": 0.2550235802996649,
+     "tokens": 13.4,
+     "with_volume": 24,
+     "factors": [
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),20),TsMean($volume,20))",
+       "mining_ric": -0.06369712203741074,
+       "test_ric": -0.10638630390167236
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),20)",
+       "mining_ric": -0.05736051872372627,
+       "test_ric": -0.10791826993227005
+      },
+      {
+       "name": "Log(Div(Add($volume,1.0),Add(TsMean($volume,30),1.0)))",
+       "mining_ric": -0.018456075340509415,
+       "test_ric": -0.01988821290433407
+      },
+      {
+       "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+       "mining_ric": -0.015256868675351143,
+       "test_ric": -0.002749550389125943
+      },
+      {
+       "name": "TsCorr(Div($vwap,$close),Log(Add($volume,1.0)),30)",
+       "mining_ric": 0.02324892021715641,
+       "test_ric": 0.04866020008921623
+      },
+      {
+       "name": "Div(Sub($high,GetGreater($open,$close)),$open)",
+       "mining_ric": -0.021363193169236183,
+       "test_ric": -0.04877767339348793
+      },
+      {
+       "name": "TsCorr(Rank($high),Rank($volume),20)",
+       "mining_ric": -0.05513884499669075,
+       "test_ric": -0.03404460474848747
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,10),1.0),Add(Ref(TsMean($volume,10),20),1.0)))",
+       "mining_ric": -0.027633482590317726,
+       "test_ric": -0.03826535865664482
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Div(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),20),Add(Div(TsMean(Abs(Sub(Div($close,Ref($close,1)),1.0)),20),Add(TsMean($volume,20),1.0)),0.0001))",
+       "mining_ric": 0.03541041910648346,
+       "test_ric": 0.007375931367278099
+      },
+      {
+       "name": "Div(TsMean(Mul(Div(Sub($high,$low),$close),$volume),30),Add(Mul(TsMean(Div(Sub($high,$low),$close),30),TsMean($volume,30)),0.0001))",
+       "mining_ric": -0.04522385448217392,
+       "test_ric": -0.046711597591638565
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "Div(TsMax(Sub(Div($close,Ref($close,1)),1.0),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": -0.03325003385543823,
+       "test_ric": -0.03571677580475807
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub($close,$open),$open),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.06441459059715271,
+       "test_ric": -0.06841229647397995
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$close),20),Add(TsMean(Div(Sub($high,$low),$close),20),0.0001))",
+       "mining_ric": -0.01925237849354744,
+       "test_ric": -0.03817155584692955
+      },
+      {
+       "name": "Div(Sub($close,Ref($close,20)),Add(TsSum(Abs(Sub($close,Ref($close,1))),20),0.0001))",
+       "mining_ric": -0.04069862142205238,
+       "test_ric": -0.0413350872695446
+      },
+      {
+       "name": "TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add(Div($volume,Add(TsMean($volume,10),1.0)),0.01)),10)",
+       "mining_ric": -0.04582979157567024,
+       "test_ric": -0.09569290280342102
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.056030187755823135,
+       "test_ric": -0.10905007272958755
+      },
+      {
+       "name": "Div(TsStd($volume,10),Add($volume,1e-06))",
+       "mining_ric": -0.01804104633629322,
+       "test_ric": -0.02249380201101303
+      },
+      {
+       "name": "TsStd(Div(Sub($high,$low),$vwap),20)",
+       "mining_ric": -0.06613019853830338,
+       "test_ric": -0.11707320809364319
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsSkew(Div($close,Ref($close,1)),30)",
+       "mining_ric": -0.03459082916378975,
+       "test_ric": -0.03279916197061539
+      },
+      {
+       "name": "TsMax(Sub(Div($high,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06962709128856659,
+       "test_ric": -0.10551846027374268
+      },
+      {
+       "name": "TsCorr(Div($high,$low),Log(Add($volume,1.0)),20)",
+       "mining_ric": -0.029726041480898857,
+       "test_ric": -0.01674209162592888
+      },
+      {
+       "name": "TsMean(Sub(Div($vwap,$close),1.0),5)",
+       "mining_ric": 0.03605745732784271,
+       "test_ric": 0.009482848457992077
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub($close,Ref($close,1)),$volume),20),Add(Mul(TsSum($volume,20),$close),0.0001))",
+       "mining_ric": -0.06485102325677872,
+       "test_ric": -0.06250239908695221
+      },
+      {
+       "name": "Div(TsMean($volume,5),Add(Ref(TsMean($volume,5),20),1.0))",
+       "mining_ric": -0.029034296050667763,
+       "test_ric": -0.032296326011419296
+      },
+      {
+       "name": "TsMean(Sub(Div($open,Ref($close,1)),1.0),30)",
+       "mining_ric": 0.016451505944132805,
+       "test_ric": 0.024375254288315773
+      },
+      {
+       "name": "TsMax(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06179642677307129,
+       "test_ric": -0.10029179602861404
+      },
+      {
+       "name": "Div(TsStd($volume,30),Add(TsMean($volume,30),1.0))",
+       "mining_ric": -0.05081242695450783,
+       "test_ric": -0.04797328636050224
+      },
+      {
+       "name": "Div(TsWMA($volume,20),Add(TsMean($volume,20),1.0))",
+       "mining_ric": -0.020727917551994324,
+       "test_ric": -0.02021949738264084
+      },
+      {
+       "name": "TsMean(Div(Sub(Mul(2.0,$close),Add($high,$low)),Add(Sub($high,$low),0.0001)),5)",
+       "mining_ric": -0.01460636593401432,
+       "test_ric": -0.0036447527818381786
+      },
+      {
+       "name": "Div(TsMean(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),30),Add(Mul(TsMean(Abs(Sub(Div($close,Ref($close,1)),1.0)),30),TsMean($volume,30)),0.0001))",
+       "mining_ric": -0.02332814410328865,
+       "test_ric": -0.03921043872833252
+      },
+      {
+       "name": "Sub(Div(TsMax($high,30),$close),TsMax(Sub(Div($close,Ref($close,1)),1.0),30))",
+       "mining_ric": 0.0308015588670969,
+       "test_ric": 0.02479209378361702
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": 0.04579850286245346,
+       "test_ric": 0.040641773492097855
+      },
+      {
+       "name": "Sub(Div(TsMean($close,30),$close),1.0)",
+       "mining_ric": 0.056491509079933167,
+       "test_ric": 0.051581088453531265
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),30)",
+       "mining_ric": -0.056549072265625,
+       "test_ric": -0.11577106267213821
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub(Sub($close,$low),Sub($high,$close)),Add(Sub($high,$low),0.0001)),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.02162453718483448,
+       "test_ric": -0.02782815881073475
+      },
+      {
+       "name": "TsSkew(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.032270755618810654,
+       "test_ric": -0.02877100184559822
+      },
+      {
+       "name": "TsCorr(Sub(Div($close,Ref($close,1)),1.0),Div($volume,Add(Ref($volume,1),1.0)),20)",
+       "mining_ric": -0.05369554087519646,
+       "test_ric": -0.036170098930597305
+      },
+      {
+       "name": "Div(TsMax(Sub(Div($high,Ref($close,1)),1.0),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": -0.02542859874665737,
+       "test_ric": -0.032316576689481735
+      },
+      {
+       "name": "TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add(Div($volume,Add(TsMean($volume,20),1.0)),0.01)),20)",
+       "mining_ric": -0.0408242903649807,
+       "test_ric": -0.09218654036521912
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$close),30),Add(TsMean(Div(Sub($high,$low),$close),30),0.0001))",
+       "mining_ric": -0.020432306453585625,
+       "test_ric": -0.03798044100403786
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),30),TsMean($volume,30))",
+       "mining_ric": -0.06492295861244202,
+       "test_ric": -0.11186766624450684
+      },
+      {
+       "name": "TsCorr(Rank($volume),Rank(Div($high,$low)),20)",
+       "mining_ric": -0.024013344198465347,
+       "test_ric": -0.015313172712922096
+      },
+      {
+       "name": "Div(TsMean(Sub($high,$close),10),Add(TsMean(Sub($high,$low),10),0.0001))",
+       "mining_ric": 0.02250649221241474,
+       "test_ric": 0.016672508791089058
+      },
+      {
+       "name": "Div(TsMean(Mul(Div(Sub($close,$open),Add(Sub($high,$low),0.0001)),$volume),30),Add(TsMean($volume,30),1.0))",
+       "mining_ric": -0.035401906818151474,
+       "test_ric": -0.05834929645061493
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 4.569753259420395,
+      "n_factors": 49,
+      "mining_abs_ric": 2.684057131409645
+     },
+     "75": {
+      "test": 5.797237530350685,
+      "n_factors": 50,
+      "mining_abs_ric": 3.5954203456640244
+     },
+     "150": {
+      "test": 5.671410262584686,
+      "n_factors": 50,
+      "mining_abs_ric": 3.855253756046295
+     },
+     "225": {
+      "test": 5.671410262584686,
+      "n_factors": 50,
+      "mining_abs_ric": 3.9186351001262665
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 733161,
+     "output_tokens": 354752,
+     "usd": 20.05536800000001
+    }
+   },
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_naive_r1/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.026295408606529236,
+      "ic_std": 0.10954003036022186,
+      "icir": 0.24005296073094842,
+      "ric": 0.05189221352338791,
+      "ric_std": 0.10772943496704102,
+      "ricir": 0.48169020416067276,
+      "days": 360,
+      "min_daily_pred_std": 0.001835776143707335
+     },
+     "test": {
+      "ic": 0.06075601279735565,
+      "ic_std": 0.1406160145998001,
+      "icir": 0.4320703653155735,
+      "ric": 0.09490933269262314,
+      "ric_std": 0.13617421686649323,
+      "ricir": 0.6969699174820542,
+      "days": 726,
+      "min_daily_pred_std": 0.0019000321626663208
+     }
+    },
+    "passing_per_day": 45.58815426997245,
+    "passing_max": 47,
+    "validation": 2.6295408606529236,
+    "test": 6.075601279735565,
+    "order": {
+     "applicable": true,
+     "saved": 6.075601279735565,
+     "shuffled_mean": 5.178330224007368,
+     "shuffled_sd": 0.6971236624621319,
+     "shuffled_min": 4.1243769228458405,
+     "shuffled_max": 6.843072175979614,
+     "all_passing": 5.751048028469086,
+     "n_orders": 20,
+     "seed": 1
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.08784872194749772,
+      "mdd": 0.23344894853082787,
+      "sr": 0.45171473176556093,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.10073508773618753,
+      "mdd": 0.2286711607669918,
+      "sr": 0.5179806761427171,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 4.09092977643013,
+     "test_abs_ric": 5.646553263068199,
+     "test_ric_with_mining_sign": 5.45528456568718,
+     "usable_on_mining": 46,
+     "sign_kept": 1.0,
+     "mean_abs_corr": 0.2767759857520665,
+     "tokens": 13.14,
+     "with_volume": 21,
+     "factors": [
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),20),TsMean($volume,20))",
+       "mining_ric": -0.06369712203741074,
+       "test_ric": -0.10638630390167236
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Mul(2.0,$close),Add($high,$low)),$volume),20),Add(TsSum(Mul(Sub($high,$low),$volume),20),0.0001))",
+       "mining_ric": -0.03415684774518013,
+       "test_ric": -0.037142809480428696
+      },
+      {
+       "name": "TsMean(Div(Sub(Mul(2.0,$close),Add($high,$low)),Add(Sub($high,$low),0.0001)),20)",
+       "mining_ric": -0.013787975534796715,
+       "test_ric": -0.018095673993229866
+      },
+      {
+       "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+       "mining_ric": -0.015256868675351143,
+       "test_ric": -0.002749550389125943
+      },
+      {
+       "name": "TsIr(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.04190370813012123,
+       "test_ric": -0.04355758801102638
+      },
+      {
+       "name": "Div(Sub($high,GetGreater($open,$close)),$open)",
+       "mining_ric": -0.021363193169236183,
+       "test_ric": -0.04877767339348793
+      },
+      {
+       "name": "TsMean(Div(Sub($high,$low),$close),20)",
+       "mining_ric": -0.06416457146406174,
+       "test_ric": -0.1224534884095192
+      },
+      {
+       "name": "Div(Sub($close,TsMin($low,30)),TsMax($high,30))",
+       "mining_ric": -0.049223460257053375,
+       "test_ric": -0.0855114758014679
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Sub(TsMean(Greater($close,Ref($close,1)),10),TsMean(Less($close,Ref($close,1)),10))",
+       "mining_ric": -0.03289023041725159,
+       "test_ric": -0.061497144401073456
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$close),30),Add(TsMean(Div(Sub($high,$low),$close),30),0.0001))",
+       "mining_ric": -0.020432306453585625,
+       "test_ric": -0.03798044100403786
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "Div(Sub(TsMax($high,5),TsMin($low,5)),$close)",
+       "mining_ric": -0.044925250113010406,
+       "test_ric": -0.09796879440546036
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.056030187755823135,
+       "test_ric": -0.10905007272958755
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,20),1.0),Add(Ref(TsMean($volume,20),20),1.0)))",
+       "mining_ric": -0.02779846079647541,
+       "test_ric": -0.05351812392473221
+      },
+      {
+       "name": "Div(TsSum(Mul(Pow(Sub(Div($close,Ref($close,1)),1.0),2.0),Less(Div($close,Ref($close,1)),1.0)),20),Add(TsSum(Pow(Sub(Div($close,Ref($close,1)),1.0),2.0),20),0.0001))",
+       "mining_ric": -0.06067981198430061,
+       "test_ric": -0.09161561727523804
+      },
+      {
+       "name": "Div($volume,Add(TsMean($volume,30),1.0))",
+       "mining_ric": -0.0215959083288908,
+       "test_ric": -0.02208664081990719
+      },
+      {
+       "name": "Sub(TsMean(Sub(Div($open,Ref($close,1)),1.0),20),TsMean(Sub(Div($close,$open),1.0),20))",
+       "mining_ric": 0.05150424316525459,
+       "test_ric": 0.05810117721557617
+      },
+      {
+       "name": "Div(TsStd($volume,10),Add($volume,1e-06))",
+       "mining_ric": -0.01804104633629322,
+       "test_ric": -0.02249380201101303
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,10),1.0),Add(Ref(TsMean($volume,10),20),1.0)))",
+       "mining_ric": -0.027633482590317726,
+       "test_ric": -0.03826535865664482
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsCorr(Sub(Div($close,Ref($close,1)),1.0),Div($volume,Add(Ref($volume,1),1.0)),20)",
+       "mining_ric": -0.05369554087519646,
+       "test_ric": -0.036170098930597305
+      },
+      {
+       "name": "TsSkew(Sub(Div($close,Ref($close,1)),1.0),30)",
+       "mining_ric": -0.03459148854017258,
+       "test_ric": -0.03279745206236839
+      },
+      {
+       "name": "Sub(Div(TsMean($vwap,30),$close),Div($vwap,$close))",
+       "mining_ric": 0.05401960015296936,
+       "test_ric": 0.051723968237638474
+      },
+      {
+       "name": "TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add(Div($volume,Add(TsMean($volume,10),1.0)),0.01)),10)",
+       "mining_ric": -0.04582979157567024,
+       "test_ric": -0.09569290280342102
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Div($close,Ref($close,1)),1.0),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.06619701534509659,
+       "test_ric": -0.06542964279651642
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),30)",
+       "mining_ric": -0.056549072265625,
+       "test_ric": -0.11577106267213821
+      },
+      {
+       "name": "TsMean(Sub(Div($open,Ref($close,1)),1.0),30)",
+       "mining_ric": 0.016451505944132805,
+       "test_ric": 0.024375254288315773
+      },
+      {
+       "name": "TsCorr(Rank($vwap),Rank($volume),20)",
+       "mining_ric": -0.05439728870987892,
+       "test_ric": -0.029233470559120178
+      },
+      {
+       "name": "TsSkew(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.032270755618810654,
+       "test_ric": -0.02877100184559822
+      },
+      {
+       "name": "Div(TsStd($volume,20),Add(TsMean($volume,20),1.0))",
+       "mining_ric": -0.04958618804812431,
+       "test_ric": -0.04483650252223015
+      },
+      {
+       "name": "Div(TsMean($volume,20),Add(TsMax($volume,20),1.0))",
+       "mining_ric": 0.03923303633928299,
+       "test_ric": 0.027875715866684914
+      },
+      {
+       "name": "Div(TsSum(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),Div($volume,Add(TsMean($volume,20),1.0))),20),Add(TsSum(Abs(Sub(Div($close,Ref($close,1)),1.0)),20),0.0001))",
+       "mining_ric": -0.03278224170207977,
+       "test_ric": -0.051885221153497696
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,5),1.0),Add(Ref(TsMean($volume,5),20),1.0)))",
+       "mining_ric": -0.026320738717913628,
+       "test_ric": -0.02990780770778656
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),30),TsMean($volume,30))",
+       "mining_ric": -0.06492295861244202,
+       "test_ric": -0.11186766624450684
+      },
+      {
+       "name": "Div(TsStd(Mul(Sub(Div($close,Ref($close,1)),1.0),Less(Sub(Div($close,Ref($close,1)),1.0),0.0)),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": 0.008129095658659935,
+       "test_ric": -0.04781724140048027
+      },
+      {
+       "name": "TsCorr(Div($high,$low),Log(Add($volume,1.0)),20)",
+       "mining_ric": -0.029726041480898857,
+       "test_ric": -0.01674209162592888
+      },
+      {
+       "name": "TsMean(Div(Sub(Mul(2.0,$close),Add($high,$low)),Add(Sub($high,$low),0.0001)),5)",
+       "mining_ric": -0.01460636593401432,
+       "test_ric": -0.0036447527818381786
+      },
+      {
+       "name": "TsStd(Sub(Div($open,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.059560779482126236,
+       "test_ric": -0.0891985073685646
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": 0.04579850286245346,
+       "test_ric": 0.040641773492097855
+      },
+      {
+       "name": "TsMean(Div(Sub(GetLess($open,$close),$low),$close),10)",
+       "mining_ric": -0.05817708000540733,
+       "test_ric": -0.10216976702213287
+      },
+      {
+       "name": "Div(TsWMA($volume,20),Add(TsMean($volume,20),1.0))",
+       "mining_ric": -0.020727917551994324,
+       "test_ric": -0.02021949738264084
+      },
+      {
+       "name": "TsMean(Div(Sub($close,$vwap),$vwap),10)",
+       "mining_ric": -0.03732646256685257,
+       "test_ric": -0.021804118528962135
+      },
+      {
+       "name": "TsMax(Sub(Div($high,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06962709128856659,
+       "test_ric": -0.10551846027374268
+      },
+      {
+       "name": "TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add(Div($volume,Add(TsMean($volume,20),1.0)),0.01)),20)",
+       "mining_ric": -0.0408242903649807,
+       "test_ric": -0.09218654036521912
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub(Sub($close,$low),Sub($high,$close)),Add(Sub($high,$low),0.0001)),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.02162453718483448,
+       "test_ric": -0.02782815881073475
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),20)",
+       "mining_ric": -0.05736051872372627,
+       "test_ric": -0.10791826993227005
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 5.248652398586273,
+      "n_factors": 49,
+      "mining_abs_ric": 2.8347305953502655
+     },
+     "75": {
+      "test": 6.400250643491745,
+      "n_factors": 50,
+      "mining_abs_ric": 3.8090690970420837
+     },
+     "150": {
+      "test": 6.214504316449165,
+      "n_factors": 50,
+      "mining_abs_ric": 3.9863303303718567
+     },
+     "225": {
+      "test": 6.214504316449165,
+      "n_factors": 50,
+      "mining_abs_ric": 4.050713405013084
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 725368,
+     "output_tokens": 392159,
+     "usd": 21.48930399999999
+    }
+   },
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_naive_r2/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": -0.000537872314453125,
+      "ic_std": 0.11715971678495407,
+      "icir": -0.004590932183972297,
+      "ric": 0.03535614535212517,
+      "ric_std": 0.10693111270666122,
+      "ricir": 0.33064413581027546,
+      "days": 360,
+      "min_daily_pred_std": 0.0024735794868320227
+     },
+     "test": {
+      "ic": 0.06127774342894554,
+      "ic_std": 0.14629822969436646,
+      "icir": 0.4188549892706267,
+      "ric": 0.084014892578125,
+      "ric_std": 0.15073619782924652,
+      "ricir": 0.5573637506320599,
+      "days": 726,
+      "min_daily_pred_std": 0.0023805408272892237
+     }
+    },
+    "passing_per_day": 48.0,
+    "passing_max": 48,
+    "validation": -0.0537872314453125,
+    "test": 6.127774342894554,
+    "order": {
+     "applicable": true,
+     "saved": 6.127774342894554,
+     "shuffled_mean": 5.130723770707846,
+     "shuffled_sd": 0.7414851653379804,
+     "shuffled_min": 3.8658857345581055,
+     "shuffled_max": 6.514867395162582,
+     "all_passing": 4.942837730050087,
+     "n_orders": 20,
+     "seed": 2
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.06946499245215625,
+      "mdd": 0.2973114682692163,
+      "sr": 0.33572157261993146,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.08235135824084608,
+      "mdd": 0.29292857328665367,
+      "sr": 0.3979936015495367,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 4.605406150221825,
+     "test_abs_ric": 5.672913417220116,
+     "test_ric_with_mining_sign": 5.570216104388237,
+     "usable_on_mining": 48,
+     "sign_kept": 0.9166666865348816,
+     "mean_abs_corr": 0.2931153472155741,
+     "tokens": 12.96,
+     "with_volume": 19,
+     "factors": [
+      {
+       "name": "Sub(Div(TsWMA($volume,30),Add(TsMean($volume,30),1.0)),1.0)",
+       "mining_ric": -0.029473580420017242,
+       "test_ric": -0.04059942066669464
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "Sub(Div($close,TsMean($vwap,20)),1.0)",
+       "mining_ric": -0.05095215514302254,
+       "test_ric": -0.040606845170259476
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),20)",
+       "mining_ric": -0.05736051872372627,
+       "test_ric": -0.10791826993227005
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),60)",
+       "mining_ric": -0.058233942836523056,
+       "test_ric": -0.10903602838516235
+      },
+      {
+       "name": "TsMean(Div(Sub(GetLess($open,$close),$low),$vwap),5)",
+       "mining_ric": -0.05345162749290466,
+       "test_ric": -0.08920489251613617
+      },
+      {
+       "name": "Div(TsMean($volume,20),Add(TsMax($volume,20),1.0))",
+       "mining_ric": 0.03923303633928299,
+       "test_ric": 0.027875715866684914
+      },
+      {
+       "name": "TsMean(Sub(Div($open,Ref($close,1)),Div($close,$open)),20)",
+       "mining_ric": 0.05150424316525459,
+       "test_ric": 0.05810115113854408
+      },
+      {
+       "name": "TsMax(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06179642677307129,
+       "test_ric": -0.10029179602861404
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,20),1.0),Add(Ref(TsMean($volume,20),20),1.0)))",
+       "mining_ric": -0.02779846079647541,
+       "test_ric": -0.05351812392473221
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul($vwap,$volume),20),Mul(TsMean($vwap,20),Add(TsSum($volume,20),1.0))),1.0)",
+       "mining_ric": -0.0689525306224823,
+       "test_ric": -0.05001059174537659
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "TsCorr(Sub(Div($close,Ref($close,1)),1.0),Div($volume,Add(Ref($volume,1),1.0)),20)",
+       "mining_ric": -0.05369554087519646,
+       "test_ric": -0.036170098930597305
+      },
+      {
+       "name": "Sub(Div($close,TsMean($vwap,60)),1.0)",
+       "mining_ric": -0.05342870205640793,
+       "test_ric": -0.058918945491313934
+      },
+      {
+       "name": "TsStd(Div($open,Ref($close,1)),20)",
+       "mining_ric": -0.05956048145890236,
+       "test_ric": -0.0891982764005661
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$open),$open),30)",
+       "mining_ric": -0.03515372797846794,
+       "test_ric": -0.03573263809084892
+      },
+      {
+       "name": "TsMean(Div(Sub($high,$low),$vwap),20)",
+       "mining_ric": -0.06477822363376617,
+       "test_ric": -0.12272877246141434
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),30),TsMean($volume,30))",
+       "mining_ric": -0.06492295861244202,
+       "test_ric": -0.11186766624450684
+      },
+      {
+       "name": "Sub(TsMax(Sub(Div($high,Ref($close,1)),1.0),10),TsMean(Abs(Sub(Div($close,Ref($close,1)),1.0)),10))",
+       "mining_ric": -0.06084810942411423,
+       "test_ric": -0.09110470116138458
+      },
+      {
+       "name": "TsStd(Div(Sub($high,$low),$vwap),20)",
+       "mining_ric": -0.06613019853830338,
+       "test_ric": -0.11707320809364319
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsSkew(Div($close,Ref($close,1)),30)",
+       "mining_ric": -0.03459082916378975,
+       "test_ric": -0.03279916197061539
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$vwap),30),Add(TsMean(Div(Sub($high,$low),$vwap),30),0.0001))",
+       "mining_ric": -0.02302396297454834,
+       "test_ric": -0.04012249782681465
+      },
+      {
+       "name": "Div(TsSum(Mul($vwap,$volume),30),Mul(TsSum($volume,30),$close))",
+       "mining_ric": 0.04477584734559059,
+       "test_ric": 0.04638103023171425
+      },
+      {
+       "name": "Div(TsCov(Div($close,Ref($close,1)),Div($high,$low),20),Add(TsVar(Div($high,$low),20),0.0001))",
+       "mining_ric": -0.05658608675003052,
+       "test_ric": -0.06467210501432419
+      },
+      {
+       "name": "Div($volume,Add(TsMean($volume,20),1.0))",
+       "mining_ric": -0.014774040319025517,
+       "test_ric": -0.011005411855876446
+      },
+      {
+       "name": "TsMean(Div(Sub($vwap,$low),Add(Sub($high,$low),0.0001)),10)",
+       "mining_ric": 0.012301182374358177,
+       "test_ric": -0.0004730949585791677
+      },
+      {
+       "name": "Div(TsStd(Div($open,Ref($close,1)),10),Add(TsStd(Div($close,$open),10),0.0001))",
+       "mining_ric": -0.02770950086414814,
+       "test_ric": 0.009965818375349045
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),30),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),30),0.0001))",
+       "mining_ric": 0.04548467695713043,
+       "test_ric": 0.05159040912985802
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),20),TsMean($volume,20))",
+       "mining_ric": -0.06369712203741074,
+       "test_ric": -0.10638630390167236
+      },
+      {
+       "name": "TsMax(Div($high,Ref($close,1)),20)",
+       "mining_ric": -0.06962712854146957,
+       "test_ric": -0.10551846027374268
+      },
+      {
+       "name": "Div(TsCov(Div($close,Ref($close,1)),Div($volume,Add(TsMean($volume,20),1.0)),20),Add(TsVar(Div($close,Ref($close,1)),20),0.0001))",
+       "mining_ric": -0.03636360168457031,
+       "test_ric": -0.03481370583176613
+      },
+      {
+       "name": "Div(TsStd($volume,30),Add(TsMean($volume,30),1.0))",
+       "mining_ric": -0.05081242695450783,
+       "test_ric": -0.04797328636050224
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$vwap),10)",
+       "mining_ric": -0.05337915197014809,
+       "test_ric": -0.09921833127737045
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Div($close,Ref($close,1)),20),0.0001))",
+       "mining_ric": 0.04579824209213257,
+       "test_ric": 0.04064174368977547
+      },
+      {
+       "name": "TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add(Div($volume,Add(TsMean($volume,10),1.0)),0.01)),10)",
+       "mining_ric": -0.04582979157567024,
+       "test_ric": -0.09569290280342102
+      },
+      {
+       "name": "Div(TsMean(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),Div($volume,Add(TsMean($volume,20),1.0))),20),Add(TsMean(Abs(Sub(Div($close,Ref($close,1)),1.0)),20),0.0001))",
+       "mining_ric": -0.03297356888651848,
+       "test_ric": -0.05312226712703705
+      },
+      {
+       "name": "TsSkew(Div($close,Ref($close,1)),20)",
+       "mining_ric": -0.03227008134126663,
+       "test_ric": -0.02877046912908554
+      },
+      {
+       "name": "TsCorr(Rank($vwap),Rank($volume),20)",
+       "mining_ric": -0.05439728870987892,
+       "test_ric": -0.029233470559120178
+      },
+      {
+       "name": "TsMean(Div(Sub(GetLess($open,$close),$low),$close),10)",
+       "mining_ric": -0.05817708000540733,
+       "test_ric": -0.10216976702213287
+      },
+      {
+       "name": "Div(TsStd(Div($open,Ref($close,1)),20),Add(TsStd(Div($close,$open),20),0.0001))",
+       "mining_ric": -0.027832381427288055,
+       "test_ric": 0.007369516417384148
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub(Sub($close,$low),Sub($high,$close)),Add(Sub($high,$low),0.01)),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.025712789967656136,
+       "test_ric": -0.027742844074964523
+      },
+      {
+       "name": "TsMean(Div(Sub($close,$vwap),$vwap),5)",
+       "mining_ric": -0.03718983009457588,
+       "test_ric": -0.011246958747506142
+      },
+      {
+       "name": "Sub(Div(TsMean($volume,5),Add(Ref(TsMean($volume,5),20),1.0)),1.0)",
+       "mining_ric": -0.02903430350124836,
+       "test_ric": -0.032296326011419296
+      },
+      {
+       "name": "Div(TsStd(Sub(Div($close,Ref($close,1)),1.0),30),Add(TsMean(Abs(Sub(Div($open,Ref($close,1)),1.0)),30),0.0001))",
+       "mining_ric": 0.029640279710292816,
+       "test_ric": -0.0077093797735869884
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Div($close,Ref($close,1)),1.0),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.06619701534509659,
+       "test_ric": -0.06542964279651642
+      },
+      {
+       "name": "Div(TsMean(Pow(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),2.0),20),Add(TsMean(Pow(Sub(Div($close,Ref($close,1)),1.0),2.0),20),0.0001))",
+       "mining_ric": 0.03720609471201897,
+       "test_ric": -0.00015660890494473279
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 5.3704190999269485,
+      "n_factors": 50,
+      "mining_abs_ric": 2.9910236597061157
+     },
+     "75": {
+      "test": 5.646945908665657,
+      "n_factors": 50,
+      "mining_abs_ric": 3.9434965699911118
+     },
+     "150": {
+      "test": 6.660383939743042,
+      "n_factors": 50,
+      "mining_abs_ric": 4.523623734712601
+     },
+     "225": {
+      "test": 6.127774342894554,
+      "n_factors": 50,
+      "mining_abs_ric": 4.605406150221825
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 726079,
+     "output_tokens": 415909,
+     "usd": 22.444992000000013
+    }
+   },
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_naive_r3/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": -0.0046394276432693005,
+      "ic_std": 0.08905152231454849,
+      "icir": -0.052098240689046026,
+      "ric": 0.02418551966547966,
+      "ric_std": 0.08969946205615997,
+      "ricir": 0.269628369123745,
+      "days": 360,
+      "min_daily_pred_std": 0.0020842901431024075
+     },
+     "test": {
+      "ic": 0.05595047399401665,
+      "ic_std": 0.13458630442619324,
+      "icir": 0.4157218985435456,
+      "ric": 0.08771003037691116,
+      "ric_std": 0.13397781550884247,
+      "ricir": 0.6546608484680237,
+      "days": 726,
+      "min_daily_pred_std": 0.0017108612228184938
+     }
+    },
+    "passing_per_day": 47.89393939393939,
+    "passing_max": 48,
+    "validation": -0.46394276432693005,
+    "test": 5.595047399401665,
+    "order": {
+     "applicable": true,
+     "saved": 5.595047399401665,
+     "shuffled_mean": 5.3123486414551735,
+     "shuffled_sd": 0.654153590293916,
+     "shuffled_min": 3.484252840280533,
+     "shuffled_max": 6.4292170107364655,
+     "all_passing": 6.414651870727539,
+     "n_orders": 20,
+     "seed": 3
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.08361173472694983,
+      "mdd": 0.26917984741510326,
+      "sr": 0.41462360348911304,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.0964981005156396,
+      "mdd": 0.26462297343725194,
+      "sr": 0.4785209189125407,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 4.222726821899414,
+     "test_abs_ric": 5.431533604860306,
+     "test_ric_with_mining_sign": 5.431533604860306,
+     "usable_on_mining": 48,
+     "sign_kept": 1.0,
+     "mean_abs_corr": 0.2772138980153489,
+     "tokens": 12.16,
+     "with_volume": 18,
+     "factors": [
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),10)",
+       "mining_ric": -0.05315505340695381,
+       "test_ric": -0.0990230068564415
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "TsCorr(Sub(Div($close,Ref($close,1)),1.0),Div($volume,Add(Ref($volume,1),1.0)),20)",
+       "mining_ric": -0.05369554087519646,
+       "test_ric": -0.036170098930597305
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),20)",
+       "mining_ric": -0.05736051872372627,
+       "test_ric": -0.10791826993227005
+      },
+      {
+       "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+       "mining_ric": -0.015256868675351143,
+       "test_ric": -0.002749550389125943
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$open),$open),30)",
+       "mining_ric": -0.03515372797846794,
+       "test_ric": -0.03573263809084892
+      },
+      {
+       "name": "Div(Sub($high,GetGreater($open,$close)),$open)",
+       "mining_ric": -0.021363193169236183,
+       "test_ric": -0.04877767339348793
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub($high,$low),$vwap),$volume),20),Mul(Add(TsSum($volume,20),1.0),Add(TsMean(Div(Sub($high,$low),$vwap),20),0.0001)))",
+       "mining_ric": -0.045102402567863464,
+       "test_ric": -0.04802808538079262
+      },
+      {
+       "name": "Div(TsSum(Sub($close,$open),20),Add(TsSum(Sub($high,$low),20),0.0001))",
+       "mining_ric": -0.045093338936567307,
+       "test_ric": -0.04696362093091011
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "Sub(TsMean(Greater($close,Ref($close,1)),10),TsMean(Less($close,Ref($close,1)),10))",
+       "mining_ric": -0.03289023041725159,
+       "test_ric": -0.061497144401073456
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Sub($close,$low),Sub($high,$close)),$volume),20),TsSum(Mul(Sub($high,$low),$volume),20))",
+       "mining_ric": -0.03415703400969505,
+       "test_ric": -0.037143170833587646
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,20),1.0),Add(Ref(TsMean($volume,20),20),1.0)))",
+       "mining_ric": -0.02779846079647541,
+       "test_ric": -0.05351812392473221
+      },
+      {
+       "name": "TsMean(Div(Sub(Mul(2.0,$close),Add($high,$low)),Add(Sub($high,$low),0.0001)),5)",
+       "mining_ric": -0.01460636593401432,
+       "test_ric": -0.0036447527818381786
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.056030187755823135,
+       "test_ric": -0.10905007272958755
+      },
+      {
+       "name": "Div(Sub(TsMax($high,20),TsMin($low,20)),TsMean($vwap,20))",
+       "mining_ric": -0.039527103304862976,
+       "test_ric": -0.08846190571784973
+      },
+      {
+       "name": "Div(Sub(TsMax($high,5),TsMin($low,5)),TsMean($close,5))",
+       "mining_ric": -0.04626292735338211,
+       "test_ric": -0.09858953952789307
+      },
+      {
+       "name": "TsMax(Sub(Div($high,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06962709128856659,
+       "test_ric": -0.10551846027374268
+      },
+      {
+       "name": "Div(TsStd($volume,10),Add($volume,1e-06))",
+       "mining_ric": -0.01804104633629322,
+       "test_ric": -0.02249380201101303
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul($vwap,$volume),20),Mul(Add(TsSum($volume,20),1.0),TsMean($vwap,20))),1.0)",
+       "mining_ric": -0.0689525306224823,
+       "test_ric": -0.05001059174537659
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsSkew(Div($close,Ref($close,1)),30)",
+       "mining_ric": -0.03459082916378975,
+       "test_ric": -0.03279916197061539
+      },
+      {
+       "name": "TsCorr(Div($high,$low),Log(Add($volume,1.0)),20)",
+       "mining_ric": -0.029726041480898857,
+       "test_ric": -0.01674209162592888
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),30),TsMean($volume,30))",
+       "mining_ric": -0.06492295861244202,
+       "test_ric": -0.11186766624450684
+      },
+      {
+       "name": "Sub(TsMean(Div($open,Ref($close,1)),30),1.0)",
+       "mining_ric": 0.01645151898264885,
+       "test_ric": 0.02437455952167511
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Div($close,Ref($close,1)),1.0),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.06619701534509659,
+       "test_ric": -0.06542964279651642
+      },
+      {
+       "name": "Sub(Div(TsWMA($volume,20),Add(TsMean($volume,20),1.0)),1.0)",
+       "mining_ric": -0.02072790451347828,
+       "test_ric": -0.02021949738264084
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Div($close,Ref($close,1)),20),0.0001))",
+       "mining_ric": 0.04579824209213257,
+       "test_ric": 0.04064174368977547
+      },
+      {
+       "name": "TsStd(Sub(Div($close,Ref($close,1)),1.0),30)",
+       "mining_ric": -0.056549072265625,
+       "test_ric": -0.11577106267213821
+      },
+      {
+       "name": "Div(TsStd($volume,20),Add(TsMean($volume,20),1.0))",
+       "mining_ric": -0.04958618804812431,
+       "test_ric": -0.04483650252223015
+      },
+      {
+       "name": "TsMean(Div(Sub($close,$vwap),$vwap),10)",
+       "mining_ric": -0.03732646256685257,
+       "test_ric": -0.021804118528962135
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$vwap),20),Add(TsMean(Div(Sub($high,$low),$vwap),20),0.0001))",
+       "mining_ric": -0.0220166128128767,
+       "test_ric": -0.03991600498557091
+      },
+      {
+       "name": "TsMax(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06179642677307129,
+       "test_ric": -0.10029179602861404
+      },
+      {
+       "name": "TsCorr(Rank($vwap),Rank($volume),20)",
+       "mining_ric": -0.05439728870987892,
+       "test_ric": -0.029233470559120178
+      },
+      {
+       "name": "Div(TsDelta($close,20),Add(TsSum(Abs(Sub($close,Ref($close,1))),20),0.0001))",
+       "mining_ric": -0.04069862142205238,
+       "test_ric": -0.0413350872695446
+      },
+      {
+       "name": "TsSkew(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.032270755618810654,
+       "test_ric": -0.02877100184559822
+      },
+      {
+       "name": "Div(TsSum(Mul($vwap,$volume),20),Add(Mul(TsSum($volume,20),$close),0.0001))",
+       "mining_ric": 0.03846166282892227,
+       "test_ric": 0.03595973923802376
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),30),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),30),0.0001))",
+       "mining_ric": 0.04548467695713043,
+       "test_ric": 0.05159040912985802
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$vwap),30),TsMean(Div(Sub($high,$low),$vwap),30))",
+       "mining_ric": -0.022819796577095985,
+       "test_ric": -0.03944678604602814
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul($vwap,$volume),30),Mul(Add(TsSum($volume,30),1.0),$close)),1.0)",
+       "mining_ric": 0.044775016605854034,
+       "test_ric": 0.046380750834941864
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub(Sub($close,$low),Sub($high,$close)),Add(Sub($high,$low),0.0001)),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.02162453718483448,
+       "test_ric": -0.02782815881073475
+      },
+      {
+       "name": "Sub(Div($close,TsMean($vwap,60)),1.0)",
+       "mining_ric": -0.05342870205640793,
+       "test_ric": -0.058918945491313934
+      },
+      {
+       "name": "Div(TsMean(Sub(Div($close,Ref($close,1)),1.0),60),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),60),0.0001))",
+       "mining_ric": -0.038655105978250504,
+       "test_ric": -0.0428859107196331
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$open),$open),20)",
+       "mining_ric": -0.033760834485292435,
+       "test_ric": -0.029420211911201477
+      },
+      {
+       "name": "TsMean(Div(Sub(GetLess($open,$close),$low),$close),20)",
+       "mining_ric": -0.05723747983574867,
+       "test_ric": -0.11237486451864243
+      },
+      {
+       "name": "Log(Div(Add(TsMed($volume,60),1.0),Add(TsMax($volume,60),1.0)))",
+       "mining_ric": 0.03377719968557358,
+       "test_ric": 0.015185524709522724
+      },
+      {
+       "name": "TsMean(Div(Sub($high,$low),$close),20)",
+       "mining_ric": -0.06416457146406174,
+       "test_ric": -0.1224534884095192
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 5.019328370690346,
+      "n_factors": 46,
+      "mining_abs_ric": 3.0503224581480026
+     },
+     "75": {
+      "test": 6.142686307430267,
+      "n_factors": 50,
+      "mining_abs_ric": 3.5015758126974106
+     },
+     "150": {
+      "test": 6.001323461532593,
+      "n_factors": 50,
+      "mining_abs_ric": 3.7843935191631317
+     },
+     "225": {
+      "test": 6.306073814630508,
+      "n_factors": 50,
+      "mining_abs_ric": 3.8027647882699966
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 733379,
+     "output_tokens": 371731,
+     "usd": 20.736271999999992
+    }
+   },
+   {
+    "path": "/path/to/alpha-check/pools/csi500_fable52_naive_r4/pool_20.json",
+    "kind": "expressions",
+    "n_factors": 50,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.001449031289666891,
+      "ic_std": 0.09229831397533417,
+      "icir": 0.015699434011916303,
+      "ric": 0.03526439145207405,
+      "ric_std": 0.08567002415657043,
+      "ricir": 0.41163046000343,
+      "days": 360,
+      "min_daily_pred_std": 0.002199617912992835
+     },
+     "test": {
+      "ic": 0.053792908787727356,
+      "ic_std": 0.1403084546327591,
+      "icir": 0.3833903589667777,
+      "ric": 0.08082177489995956,
+      "ric_std": 0.1377505362033844,
+      "ricir": 0.5867256645783848,
+      "days": 726,
+      "min_daily_pred_std": 0.002032490447163582
+     }
+    },
+    "passing_per_day": 49.421487603305785,
+    "passing_max": 50,
+    "validation": 0.1449031289666891,
+    "test": 5.379290878772736,
+    "order": {
+     "applicable": true,
+     "saved": 5.379290878772736,
+     "shuffled_mean": 5.527482498437166,
+     "shuffled_sd": 0.6706088880435096,
+     "shuffled_min": 4.140235856175423,
+     "shuffled_max": 6.451864540576935,
+     "all_passing": 4.652814567089081,
+     "n_orders": 20,
+     "seed": 4
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.06195955400086778,
+      "mdd": 0.25226207971593617,
+      "sr": 0.31423980981343075,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.07484591978955762,
+      "mdd": 0.2476006052050428,
+      "sr": 0.3795883761520789,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.03499523155258612,
+      "mdd": 0.2888713682841537,
+      "sr": 0.16260496013511358,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 50,
+     "mining_abs_ric": 4.434603452682495,
+     "test_abs_ric": 5.596515908837318,
+     "test_ric_with_mining_sign": 5.596515908837318,
+     "usable_on_mining": 50,
+     "sign_kept": 1.0,
+     "mean_abs_corr": 0.28755440348631717,
+     "tokens": 14.36,
+     "with_volume": 25,
+     "factors": [
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),30),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),30),0.0001))",
+       "mining_ric": 0.04548467695713043,
+       "test_ric": 0.05159040912985802
+      },
+      {
+       "name": "Div(Sub($high,$low),$open)",
+       "mining_ric": -0.049556832760572433,
+       "test_ric": -0.09436377882957458
+      },
+      {
+       "name": "Div(Sub(Less($open,$close),$low),$open)",
+       "mining_ric": -0.03517748787999153,
+       "test_ric": -0.05193096026778221
+      },
+      {
+       "name": "TsMax(Sub(Div($high,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06962709128856659,
+       "test_ric": -0.10551846027374268
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),30),TsMean($volume,30))",
+       "mining_ric": -0.06492295861244202,
+       "test_ric": -0.11186766624450684
+      },
+      {
+       "name": "Div(TsStd(Mul(Sub(Div($close,Ref($close,1)),1.0),Less(Div($close,Ref($close,1)),1.0)),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": -0.027809450402855873,
+       "test_ric": -0.010157892480492592
+      },
+      {
+       "name": "Div(TsMean(Mul(Div(Sub($high,$low),$close),$volume),30),Add(Mul(TsMean(Div(Sub($high,$low),$close),30),TsMean($volume,30)),1.0))",
+       "mining_ric": -0.04529257118701935,
+       "test_ric": -0.04685423523187637
+      },
+      {
+       "name": "Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),20),TsMean($volume,20))",
+       "mining_ric": -0.06369712203741074,
+       "test_ric": -0.10638630390167236
+      },
+      {
+       "name": "Div(TsEMA($volume,10),Add(TsMax($volume,10),1.0))",
+       "mining_ric": 0.027529563754796982,
+       "test_ric": 0.01993311569094658
+      },
+      {
+       "name": "Sub(Div(TsSum(Mul($vwap,$volume),20),Mul(TsSum($volume,20),TsMean($vwap,20))),1.0)",
+       "mining_ric": -0.0689520314335823,
+       "test_ric": -0.050009146332740784
+      },
+      {
+       "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+       "mining_ric": -0.06125538796186447,
+       "test_ric": -0.11428934335708618
+      },
+      {
+       "name": "TsStd(Div(Sub($high,$low),$vwap),20)",
+       "mining_ric": -0.06613019853830338,
+       "test_ric": -0.11707320809364319
+      },
+      {
+       "name": "Div(TsSum(Sub($close,$open),20),Add(TsSum(Sub($high,$low),20),0.0001))",
+       "mining_ric": -0.045093338936567307,
+       "test_ric": -0.04696362093091011
+      },
+      {
+       "name": "Div(TsMean($close,10),$close)",
+       "mining_ric": 0.03617982566356659,
+       "test_ric": 0.023032259196043015
+      },
+      {
+       "name": "Div(TsMean($volume,10),Add(Ref(TsMean($volume,10),10),1.0))",
+       "mining_ric": -0.020146531984210014,
+       "test_ric": -0.01896398328244686
+      },
+      {
+       "name": "TsMean(Div(Sub(GetLess($open,$close),$low),$close),10)",
+       "mining_ric": -0.05817708000540733,
+       "test_ric": -0.10216976702213287
+      },
+      {
+       "name": "Div(TsSum(Mul(Div(Sub($close,$open),$open),Greater($volume,TsMean($volume,20))),20),Add(TsStd(Div(Sub($close,$open),$open),20),0.0001))",
+       "mining_ric": -0.06115303933620453,
+       "test_ric": -0.06270306557416916
+      },
+      {
+       "name": "TsMean(Div(Sub($high,$low),$close),20)",
+       "mining_ric": -0.06416457146406174,
+       "test_ric": -0.1224534884095192
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),20)",
+       "mining_ric": -0.05736051872372627,
+       "test_ric": -0.10791826993227005
+      },
+      {
+       "name": "Div($volume,Add(TsMean($volume,30),1.0))",
+       "mining_ric": -0.0215959083288908,
+       "test_ric": -0.02208664081990719
+      },
+      {
+       "name": "Div(TsStd($volume,10),Add($volume,1e-06))",
+       "mining_ric": -0.01804104633629322,
+       "test_ric": -0.02249380201101303
+      },
+      {
+       "name": "TsMean(Div(Sub(GetLess($open,$close),$low),$close),20)",
+       "mining_ric": -0.05723747983574867,
+       "test_ric": -0.11237486451864243
+      },
+      {
+       "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+       "mining_ric": -0.04859232157468796,
+       "test_ric": -0.025606175884604454
+      },
+      {
+       "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+       "mining_ric": -0.05928248539566994,
+       "test_ric": -0.03477559611201286
+      },
+      {
+       "name": "TsMean(Div(Sub($close,$vwap),$vwap),5)",
+       "mining_ric": -0.03718983009457588,
+       "test_ric": -0.011246958747506142
+      },
+      {
+       "name": "TsSkew(Sub(Div($close,Ref($close,1)),1.0),30)",
+       "mining_ric": -0.03459148854017258,
+       "test_ric": -0.03279745206236839
+      },
+      {
+       "name": "TsCorr(Div(Sub($close,$open),$open),Div($volume,Add(TsMean($volume,20),1.0)),20)",
+       "mining_ric": -0.03303614631295204,
+       "test_ric": -0.038065556436777115
+      },
+      {
+       "name": "Sub(Log(Add($volume,1.0)),TsMean(Log(Add($volume,1.0)),60))",
+       "mining_ric": -0.03054572083055973,
+       "test_ric": -0.04636257886886597
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,10),1.0),Add(Ref(TsMean($volume,10),20),1.0)))",
+       "mining_ric": -0.027633482590317726,
+       "test_ric": -0.03826535865664482
+      },
+      {
+       "name": "Sub(Rank(Div($close,TsMax($high,30))),Rank(Div(TsMean($volume,30),Add(TsMax($volume,30),1.0))))",
+       "mining_ric": -0.02827763743698597,
+       "test_ric": -0.0015848431503400207
+      },
+      {
+       "name": "TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add(Div($volume,Add(TsMean($volume,10),1.0)),0.01)),10)",
+       "mining_ric": -0.04582979157567024,
+       "test_ric": -0.09569290280342102
+      },
+      {
+       "name": "Div(TsStd(GetLess(Sub(Div($close,Ref($close,1)),1.0),0.0),20),Add(TsStd(Sub(Div($close,Ref($close,1)),1.0),20),0.0001))",
+       "mining_ric": 0.04579850286245346,
+       "test_ric": 0.040641773492097855
+      },
+      {
+       "name": "TsMax(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.06179642677307129,
+       "test_ric": -0.10029179602861404
+      },
+      {
+       "name": "Div(TsStd($volume,30),Add(TsMean($volume,30),1.0))",
+       "mining_ric": -0.05081242695450783,
+       "test_ric": -0.04797328636050224
+      },
+      {
+       "name": "TsCorr(Sub(Div($close,Ref($close,1)),1.0),Sub(Log(Add($volume,1.0)),Ref(Log(Add($volume,1.0)),1)),30)",
+       "mining_ric": -0.0574987567961216,
+       "test_ric": -0.04209218546748161
+      },
+      {
+       "name": "TsCorr(Rank($high),Rank($volume),20)",
+       "mining_ric": -0.05513884499669075,
+       "test_ric": -0.03404460474848747
+      },
+      {
+       "name": "Div(TsMean($close,30),$close)",
+       "mining_ric": 0.05648958683013916,
+       "test_ric": 0.051581088453531265
+      },
+      {
+       "name": "Div(TsSum(Mul(Sub(Div($close,Ref($close,1)),1.0),$volume),20),Add(TsSum($volume,20),1.0))",
+       "mining_ric": -0.06619701534509659,
+       "test_ric": -0.06542964279651642
+      },
+      {
+       "name": "Div(TsMean(Sub($high,$close),20),Add(TsMean(Sub($high,$low),20),0.0001))",
+       "mining_ric": 0.030294856056571007,
+       "test_ric": 0.03318800404667854
+      },
+      {
+       "name": "TsMean(Div(Sub($high,GetGreater($open,$close)),$close),10)",
+       "mining_ric": -0.05315505340695381,
+       "test_ric": -0.0990230068564415
+      },
+      {
+       "name": "TsSkew(Sub(Div($close,Ref($close,1)),1.0),20)",
+       "mining_ric": -0.032270755618810654,
+       "test_ric": -0.02877100184559822
+      },
+      {
+       "name": "Div(TsMean(Mul(Abs(Sub(Div($close,$open),1.0)),$volume),30),Add(Mul(TsMean(Abs(Sub(Div($close,$open),1.0)),30),TsMean($volume,30)),1.0))",
+       "mining_ric": -0.029490331187844276,
+       "test_ric": -0.048422809690237045
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$vwap),20),Add(TsMean(Div(Sub($high,$low),$vwap),20),0.0001))",
+       "mining_ric": -0.0220166128128767,
+       "test_ric": -0.03991600498557091
+      },
+      {
+       "name": "Log(Div(Add(TsMean($volume,20),1.0),Add(Ref(TsMean($volume,20),20),1.0)))",
+       "mining_ric": -0.02779846079647541,
+       "test_ric": -0.05351812392473221
+      },
+      {
+       "name": "Div(TsStd(Div(Sub($high,$low),$vwap),30),Add(TsMean(Div(Sub($high,$low),$vwap),30),0.0001))",
+       "mining_ric": -0.02302396297454834,
+       "test_ric": -0.04012249782681465
+      },
+      {
+       "name": "Div(TsMean(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),Div($volume,Add(TsMean($volume,20),1.0))),20),Add(TsMean(Abs(Sub(Div($close,Ref($close,1)),1.0)),20),0.0001))",
+       "mining_ric": -0.03297356888651848,
+       "test_ric": -0.05312226712703705
+      },
+      {
+       "name": "Div(TsSum(Mul(Pow(Sub(Div($close,Ref($close,1)),1.0),2.0),Less(Div($close,Ref($close,1)),1.0)),20),Add(TsSum(Pow(Sub(Div($close,Ref($close,1)),1.0),2.0),20),0.0001))",
+       "mining_ric": -0.06067981198430061,
+       "test_ric": -0.09161561727523804
+      },
+      {
+       "name": "TsSkew(Div(Sub($close,$open),$open),30)",
+       "mining_ric": -0.03515372797846794,
+       "test_ric": -0.03573263809084892
+      },
+      {
+       "name": "Div(Mul(TsMean(Div(Abs(Sub(Div($close,Ref($close,1)),1.0)),Add($volume,1.0)),30),TsMean($volume,30)),Add(TsMean(Abs(Sub(Div($close,Ref($close,1)),1.0)),30),0.0001))",
+       "mining_ric": -0.03948663920164108,
+       "test_ric": -0.01656412146985531
+      },
+      {
+       "name": "TsMean(Mul(Div(Sub(Sub(Mul($close,2.0),$high),$low),Add(Sub($high,$low),0.0001)),Div($volume,Add(TsMean($volume,20),1.0))),20)",
+       "mining_ric": -0.02766280062496662,
+       "test_ric": -0.030675945803523064
+      }
+     ]
+    },
+    "snapshots": {
+     "15": {
+      "test": 5.023820698261261,
+      "n_factors": 50,
+      "mining_abs_ric": 2.8945233672857285
+     },
+     "75": {
+      "test": 5.3666140884160995,
+      "n_factors": 50,
+      "mining_abs_ric": 3.491666540503502
+     },
+     "150": {
+      "test": 5.662404373288155,
+      "n_factors": 50,
+      "mining_abs_ric": 4.247038438916206
+     },
+     "225": {
+      "test": 5.002225562930107,
+      "n_factors": 50,
+      "mining_abs_ric": 4.235806688666344
+     }
+    },
+    "usage": {
+     "calls": 300,
+     "input_tokens": 746972,
+     "output_tokens": 405381,
+     "usd": 22.19101600000002
+    }
+   }
+  ]
+ },
+ "seed_pool": {
+  "path": "/path/to/alpha-check/analysis/seed_pool/pool_seed_w10.json",
+  "kind": "expressions",
+  "n_factors": 29,
+  "n_fallback_days": 711,
+  "periods": {
+   "validation": {
+    "ic": 0.019961407408118248,
+    "ic_std": 0.09762824326753616,
+    "icir": 0.20446344971523128,
+    "ric": 0.047845758497714996,
+    "ric_std": 0.10201440006494522,
+    "ricir": 0.46900985024913194,
+    "days": 360,
+    "min_daily_pred_std": 0.002406603191047907
+   },
+   "test": {
+    "ic": 0.0517544150352478,
+    "ic_std": 0.1361916959285736,
+    "icir": 0.3800115321450337,
+    "ric": 0.08448715507984161,
+    "ric_std": 0.13613757491111755,
+    "ricir": 0.6206012934709773,
+    "days": 726,
+    "min_daily_pred_std": 0.001961425179615617
+   }
+  },
+  "passing_per_day": 13.221763085399449,
+  "passing_max": 17,
+  "validation": 1.9961407408118248,
+  "test": 5.17544150352478,
+  "order": {
+   "applicable": true,
+   "saved": 5.17544150352478,
+   "shuffled_mean": 5.143748540431261,
+   "shuffled_sd": 0.05321629687515516,
+   "shuffled_min": 5.031587928533554,
+   "shuffled_max": 5.219979956746101,
+   "all_passing": 5.137363076210022,
+   "n_orders": 20,
+   "seed": 0
+  },
+  "backtest": {
+   "net": {
+    "ar": 0.07488291895535559,
+    "mdd": 0.26533441947209024,
+    "sr": 0.37230075632239196,
+    "n_days": 725
+   },
+   "gross": {
+    "ar": 0.08776928474404537,
+    "mdd": 0.2581470377244377,
+    "sr": 0.4363632116229468,
+    "n_days": 725
+   },
+   "all_members_gross": {
+    "ar": 0.03499523155258612,
+    "mdd": 0.2888713682841537,
+    "sr": 0.16260496013511358,
+    "n_days": 725
+   },
+   "period": [
+    "2022-07-01",
+    "2025-06-30"
+   ]
+  },
+  "factors": {
+   "n": 29,
+   "mining_abs_ric": 2.292671613395214,
+   "test_abs_ric": 2.9795560985803604,
+   "test_ric_with_mining_sign": 2.971099689602852,
+   "usable_on_mining": 15,
+   "sign_kept": 1.0,
+   "mean_abs_corr": 0.2307137085558617,
+   "tokens": 13.413793103448276,
+   "with_volume": 8,
+   "factors": [
+    {
+     "name": "Div($high,$close)",
+     "mining_ric": -0.01763233169913292,
+     "test_ric": -0.056207310408353806
+    },
+    {
+     "name": "Div(Sub($high,$low),$open)",
+     "mining_ric": -0.04955683648586273,
+     "test_ric": -0.09436378628015518
+    },
+    {
+     "name": "Div(Sub(Less($open,$close),$low),$open)",
+     "mining_ric": -0.03517748787999153,
+     "test_ric": -0.05193096771836281
+    },
+    {
+     "name": "Div(Sub(Less($open,$close),$low),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.006654652766883373,
+     "test_ric": 0.001226147636771202
+    },
+    {
+     "name": "Div(Sub($close,$open),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.009962542913854122,
+     "test_ric": -0.004700921010226011
+    },
+    {
+     "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+     "mining_ric": -0.015256866812705994,
+     "test_ric": -0.0027495501562952995
+    },
+    {
+     "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.011473207734525204,
+     "test_ric": -0.003639060305431485
+    },
+    {
+     "name": "Div(Sub($high,GetGreater($open,$close)),$open)",
+     "mining_ric": -0.021363193169236183,
+     "test_ric": -0.04877767339348793
+    },
+    {
+     "name": "Div(Sub($high,GetGreater($open,$close)),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.0013460204936563969,
+     "test_ric": -0.002590622752904892
+    },
+    {
+     "name": "Div(TsStd($close,10),$close)",
+     "mining_ric": -0.029024016112089157,
+     "test_ric": -0.07669653743505478
+    },
+    {
+     "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+     "mining_ric": -0.06125538796186447,
+     "test_ric": -0.11428934335708618
+    },
+    {
+     "name": "Sub(TsMean(Greater($close,Ref($close,1)),10),TsMean(Less($close,Ref($close,1)),10))",
+     "mining_ric": -0.03289023041725159,
+     "test_ric": -0.061497144401073456
+    },
+    {
+     "name": "TsMean(Less($close,Ref($close,1)),10)",
+     "mining_ric": -0.011410078033804893,
+     "test_ric": -0.027705151587724686
+    },
+    {
+     "name": "TsMean(Greater($close,Ref($close,1)),10)",
+     "mining_ric": -0.011918260715901852,
+     "test_ric": -0.028293320909142494
+    },
+    {
+     "name": "Div(TsMean($close,10),$close)",
+     "mining_ric": 0.03617982566356659,
+     "test_ric": 0.023032259196043015
+    },
+    {
+     "name": "Div(TsMax($high,10),$close)",
+     "mining_ric": -0.01212583389133215,
+     "test_ric": -0.04405786097049713
+    },
+    {
+     "name": "TsRank($close,10)",
+     "mining_ric": 0.024180132895708084,
+     "test_ric": 0.016336260363459587
+    },
+    {
+     "name": "Div(Sub($close,TsMin($low,10)),Add(Sub(TsMax($high,10),TsMin($low,10)),1e-06))",
+     "mining_ric": -0.013273332267999649,
+     "test_ric": -0.010456111282110214
+    },
+    {
+     "name": "Div(Sub(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10)),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+     "mining_ric": -0.02658044546842575,
+     "test_ric": -0.023736927658319473
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+     "mining_ric": 0.026576222851872444,
+     "test_ric": 0.023725757375359535
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+     "mining_ric": -0.026583103463053703,
+     "test_ric": -0.023748250678181648
+    },
+    {
+     "name": "Div(TsStd(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),10),Add(TsMean(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),10),1e-06))",
+     "mining_ric": -0.011122213676571846,
+     "test_ric": -0.016039468348026276
+    },
+    {
+     "name": "Div(TsMean($volume,10),Add($volume,1e-06))",
+     "mining_ric": 0.007082988508045673,
+     "test_ric": 0.002137422328814864
+    },
+    {
+     "name": "Div(TsStd($volume,10),Add($volume,1e-06))",
+     "mining_ric": -0.01804104633629322,
+     "test_ric": -0.02249380387365818
+    },
+    {
+     "name": "Div(Sub(TsSum(GetGreater(Sub($volume,Ref($volume,1)),0.0),10),TsSum(GetGreater(Sub(Ref($volume,1),$volume),0.0),10)),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+     "mining_ric": -0.013444599695503712,
+     "test_ric": -0.00775257870554924
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub($volume,Ref($volume,1)),0.0),10),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+     "mining_ric": -0.013444601558148861,
+     "test_ric": -0.007752575445920229
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub(Ref($volume,1),$volume),0.0),10),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+     "mining_ric": 0.013444565236568451,
+     "test_ric": 0.007752662990242243
+    },
+    {
+     "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+     "mining_ric": -0.04859232157468796,
+     "test_ric": -0.025606179609894753
+    },
+    {
+     "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+     "mining_ric": -0.05928248167037964,
+     "test_ric": -0.03477559611201286
+    }
+   ]
+  }
+ },
+ "seconds": 719.6086385250092
+}

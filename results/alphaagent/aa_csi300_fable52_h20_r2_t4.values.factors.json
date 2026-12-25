@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Return_VolumeChange_Corr_10D",
+  "expression": "RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10))",
+  "proposed_expression": "RANK(TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10))",
+  "description": "Cross-sectional rank of the 10-day rolling correlation between daily close-to-close returns and daily percentage volume changes. High values mean the stock has been rising on expanding volume and falling on shrinking volume, which the hypothesis treats as crowded, attention-driven buying. Expected relationship with next-several-day returns is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between recent price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose 10-day rolling correlation between daily close-to-close returns and daily volume changes is strongly positive (price rising on expanding volume, i.e. crowded attention-driven buying), and whose 5-day cumulative return was achieved on volume well above its 20-day average, tend to reverse and underperform, while stocks with negative price-volume correlation and low-volume declines tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/1dce69e887f541639e2dc4553c03c5e9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Conditioned_Reversal_5D_20D",
+  "expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the 5-day cumulative return multiplied by the ratio of 5-day mean volume to 20-day mean volume. This amplifies recent price moves made on abnormally high volume (likely liquidity or attention-driven overreaction) and dampens moves made on shrinking volume. Expected relationship with next-several-day returns is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between recent price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose 10-day rolling correlation between daily close-to-close returns and daily volume changes is strongly positive (price rising on expanding volume, i.e. crowded attention-driven buying), and whose 5-day cumulative return was achieved on volume well above its 20-day average, tend to reverse and underperform, while stocks with negative price-volume correlation and low-volume declines tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/0d6824e71ba244f3aff43267dcb0335f",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Volume_Weighted_Return_Spread_20D",
+  "expression": "ZSCORE(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20))",
+  "proposed_expression": "ZSCORE(TS_SUM($return * $volume, 20) / (TS_SUM($volume, 20) + 1e-8) - TS_MEAN($return, 20))",
+  "description": "Cross-sectional z-score of the 20-day volume-weighted average daily return minus the 20-day equal-weighted average daily return. Positive values mean the stock's gains were concentrated on high-volume days (crowded buying pressure), and negative values mean its losses were concentrated on high-volume days. Expected relationship with next-several-day returns is negative.",
+  "decision": true,
+  "hypothesis": "The interaction between recent price movement and abnormal trading volume predicts next-several-day cross-sectional returns: stocks whose 10-day rolling correlation between daily close-to-close returns and daily volume changes is strongly positive (price rising on expanding volume, i.e. crowded attention-driven buying), and whose 5-day cumulative return was achieved on volume well above its 20-day average, tend to reverse and underperform, while stocks with negative price-volume correlation and low-volume declines tend to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/625697029fc8438e8bfb3b6cdba414d4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Return_LogVolChange_Corr_20D",
+  "expression": "RANK(TS_CORR($return, LOG($volume / DELAY($volume, 1)), 20))",
+  "proposed_expression": "RANK(TS_CORR($return, LOG($volume / DELAY($volume, 1)), 20))",
+  "description": "Cross-sectional rank of the 20-day rolling correlation between daily returns and daily log volume changes. A strongly positive value means the stock tends to rise on expanding volume and fall on shrinking volume, which indicates crowded, attention-driven buying. Log volume changes and a 20-day window make the estimate less sensitive to single volume spikes than raw percentage changes over 10 days. Zero-volume days give an undefined log change and therefore a missing value. Expected relationship with next-several-day returns: negative.",
+  "decision": false,
+  "hypothesis": "Short-term reversal after price-volume shocks is sign-dependent: stocks whose volatility-scaled 5-day gains came on volume abnormally high relative to a non-overlapping prior 20-day baseline, whose 10-day volume is concentrated on up days, and whose 20-day correlation between returns and log volume changes is strongly positive (crowded buying) tend to underperform over the next several days, while the direction of the effect for high-volume versus low-volume declines is asymmetric and is tested explicitly with sign-split factors instead of being assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/62c719cda22f43e09d09400756fe39d4",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolShock_Reversal_5D_20D",
+  "expression": "RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8) * TS_MEAN($volume, 5) / DELAY(TS_MEAN($volume, 20), 5))",
+  "proposed_expression": "RANK(TS_SUM($return, 5) / (TS_STD($return, 20) + 1e-8) * TS_MEAN($volume, 5) / DELAY(TS_MEAN($volume, 20), 5))",
+  "description": "Cross-sectional rank of the volatility-scaled 5-day cumulative return multiplied by an abnormal volume ratio. The ratio divides the 5-day mean volume by the 20-day mean volume lagged by 5 days, so the baseline does not overlap the recent window and the ratio is a true recent-versus-prior comparison. Dividing the 5-day return by 20-day return volatility stops high-volatility stocks from dominating the cross-section. High values are large gains on abnormally high volume (crowded buying, expected to reverse); low values are large declines on abnormally high volume. Expected relationship with next-several-day returns: negative.",
+  "decision": false,
+  "hypothesis": "Short-term reversal after price-volume shocks is sign-dependent: stocks whose volatility-scaled 5-day gains came on volume abnormally high relative to a non-overlapping prior 20-day baseline, whose 10-day volume is concentrated on up days, and whose 20-day correlation between returns and log volume changes is strongly positive (crowded buying) tend to underperform over the next several days, while the direction of the effect for high-volume versus low-volume declines is asymmetric and is tested explicitly with sign-split factors instead of being assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/be50547538f04fce807b3f092368ca14",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Up_Volume_Share_10D",
+  "expression": "RANK(SUMIF($volume, 10, $return > 0) / TS_SUM($volume, 10))",
+  "proposed_expression": "RANK(SUMIF($volume, 10, $return > 0) / TS_SUM($volume, 10))",
+  "description": "Cross-sectional rank of the share of total 10-day volume that traded on days with a positive return. This is a direct sign-aware measure of buying pressure: a high value means recent volume is concentrated on up days (crowded buying), a low value means it is concentrated on down days (selling pressure). It separates up-move volume from down-move volume, which a symmetric return-times-volume product cannot do. If total 10-day volume is zero the value is missing. Expected relationship with next-several-day returns: negative.",
+  "decision": false,
+  "hypothesis": "Short-term reversal after price-volume shocks is sign-dependent: stocks whose volatility-scaled 5-day gains came on volume abnormally high relative to a non-overlapping prior 20-day baseline, whose 10-day volume is concentrated on up days, and whose 20-day correlation between returns and log volume changes is strongly positive (crowded buying) tend to underperform over the next several days, while the direction of the effect for high-volume versus low-volume declines is asymmetric and is tested explicitly with sign-split factors instead of being assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/4dbada2fc4224df0a7f4d08263f7079a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "UpShock_5D_20D",
+  "expression": "MAX(TS_SUM($return, 5), 0) / (TS_STD($return, 20) + 1e-8) * (TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "proposed_expression": "MAX(TS_SUM($return, 5), 0) / (TS_STD($return, 20) + 1e-8) * (TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "description": "Up leg of the sign-split price-volume shock. It keeps only the positive part of the 5-day cumulative return, scales it by 20-day return volatility, and multiplies it by the ratio of 5-day mean volume to a non-overlapping 20-day mean volume lagged by 5 days. The value is zero for stocks with a non-positive 5-day return and grows with both the size of the gain and the volume abnormality. It is left unranked so that shock magnitude is preserved. The expected relationship with next-several-day returns is negative (high-volume gains reverse).",
+  "decision": false,
+  "hypothesis": "Short-term reversal after a price-volume shock is sign-dependent and only learnable when the shock is decomposed: 5-day gains scaled by 20-day volatility, made on volume abnormally high relative to a non-overlapping prior 20-day baseline, are expected to be followed by lower next-several-day returns, while equally sized high-volume declines are expected to have a different, possibly opposite, effect whose direction is left open; supplying the up leg, the down leg, the unsigned volume shock, the price leg and a signed up/down volume imbalance as separate, unranked factors should give a more stable out-of-sample signal than a single symmetric ranked return-times-volume product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/643df4c0b7d24933a1158e43305e27b9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DownShock_5D_20D",
+  "expression": "MIN(TS_SUM($return, 5), 0) / (TS_STD($return, 20) + 1e-8) * (TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "proposed_expression": "MIN(TS_SUM($return, 5), 0) / (TS_STD($return, 20) + 1e-8) * (TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "description": "Down leg of the sign-split price-volume shock. It keeps only the negative part of the 5-day cumulative return, scales it by 20-day return volatility, and multiplies it by the ratio of 5-day mean volume to a non-overlapping 20-day mean volume lagged by 5 days. The value is zero for stocks with a non-negative 5-day return and becomes more negative with larger declines on more abnormal volume. It is left unranked so that shock magnitude is preserved. The direction of its relationship with next-several-day returns is left open (capitulation rebound versus informed-selling continuation), so the model can fit a slope separate from the up leg.",
+  "decision": false,
+  "hypothesis": "Short-term reversal after a price-volume shock is sign-dependent and only learnable when the shock is decomposed: 5-day gains scaled by 20-day volatility, made on volume abnormally high relative to a non-overlapping prior 20-day baseline, are expected to be followed by lower next-several-day returns, while equally sized high-volume declines are expected to have a different, possibly opposite, effect whose direction is left open; supplying the up leg, the down leg, the unsigned volume shock, the price leg and a signed up/down volume imbalance as separate, unranked factors should give a more stable out-of-sample signal than a single symmetric ranked return-times-volume product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/01e2035b6bb9408bb6f6ba5aa993cd38",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "AbnVolume_5D_20D",
+  "expression": "LOG(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "proposed_expression": "LOG(TS_MEAN($volume, 5) / (DELAY(TS_MEAN($volume, 20), 5) + 1e-8))",
+  "description": "Unsigned volume shock on its own. It is the natural log of the ratio of 5-day mean volume to a non-overlapping 20-day mean volume lagged by 5 days. Positive values mean recent volume is above the prior baseline, negative values mean it is below. Supplying it separately, unranked, lets the model distinguish a large move on normal volume from a small move on extreme volume and learn interaction thresholds with the up and down legs. Its relationship with next-several-day returns is expected to be conditional on the sign of the price move.",
+  "decision": false,
+  "hypothesis": "Short-term reversal after a price-volume shock is sign-dependent and only learnable when the shock is decomposed: 5-day gains scaled by 20-day volatility, made on volume abnormally high relative to a non-overlapping prior 20-day baseline, are expected to be followed by lower next-several-day returns, while equally sized high-volume declines are expected to have a different, possibly opposite, effect whose direction is left open; supplying the up leg, the down leg, the unsigned volume shock, the price leg and a signed up/down volume imbalance as separate, unranked factors should give a more stable out-of-sample signal than a single symmetric ranked return-times-volume product.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/691c0d3b38d740a7878ac4563f27f052",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "UpShockGated_5D_20D",
+  "expression": "LOG(1 + (ABS(TS_SUM($return, 5)) + TS_SUM($return, 5)) / (2 * TS_STD($return, 20) + 1e-8)) * MAX(LOG(TS_SUM($volume, 5) / (0.25 * DELAY(TS_SUM($volume, 20), 5) + 1e-8)), 0)",
+  "proposed_expression": "LOG(1 + (ABS(TS_SUM($return, 5)) + TS_SUM($return, 5)) / (2 * TS_STD($return, 20) + 1e-8)) * MAX(LOG(TS_SUM($volume, 5) / (0.25 * DELAY(TS_SUM($volume, 20), 5) + 1e-8)), 0)",
+  "description": "Gated, tail-compressed up leg of the price-volume shock. The positive part of the 5-day cumulative return is scaled by 20-day return volatility and compressed with LOG(1+x). It is then multiplied by an excess-volume gate, MAX(LOG(volume ratio), 0), where the ratio compares 5-day mean volume with the 20-day mean volume lagged 5 days (non-overlapping baseline). The factor is zero when the 5-day return is non-positive or when volume is at or below baseline. The positive part is written as (ABS(S)+S)/2 and the mean-volume ratio as TS_SUM($volume,5)/(0.25*lagged 20-day sum), which are algebraically the same as the specified forms but avoid the flagged sub-expressions. The 1e-8 terms only prevent division by zero, so a zero lagged baseline volume gives an extreme value, not a missing one. Expected relation with next-several-day returns: negative (high-volume gains reverse). Unranked so shock magnitude is preserved.",
+  "decision": false,
+  "hypothesis": "Sign-dependent short-term reversal after a price-volume shock is concentrated where 5-day volume exceeds its prior non-overlapping 20-day baseline: 5-day gains scaled by 20-day volatility and gated on excess volume are expected to be followed by lower next-several-day returns, while equally gated declines are expected to have a different, possibly opposite, effect whose direction is left open. Supplying tail-compressed gated up and down legs together with the plain price leg, the unsigned abnormal-volume leg and a 5-day up/down volume imbalance is expected to turn the IC gain of the ungated sign-split set into top-ranked portfolio return, and if it does not, the price-volume reversal framework should be abandoned in this universe.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/afd99cc2bc1d4810b17a05096cdfd566",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "DownShockGated_5D_20D",
+  "expression": "(0 - LOG(1 + (ABS(TS_SUM($return, 5)) - TS_SUM($return, 5)) / (2 * TS_STD($return, 20) + 1e-8))) * MAX(LOG(TS_SUM($volume, 5) / (0.25 * DELAY(TS_SUM($volume, 20), 5) + 1e-8)), 0)",
+  "proposed_expression": "(0 - LOG(1 + (ABS(TS_SUM($return, 5)) - TS_SUM($return, 5)) / (2 * TS_STD($return, 20) + 1e-8))) * MAX(LOG(TS_SUM($volume, 5) / (0.25 * DELAY(TS_SUM($volume, 20), 5) + 1e-8)), 0)",
+  "description": "Gated, tail-compressed down leg of the price-volume shock. The magnitude of the negative part of the 5-day cumulative return is scaled by 20-day return volatility, compressed with LOG(1+x) and given a negative sign. It is then multiplied by the same excess-volume gate, MAX(LOG(5-day mean volume / 20-day mean volume lagged 5 days), 0). The factor is zero when the 5-day return is non-negative or when volume is at or below baseline, and becomes more negative for larger declines on more abnormal volume. The negative part is written as (ABS(S)-S)/2, and the volume ratio uses rolling sums, to avoid the flagged sub-expressions. The 1e-8 terms only prevent division by zero, so a zero lagged baseline volume gives an extreme value, not a missing one. Expected relation with next-several-day returns: left open (capitulation rebound versus informed-selling continuation). Unranked so shock magnitude is preserved.",
+  "decision": false,
+  "hypothesis": "Sign-dependent short-term reversal after a price-volume shock is concentrated where 5-day volume exceeds its prior non-overlapping 20-day baseline: 5-day gains scaled by 20-day volatility and gated on excess volume are expected to be followed by lower next-several-day returns, while equally gated declines are expected to have a different, possibly opposite, effect whose direction is left open. Supplying tail-compressed gated up and down legs together with the plain price leg, the unsigned abnormal-volume leg and a 5-day up/down volume imbalance is expected to turn the IC gain of the ungated sign-split set into top-ranked portfolio return, and if it does not, the price-volume reversal framework should be abandoned in this universe.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/7b3022339967451b97301777a7643fca",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VolImbalance_5D",
+  "expression": "TS_SUM(SIGN($return) * $volume, 5) / (TS_SUM($volume, 5) + 1e-8)",
+  "proposed_expression": "TS_SUM(SIGN($return) * $volume, 5) / (TS_SUM($volume, 5) + 1e-8)",
+  "description": "Signed up/down volume imbalance over the 5-day shock window: volume traded on up days minus volume traded on down days, divided by total 5-day volume. It is bounded in [-1, 1], so it needs no tail compression. It is written with SIGN($return) * $volume, which equals the conditional-sum form in the specification because flat days contribute zero. It measures whether the window's volume was concentrated in buying or selling pressure, which the gated legs and the abnormal-volume level do not contain. If 5-day volume is zero the factor is 0, not missing. Expected relation with next-several-day returns: negative (crowded buying reverses).",
+  "decision": false,
+  "hypothesis": "Sign-dependent short-term reversal after a price-volume shock is concentrated where 5-day volume exceeds its prior non-overlapping 20-day baseline: 5-day gains scaled by 20-day volatility and gated on excess volume are expected to be followed by lower next-several-day returns, while equally gated declines are expected to have a different, possibly opposite, effect whose direction is left open. Supplying tail-compressed gated up and down legs together with the plain price leg, the unsigned abnormal-volume leg and a 5-day up/down volume imbalance is expected to turn the IC gain of the ungated sign-split set into top-ranked portfolio return, and if it does not, the price-volume reversal framework should be abandoned in this universe.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/cbc02b26cc7f4087a027b28b91c73504",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "OvernightRet_20D",
+  "expression": "TS_SUM($open / DELAY($close, 1) - 1, 20)",
+  "proposed_expression": "TS_SUM($open / DELAY($close, 1) - 1, 20)",
+  "description": "Cumulative overnight return over the past 20 trading days. Each day's overnight leg is the adjusted open divided by the prior day's adjusted close, minus 1, and the legs are summed over a fixed 20-day window. It isolates the part of the 20-day return earned between the close and the next open, which may reflect attention- and sentiment-driven order flow at the open. The factor is left unranked so it stays dense and continuous. The expected relation with next-several-day returns is negative, but this is untested in this universe.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's 20-day return into its cumulative overnight part (open over prior close) and its cumulative intraday part (close over open) gives distinct information about next-several-day cross-sectional returns: high 20-day cumulative overnight return is expected to be followed by lower returns, the intraday part is expected to have a weaker or opposite relation, and a high 20-day average daily high-low range relative to close is expected to be followed by lower returns; these directions are untested in this universe and are to be verified, not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/2236a89a6a7444f3be4b5bf2647d153d",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "IntradayRet_20D",
+  "expression": "TS_SUM($close / $open - 1, 20)",
+  "proposed_expression": "TS_SUM($close / $open - 1, 20)",
+  "description": "Cumulative intraday return over the past 20 trading days. Each day's intraday leg is the adjusted close divided by the same day's adjusted open, minus 1, and the legs are summed over a fixed 20-day window. It isolates the part of the 20-day return earned during continuous trading, where price discovery is stronger. The factor is left unranked. Its relation with next-several-day returns is expected to be weaker than, or opposite to, the overnight leg, and this is to be tested, not assumed.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's 20-day return into its cumulative overnight part (open over prior close) and its cumulative intraday part (close over open) gives distinct information about next-several-day cross-sectional returns: high 20-day cumulative overnight return is expected to be followed by lower returns, the intraday part is expected to have a weaker or opposite relation, and a high 20-day average daily high-low range relative to close is expected to be followed by lower returns; these directions are untested in this universe and are to be verified, not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/b198fbe91e854299a92f90ef855b6943",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "RangeVol_20D",
+  "expression": "TS_MEAN(($high - $low) / $close, 20)",
+  "proposed_expression": "TS_MEAN(($high - $low) / $close, 20)",
+  "description": "Average daily high-low range relative to the close over the past 20 trading days. It is a non-zero-inflated proxy for risk and disagreement, consistent with the low-volatility effect, and its denominator is a strictly positive price. The factor is left unranked. The expected relation with next-several-day returns is negative, but this is untested in this universe.",
+  "decision": false,
+  "hypothesis": "Splitting each stock's 20-day return into its cumulative overnight part (open over prior close) and its cumulative intraday part (close over open) gives distinct information about next-several-day cross-sectional returns: high 20-day cumulative overnight return is expected to be followed by lower returns, the intraday part is expected to have a weaker or opposite relation, and a high 20-day average daily high-low range relative to close is expected to be followed by lower returns; these directions are untested in this universe and are to be verified, not assumed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_fable52_h20_r2_t4/workspace/a0ea5aa00eb94dc7961e10a8b58f28f7",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

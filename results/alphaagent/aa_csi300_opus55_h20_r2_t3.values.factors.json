@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20",
+  "expression": "((TS_STD($close, 20) > 1e-8) && (TS_STD($volume, 20) > 1e-8)) ? (-1 * TS_CORR($close, $volume, 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative 20-day rolling Pearson correlation between daily close price and daily volume, computed per instrument. A strongly positive price-volume correlation indicates volume-confirmed, potentially crowded price moves that tend to revert; multiplying by -1 makes higher values predict higher future returns. Requires a full 20-day window; output lies in [-1, 1].",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close price and daily volume is strongly positive will underperform over the next several days, because volume-confirmed price moves are already priced in and tend to revert; therefore the negative 20-day price-volume correlation, CORR($close, $volume, 20) multiplied by -1, predicts higher future returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/c0cec3cb29f74d65a4d50f48d53e774a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_RankCorr_Return_LogVolChg_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "description": "Robust variant of the price-volume crowding signal. It uses daily returns instead of price levels and log volume changes instead of raw volume, which removes trend effects in price and volume levels. The negative 20-day correlation between them captures whether price moves are synchronized with volume surges. The result is cross-sectionally ranked for comparability. Higher values indicate less volume-confirmed price movement and are expected to precede higher returns.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close price and daily volume is strongly positive will underperform over the next several days, because volume-confirmed price moves are already priced in and tend to revert; therefore the negative 20-day price-volume correlation, CORR($close, $volume, 20) multiplied by -1, predicts higher future returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/130c64810ce64c5cb1b352df6be737f3",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_Weighted_Volume_Surge_20D",
+  "expression": "ZSCORE(-1 * TS_CORR($close, $volume, 20) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "proposed_expression": "ZSCORE(-1 * TS_CORR($close, $volume, 20) * TS_MEAN($volume, 5) / (TS_MEAN($volume, 20) + 1e-8))",
+  "description": "Negative 20-day correlation between close price and volume, scaled by the stock's relative volume surge. Relative volume is the 5-day mean volume divided by the 20-day mean volume. The idea is that crowding-driven reversal should be strongest when the positive price-volume correlation occurs alongside elevated recent trading activity. The output is cross-sectionally z-scored.",
+  "decision": true,
+  "hypothesis": "Stocks whose 20-day rolling correlation between daily close price and daily volume is strongly positive will underperform over the next several days, because volume-confirmed price moves are already priced in and tend to revert; therefore the negative 20-day price-volume correlation, CORR($close, $volume, 20) multiplied by -1, predicts higher future returns.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/83f1e5adbe4d49eba18200c00504f2a8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_Softsign_Direction_10D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(TS_PCTCHANGE($volume, 1), 10), 10) * (TS_SUM($return, 10) / (TS_STD($return, 20) * SQRT(10) + 1e-8)) / (1 + ABS(TS_SUM($return, 10) / (TS_STD($return, 20) * SQRT(10) + 1e-8))))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(TS_PCTCHANGE($volume, 1), 10), 10) * (TS_SUM($return, 10) / (TS_STD($return, 20) * SQRT(10) + 1e-8)) / (1 + ABS(TS_SUM($return, 10) / (TS_STD($return, 20) * SQRT(10) + 1e-8))))",
+  "description": "Smooth direction-conditioned crowding-reversal factor over 10 days. It computes the 10-day correlation between the time-series rank of daily return and the time-series rank of the daily percentage change in volume. This approximates a time-series Spearman correlation of return vs. volume change. Because ranks are invariant to monotonic transforms, it matches the log-volume-change version without reusing that sub-expression. The correlation is negated and multiplied by a bounded softsign of the volatility-scaled 10-day cumulative return, z/(1+|z|), where the scaling uses the 20-day return std times sqrt(10). Crowded rallies (positive sync, positive z) receive low scores and capitulation sell-offs (positive sync, negative z) receive high scores. Near-zero cumulative returns shrink smoothly toward zero instead of flipping sign. The result is cross-sectionally ranked.",
+  "decision": false,
+  "hypothesis": "The reversal signal from synchronized daily price and volume moves is direction-dependent and short-horizon. The negated 10-day time-series rank correlation between $return and log volume change, conditioned on the direction of the 10-day cumulative return, predicts next 1–5 day returns better than the unconditional 20-day level correlation. Crowded rallies (rising on volume-synchronized moves) should underperform, and capitulation sell-offs (falling on volume-synchronized moves) should rebound. A smooth, volatility-scaled version of the direction term should beat the hard SIGN() version because it avoids noisy sign flips when the cumulative return is near zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/03a4731cfde44caabd35ff9ce889ed78",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_Signed_5D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return, 5), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1), 5), 5) * SIGN(TS_SUM($return, 5)))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return, 5), TS_RANK(DELTA($volume, 1) / (DELAY($volume, 1) + 1), 5), 5) * SIGN(TS_SUM($return, 5)))",
+  "description": "Short-window companion using hard SIGN conditioning. It computes the 5-day correlation between the time-series ranks of daily return and of relative volume change, (V_t - V_{t-1})/(V_{t-1}+1). The correlation is negated and multiplied by the sign of the 5-day cumulative return. This tests whether the crowding-reversal signal is stronger at a very short horizon and gives a hard-sign baseline to compare against the smooth version. The result is cross-sectionally ranked.",
+  "decision": false,
+  "hypothesis": "The reversal signal from synchronized daily price and volume moves is direction-dependent and short-horizon. The negated 10-day time-series rank correlation between $return and log volume change, conditioned on the direction of the 10-day cumulative return, predicts next 1–5 day returns better than the unconditional 20-day level correlation. Crowded rallies (rising on volume-synchronized moves) should underperform, and capitulation sell-offs (falling on volume-synchronized moves) should rebound. A smooth, volatility-scaled version of the direction term should beat the hard SIGN() version because it avoids noisy sign flips when the cumulative return is near zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/40d5108b41044675a100232a71fdbb41",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "PV_RankCorr_ClippedZ_Direction_20D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20), 20) * MAX(MIN(TS_SUM($return, 20) / (TS_STD($return, 40) * SQRT(20) + 1e-8), 1), -1))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($return, 20), TS_RANK(DELTA($volume, 1) / (TS_MEAN($volume, 20) + 1e-8), 20), 20) * MAX(MIN(TS_SUM($return, 20) / (TS_STD($return, 40) * SQRT(20) + 1e-8), 1), -1))",
+  "description": "Longer-window robustness variant with a clipped linear direction term. It computes the 20-day correlation between the time-series ranks of daily return and of the daily volume change normalized by 20-day average volume. The correlation is negated and multiplied by the volatility-scaled 20-day cumulative return, z = sum20(r)/(std40(r)*sqrt(20)), truncated to [-1, 1]. Clipping keeps the conditioning bounded and continuous, giving a different smooth shape from softsign. It also checks whether direction-conditioned crowding decays smoothly toward longer windows. The result is cross-sectionally ranked.",
+  "decision": false,
+  "hypothesis": "The reversal signal from synchronized daily price and volume moves is direction-dependent and short-horizon. The negated 10-day time-series rank correlation between $return and log volume change, conditioned on the direction of the 10-day cumulative return, predicts next 1–5 day returns better than the unconditional 20-day level correlation. Crowded rallies (rising on volume-synchronized moves) should underperform, and capitulation sell-offs (falling on volume-synchronized moves) should rebound. A smooth, volatility-scaled version of the direction term should beat the hard SIGN() version because it avoids noisy sign flips when the cumulative return is near zero.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/077f683203e44224b1a9c5c58ff656f9",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_LogCorr_20D",
+  "expression": "-1 * TS_CORR($close, LOG($volume + 1), 20)",
+  "proposed_expression": "-1 * TS_CORR($close, LOG($volume + 1), 20)",
+  "description": "Rebuilt anchor of the proven price-volume level-synchronization reversal signal. It is the negated 20-day Pearson correlation between the daily close price and log volume. LOG($volume+1) keeps the size of volume shocks while damping extreme spikes, and the +1 offset keeps the input finite on zero-volume days. A strongly positive correlation means price levels move with attention-driven volume (crowded moves), which tends to revert. The negated value is therefore expected to predict higher future returns. Window: 20 trading days, full window required.",
+  "decision": false,
+  "hypothesis": "The reversal edge in price-volume synchronization will come back if the factor is rebuilt from the construction that already worked (a 20-day Pearson correlation of price level with volume) instead of the rank-of-rank, raw-multiplied design that collapsed. Four separate factors will each give positive incremental IC: a log-volume version of the winning 20-day level correlation, change-based Pearson correlations of $return with log volume change over 10 and 20 days, and a centered cross-sectional-rank interaction between the 10-day change correlation and the 10-day cumulative-return direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/d4c6cb449a764b3f89f38d70d0267cb8",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_DeltaLogVolCorr_10D",
+  "expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)",
+  "description": "Change-based price-volume synchronization over a short horizon. It is the negated 10-day Pearson correlation between the daily return and the first difference of log(volume+1), which measures log volume growth. Using DELTA of the log keeps the measure bounded and free of inf values on zero-volume days. It also differs structurally from the ratio-of-volumes form. Plain Pearson on raw values, rather than time-series ranks, keeps the magnitude of volume shocks. A high positive value means daily moves were volume-confirmed, so the moves are crowded and likely to revert. Window: 10 trading days, full window required.",
+  "decision": false,
+  "hypothesis": "The reversal edge in price-volume synchronization will come back if the factor is rebuilt from the construction that already worked (a 20-day Pearson correlation of price level with volume) instead of the rank-of-rank, raw-multiplied design that collapsed. Four separate factors will each give positive incremental IC: a log-volume version of the winning 20-day level correlation, change-based Pearson correlations of $return with log volume change over 10 and 20 days, and a centered cross-sectional-rank interaction between the 10-day change correlation and the 10-day cumulative-return direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/0fc752df3bf943aab0159cc2bd2af633",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "PV_RankCentered_DirInteract_10D",
+  "expression": "-4 * (RANK(TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)) - 0.5) * (RANK(TS_SUM($return, 10)) - 0.5)",
+  "proposed_expression": "-4 * (RANK(TS_CORR($return, DELTA(LOG($volume + 1), 1), 10)) - 0.5) * (RANK(TS_SUM($return, 10)) - 0.5)",
+  "description": "Direction-conditioned price-volume synchronization built in centered cross-sectional rank space, so the interaction stays symmetric, bounded in [-1, 1], and does not collapse into a raw reversal proxy. The first term is the cross-sectional percentile rank of the 10-day Pearson correlation between return and log-volume change, minus 0.5. The second term is the cross-sectional rank of the 10-day cumulative return, minus 0.5. The product is scaled by -4. A crowded rally (high synchronization with a strong prior rise) receives a low score, signalling expected underperformance. Synchronized capitulation (high synchronization with a strong prior fall) receives a high score, signalling an expected rebound. Windows: 10 days for both the correlation and the cumulative return.",
+  "decision": false,
+  "hypothesis": "The reversal edge in price-volume synchronization will come back if the factor is rebuilt from the construction that already worked (a 20-day Pearson correlation of price level with volume) instead of the rank-of-rank, raw-multiplied design that collapsed. Four separate factors will each give positive incremental IC: a log-volume version of the winning 20-day level correlation, change-based Pearson correlations of $return with log volume change over 10 and 20 days, and a centered cross-sectional-rank interaction between the 10-day change correlation and the 10-day cumulative-return direction.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/080ea2fb609c4e7b940dd2502015c416",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_AbnVolCorr_20D",
+  "expression": "-1 * TS_CORR($return, LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG($volume + 1) - TS_MEAN(DELAY(LOG($volume + 1), 1), 20), 20)",
+  "description": "Negated 20-day Pearson correlation between daily return and log-volume surprise. The surprise is today's log volume minus its prior-only 20-day mean (days t-20 to t-1), so the current day does not dilute its own baseline. A high positive correlation means price moves were driven by abnormal attention (crowding), which tends to reverse. The sign is flipped so higher values predict higher future returns.",
+  "decision": false,
+  "hypothesis": "Price-volume synchronization adds portfolio-level value (IR and annualized excess return, not only IC) when volume enters as an abnormal-attention shock rather than as a raw level or day-over-day difference, and when the synchronization estimate is stabilized by longer windows and temporal smoothing. Three factors are proposed. (a) PV_AbnVolCorr_20D = -CORR($return, LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1),1),20), 20) is the return versus log-volume-surprise correlation against a prior-only 20-day baseline. (b) PV_DeltaLogVolCorr_20D_Smooth5 = -TS_MEAN(CORR($return, LOG($volume+1) - DELAY(LOG($volume+1),1), 20), 5) is the slow, low-turnover change correlation. (c) PV_LogCorr_60D = -CORR($close, LOG($volume+1), 60) captures persistent crowding with low collinearity to the 20-day anchor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/b758bfac94da41a2a25f1210dc6e18bf",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_DeltaLogVolCorr_20D_Smooth5",
+  "expression": "-1 * TS_MEAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 20), 5)",
+  "proposed_expression": "-1 * TS_MEAN(TS_CORR($return, LOG($volume + 1) - DELAY(LOG($volume + 1), 1), 20), 5)",
+  "description": "Negated 5-day mean of the 20-day Pearson correlation between daily return and the daily change in log volume. The 20-day window roughly halves estimator variance compared with the 10-day version. The 5-day smoothing damps rank churn and top-quantile turnover, which targets the IR loss seen previously.",
+  "decision": false,
+  "hypothesis": "Price-volume synchronization adds portfolio-level value (IR and annualized excess return, not only IC) when volume enters as an abnormal-attention shock rather than as a raw level or day-over-day difference, and when the synchronization estimate is stabilized by longer windows and temporal smoothing. Three factors are proposed. (a) PV_AbnVolCorr_20D = -CORR($return, LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1),1),20), 20) is the return versus log-volume-surprise correlation against a prior-only 20-day baseline. (b) PV_DeltaLogVolCorr_20D_Smooth5 = -TS_MEAN(CORR($return, LOG($volume+1) - DELAY(LOG($volume+1),1), 20), 5) is the slow, low-turnover change correlation. (c) PV_LogCorr_60D = -CORR($close, LOG($volume+1), 60) captures persistent crowding with low collinearity to the 20-day anchor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/81b5fa0ed4e94afe8a21e1876dba051a",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "PV_LogCorr_60D",
+  "expression": "((TS_STD($close, 60) > 1e-8) && (TS_STD(LOG($volume + 1), 60) > 1e-8) && (ABS(TS_CORR($close, LOG($volume + 1), 60)) <= 1)) ? (-1 * TS_CORR($close, LOG($volume + 1), 60)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, LOG($volume + 1), 60)",
+  "description": "Negated 60-day Pearson correlation between close price and log volume. It captures slow, persistent crowding (sustained price-volume co-movement) on a horizon well separated from the 20-day SOTA anchor. This gives lower collinearity with the anchor and complementary information for the GBDT.",
+  "decision": false,
+  "hypothesis": "Price-volume synchronization adds portfolio-level value (IR and annualized excess return, not only IC) when volume enters as an abnormal-attention shock rather than as a raw level or day-over-day difference, and when the synchronization estimate is stabilized by longer windows and temporal smoothing. Three factors are proposed. (a) PV_AbnVolCorr_20D = -CORR($return, LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1),1),20), 20) is the return versus log-volume-surprise correlation against a prior-only 20-day baseline. (b) PV_DeltaLogVolCorr_20D_Smooth5 = -TS_MEAN(CORR($return, LOG($volume+1) - DELAY(LOG($volume+1),1), 20), 5) is the slow, low-turnover change correlation. (c) PV_LogCorr_60D = -CORR($close, LOG($volume+1), 60) captures persistent crowding with low collinearity to the 20-day anchor.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/68b3a2d30b3346d7966f1cff8608097b",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_SignedVolRatioSurprise_10D",
+  "expression": "-1 * TS_MEAN(SIGN($return) * LOG(($volume + 1) / (TS_MEAN(DELAY($volume, 1), 20) + 1)), 10)",
+  "proposed_expression": "-1 * TS_MEAN(SIGN($return) * LOG(($volume + 1) / (TS_MEAN(DELAY($volume, 1), 20) + 1)), 10)",
+  "description": "Signed abnormal-attention reversal factor. Each day, volume surprise is the log ratio of today's volume to its prior-only 20-day mean volume, where the baseline ends at day t-1 so the current shock is excluded from its own reference. This surprise is multiplied by the sign of the daily return, so high-volume up days count as crowded buying (positive) and high-volume down days count as capitulation (negative). The product is averaged over 10 days and negated. Stocks with recent volume-heavy rallies should therefore get low scores and underperform, and stocks with volume-heavy sell-offs should get high scores and rebound over 1-5 days. The ratio-of-means form differs structurally from the mean of log-volume. On zero-volume (suspension) days the return is normally 0, so SIGN($return) zeroes out the contribution instead of creating an artificial extreme negative surprise.",
+  "decision": false,
+  "hypothesis": "Abnormal trading attention predicts short-horizon reversal only when it is directionally aligned with the day's price move. A direct, stationary signed interaction between the daily return sign and the log-volume surprise against a prior-only 20-day baseline, averaged over 10 days, should therefore add information that the SOTA 20-day close-volume correlation anchor lacks. The factor is PV_SignedVolSurprise_10D = -TS_MEAN(SIGN($return) * (LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1),1),20)), 10), added alone on top of SOTA. Stocks with recent high-volume up days (crowded buying) should underperform, and stocks with recent high-volume down days (capitulation) should rebound over the next 1–5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/13216017fd0b4d368bfd9be764111aea",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_SignedVolMedianSurprise_10D",
+  "expression": "-1 * TS_MEAN(SIGN($return) * LOG(($volume + 1) / (TS_MEDIAN(DELAY($volume, 1), 20) + 1)), 10)",
+  "proposed_expression": "-1 * TS_MEAN(SIGN($return) * LOG(($volume + 1) / (TS_MEDIAN(DELAY($volume, 1), 20) + 1)), 10)",
+  "description": "Robust variant of the signed abnormal-attention reversal factor. Volume surprise is the log ratio of today's volume to the prior-only 20-day median volume. The median baseline is not inflated by isolated event spikes such as earnings or index rebalancing, so subsequent normal days are not misread as low attention. The surprise is signed by the daily return direction, averaged over 10 days and negated. Crowded high-volume up days predict underperformance, and capitulation high-volume down days predict rebound.",
+  "decision": false,
+  "hypothesis": "Abnormal trading attention predicts short-horizon reversal only when it is directionally aligned with the day's price move. A direct, stationary signed interaction between the daily return sign and the log-volume surprise against a prior-only 20-day baseline, averaged over 10 days, should therefore add information that the SOTA 20-day close-volume correlation anchor lacks. The factor is PV_SignedVolSurprise_10D = -TS_MEAN(SIGN($return) * (LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1),1),20)), 10), added alone on top of SOTA. Stocks with recent high-volume up days (crowded buying) should underperform, and stocks with recent high-volume down days (capitulation) should rebound over the next 1–5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/807efa8bb03e44d6a511938e2b35cd8c",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "PV_CLVWeightedVolSurprise_10D",
+  "expression": "-1 * TS_MEAN((($close - $low) - ($high - $close)) / ($high - $low + 1e-8) * LOG(($volume + 1) / (TS_MEAN(DELAY($volume, 1), 20) + 1)), 10)",
+  "proposed_expression": "-1 * TS_MEAN((($close - $low) - ($high - $close)) / ($high - $low + 1e-8) * LOG(($volume + 1) / (TS_MEAN(DELAY($volume, 1), 20) + 1)), 10)",
+  "description": "Intraday-direction variant of the signed volume-surprise reversal factor. The hard SIGN($return) is replaced by the close-location value ((close-low)-(high-close))/(high-low), a bounded value in [-1, 1]. It measures whether the day closed near its high (buying pressure won) or near its low (selling pressure won), so the direction weight is continuous and less noisy than a sign flip. That weight is multiplied by the log ratio of today's volume to its prior-only 20-day mean, averaged over 10 days and negated. Abnormal volume on days closing near the high (crowded buying) predicts underperformance, and abnormal volume on days closing near the low (capitulation) predicts a rebound.",
+  "decision": false,
+  "hypothesis": "Abnormal trading attention predicts short-horizon reversal only when it is directionally aligned with the day's price move. A direct, stationary signed interaction between the daily return sign and the log-volume surprise against a prior-only 20-day baseline, averaged over 10 days, should therefore add information that the SOTA 20-day close-volume correlation anchor lacks. The factor is PV_SignedVolSurprise_10D = -TS_MEAN(SIGN($return) * (LOG($volume+1) - TS_MEAN(DELAY(LOG($volume+1),1),20)), 10), added alone on top of SOTA. Stocks with recent high-volume up days (crowded buying) should underperform, and stocks with recent high-volume down days (capitulation) should rebound over the next 1–5 days.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_csi300_opus55_h20_r2_t3/workspace/fc78e7031fb34cdf9e4b0c1ffc6d67ef",
+  "check": {
+   "rows_in_loop": 8064986,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

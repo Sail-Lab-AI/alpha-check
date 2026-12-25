@@ -1,0 +1,124 @@
+{
+  "validation": {
+    "ic": 0.02624240145087242,
+    "ic_std": 0.12015978246927261,
+    "icir": 0.21839588014886058,
+    "ric": 0.031137630343437195,
+    "ric_std": 0.12469596415758133,
+    "ricir": 0.24970840519014562,
+    "ret": -0.029775981092825532,
+    "ret_std": 0.002285331953316927,
+    "retir": -0.10857642602572726,
+    "ret_sharpe": -1.7235972881317139,
+    "ret_mdd": 0.2244187891483307
+  },
+  "test": {
+    "ic": 0.03396174684166908,
+    "ic_std": 0.13080967962741852,
+    "icir": 0.2596271693226477,
+    "ric": 0.04628951847553253,
+    "ric_std": 0.12975695729255676,
+    "ricir": 0.35674016593318986,
+    "ret": 0.05375500090303831,
+    "ret_std": 0.002654320327565074,
+    "retir": 0.08368549213835277,
+    "ret_sharpe": 1.3284660577774048,
+    "ret_mdd": 0.20392967760562897
+  },
+  "n_fallback_days": 0,
+  "n_factors": 15,
+  "n_library": 15,
+  "skipped": [],
+  "single_factor": [
+    {
+      "name": "Price_Volume_Change_Correlation_20D",
+      "test_ric": -0.007554930634796619,
+      "test_ricir": -0.08130934834480286,
+      "mine_ric": -0.01914970949292183
+    },
+    {
+      "name": "Volume_Confirmed_Momentum_5D",
+      "test_ric": -0.0467166006565094,
+      "test_ricir": -0.4574573040008545,
+      "mine_ric": 0.011392873711884022
+    },
+    {
+      "name": "Volume_Weighted_Return_Spread_10D",
+      "test_ric": -0.03823447600007057,
+      "test_ricir": -0.33697962760925293,
+      "mine_ric": -0.038733649998903275
+    },
+    {
+      "name": "Log_Volume_Change_Return_Correlation_10D",
+      "test_ric": -0.015918750315904617,
+      "test_ricir": -0.1740817129611969,
+      "mine_ric": -0.018354054540395737
+    },
+    {
+      "name": "Signed_Volume_Confirmed_Momentum_5D",
+      "test_ric": -0.012527749873697758,
+      "test_ricir": -0.1610068678855896,
+      "mine_ric": 0.01426717359572649
+    },
+    {
+      "name": "Up_Volume_Share_10D",
+      "test_ric": -0.029212158173322678,
+      "test_ricir": -0.37797871232032776,
+      "mine_ric": 0.00836358591914177
+    },
+    {
+      "name": "Std_Volume_Weighted_Return_Spread_20D",
+      "test_ric": -0.036553673446178436,
+      "test_ricir": -0.3078513741493225,
+      "mine_ric": -0.05042847990989685
+    },
+    {
+      "name": "High_Volume_Day_Return_20D",
+      "test_ric": -0.017689060419797897,
+      "test_ricir": -0.22233045101165771,
+      "mine_ric": 0.012326475232839584
+    },
+    {
+      "name": "Low_Volume_Day_Return_20D",
+      "test_ric": -0.008014190010726452,
+      "test_ricir": -0.0975596234202385,
+      "mine_ric": 0.01928994245827198
+    },
+    {
+      "name": "High_Low_Volume_Mean_Return_Gap_20D",
+      "test_ric": -0.022194450721144676,
+      "test_ricir": -0.23696717619895935,
+      "mine_ric": -0.031014403328299522
+    },
+    {
+      "name": "Return_LogVolume_Corr_20D",
+      "test_ric": -0.03480769321322441,
+      "test_ricir": -0.29513615369796753,
+      "mine_ric": -0.05092162638902664
+    },
+    {
+      "name": "Up_Day_Volume_Share_Excess_20D",
+      "test_ric": -0.013612957671284676,
+      "test_ricir": -0.21633785963058472,
+      "mine_ric": -0.017305517569184303
+    },
+    {
+      "name": "Intraday_Return_AbnVolume_Corr_20D",
+      "test_ric": -0.043368298560380936,
+      "test_ricir": -0.32007670402526855,
+      "mine_ric": -0.028598632663488388
+    },
+    {
+      "name": "High_Low_Volume_Tercile_Return_Gap_20D",
+      "test_ric": -0.02573726326227188,
+      "test_ricir": -0.2766798436641693,
+      "mine_ric": -0.030872905626893044
+    },
+    {
+      "name": "Up_Down_Mean_Volume_LogRatio_20D",
+      "test_ric": -0.017330950126051903,
+      "test_ricir": -0.2066192924976349,
+      "mine_ric": -0.007991518825292587
+    }
+  ]
+}

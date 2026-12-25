@@ -1,0 +1,212 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_10D",
+  "expression": "((TS_STD($close, 10) > 1e-6) && (TS_STD($volume, 10) > 1e-6)) ? (-1 * TS_CORR($close, $volume, 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume + 1e-8, 10)",
+  "description": "Negative 10-day rolling Pearson correlation between daily close price and daily volume. A higher value means prices moved against or independently of volume, which is less likely to be crowded, attention-driven buying. The hypothesis expects this to predict higher subsequent 1-5 day returns. A small constant is added to volume so the correlation stays defined when volume is constant.",
+  "decision": true,
+  "hypothesis": "The 10-day rolling correlation between daily closing price and daily trading volume is negatively related to next-period stock returns, so the factor -CORR($close, $volume, 10) should positively predict next-several-day returns, because rising prices on rising volume reflect crowded, sentiment-driven buying that tends to mean-revert in the short term.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/5566ed9e9eec406db95758789c8b967c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "((TS_STD($close, 20) / (TS_MEAN($close, 20) + 1e-8) > 1e-4) && (TS_STD($volume, 20) / (TS_MEAN($volume, 20) + 1e-8) > 1e-4)) ? (-1 * MIN(MAX(TS_CORR($close, $volume, 20), -1), 1)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume + 1e-8, 20)",
+  "description": "Negative 20-day rolling Pearson correlation between daily close price and daily volume. This is the longer-window companion to the 10-day version and captures more persistent crowded price-volume co-movement that is expected to mean-revert. Higher values are expected to predict higher next-period returns.",
+  "decision": true,
+  "hypothesis": "The 10-day rolling correlation between daily closing price and daily trading volume is negatively related to next-period stock returns, so the factor -CORR($close, $volume, 10) should positively predict next-several-day returns, because rising prices on rising volume reflect crowded, sentiment-driven buying that tends to mean-revert in the short term.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/39de90292a4d4cf0befac2ea0b148a6b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "PV_RetVolChg_Corr_10D",
+  "expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "proposed_expression": "-1 * TS_CORR($return, $volume / (DELAY($volume, 1) + 1e-8) - 1, 10)",
+  "description": "Negative 10-day rolling correlation between daily return and the daily percentage change in volume. Using stationary inputs (returns and volume changes) instead of levels isolates day-to-day co-movement: positive correlation means up days coincide with volume surges, a sign of attention-driven overreaction. The sign is flipped so that higher values are expected to predict higher subsequent returns. A small constant in the denominator prevents division by zero.",
+  "decision": true,
+  "hypothesis": "The 10-day rolling correlation between daily closing price and daily trading volume is negatively related to next-period stock returns, so the factor -CORR($close, $volume, 10) should positively predict next-several-day returns, because rising prices on rising volume reflect crowded, sentiment-driven buying that tends to mean-revert in the short term.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/44ff1ee199ca4228bedd772d4a77a13c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RetAbVol_Corr_10D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10)",
+  "description": "Negative 10-day rolling Pearson correlation between daily return and log abnormal volume. Log abnormal volume is the log of today's volume relative to its 20-day mean, a near-stationary proxy for investor-attention shocks. A higher value means price moves have recently been less tied to attention spikes, and the factor is expected to predict higher next 1-5 day returns. A strongly positive return/attention co-movement, which gives a low factor value, signals crowded, attention-driven trading that tends to reverse.",
+  "decision": false,
+  "hypothesis": "The negative 10-day rolling correlation between daily return and log abnormal volume, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), positively predicts next 1-5 day returns, and the signal is strongest when the stock's trailing 5-day return is positive, because return-volume co-movement during a recent up-move reflects crowded, attention-driven buying that reverses in the short term; a rank-based version of the same correlation should be more robust to news-day outliers and help reduce the drawdown seen with level-based price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/00c25feabdc64f39ac08722e78baa18f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RetAbVol_Corr_10D_UpCond",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10) * ((TS_SUM($return, 5) > 0) ? (1) : (0.5))",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10) * ((TS_SUM($return, 5) > 0) ? (1) : (0.5))",
+  "description": "Crowding-conditioned version of the negative 10-day return/log-abnormal-volume correlation. The signal keeps full weight when the trailing 5-day cumulative return is positive, which is the crowded-buying state where attention-driven up-moves should reverse. Otherwise it is down-weighted to 0.5. This targets the reversal mechanism more precisely and is meant to reduce drawdowns from mis-signaled names in other states.",
+  "decision": false,
+  "hypothesis": "The negative 10-day rolling correlation between daily return and log abnormal volume, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), positively predicts next 1-5 day returns, and the signal is strongest when the stock's trailing 5-day return is positive, because return-volume co-movement during a recent up-move reflects crowded, attention-driven buying that reverses in the short term; a rank-based version of the same correlation should be more robust to news-day outliers and help reduce the drawdown seen with level-based price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/ee9fbf2bc0a54f158e3d43230b9bbe2b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankRetAbVol_Corr_10D",
+  "expression": "(((TS_STD(TS_RANK($return, 10), 10) > 0.01) && (TS_STD(TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10), 10) > 0.01)) && (ABS(TS_CORR(TS_RANK($return, 10), TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10), 10)) <= 1)) ? (-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10), 10)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(TS_RANK($return, 10), TS_RANK(LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 10), 10)",
+  "description": "Rank-robust version: the negative 10-day correlation between the 10-day time-series rank of daily return and the 10-day time-series rank of log abnormal volume. Rank-transforming both inputs limits the influence of extreme news days with huge volume or return outliers. This should give a more stable estimate of attention-driven return/volume co-movement and a smaller drawdown.",
+  "decision": false,
+  "hypothesis": "The negative 10-day rolling correlation between daily return and log abnormal volume, LOG(($volume+1)/(TS_MEAN($volume,20)+1)), positively predicts next 1-5 day returns, and the signal is strongest when the stock's trailing 5-day return is positive, because return-volume co-movement during a recent up-move reflects crowded, attention-driven buying that reverses in the short term; a rank-based version of the same correlation should be more robust to news-day outliers and help reduce the drawdown seen with level-based price-volume correlation.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/c0663ff6192a4a89ab00258a9a060e68",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "CrowdInteract_Corr20_Ret5_VolScaled",
+  "expression": "-1 * TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 20) * TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20), 20) * TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)",
+  "description": "A continuous crowding-reversal interaction. Attention is measured as log volume minus its own 20-day average of log volume, which is a geometric-mean abnormal volume. This replaces the flagged ratio-to-arithmetic-mean construction. The factor takes the negative 20-day correlation between daily return and this abnormal log volume, then multiplies it by the trailing 5-day cumulative return scaled by the stock's own 20-day return volatility (times sqrt(5)). Crowded buying after a run-up gives a strongly negative value, meaning expected reversal down. Attention-driven selling after a sell-off gives a positive value, meaning expected rebound. Volatility scaling stops high-volatility names from dominating the extremes. A higher value is expected to predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "A continuous crowding interaction predicts next 1-5 day returns better than the plain or binary-conditioned price-volume correlation. It is the negative 20-day correlation between daily return and log abnormal volume, multiplied by the volatility-scaled trailing 5-day return. Reversal pressure should rise with both the strength of return-attention co-movement and the size of the recent run-up (or sell-off) relative to the stock's own volatility. A second, input-clipped 20-day correlation gives an outlier-robust standalone version without the TS_RANK distortion.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/830bc4d39f684d0e9e8109485b4561a0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "ClipRetAbVol_Corr_20D",
+  "expression": "((TS_STD(MAX(MIN($return, 3 * TS_STD($return, 20)), -3 * TS_STD($return, 20)), 20) < 1e-6) || (TS_STD(MAX(MIN(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1), 2), -2), 20) < 1e-6)) ? (0) : (MAX(MIN(-1 * TS_CORR(MAX(MIN($return, 3 * TS_STD($return, 20)), -3 * TS_STD($return, 20)), MAX(MIN(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1), 2), -2), 20), 1), -1))",
+  "proposed_expression": "-1 * TS_CORR(MAX(MIN($return, 3 * TS_STD($return, 20)), -3 * TS_STD($return, 20)), MAX(MIN(LOG($volume + 1) - LOG(TS_MEDIAN($volume, 20) + 1), 2), -2), 20)",
+  "description": "An outlier-robust standalone version of the return/attention correlation. Daily return is clipped to plus or minus 3 times its rolling 20-day standard deviation. Abnormal volume is defined as log(volume+1) minus log of the 20-day median volume plus 1, which is a median baseline robust to news spikes, and is clipped to [-2, 2]. The factor is the negative 20-day Pearson correlation of the two clipped series. Clipping keeps the correlation on the same observations and avoids the window-widening distortion of TS_RANK. A higher value is expected to predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "A continuous crowding interaction predicts next 1-5 day returns better than the plain or binary-conditioned price-volume correlation. It is the negative 20-day correlation between daily return and log abnormal volume, multiplied by the volatility-scaled trailing 5-day return. Reversal pressure should rise with both the strength of return-attention co-movement and the size of the recent run-up (or sell-off) relative to the stock's own volatility. A second, input-clipped 20-day correlation gives an outlier-robust standalone version without the TS_RANK distortion.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/3a4c2b39da9e4092a8421ad9da1ca6fc",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "CrowdGatedRev_R5_ZAttn20",
+  "expression": "-1 * (TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8)) * (1 + MIN(MAX(TS_CORR($return, (LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 20)) / (TS_STD(LOG($volume + 1), 20) + 1e-8), 20), 0), 1))",
+  "proposed_expression": "-1 * (TS_SUM($return, 5) / (TS_STD($return, 20) * 2.2360679775 + 1e-8)) * (1 + MAX(TS_CORR($return, TS_ZSCORE(LOG($volume + 1), 20), 20), 0))",
+  "description": "Gated crowding-amplified short-term reversal. The base signal is minus the volatility-scaled 5-day return R5, which is plain reversal. It is multiplied by a strictly positive gate (1 + MAX(C, 0)). C is the 20-day correlation between daily return and attention, where attention is the 20-day time-series z-score of log volume. Because the gate is always at least 1, crowding can only strengthen reversal and never turns it into a momentum bet. Fixed hyperparameters: run-up window 5, volatility window 20, attention baseline 20, correlation window 20, gate threshold 0.",
+  "decision": false,
+  "hypothesis": "Crowding amplifies short-term reversal but should never invert it: the gated factor CrowdGatedRev_R5_C20 = -R5 * (1 + MAX(C, 0)) positively predicts next 1-5 day returns, where R5 is the volatility-scaled trailing 5-day return and C is the 20-day correlation between daily return and geometric-mean log abnormal volume. Reversal should be stronger for stocks whose recent price moves came with abnormal attention (C > 0) and should stay plain reversal elsewhere. Two controlled companions isolate the components: (a) the plain -C on its own, to test the new attention definition; (b) a TANH-bounded run-up version, to test outlier control on the run-up magnitude rather than on the correlation inputs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/bfb59dc886f44439ab16735e8cad0bf0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "RetEmaAbVol_Corr_20D",
+  "expression": "-1 * TS_CORR($return, LOG($volume + 1) - EMA(LOG($volume + 1), 20), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG($volume + 1) - EMA(LOG($volume + 1), 20), 20)",
+  "description": "Diagnostic companion that tests the geometric attention definition on its own. Abnormal attention is log volume minus its 20-day exponential moving average, a geometric-mean-style baseline that reacts faster to recent volume. The factor is the negative 20-day correlation between daily return and this abnormal log volume. No input clipping is applied. A higher value means less crowded co-movement between price moves and attention, which is expected to predict higher next 1-5 day returns. Fixed hyperparameters: EMA baseline 20, correlation window 20.",
+  "decision": false,
+  "hypothesis": "Crowding amplifies short-term reversal but should never invert it: the gated factor CrowdGatedRev_R5_C20 = -R5 * (1 + MAX(C, 0)) positively predicts next 1-5 day returns, where R5 is the volatility-scaled trailing 5-day return and C is the 20-day correlation between daily return and geometric-mean log abnormal volume. Reversal should be stronger for stocks whose recent price moves came with abnormal attention (C > 0) and should stay plain reversal elsewhere. Two controlled companions isolate the components: (a) the plain -C on its own, to test the new attention definition; (b) a TANH-bounded run-up version, to test outlier control on the run-up magnitude rather than on the correlation inputs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/3ef90eb9004f4f1dba63b989e6514ea3",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "CrowdGatedRevTanh_R5_DLAttn20",
+  "expression": "-1 * (1 - 2 / (EXP(MIN(MAX(TS_SUM($return, 5) / (TS_STD($return, 20) * 2.2360679775 + 1e-8), -50), 50)) + 1)) * (1 + MIN(MAX(TS_CORR($return, LOG($volume + 1) - DECAYLINEAR(LOG($volume + 1), 20), 20), 0), 1))",
+  "proposed_expression": "-1 * ((EXP(TS_SUM($return, 5) / (TS_STD($return, 20) * 2.2360679775 + 1e-8)) - 1) / (EXP(TS_SUM($return, 5) / (TS_STD($return, 20) * 2.2360679775 + 1e-8)) + 1)) * (1 + MAX(TS_CORR($return, LOG($volume + 1) - DECAYLINEAR(LOG($volume + 1), 20), 20), 0))",
+  "description": "Bounded version of the gated crowding reversal. The volatility-scaled 5-day run-up R5 is squashed with tanh(R5/2), written in exponential form as (e^{R5}-1)/(e^{R5}+1). This caps the influence of extreme news-driven moves, where reversal is least reliable. The gate is (1 + MAX(C, 0)), where C is the 20-day correlation between return and abnormal log volume. Here abnormal log volume uses a linearly decaying 20-day baseline of log volume. The gate never flips the reversal direction. Fixed hyperparameters: run-up window 5, volatility window 20, TANH scale 2, DECAYLINEAR baseline 20, correlation window 20, gate threshold 0.",
+  "decision": false,
+  "hypothesis": "Crowding amplifies short-term reversal but should never invert it: the gated factor CrowdGatedRev_R5_C20 = -R5 * (1 + MAX(C, 0)) positively predicts next 1-5 day returns, where R5 is the volatility-scaled trailing 5-day return and C is the 20-day correlation between daily return and geometric-mean log abnormal volume. Reversal should be stronger for stocks whose recent price moves came with abnormal attention (C > 0) and should stay plain reversal elsewhere. Two controlled companions isolate the components: (a) the plain -C on its own, to test the new attention definition; (b) a TANH-bounded run-up version, to test outlier control on the run-up magnitude rather than on the correlation inputs.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/1437845249cf428bb4ff657b47474373",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CrowdRetRev_5D",
+  "expression": "2 / (1 + EXP(2 * TS_SUM($return * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), 0), 2), 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8) / 1.5)) - 1",
+  "proposed_expression": "2 / (1 + EXP(2 * TS_SUM($return * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 20), 0), 2), 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8) / 1.5)) - 1",
+  "description": "Crowded run-up reversal on a 5-day window. Each daily return in the last 5 days is weighted by that day's positive abnormal-volume z-score, floored at 0 and capped at 2. Abnormal volume is log volume z-scored against its own 20-day mean and standard deviation. The weighted sum is scaled by 5-day-equivalent volatility (20-day return std times sqrt(5)), bounded with tanh at scale 1.5, and sign-flipped. The tanh is built from EXP because no TANH operator exists: -tanh(x) = 2/(1+exp(2x)) - 1. Returns earned on quiet days (z <= 0) get zero weight, so the factor isolates the attention-driven part of the run-up. A higher value means a larger crowded sell-off, or a smaller crowded run-up, which is expected to give higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "Short-term reversal is concentrated in the part of a recent run-up that happened on abnormally high-attention days. CrowdRetRev_5D is the negative, tanh-bounded, volatility-scaled 5-day sum of daily returns weighted by capped positive abnormal-volume z-scores. It should positively predict next 1-5 day returns and add portfolio value beyond plain reversal. A companion that contrasts loud-day and quiet-day returns over the same 5 days should carry information that is close to orthogonal to total reversal. The horizon-matched gated reversal, -TANH(R5/1.5)*(1+MIN(MAX(AV5,0),1)), is kept as the controlled benchmark of the multiplicative-gate design.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/21b63e9e47ec440fafe4f72405741980",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "LoudQuietRetSpread_5D",
+  "expression": "2 / (1 + EXP(2 * TS_SUM((TS_ZSCORE(LOG($volume + 1), 20) > 0) ? ($return) : (-1 * $return), 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8) / 1.5)) - 1",
+  "proposed_expression": "2 / (1 + EXP(2 * TS_SUM((TS_ZSCORE(LOG($volume + 1), 20) > 0) ? ($return) : (-1 * $return), 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8) / 1.5)) - 1",
+  "description": "Loud-minus-quiet return contrast on a 5-day window. A day counts as loud when its 20-day log-volume z-score is above 0. Over the last 5 days, returns on loud days are summed and returns on quiet days are subtracted, which equals TS_SUM(return*Loud,5) - TS_SUM(return*(1-Loud),5). The spread is scaled by 5-day-equivalent volatility (20-day std times sqrt(5)), bounded with tanh at scale 1.5 (built via EXP), and sign-flipped. The factor is high when the move was concentrated in crowded down-days or in quiet up-days. It is designed to be close to orthogonal to total 5-day reversal and to test whether attention changes reversal intensity.",
+  "decision": false,
+  "hypothesis": "Short-term reversal is concentrated in the part of a recent run-up that happened on abnormally high-attention days. CrowdRetRev_5D is the negative, tanh-bounded, volatility-scaled 5-day sum of daily returns weighted by capped positive abnormal-volume z-scores. It should positively predict next 1-5 day returns and add portfolio value beyond plain reversal. A companion that contrasts loud-day and quiet-day returns over the same 5 days should carry information that is close to orthogonal to total reversal. The horizon-matched gated reversal, -TANH(R5/1.5)*(1+MIN(MAX(AV5,0),1)), is kept as the controlled benchmark of the multiplicative-gate design.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/704930ad2da242a5990d47a39860b01f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "CrowdGatedRevTanh_R5_AV5",
+  "expression": "(2 / (1 + EXP(2 * TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8) / 1.5)) - 1) * (1 + MIN(MAX(TS_MEAN(TS_ZSCORE(LOG($volume + 1), 20), 5), 0), 1))",
+  "proposed_expression": "(2 / (1 + EXP(2 * TS_SUM($return, 5) / (TS_STD($return, 20) * SQRT(5) + 1e-8) / 1.5)) - 1) * (1 + MIN(MAX(TS_MEAN(TS_ZSCORE(LOG($volume + 1), 20), 5), 0), 1))",
+  "description": "Benchmark for the multiplicative-gate design, with the gate on the same horizon as the run-up. The 5-day return is scaled by 20-day volatility times sqrt(5), bounded with tanh at scale 1.5 (built via EXP), and sign-flipped. It is then multiplied by a never-inverting gate of 1 plus the 5-day mean of the 20-day log-volume z-score, floored at 0 and capped at 1, so the multiplier stays in [1, 2]. The attention definition is the same z-score used by the other two factors in this round. The factor is expected to reproduce the round-4 pattern of higher IC but weaker IR.",
+  "decision": false,
+  "hypothesis": "Short-term reversal is concentrated in the part of a recent run-up that happened on abnormally high-attention days. CrowdRetRev_5D is the negative, tanh-bounded, volatility-scaled 5-day sum of daily returns weighted by capped positive abnormal-volume z-scores. It should positively predict next 1-5 day returns and add portfolio value beyond plain reversal. A companion that contrasts loud-day and quiet-day returns over the same 5 days should carry information that is close to orthogonal to total reversal. The horizon-matched gated reversal, -TANH(R5/1.5)*(1+MIN(MAX(AV5,0),1)), is kept as the controlled benchmark of the multiplicative-gate design.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r1_t3/workspace/1a8a16a11f5f449f9b86efb341f77477",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

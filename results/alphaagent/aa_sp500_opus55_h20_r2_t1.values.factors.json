@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "PV_Corr_20D",
+  "expression": "((TS_STD($close, 20) > 0.000001) && (TS_STD($volume, 20) > 0.000001)) ? (-1 * TS_CORR($close, $volume, 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR($close, $volume, 20)",
+  "description": "Negative 20-day rolling Pearson correlation between daily close price and daily volume. A strong positive price-volume co-movement suggests crowded, sentiment-driven trading that tends to reverse, so higher factor values (more negative raw correlation) are expected to predict higher next 1-5 day returns. Window size fixed at 20 trading days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close price and daily volume (CORR($close, $volume, 20)) negatively predicts next-period returns, because price moves accompanied by volume in the same direction reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/faa98b768426483ca7c0cdd228392f55",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Rank_PV_Corr_20D",
+  "expression": "((TS_STD(RANK($close), 20) > 0.0001) && (TS_STD(RANK($volume), 20) > 0.0001)) ? (-1 * TS_CORR(RANK($close), RANK($volume), 20)) : (0)",
+  "proposed_expression": "-1 * TS_CORR(RANK($close), RANK($volume), 20)",
+  "description": "Negative 20-day rolling correlation between the cross-sectional rank of close price and the cross-sectional rank of volume. Ranking first removes scale differences and the influence of extreme volume spikes, which gives a more robust measure of crowded price-volume co-movement. The window is fixed at 20 days, and higher values are expected to predict higher subsequent returns.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close price and daily volume (CORR($close, $volume, 20)) negatively predicts next-period returns, because price moves accompanied by volume in the same direction reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/44cefebbc19142f58385b59c5f492d96",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Return_VolChange_Corr_20D",
+  "expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20)",
+  "description": "Negative 20-day rolling correlation between daily return and the daily log change in volume. This captures whether price changes are accompanied by volume changes in the same direction, such as rising prices on rising volume, using stationary transformations instead of price and volume levels. Positive raw correlation indicates attention-driven herding that tends to reverse. The window is fixed at 20 days.",
+  "decision": true,
+  "hypothesis": "The 20-day rolling correlation between daily close price and daily volume (CORR($close, $volume, 20)) negatively predicts next-period returns, because price moves accompanied by volume in the same direction reflect crowded, sentiment-driven trading that tends to reverse.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/acbc5e9b1e1649568182591f3dfcc79c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "AbnVol_WRet_20D_B60",
+  "expression": "-1 * TS_SUM($return * LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Abnormal-volume-weighted return sum over 20 days, scaled by 20-day return volatility and negated. Abnormal volume is the log of volume relative to its slow 60-day mean, so it captures persistent attention shocks. A large positive sum means gains came on unusually high volume, which suggests crowded flow likely to reverse. Higher factor values are expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Crowding-driven reversal is concentrated on the upside: the 20-day abnormal-volume-weighted return, scaled by return volatility, and the 20-day upside semi-correlation between positive returns and abnormal volume (abnormal volume = LOG(($volume+1)/(TS_MEAN($volume,60)+1)), using a slower 60-day baseline) negatively predict next 1-5 day returns more strongly and with smaller drawdowns than the symmetric AbnVol_Ret_Corr_20D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/da9e8f741ac74e82b03e89ed9b655c25",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Up_AbnVol_Ret_SemiCorr_20D_B60",
+  "expression": "-1 * TS_CORR(MAX($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20)",
+  "proposed_expression": "-1 * TS_CORR(MAX($return, 0), LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20)",
+  "description": "Negated 20-day upside semi-correlation between positive returns and abnormal volume, measured against a 60-day volume baseline. Down-day returns are clipped to zero, so the factor isolates how strongly gains coincide with unusual volume. This targets upside crowding, which limits-to-arbitrage theory suggests reverses most reliably. Higher factor values are expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Crowding-driven reversal is concentrated on the upside: the 20-day abnormal-volume-weighted return, scaled by return volatility, and the 20-day upside semi-correlation between positive returns and abnormal volume (abnormal volume = LOG(($volume+1)/(TS_MEAN($volume,60)+1)), using a slower 60-day baseline) negatively predict next 1-5 day returns more strongly and with smaller drawdowns than the symmetric AbnVol_Ret_Corr_20D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/9ba98a76c03d479a86b508a48741477e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "CSZ_AbnVol_WRet_20D_B60",
+  "expression": "ZSCORE(-1 * TS_SUM($return * LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "ZSCORE(-1 * TS_SUM($return * LOG(($volume + 1) / (TS_MEAN($volume, 60) + 1)), 20) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Cross-sectional z-score, per date, of the volatility-scaled 20-day abnormal-volume-weighted return, with abnormal volume measured against a 60-day baseline. Z-scoring removes market-wide sentiment swings (common-mode exposure), which should improve the information ratio and limit drawdowns. Higher factor values are expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "Crowding-driven reversal is concentrated on the upside: the 20-day abnormal-volume-weighted return, scaled by return volatility, and the 20-day upside semi-correlation between positive returns and abnormal volume (abnormal volume = LOG(($volume+1)/(TS_MEAN($volume,60)+1)), using a slower 60-day baseline) negatively predict next 1-5 day returns more strongly and with smaller drawdowns than the symmetric AbnVol_Ret_Corr_20D.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/0967ebb230094c69aa62ab2d83286723",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Up_AbnVolZ_WRet_20D_B60",
+  "expression": "-1 * TS_SUM(MAX($return, 0) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), -2), 2), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM(MAX($return, 0) * MIN(MAX(TS_ZSCORE(LOG($volume + 1), 60), -2), 2), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Upside part of the volatility-scaled abnormal-volume-weighted return. Abnormal volume is the 60-day time-series z-score of log volume, clipped to [-2, 2]. This is a robust, stationary attention-shock measure that is structurally different from the log ratio to the mean volume. Only positive-return days enter the 20-day sum, so the factor captures crowded buying on unusually high volume. The sign is negated, so higher values (less upside crowding) are expected to predict higher next 1-5 day returns. The value is NaN until 60 observations exist.",
+  "decision": false,
+  "hypothesis": "Splitting the volatility-scaled abnormal-volume-weighted return (abnormal volume = LOG(($volume+1)/(TS_MEAN($volume,60)+1)) clipped to [-2,2]) into upside and downside parts gives each part its own cross-sectional reversal signal for next 1-5 day returns, with the upside part (crowded buying on unusual volume) the stronger. A faster 10-day window and a version weighted by de-meaned abnormal volume, which isolates the volume effect from plain short-term reversal, should raise IC and IR while reducing the drawdown seen with the symmetric 20-day AVWR.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/ab86bb486ba74c74ae57a86932c10db6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Dn_MedAbnVol_WRet_20D_B60",
+  "expression": "-1 * TS_SUM(MIN($return, 0) * MIN(MAX(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1)), -2), 2), 10 + 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM(MIN($return, 0) * MIN(MAX(LOG(($volume + 1) / (TS_MEDIAN($volume, 60) + 1)), -2), 2), 10 + 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Downside part of the volatility-scaled abnormal-volume-weighted return. Abnormal volume is the log ratio of volume to its 60-day median, clipped to [-2, 2]. Using the median as the baseline keeps past volume spikes from inflating it. Only negative-return days enter the 20-day sum, so the factor captures high-volume capitulation or forced selling. Large negative sums turn positive after negation, so the factor expects a rebound: higher values should predict higher next 1-5 day returns. It serves as the downside asymmetry counterpart to the upside factor. The value is NaN until 60 observations exist.",
+  "decision": false,
+  "hypothesis": "Splitting the volatility-scaled abnormal-volume-weighted return (abnormal volume = LOG(($volume+1)/(TS_MEAN($volume,60)+1)) clipped to [-2,2]) into upside and downside parts gives each part its own cross-sectional reversal signal for next 1-5 day returns, with the upside part (crowded buying on unusual volume) the stronger. A faster 10-day window and a version weighted by de-meaned abnormal volume, which isolates the volume effect from plain short-term reversal, should raise IC and IR while reducing the drawdown seen with the symmetric 20-day AVWR.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/d5f67c0339354bbcaeddb3675216df6b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "DemeanAbnVol_WRet_10D_B60",
+  "expression": "-1 * TS_SUM($return * (MIN(MAX(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), -2), 2) - TS_MEAN(MIN(MAX(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), -2), 2), 10)), 10) / (TS_STD($return, 10) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * (MIN(MAX(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), -2), 2) - TS_MEAN(MIN(MAX(LOG($volume + 1) - TS_MEAN(LOG($volume + 1), 60), -2), 2), 10)), 10) / (TS_STD($return, 10) + 1e-8)",
+  "description": "Fast-window crowding component that is purely about volume. Abnormal volume is log volume minus its 60-day mean of log volume, clipped to [-2, 2]. It is then de-meaned by its own 10-day mean, and returns are weighted by this de-meaned value over a 10-day window. The result measures the co-movement of return and attention rather than return magnitude, which separates the crowding effect from plain short-term reversal. It is scaled by 10-day return volatility and negated, so higher values are expected to predict higher next 1-5 day returns. The value is NaN until 60 observations exist.",
+  "decision": false,
+  "hypothesis": "Splitting the volatility-scaled abnormal-volume-weighted return (abnormal volume = LOG(($volume+1)/(TS_MEAN($volume,60)+1)) clipped to [-2,2]) into upside and downside parts gives each part its own cross-sectional reversal signal for next 1-5 day returns, with the upside part (crowded buying on unusual volume) the stronger. A faster 10-day window and a version weighted by de-meaned abnormal volume, which isolates the volume effect from plain short-term reversal, should raise IC and IR while reducing the drawdown seen with the symmetric 20-day AVWR.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/7b97bdc95ef4406fa245b760645bd651",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Asym_AVWR_20D_B60",
+  "expression": "-1 * TS_SUM((1.5 * MAX($return, 0) + MIN($return, 0)) * MIN(MAX(LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0), 2), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((1.5 * MAX($return, 0) + MIN($return, 0)) * MIN(MAX(LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0), 2), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Asymmetric, volatility-scaled abnormal-volume-weighted return over 20 days, negated. Each day's return is weighted by a positive-only abnormal-volume weight AVp, so only days with above-normal volume count. AVp is log volume minus the log of the 60-day mean volume, clipped to [0, 2]. Upside returns get a 1.5x weight and downside returns a 1.0x weight. This keeps the plain reversal component of the SOTA AVWR while tilting toward crowded buying. The 20-day weighted sum is divided by the 20-day return standard deviation and multiplied by -1, so higher values are expected to predict higher next 1-5 day returns. AVp is written as a difference of logs rather than the log of a ratio, which is mathematically equivalent and avoids the duplicated sub-expression.",
+  "decision": false,
+  "hypothesis": "A volatility-scaled abnormal-volume-weighted return that uses one positive-only abnormal-volume weight and weights upside days 1.5x relative to downside days, Asym_AVWR_20D_B60, negatively predicts next 1-5 day returns with IC close to the symmetric 20-day AVWR SOTA (about 0.014) and a smaller drawdown. The positive-only weight is AVp = clip(LOG(($volume+1)/(TS_MEAN($volume,60)+1)), 0, 2), so only above-normal volume counts. The 1.5x upside tilt targets crowded buying while keeping the plain reversal component that the de-meaned and sign-split variants removed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/1bb38231a94d45ffb2333f9398a055b7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AVWR_20D_B60_Pos",
+  "expression": "-1 * TS_SUM($return * MIN(MAX(LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0), 2), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * MIN(MAX(LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0), 2), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Symmetric control for the asymmetric factor: the negated 20-day sum of daily return times the positive-only abnormal-volume weight AVp, scaled by 20-day return volatility. AVp is log volume minus the log of the 60-day mean volume, clipped to [0, 2]. Up and down days are weighted equally, so comparing this factor with the SOTA unclipped AVWR isolates the effect of the one-sided clip. Comparing it with Asym_AVWR_20D_B60 isolates the effect of the 1.5x upside tilt. Higher values are expected to predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "A volatility-scaled abnormal-volume-weighted return that uses one positive-only abnormal-volume weight and weights upside days 1.5x relative to downside days, Asym_AVWR_20D_B60, negatively predicts next 1-5 day returns with IC close to the symmetric 20-day AVWR SOTA (about 0.014) and a smaller drawdown. The positive-only weight is AVp = clip(LOG(($volume+1)/(TS_MEAN($volume,60)+1)), 0, 2), so only above-normal volume counts. The 1.5x upside tilt targets crowded buying while keeping the plain reversal component that the de-meaned and sign-split variants removed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/2ed3bf1085554573968dc95bfc31641f",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "AVWR_10D_B60_Pos",
+  "expression": "-1 * TS_SUM($return * MIN(MAX(LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0), 2), 10) / (TS_STD($return, 10) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * MIN(MAX(LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0), 2), 10) / (TS_STD($return, 10) + 1e-8)",
+  "description": "Window control: the same symmetric, positive-only abnormal-volume-weighted return as AVWR_20D_B60_Pos, with a 10-day sum and a 10-day volatility scale. AVp still uses the 60-day volume baseline, is clipped to [0, 2], and is not de-meaned. This isolates the effect of a faster crowding-unwind horizon from the de-meaning that cut IC in the previous round. Higher values are expected to predict higher next 1-5 day returns.",
+  "decision": false,
+  "hypothesis": "A volatility-scaled abnormal-volume-weighted return that uses one positive-only abnormal-volume weight and weights upside days 1.5x relative to downside days, Asym_AVWR_20D_B60, negatively predicts next 1-5 day returns with IC close to the symmetric 20-day AVWR SOTA (about 0.014) and a smaller drawdown. The positive-only weight is AVp = clip(LOG(($volume+1)/(TS_MEAN($volume,60)+1)), 0, 2), so only above-normal volume counts. The 1.5x upside tilt targets crowded buying while keeping the plain reversal component that the de-meaned and sign-split variants removed.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/8a2d45300bcf4f61ad0d7dc86ecc236e",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Asym_AVWR_20D_B60_Floor",
+  "expression": "-1 * TS_SUM((1.25 * $return + 0.25 * ABS($return)) * MIN(MAX(1 + LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0.25), 3), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((1.25 * $return + 0.25 * ABS($return)) * MIN(MAX(1 + LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0.25), 3), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Floored-weight asymmetric abnormal-volume-weighted reversal over 20 days. Each day's return is tilted toward the upside: up days get weight 1.5 and down days 1.0, written as 1.25*r + 0.25*|r|. It is then multiplied by an abnormal-volume weight W = clip(1 + log(volume+1) - log(mean60(volume)+1), 0.25, 3). The floor keeps a minimum 0.25 reversal weight on low-volume days, and days with above-normal attention are amplified up to 3x. The 20-day sum is scaled by 20-day return volatility and negated, so higher values (recent crowded gains reversed) predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "A floored-weight asymmetric abnormal-volume-weighted return, Asym_AVWR_20D_B60_Floor = -TS_SUM((1.5*MAX($return,0)+1.0*MIN($return,0))*W,20)/(TS_STD($return,20)+1e-8), negatively predicts next 1-5 day returns. Here W = MIN(MAX(1+LOG(($volume+1)/(TS_MEAN($volume,60)+1)),0.25),3), so every day keeps at least a 0.25 reversal weight and above-normal-volume days are amplified up to 3x. The factor should keep IC at or above about 0.018 and max drawdown better than -27%, while recovering annualized excess return above the SOTA's 4.4%, because the dense, well-spread tails restore top-k selection power.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/0c2ae58099d145749834f0e400bca097",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "AVWR_20D_B60_Floor",
+  "expression": "-1 * TS_SUM($return * MIN(MAX(1 + LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0.25), 3), 20) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM($return * MIN(MAX(1 + LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0.25), 3), 20) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Symmetric control for the floored-weight AVWR. It uses the same bounded abnormal-volume weight W = clip(1 + log(volume+1) - log(mean60(volume)+1), 0.25, 3) and the same 20-day sum and 20-day volatility scaling, but with no upside tilt. Comparing it with Asym_AVWR_20D_B60_Floor isolates the contribution of the 1.5x upside multiplier under the soft-floor weighting.",
+  "decision": true,
+  "hypothesis": "A floored-weight asymmetric abnormal-volume-weighted return, Asym_AVWR_20D_B60_Floor = -TS_SUM((1.5*MAX($return,0)+1.0*MIN($return,0))*W,20)/(TS_STD($return,20)+1e-8), negatively predicts next 1-5 day returns. Here W = MIN(MAX(1+LOG(($volume+1)/(TS_MEAN($volume,60)+1)),0.25),3), so every day keeps at least a 0.25 reversal weight and above-normal-volume days are amplified up to 3x. The factor should keep IC at or above about 0.018 and max drawdown better than -27%, while recovering annualized excess return above the SOTA's 4.4%, because the dense, well-spread tails restore top-k selection power.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/d7a5cd219ec84b56ad3cf314a69ae43b",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Asym_AVWR_10D_B60_Floor",
+  "expression": "-1 * TS_SUM((1.25 * $return + 0.25 * ABS($return)) * MIN(MAX(1 + LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0.25), 3), 10) / (TS_STD($return, 20) + 1e-8)",
+  "proposed_expression": "-1 * TS_SUM((1.25 * $return + 0.25 * ABS($return)) * MIN(MAX(1 + LOG($volume + 1) - LOG(TS_MEAN($volume, 60) + 1), 0.25), 3), 10) / (TS_STD($return, 20) + 1e-8)",
+  "description": "Faster unwind-horizon version of the floored asymmetric AVWR. It applies the same upside-tilted return (1.25*r + 0.25*|r|, i.e. 1.5x on up days and 1.0x on down days) and the same bounded abnormal-volume weight with a 60-day baseline, but sums over only 10 days. A fixed 20-day return volatility serves as the scale to avoid noisy short-window sigma. Higher values are expected to predict higher next 1-5 day returns.",
+  "decision": true,
+  "hypothesis": "A floored-weight asymmetric abnormal-volume-weighted return, Asym_AVWR_20D_B60_Floor = -TS_SUM((1.5*MAX($return,0)+1.0*MIN($return,0))*W,20)/(TS_STD($return,20)+1e-8), negatively predicts next 1-5 day returns. Here W = MIN(MAX(1+LOG(($volume+1)/(TS_MEAN($volume,60)+1)),0.25),3), so every day keeps at least a 0.25 reversal weight and above-normal-volume days are amplified up to 3x. The factor should keep IC at or above about 0.018 and max drawdown better than -27%, while recovering annualized excess return above the SOTA's 4.4%, because the dense, well-spread tails restore top-k selection power.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_opus55_h20_r2_t1/workspace/8593f6fb54ec44ec90e5a9016c940145",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]

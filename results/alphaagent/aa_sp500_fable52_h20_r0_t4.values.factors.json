@@ -1,0 +1,227 @@
+[
+ {
+  "round": 0,
+  "name": "Neg_Price_Volume_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($close, $volume, 10))",
+  "description": "Negative of the 10-day rolling correlation between the close price and trading volume, ranked cross-sectionally. A high positive correlation means recent price gains came with rising volume (crowded, attention-driven buying), which the hypothesis expects to reverse, so the sign is flipped to make higher factor values imply higher expected returns.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns better than price alone: stocks whose recent price gains come with rising volume (high rolling price-volume correlation over 10 to 20 days) are expected to underperform through short-term reversal, while stocks whose price moves occur on shrinking or low relative volume are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/411246ecc1984ce58868debd3c34292c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_Return_VolumeChange_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, DELTA(LOG($volume + 1), 1), 20))",
+  "description": "Negative of the 20-day rolling correlation between the daily return and the daily log change in volume, ranked cross-sectionally. Stocks whose up-days coincide with volume expansion (high return-volume-change co-movement) are expected to underperform through short-term reversal, while stocks whose moves occur on shrinking volume are expected to outperform. The log change in volume (with +1 inside the log) is used instead of the raw percent change to avoid extreme values on near-zero volume days.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns better than price alone: stocks whose recent price gains come with rising volume (high rolling price-volume correlation over 10 to 20 days) are expected to underperform through short-term reversal, while stocks whose price moves occur on shrinking or low relative volume are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/ac8d95872221457dbef5053d2ec90e9c",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 0,
+  "name": "Neg_RelVolume_Weighted_Return_5D",
+  "expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8)), 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8)), 5))",
+  "description": "Sign-reversed 5-day sum of daily returns, each weighted by relative volume (daily volume divided by its 20-day mean), ranked cross-sectionally. Gains on abnormally high volume get a large weight and produce a low factor value (expected reversal), while losses on heavy volume or moves on thin volume produce higher values. Scaling returns by relative volume separates volume-backed moves from low-participation moves better than a plain 5-day reversal.",
+  "decision": true,
+  "hypothesis": "The joint behavior of price and volume predicts next-several-day cross-sectional returns better than price alone: stocks whose recent price gains come with rising volume (high rolling price-volume correlation over 10 to 20 days) are expected to underperform through short-term reversal, while stocks whose price moves occur on shrinking or low relative volume are expected to outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/d5b804c2dd1448a697e8dbf72e108db6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "RankCorr_PV_10D",
+  "expression": "RANK(-1 * TS_CORR(TS_RANK($close, 10), TS_RANK($volume, 10), 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR(TS_RANK($close, 10), TS_RANK($volume, 10), 10))",
+  "description": "Cross-sectional rank of the negative 10-day correlation between the time-series rank of close and the time-series rank of volume. Using rolling ranks instead of raw price and volume levels reduces spurious co-trending and volume-spike sensitivity. High values mean price and volume have diverged (gains on shrinking volume or declines on rising volume), expected to relate positively to returns over the next 1 to 5 days.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence predicts next-several-day cross-sectional returns more strongly and with shallower drawdowns when it is built on stationary, outlier-robust inputs (daily returns, log-volume changes, time-series ranks) and scaled by each stock's 20-day return volatility, and it adds information beyond a plain 5-day price reversal: stocks whose recent gains are concentrated on heavy or rising volume underperform, and stocks whose moves occur on light or falling volume outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/561170f7c74347979e4e8695e1bd4649",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "VolScaled_RelVol_Reversal_5D",
+  "expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * $volume / (TS_MEAN($volume, 20) + 1e-8), 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the negative 5-day sum of daily returns weighted by relative volume (volume divided by its 20-day mean), divided by the stock's 20-day return standard deviation. The volatility scaling stops high-volatility names from dominating the cross-section, which targets the excess active risk and drawdown of the unscaled version. Stocks whose recent gains came on heavy volume get low values and are expected to underperform.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence predicts next-several-day cross-sectional returns more strongly and with shallower drawdowns when it is built on stationary, outlier-robust inputs (daily returns, log-volume changes, time-series ranks) and scaled by each stock's 20-day return volatility, and it adds information beyond a plain 5-day price reversal: stocks whose recent gains are concentrated on heavy or rising volume underperform, and stocks whose moves occur on light or falling volume outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/0d6467f88b5f4a29a090f787a8edb5fb",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 1,
+  "name": "Neg_UpVolume_Share_20D",
+  "expression": "RANK(-1 * TS_SUM((($return > 0) ? ($volume) : (0)), 20) / (TS_SUM($volume, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM((($return > 0) ? ($volume) : (0)), 20) / (TS_SUM($volume, 20) + 1e-8))",
+  "description": "Cross-sectional rank of the negative share of 20-day total volume that traded on up days (days with positive return). It expresses 'gains concentrated on heavy volume' without a noisy short-window correlation and is smoother, which should lower turnover. A high up-volume share indicates crowded, attention-driven buying and is expected to precede underperformance, so the sign is reversed.",
+  "decision": false,
+  "hypothesis": "Price-volume divergence predicts next-several-day cross-sectional returns more strongly and with shallower drawdowns when it is built on stationary, outlier-robust inputs (daily returns, log-volume changes, time-series ranks) and scaled by each stock's 20-day return volatility, and it adds information beyond a plain 5-day price reversal: stocks whose recent gains are concentrated on heavy or rising volume underperform, and stocks whose moves occur on light or falling volume outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/8c98cc7e560148b4a6a7e30348ef13b0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "ExcessVol_Reversal_5D_VolScaled",
+  "expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Volatility-scaled 5-day excess-volume-weighted reversal. Each daily return over the last 5 days is weighted by excess relative volume (volume divided by its 20-day mean, minus 1), so the equal-weighted 5-day return is removed and only the volume tilt of recent returns remains. The sum is sign-reversed, divided by the 20-day standard deviation of daily returns so high-volatility stocks do not dominate, and cross-sectionally ranked. Stocks whose recent gains fell on above-normal volume get low values and are expected to underperform over the next 1 to 5 days.",
+  "decision": false,
+  "hypothesis": "The predictive content of price-volume divergence for next-several-day cross-sectional returns lies in the volume-conditioned component of recent returns that remains after plain short-term reversal is removed: stocks whose last-5-day gains fell on days of above-normal volume (relative to their own 20-day average), or whose daily returns co-move positively with daily log-volume changes over 20 days, underperform, and this is measured more reliably on returns and log-volume changes over a 20-day window than on 10-day rank levels.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/63999ba47b0b4af2bf52d79fe88f85ff",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "ExcessVol_Reversal_5D_Unscaled",
+  "expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5))",
+  "proposed_expression": "RANK(-1 * TS_SUM($return * ($volume / (TS_MEAN($volume, 20) + 1e-8) - 1), 5))",
+  "description": "Unscaled twin of the volatility-scaled excess-volume reversal. It is the sign-reversed 5-day sum of daily returns weighted by excess relative volume (volume divided by its 20-day mean, minus 1), cross-sectionally ranked, with no division by return volatility. Running it beside the scaled version isolates the effect of volatility scaling on signal strength and active risk.",
+  "decision": false,
+  "hypothesis": "The predictive content of price-volume divergence for next-several-day cross-sectional returns lies in the volume-conditioned component of recent returns that remains after plain short-term reversal is removed: stocks whose last-5-day gains fell on days of above-normal volume (relative to their own 20-day average), or whose daily returns co-move positively with daily log-volume changes over 20 days, underperform, and this is measured more reliably on returns and log-volume changes over a 20-day window than on 10-day rank levels.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/4c09ae9661974457840592d0f9a06ea6",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 2,
+  "name": "Neg_Ret_LogVolRatio_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1) / (DELAY($volume, 1) + 1)), 20))",
+  "description": "Negative 20-day rolling correlation between daily returns and the daily log volume growth ratio, cross-sectionally ranked. The log-volume change is written as the log of the ratio of today's volume plus 1 to yesterday's volume plus 1, which keeps the inputs stationary and guards against zero-volume days. Stocks whose returns co-move positively with volume expansion over 20 days get low values and are expected to underperform over the next 1 to 5 days.",
+  "decision": false,
+  "hypothesis": "The predictive content of price-volume divergence for next-several-day cross-sectional returns lies in the volume-conditioned component of recent returns that remains after plain short-term reversal is removed: stocks whose last-5-day gains fell on days of above-normal volume (relative to their own 20-day average), or whose daily returns co-move positively with daily log-volume changes over 20 days, underperform, and this is measured more reliably on returns and log-volume changes over a 20-day window than on 10-day rank levels.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/1758cd612c9343f79c2bb93cd2fc14b4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VWRet_Minus_EWRet_5D_VolScaled",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_MEAN($return, 5)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 5) / (TS_SUM($volume, 5) + 1e-8) - TS_MEAN($return, 5)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Negative gap between the volume-weighted and equal-weighted average daily return over the last 5 days, divided by 20-day return volatility and ranked cross-sectionally. The implied weights (volume share minus 1/5) sum to zero and are bounded, so the factor is a pure within-window covariance of return and volume share and is orthogonal to plain 5-day reversal. Stocks whose gains fell on heavier-volume days get low values and are expected to underperform over the next 1 to 5 days.",
+  "decision": false,
+  "hypothesis": "Hypothesis: Within the price-volume divergence framework, the part of recent returns that predicts next 1-to-5-day cross-sectional returns is the gap between a stock's volume-weighted and equal-weighted average daily return over a short window (5 or 10 days), which is exactly orthogonal to plain short-term reversal: stocks whose gains were concentrated on their heavier-volume days (positive gap, or positive 20-day correlation between daily return and abnormal log volume level) underperform, and stocks whose gains came on lighter-volume days outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/101491059fab495b986730a8cf6b63f4",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "VWRet_Minus_EWRet_10D_VolScaled",
+  "expression": "RANK(-1 * (TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM($return * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN($return, 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "The same volume-weighted minus equal-weighted return gap, measured over 10 days instead of 5, with the volatility window kept at 20 days. It tests whether the weak earlier result came from too short a window. The zero-sum, bounded weights keep it orthogonal to plain 10-day reversal, and stocks whose gains fell on heavier-volume days are expected to underperform over the next 1 to 5 days.",
+  "decision": false,
+  "hypothesis": "Hypothesis: Within the price-volume divergence framework, the part of recent returns that predicts next 1-to-5-day cross-sectional returns is the gap between a stock's volume-weighted and equal-weighted average daily return over a short window (5 or 10 days), which is exactly orthogonal to plain short-term reversal: stocks whose gains were concentrated on their heavier-volume days (positive gap, or positive 20-day correlation between daily return and abnormal log volume level) underperform, and stocks whose gains came on lighter-volume days outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/a33faa397d2e46aabd0646666ca682d0",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 3,
+  "name": "Neg_Ret_AbnLogVol_Corr_20D",
+  "expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, LOG(($volume + 1) / (TS_MEAN($volume, 20) + 1)), 20))",
+  "description": "Negative 20-day correlation between daily return and the abnormal log volume level, defined as the log of volume relative to its 20-day mean, ranked cross-sectionally. Unlike day-over-day log-volume changes, this level variable is persistent and measures whether gains fall on abnormally high-volume days. Stocks with a positive correlation get low values and are expected to underperform over the next 1 to 5 days. The +1 terms guard against zero-volume days.",
+  "decision": false,
+  "hypothesis": "Hypothesis: Within the price-volume divergence framework, the part of recent returns that predicts next 1-to-5-day cross-sectional returns is the gap between a stock's volume-weighted and equal-weighted average daily return over a short window (5 or 10 days), which is exactly orthogonal to plain short-term reversal: stocks whose gains were concentrated on their heavier-volume days (positive gap, or positive 20-day correlation between daily return and abnormal log volume level) underperform, and stocks whose gains came on lighter-volume days outperform.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/b4902d1a62214229910e0c2d68528d5d",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "UpGap_10D_VolScaled",
+  "expression": "RANK(-1 * (TS_SUM((($return > 0) ? ($return) : (0)) * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN((($return > 0) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM((($return > 0) ? ($return) : (0)) * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN((($return > 0) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Up-day half of the volume-weighted minus equal-weighted return gap over 10 days, scaled by 20-day return volatility, sign-reversed and cross-sectionally ranked. Only the positive part of each daily return is kept (negative returns set to 0). The gap is the within-window covariance between positive returns and volume share. A positive gap means gains were concentrated on the heavier-volume days (attention-driven overpricing), so after the sign flip low factor values are expected to underperform over the next 1 to 5 days. Hyperparameters: gap window 10 days, volatility window 20 days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, the information about next 1-to-5-day cross-sectional returns is asymmetric by return sign rather than a symmetric return-volume correlation: over a 10-day window, stocks whose gains were concentrated on their heavier-volume days (attention-driven overpricing) underperform, and stocks whose losses were concentrated on their heavier-volume days (capitulation) outperform, so the up-day and down-day halves of the volume-weighted minus equal-weighted return gap must be measured as separate factors, with a scale-free 10-day return-volume correlation as the benchmark.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/105f8f8e61474bbea0588ba211682558",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "DownGap_10D_VolScaled",
+  "expression": "RANK(-1 * (TS_SUM((($return < 0) ? ($return) : (0)) * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN((($return < 0) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "proposed_expression": "RANK(-1 * (TS_SUM((($return < 0) ? ($return) : (0)) * $volume, 10) / (TS_SUM($volume, 10) + 1e-8) - TS_MEAN((($return < 0) ? ($return) : (0)), 10)) / (TS_STD($return, 20) + 1e-8))",
+  "description": "Down-day half of the volume-weighted minus equal-weighted return gap over 10 days, scaled by 20-day return volatility, sign-reversed and cross-sectionally ranked. Only the negative part of each daily return is kept (positive returns set to 0). A negative gap means losses were concentrated on the heavier-volume days (capitulation or forced selling), so after the sign flip high factor values are expected to outperform over the next 1 to 5 days. Before ranking, this gap and the up-day gap sum exactly to the full symmetric gap, so the model can weight the two sides separately. Hyperparameters: gap window 10 days, volatility window 20 days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, the information about next 1-to-5-day cross-sectional returns is asymmetric by return sign rather than a symmetric return-volume correlation: over a 10-day window, stocks whose gains were concentrated on their heavier-volume days (attention-driven overpricing) underperform, and stocks whose losses were concentrated on their heavier-volume days (capitulation) outperform, so the up-day and down-day halves of the volume-weighted minus equal-weighted return gap must be measured as separate factors, with a scale-free 10-day return-volume correlation as the benchmark.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/8adad65e31ae431c9157e060e1150e13",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ {
+  "round": 4,
+  "name": "Neg_Ret_Vol_Corr_10D",
+  "expression": "RANK(-1 * TS_CORR($return, $volume, 10))",
+  "proposed_expression": "RANK(-1 * TS_CORR($return, $volume, 10))",
+  "description": "Benchmark factor: the sign-reversed 10-day Pearson correlation between daily return and daily volume, cross-sectionally ranked. It is the scale-free core of the gap, without the in-window volume-dispersion (coefficient of variation) and volatility-ratio multipliers. Comparing it with the up-day and down-day gap factors shows whether those multipliers and the sign split add information beyond a symmetric return-volume correlation. High values (returns negatively correlated with volume) are expected to outperform over the next 1 to 5 days. Hyperparameter: correlation window 10 days.",
+  "decision": false,
+  "hypothesis": "Within the price-volume divergence framework, the information about next 1-to-5-day cross-sectional returns is asymmetric by return sign rather than a symmetric return-volume correlation: over a 10-day window, stocks whose gains were concentrated on their heavier-volume days (attention-driven overpricing) underperform, and stocks whose losses were concentrated on their heavier-volume days (capitulation) outperform, so the up-day and down-day halves of the volume-weighted minus equal-weighted return gap must be measured as separate factors, with a scale-free 10-day return-volume correlation as the benchmark.",
+  "workspace": "/path/to/alpha-check/aa_runs/results/aa_sp500_fable52_h20_r0_t4/workspace/2674a465246a408bb0ac0adb8548b4d7",
+  "check": {
+   "rows_in_loop": 1119189,
+   "nan_mismatch": 0,
+   "max_abs_diff": 0.0
+  }
+ }
+]
