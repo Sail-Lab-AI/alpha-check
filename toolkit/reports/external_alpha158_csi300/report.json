@@ -1,0 +1,1231 @@
+{
+ "manifest": {
+  "market": "csi300",
+  "qlib_path": "../../data/qlib/cn_data",
+  "metric": "ic",
+  "label_days": 20,
+  "order_shuffles": 20,
+  "seed": 0,
+  "periods": {
+   "mining_start": "2010-01-01",
+   "valid_start": "2021-01-01",
+   "valid_end": "2022-06-30",
+   "test_start": "2022-07-01",
+   "test_end": "2025-06-30",
+   "later_end": "2026-10-28"
+  },
+  "seed_pool": "../../analysis/seed_pool/pool_seed_w10.json",
+  "prices": {
+   "claude-fable-5-2": [
+    8,
+    40
+   ],
+   "claude-opus-5-5": [
+    4,
+    20
+   ],
+   "claude-haiku-5-5": [
+    0.1,
+    0.5
+   ],
+   "deepseek/deepseek-chat-v3.1": [
+    0.25,
+    0.95
+   ]
+  },
+  "method": {
+   "name": "Alpha158",
+   "runs": [
+    {
+     "pool": "../../analysis/external/alpha158_csi300.values.npz"
+    }
+   ]
+  },
+  "later_device": "cpu"
+ },
+ "metric": "ic",
+ "device": "cuda:0",
+ "checks": {
+  "C1_seed_reference": {
+   "test": 3.886590152978897,
+   "test_ric": 5.737745016813278,
+   "net_ar": 0.032444433325476287,
+   "method_minus_seed": -2.324984408915043,
+   "method_runs_above_seed": 0
+  },
+  "C3_order_sensitivity": {
+   "method": {
+    "applicable": 1,
+    "not_applicable": 0,
+    "reason": null,
+    "saved_mean": 1.5616057440638542,
+    "shuffled_mean": 3.7812865246087313,
+    "order_sd": 0.7714354648283438,
+    "all_passing_mean": 4.647267237305641,
+    "shuffled_means": [
+     3.7812865246087313
+    ]
+   }
+  },
+  "C4_noise": {
+   "method": {
+    "run_sd": null,
+    "run_sd_shuffled": null,
+    "order_sd": 0.7714354648283438,
+    "n": 1
+   }
+  },
+  "C5_course_of_search": null,
+  "C7_factor_level": {
+   "method": {
+    "mining_abs_ric": 1.6283102333545685,
+    "test_abs_ric": 2.3816024884581566,
+    "test_ric_with_mining_sign": 2.1511537954211235,
+    "usable_on_mining": 27.0,
+    "sign_kept": 0.9259259104728699,
+    "mean_abs_corr": 0.29191909444658726,
+    "tokens": null,
+    "with_volume": null
+   },
+   "seed_pool": {
+    "mining_abs_ric": 1.369771547615528,
+    "test_abs_ric": 3.298763185739517,
+    "test_ric_with_mining_sign": 2.305413596332073,
+    "usable_on_mining": 5,
+    "sign_kept": 1.0,
+    "mean_abs_corr": 0.2276113553814692,
+    "tokens": 13.413793103448276,
+    "with_volume": 8
+   }
+  },
+  "C8_cost": null,
+  "C6_later_period": {
+   "window": [
+    "2025-07-01",
+    "2026-10-28"
+   ],
+   "days": 322,
+   "label_days_note": "the label of a day needs prices label_days later; the data must reach that far past later_end",
+   "seed_pool": {
+    "later": -1.4617498323915277,
+    "later_ric": 1.033582415004456,
+    "days": 322,
+    "test_recomputed": 3.886590152978897,
+    "test_price": 3.9451564184394696,
+    "later_abs_ric": 1.7182113602757454,
+    "min_daily_pred_std": 0.0014642486348748207
+   },
+   "method": {
+    "test_mean": 1.6494141536169824,
+    "later_mean": -5.782147093121751,
+    "later_sd": null,
+    "n": 1
+   }
+  }
+ },
+ "warnings": [
+  "C2: no baseline runs given; the method is not compared with a matched baseline",
+  "C8: no usage logs given; cost is not reported"
+ ],
+ "runs": {
+  "method": [
+   {
+    "path": "/path/to/alpha-check/analysis/external/alpha158_csi300.values.npz",
+    "kind": "values",
+    "n_factors": 158,
+    "n_fallback_days": 0,
+    "periods": {
+     "validation": {
+      "ic": 0.02998676896095276,
+      "ic_std": 0.18002010881900787,
+      "icir": 0.166574551907984,
+      "ric": 0.029515279456973076,
+      "ric_std": 0.1845330148935318,
+      "ricir": 0.15994579329884256,
+      "days": 360,
+      "min_daily_pred_std": 0.001209527486935258
+     },
+     "test": {
+      "ic": 0.015616057440638542,
+      "ic_std": 0.18388573825359344,
+      "icir": 0.08492261329751807,
+      "ric": 0.011642435565590858,
+      "ric_std": 0.18881982564926147,
+      "ricir": 0.06165896788410892,
+      "days": 726,
+      "min_daily_pred_std": 0.0013450318947434425
+     }
+    },
+    "passing_per_day": 37.08815426997245,
+    "passing_max": 42,
+    "validation": 2.998676896095276,
+    "test": 1.5616057440638542,
+    "order": {
+     "applicable": true,
+     "saved": 1.5616057440638542,
+     "shuffled_mean": 3.7812865246087313,
+     "shuffled_sd": 0.7714354648283438,
+     "shuffled_min": 2.5563066825270653,
+     "shuffled_max": 5.031194910407066,
+     "all_passing": 4.647267237305641,
+     "n_orders": 20,
+     "seed": 0
+    },
+    "backtest": {
+     "net": {
+      "ar": 0.00517285704242139,
+      "mdd": 0.3699494411359574,
+      "sr": 0.022165831106181828,
+      "n_days": 725
+     },
+     "gross": {
+      "ar": 0.018059222831111145,
+      "mdd": 0.3620092482292101,
+      "sr": 0.0773847809680432,
+      "n_days": 725
+     },
+     "all_members_gross": {
+      "ar": 0.0055768590632436395,
+      "mdd": 0.25544033883646955,
+      "sr": 0.02974658942159287,
+      "n_days": 725
+     },
+     "period": [
+      "2022-07-01",
+      "2025-06-30"
+     ]
+    },
+    "factors": {
+     "n": 158,
+     "mining_abs_ric": 1.6283102333545685,
+     "test_abs_ric": 2.3816024884581566,
+     "test_ric_with_mining_sign": 2.1511537954211235,
+     "usable_on_mining": 27,
+     "sign_kept": 0.9259259104728699,
+     "mean_abs_corr": 0.29191909444658726,
+     "factors": [
+      {
+       "name": "KMID",
+       "mining_ric": -0.006902558729052544,
+       "test_ric": 0.0008419064106419683
+      },
+      {
+       "name": "KLEN",
+       "mining_ric": -0.030138293281197548,
+       "test_ric": -0.10421913117170334
+      },
+      {
+       "name": "KMID2",
+       "mining_ric": -0.002396229887381196,
+       "test_ric": 0.0015350226312875748
+      },
+      {
+       "name": "KUP",
+       "mining_ric": -0.010496610775589943,
+       "test_ric": -0.049968935549259186
+      },
+      {
+       "name": "KUP2",
+       "mining_ric": 0.0024189576506614685,
+       "test_ric": 0.0011189422802999616
+      },
+      {
+       "name": "KLOW",
+       "mining_ric": -0.026768682524561882,
+       "test_ric": -0.055412597954273224
+      },
+      {
+       "name": "KLOW2",
+       "mining_ric": -0.007611223496496677,
+       "test_ric": 0.0010001304326578975
+      },
+      {
+       "name": "KSFT",
+       "mining_ric": -0.008263454772531986,
+       "test_ric": 0.006653150077909231
+      },
+      {
+       "name": "KSFT2",
+       "mining_ric": -0.00625018822029233,
+       "test_ric": 0.0010865223594009876
+      },
+      {
+       "name": "OPEN0",
+       "mining_ric": 0.006901992950588465,
+       "test_ric": -0.0008408520952798426
+      },
+      {
+       "name": "HIGH0",
+       "mining_ric": -0.011841257102787495,
+       "test_ric": -0.06717780977487564
+      },
+      {
+       "name": "LOW0",
+       "mining_ric": 0.024913877248764038,
+       "test_ric": 0.05853314697742462
+      },
+      {
+       "name": "VWAP0",
+       "mining_ric": 0.01683155447244644,
+       "test_ric": -0.0005410437006503344
+      },
+      {
+       "name": "ROC5",
+       "mining_ric": 0.01849357783794403,
+       "test_ric": 0.003757641650736332
+      },
+      {
+       "name": "ROC10",
+       "mining_ric": 0.022095808759331703,
+       "test_ric": 0.021314820274710655
+      },
+      {
+       "name": "ROC20",
+       "mining_ric": 0.03770848736166954,
+       "test_ric": 0.03723523020744324
+      },
+      {
+       "name": "ROC30",
+       "mining_ric": 0.03849635273218155,
+       "test_ric": 0.0493343286216259
+      },
+      {
+       "name": "ROC60",
+       "mining_ric": 0.023634472861886024,
+       "test_ric": 0.025060327723622322
+      },
+      {
+       "name": "MA5",
+       "mining_ric": 0.013204189017415047,
+       "test_ric": -0.00028816022677347064
+      },
+      {
+       "name": "MA10",
+       "mining_ric": 0.017775043845176697,
+       "test_ric": 0.008984796702861786
+      },
+      {
+       "name": "MA20",
+       "mining_ric": 0.027895675972104073,
+       "test_ric": 0.025463230907917023
+      },
+      {
+       "name": "MA30",
+       "mining_ric": 0.034484729170799255,
+       "test_ric": 0.03662136569619179
+      },
+      {
+       "name": "MA60",
+       "mining_ric": 0.03728611767292023,
+       "test_ric": 0.039008840918540955
+      },
+      {
+       "name": "STD5",
+       "mining_ric": -0.014995652250945568,
+       "test_ric": -0.0862940326333046
+      },
+      {
+       "name": "STD10",
+       "mining_ric": -0.014834066852927208,
+       "test_ric": -0.08839607983827591
+      },
+      {
+       "name": "STD20",
+       "mining_ric": -0.011161723174154758,
+       "test_ric": -0.08431588858366013
+      },
+      {
+       "name": "STD30",
+       "mining_ric": -0.013155676424503326,
+       "test_ric": -0.08376078307628632
+      },
+      {
+       "name": "STD60",
+       "mining_ric": -0.009547814726829529,
+       "test_ric": -0.08909094333648682
+      },
+      {
+       "name": "BETA5",
+       "mining_ric": -0.015474754385650158,
+       "test_ric": -0.001447682036086917
+      },
+      {
+       "name": "BETA10",
+       "mining_ric": -0.017184002324938774,
+       "test_ric": -0.015164992772042751
+      },
+      {
+       "name": "BETA20",
+       "mining_ric": -0.032276976853609085,
+       "test_ric": -0.034903913736343384
+      },
+      {
+       "name": "BETA30",
+       "mining_ric": -0.034744083881378174,
+       "test_ric": -0.04615478962659836
+      },
+      {
+       "name": "BETA60",
+       "mining_ric": -0.01934080570936203,
+       "test_ric": -0.02758837677538395
+      },
+      {
+       "name": "RSQR5",
+       "mining_ric": 0.005181600805372,
+       "test_ric": -0.0008774690795689821
+      },
+      {
+       "name": "RSQR10",
+       "mining_ric": 0.0063069951720535755,
+       "test_ric": 0.007048784289509058
+      },
+      {
+       "name": "RSQR20",
+       "mining_ric": 0.003870238084346056,
+       "test_ric": 0.014263552613556385
+      },
+      {
+       "name": "RSQR30",
+       "mining_ric": 0.005167163442820311,
+       "test_ric": 0.02333354391157627
+      },
+      {
+       "name": "RSQR60",
+       "mining_ric": 0.01128337997943163,
+       "test_ric": 0.006112103816121817
+      },
+      {
+       "name": "RESI5",
+       "mining_ric": -0.0012804033467546105,
+       "test_ric": 0.0018175955628976226
+      },
+      {
+       "name": "RESI10",
+       "mining_ric": -0.007544725202023983,
+       "test_ric": 0.006710896734148264
+      },
+      {
+       "name": "RESI20",
+       "mining_ric": -0.0008734828443266451,
+       "test_ric": 0.008118954487144947
+      },
+      {
+       "name": "RESI30",
+       "mining_ric": -0.004643772263079882,
+       "test_ric": 0.0047250972129404545
+      },
+      {
+       "name": "RESI60",
+       "mining_ric": -0.02602764405310154,
+       "test_ric": -0.024548832327127457
+      },
+      {
+       "name": "MAX5",
+       "mining_ric": -0.015396619215607643,
+       "test_ric": -0.07093889266252518
+      },
+      {
+       "name": "MAX10",
+       "mining_ric": -0.015864385291934013,
+       "test_ric": -0.06069906800985336
+      },
+      {
+       "name": "MAX20",
+       "mining_ric": -0.007023652549833059,
+       "test_ric": -0.04568921774625778
+      },
+      {
+       "name": "MAX30",
+       "mining_ric": -0.005237559322267771,
+       "test_ric": -0.0349072590470314
+      },
+      {
+       "name": "MAX60",
+       "mining_ric": -0.007392968516796827,
+       "test_ric": -0.030128248035907745
+      },
+      {
+       "name": "MIN5",
+       "mining_ric": 0.02319498546421528,
+       "test_ric": 0.05809905380010605
+      },
+      {
+       "name": "MIN10",
+       "mining_ric": 0.0211865846067667,
+       "test_ric": 0.06282781064510345
+      },
+      {
+       "name": "MIN20",
+       "mining_ric": 0.023747755214571953,
+       "test_ric": 0.07584766298532486
+      },
+      {
+       "name": "MIN30",
+       "mining_ric": 0.025633476674556732,
+       "test_ric": 0.08820223063230515
+      },
+      {
+       "name": "MIN60",
+       "mining_ric": 0.027964118868112564,
+       "test_ric": 0.09012477844953537
+      },
+      {
+       "name": "QTLU5",
+       "mining_ric": 0.007675331085920334,
+       "test_ric": -0.021776394918560982
+      },
+      {
+       "name": "QTLU10",
+       "mining_ric": 0.012049767188727856,
+       "test_ric": -0.012544170022010803
+      },
+      {
+       "name": "QTLU20",
+       "mining_ric": 0.02233586274087429,
+       "test_ric": 0.002375537995249033
+      },
+      {
+       "name": "QTLU30",
+       "mining_ric": 0.02648673579096794,
+       "test_ric": 0.009747389703989029
+      },
+      {
+       "name": "QTLU60",
+       "mining_ric": 0.026709135621786118,
+       "test_ric": 0.008593260310590267
+      },
+      {
+       "name": "QTLD5",
+       "mining_ric": 0.01537509635090828,
+       "test_ric": 0.02033243328332901
+      },
+      {
+       "name": "QTLD10",
+       "mining_ric": 0.019318189471960068,
+       "test_ric": 0.027911607176065445
+      },
+      {
+       "name": "QTLD20",
+       "mining_ric": 0.027577919885516167,
+       "test_ric": 0.04354869946837425
+      },
+      {
+       "name": "QTLD30",
+       "mining_ric": 0.03430153802037239,
+       "test_ric": 0.05499909818172455
+      },
+      {
+       "name": "QTLD60",
+       "mining_ric": 0.03929293900728226,
+       "test_ric": 0.06098936125636101
+      },
+      {
+       "name": "RANK5",
+       "mining_ric": -0.011548844166100025,
+       "test_ric": 8.41955843497999e-05
+      },
+      {
+       "name": "RANK10",
+       "mining_ric": -0.012227951548993587,
+       "test_ric": -0.006168916821479797
+      },
+      {
+       "name": "RANK20",
+       "mining_ric": -0.01700192503631115,
+       "test_ric": -0.01873175799846649
+      },
+      {
+       "name": "RANK30",
+       "mining_ric": -0.01829085871577263,
+       "test_ric": -0.026480890810489655
+      },
+      {
+       "name": "RANK60",
+       "mining_ric": -0.01530911959707737,
+       "test_ric": -0.02927033044397831
+      },
+      {
+       "name": "RSV5",
+       "mining_ric": -0.0022351674269884825,
+       "test_ric": 0.006961872335523367
+      },
+      {
+       "name": "RSV10",
+       "mining_ric": -0.0008939336403273046,
+       "test_ric": -0.0005811096634715796
+      },
+      {
+       "name": "RSV20",
+       "mining_ric": -0.008083957247436047,
+       "test_ric": -0.0174251701682806
+      },
+      {
+       "name": "RSV30",
+       "mining_ric": -0.010325144976377487,
+       "test_ric": -0.03096788562834263
+      },
+      {
+       "name": "RSV60",
+       "mining_ric": -0.006950026843696833,
+       "test_ric": -0.032022345811128616
+      },
+      {
+       "name": "IMAX5",
+       "mining_ric": -0.009655117988586426,
+       "test_ric": 0.0031390327494591475
+      },
+      {
+       "name": "IMAX10",
+       "mining_ric": -0.008439329452812672,
+       "test_ric": -0.006419502664357424
+      },
+      {
+       "name": "IMAX20",
+       "mining_ric": -0.019389433786273003,
+       "test_ric": -0.01626558229327202
+      },
+      {
+       "name": "IMAX30",
+       "mining_ric": -0.016429731622338295,
+       "test_ric": -0.030583184212446213
+      },
+      {
+       "name": "IMAX60",
+       "mining_ric": -0.004999923519790173,
+       "test_ric": -0.01287863403558731
+      },
+      {
+       "name": "IMIN5",
+       "mining_ric": 0.008137861266732216,
+       "test_ric": -0.002590389456599951
+      },
+      {
+       "name": "IMIN10",
+       "mining_ric": 0.009780698455870152,
+       "test_ric": 0.009170187637209892
+      },
+      {
+       "name": "IMIN20",
+       "mining_ric": 0.020485274493694305,
+       "test_ric": 0.03272887319326401
+      },
+      {
+       "name": "IMIN30",
+       "mining_ric": 0.018724210560321808,
+       "test_ric": 0.03936847299337387
+      },
+      {
+       "name": "IMIN60",
+       "mining_ric": 0.009754519909620285,
+       "test_ric": 0.010364278219640255
+      },
+      {
+       "name": "IMXD5",
+       "mining_ric": -0.010447890497744083,
+       "test_ric": 0.0033548588398844004
+      },
+      {
+       "name": "IMXD10",
+       "mining_ric": -0.009889980778098106,
+       "test_ric": -0.007790364790707827
+      },
+      {
+       "name": "IMXD20",
+       "mining_ric": -0.024599675089120865,
+       "test_ric": -0.027537880465388298
+      },
+      {
+       "name": "IMXD30",
+       "mining_ric": -0.022739265114068985,
+       "test_ric": -0.04009760543704033
+      },
+      {
+       "name": "IMXD60",
+       "mining_ric": -0.008237713947892189,
+       "test_ric": -0.019163252785801888
+      },
+      {
+       "name": "CORR5",
+       "mining_ric": -0.041565895080566406,
+       "test_ric": -0.02541762962937355
+      },
+      {
+       "name": "CORR10",
+       "mining_ric": -0.05800912156701088,
+       "test_ric": -0.03769141063094139
+      },
+      {
+       "name": "CORR20",
+       "mining_ric": -0.06749424338340759,
+       "test_ric": -0.0369095541536808
+      },
+      {
+       "name": "CORR30",
+       "mining_ric": -0.07104556262493134,
+       "test_ric": -0.03223276510834694
+      },
+      {
+       "name": "CORR60",
+       "mining_ric": -0.05352908372879028,
+       "test_ric": 0.005893678404390812
+      },
+      {
+       "name": "CORD5",
+       "mining_ric": -0.032643307000398636,
+       "test_ric": -0.020587025210261345
+      },
+      {
+       "name": "CORD10",
+       "mining_ric": -0.045100994408130646,
+       "test_ric": -0.034674033522605896
+      },
+      {
+       "name": "CORD20",
+       "mining_ric": -0.06305241584777832,
+       "test_ric": -0.055314335972070694
+      },
+      {
+       "name": "CORD30",
+       "mining_ric": -0.0680345892906189,
+       "test_ric": -0.064855195581913
+      },
+      {
+       "name": "CORD60",
+       "mining_ric": -0.06643296033143997,
+       "test_ric": -0.06057983264327049
+      },
+      {
+       "name": "CNTP5",
+       "mining_ric": -0.008138979785144329,
+       "test_ric": -0.00574899185448885
+      },
+      {
+       "name": "CNTP10",
+       "mining_ric": -0.005498985294252634,
+       "test_ric": -0.014218300580978394
+      },
+      {
+       "name": "CNTP20",
+       "mining_ric": -0.010185076855123043,
+       "test_ric": -0.021744605153799057
+      },
+      {
+       "name": "CNTP30",
+       "mining_ric": -0.00782460905611515,
+       "test_ric": -0.02893216535449028
+      },
+      {
+       "name": "CNTP60",
+       "mining_ric": -0.0016391328535974026,
+       "test_ric": -0.011613457463681698
+      },
+      {
+       "name": "CNTN5",
+       "mining_ric": 0.009433476254343987,
+       "test_ric": -0.013544069603085518
+      },
+      {
+       "name": "CNTN10",
+       "mining_ric": 0.0073230271227657795,
+       "test_ric": -0.011252105236053467
+      },
+      {
+       "name": "CNTN20",
+       "mining_ric": 0.010137451812624931,
+       "test_ric": -0.010307611897587776
+      },
+      {
+       "name": "CNTN30",
+       "mining_ric": 0.006585167720913887,
+       "test_ric": -0.009756536222994328
+      },
+      {
+       "name": "CNTN60",
+       "mining_ric": -0.0021977468859404325,
+       "test_ric": -0.038328468799591064
+      },
+      {
+       "name": "CNTD5",
+       "mining_ric": -0.008879117667675018,
+       "test_ric": 0.004604584537446499
+      },
+      {
+       "name": "CNTD10",
+       "mining_ric": -0.006314571481198072,
+       "test_ric": -0.0007558056386187673
+      },
+      {
+       "name": "CNTD20",
+       "mining_ric": -0.010345985181629658,
+       "test_ric": -0.004958596546202898
+      },
+      {
+       "name": "CNTD30",
+       "mining_ric": -0.007195593789219856,
+       "test_ric": -0.008944720029830933
+      },
+      {
+       "name": "CNTD60",
+       "mining_ric": 0.0007046117098070681,
+       "test_ric": 0.017355214804410934
+      },
+      {
+       "name": "SUMP5",
+       "mining_ric": -0.009720586240291595,
+       "test_ric": -2.1151110559003428e-05
+      },
+      {
+       "name": "SUMP10",
+       "mining_ric": -0.009833610616624355,
+       "test_ric": -0.015652526170015335
+      },
+      {
+       "name": "SUMP20",
+       "mining_ric": -0.022805286571383476,
+       "test_ric": -0.03158440440893173
+      },
+      {
+       "name": "SUMP30",
+       "mining_ric": -0.022414959967136383,
+       "test_ric": -0.04480012506246567
+      },
+      {
+       "name": "SUMP60",
+       "mining_ric": -0.007219059858471155,
+       "test_ric": -0.016733698546886444
+      },
+      {
+       "name": "SUMN5",
+       "mining_ric": 0.009729428216814995,
+       "test_ric": 2.154642243112903e-05
+      },
+      {
+       "name": "SUMN10",
+       "mining_ric": 0.009827091358602047,
+       "test_ric": 0.01565253548324108
+      },
+      {
+       "name": "SUMN20",
+       "mining_ric": 0.02280387654900551,
+       "test_ric": 0.031584642827510834
+      },
+      {
+       "name": "SUMN30",
+       "mining_ric": 0.022416939958930016,
+       "test_ric": 0.044799838215112686
+      },
+      {
+       "name": "SUMN60",
+       "mining_ric": 0.0072212787345051765,
+       "test_ric": 0.016733359545469284
+      },
+      {
+       "name": "SUMD5",
+       "mining_ric": -0.009730657562613487,
+       "test_ric": -2.1363339328672737e-05
+      },
+      {
+       "name": "SUMD10",
+       "mining_ric": -0.009832369163632393,
+       "test_ric": -0.01565248891711235
+      },
+      {
+       "name": "SUMD20",
+       "mining_ric": -0.02280588634312153,
+       "test_ric": -0.03158463165163994
+      },
+      {
+       "name": "SUMD30",
+       "mining_ric": -0.022416824474930763,
+       "test_ric": -0.04480009898543358
+      },
+      {
+       "name": "SUMD60",
+       "mining_ric": -0.0072209034115076065,
+       "test_ric": -0.01673368737101555
+      },
+      {
+       "name": "VMA5",
+       "mining_ric": 0.0019110271241515875,
+       "test_ric": -0.00417897617444396
+      },
+      {
+       "name": "VMA10",
+       "mining_ric": 7.199019455583766e-05,
+       "test_ric": -0.004839062690734863
+      },
+      {
+       "name": "VMA20",
+       "mining_ric": 0.0021187053062021732,
+       "test_ric": -0.0021711282897740602
+      },
+      {
+       "name": "VMA30",
+       "mining_ric": 0.007190997246652842,
+       "test_ric": 0.004447764251381159
+      },
+      {
+       "name": "VMA60",
+       "mining_ric": 0.016339754685759544,
+       "test_ric": 0.02340054139494896
+      },
+      {
+       "name": "VSTD5",
+       "mining_ric": -0.007238310296088457,
+       "test_ric": -0.008288302458822727
+      },
+      {
+       "name": "VSTD10",
+       "mining_ric": -0.012238837778568268,
+       "test_ric": -0.015905676409602165
+      },
+      {
+       "name": "VSTD20",
+       "mining_ric": -0.01512598991394043,
+       "test_ric": -0.017445096746087074
+      },
+      {
+       "name": "VSTD30",
+       "mining_ric": -0.01480673998594284,
+       "test_ric": -0.012384109199047089
+      },
+      {
+       "name": "VSTD60",
+       "mining_ric": -0.0038593581411987543,
+       "test_ric": 0.011336874216794968
+      },
+      {
+       "name": "WVMA5",
+       "mining_ric": -0.002091475995257497,
+       "test_ric": 0.003744879039004445
+      },
+      {
+       "name": "WVMA10",
+       "mining_ric": -0.007763980887830257,
+       "test_ric": -0.0038721805904060602
+      },
+      {
+       "name": "WVMA20",
+       "mining_ric": -0.013568664900958538,
+       "test_ric": -0.010686492547392845
+      },
+      {
+       "name": "WVMA30",
+       "mining_ric": -0.02214151993393898,
+       "test_ric": -0.009891471825540066
+      },
+      {
+       "name": "WVMA60",
+       "mining_ric": -0.024449247866868973,
+       "test_ric": 0.00356535823084414
+      },
+      {
+       "name": "VSUMP5",
+       "mining_ric": -0.001318191410973668,
+       "test_ric": 0.000910989532712847
+      },
+      {
+       "name": "VSUMP10",
+       "mining_ric": -0.0003851858200505376,
+       "test_ric": 0.002879682695493102
+      },
+      {
+       "name": "VSUMP20",
+       "mining_ric": -0.009064378216862679,
+       "test_ric": -0.006270998623222113
+      },
+      {
+       "name": "VSUMP30",
+       "mining_ric": -0.01795806735754013,
+       "test_ric": -0.022807331755757332
+      },
+      {
+       "name": "VSUMP60",
+       "mining_ric": -0.018092960119247437,
+       "test_ric": -0.02148970030248165
+      },
+      {
+       "name": "VSUMN5",
+       "mining_ric": 0.0013181983958929777,
+       "test_ric": -0.000910989532712847
+      },
+      {
+       "name": "VSUMN10",
+       "mining_ric": 0.00038524213596247137,
+       "test_ric": -0.0028795592952519655
+      },
+      {
+       "name": "VSUMN20",
+       "mining_ric": 0.009064305573701859,
+       "test_ric": 0.006270946469157934
+      },
+      {
+       "name": "VSUMN30",
+       "mining_ric": 0.017958082258701324,
+       "test_ric": 0.02280711941421032
+      },
+      {
+       "name": "VSUMN60",
+       "mining_ric": 0.018093004822731018,
+       "test_ric": 0.021489908918738365
+      },
+      {
+       "name": "VSUMD5",
+       "mining_ric": -0.0013181798858568072,
+       "test_ric": 0.0009110315586440265
+      },
+      {
+       "name": "VSUMD10",
+       "mining_ric": -0.0003852081426884979,
+       "test_ric": 0.0028796037659049034
+      },
+      {
+       "name": "VSUMD20",
+       "mining_ric": -0.009064311161637306,
+       "test_ric": -0.006271030753850937
+      },
+      {
+       "name": "VSUMD30",
+       "mining_ric": -0.01795809715986252,
+       "test_ric": -0.022807281464338303
+      },
+      {
+       "name": "VSUMD60",
+       "mining_ric": -0.01809312030673027,
+       "test_ric": -0.02148979902267456
+      }
+     ]
+    },
+    "snapshots": {},
+    "later": {
+     "later": -5.782147093121751,
+     "later_ric": -3.489333355987914,
+     "days": 322,
+     "test_recomputed": 1.561609748750925,
+     "test_price": 1.6494141536169824,
+     "later_abs_ric": 1.9497571513056755,
+     "min_daily_pred_std": 0.0013045662781223655
+    }
+   }
+  ]
+ },
+ "seed_pool": {
+  "path": "/path/to/alpha-check/analysis/seed_pool/pool_seed_w10.json",
+  "kind": "expressions",
+  "n_factors": 29,
+  "n_fallback_days": 0,
+  "periods": {
+   "validation": {
+    "ic": 0.017507370561361313,
+    "ic_std": 0.1314031481742859,
+    "icir": 0.13323402676882978,
+    "ric": 0.019385995343327522,
+    "ric_std": 0.13736863434314728,
+    "ricir": 0.1411238849103009,
+    "days": 360,
+    "min_daily_pred_std": 0.0018956917338073254
+   },
+   "test": {
+    "ic": 0.03886590152978897,
+    "ic_std": 0.1512296050786972,
+    "icir": 0.25699929262900506,
+    "ric": 0.05737745016813278,
+    "ric_std": 0.15331119298934937,
+    "ricir": 0.37425480194468796,
+    "days": 726,
+    "min_daily_pred_std": 0.0016065689269453287
+   }
+  },
+  "passing_per_day": 5.31404958677686,
+  "passing_max": 7,
+  "validation": 1.7507370561361313,
+  "test": 3.886590152978897,
+  "order": {
+   "applicable": false,
+   "reason": "at most 7 factors pass the thresholds on a test day, not more than the 15 that are used, so the order cannot change the selection"
+  },
+  "backtest": {
+   "net": {
+    "ar": 0.032444433325476287,
+    "mdd": 0.25932167120907,
+    "sr": 0.19296180881423639,
+    "n_days": 725
+   },
+   "gross": {
+    "ar": 0.04533079911416607,
+    "mdd": 0.24999371107756907,
+    "sr": 0.269596451968696,
+    "n_days": 725
+   },
+   "all_members_gross": {
+    "ar": 0.0055768590632436395,
+    "mdd": 0.25544033883646955,
+    "sr": 0.02974658942159287,
+    "n_days": 725
+   },
+   "period": [
+    "2022-07-01",
+    "2025-06-30"
+   ]
+  },
+  "factors": {
+   "n": 29,
+   "mining_abs_ric": 1.369771547615528,
+   "test_abs_ric": 3.298763185739517,
+   "test_ric_with_mining_sign": 2.305413596332073,
+   "usable_on_mining": 5,
+   "sign_kept": 1.0,
+   "mean_abs_corr": 0.2276113553814692,
+   "tokens": 13.413793103448276,
+   "with_volume": 8,
+   "factors": [
+    {
+     "name": "Div($high,$close)",
+     "mining_ric": -0.011841257102787495,
+     "test_ric": -0.06717780977487564
+    },
+    {
+     "name": "Div(Sub($high,$low),$open)",
+     "mining_ric": -0.030138295143842697,
+     "test_ric": -0.10421913117170334
+    },
+    {
+     "name": "Div(Sub(Less($open,$close),$low),$open)",
+     "mining_ric": -0.026768678799271584,
+     "test_ric": -0.055412597954273224
+    },
+    {
+     "name": "Div(Sub(Less($open,$close),$low),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.007700687739998102,
+     "test_ric": 0.0007945854449644685
+    },
+    {
+     "name": "Div(Sub($close,$open),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.002396269701421261,
+     "test_ric": 0.0015472229570150375
+    },
+    {
+     "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),$open)",
+     "mining_ric": -0.008263454772531986,
+     "test_ric": 0.006653148215264082
+    },
+    {
+     "name": "Div(Sub(Sub(Mul(2.0,$close),$high),$low),Add(Sub($high,$low),1e-06))",
+     "mining_ric": -0.006531553342938423,
+     "test_ric": 0.0012005817843601108
+    },
+    {
+     "name": "Div(Sub($high,GetGreater($open,$close)),$open)",
+     "mining_ric": -0.010496611706912518,
+     "test_ric": -0.04996893182396889
+    },
+    {
+     "name": "Div(Sub($high,GetGreater($open,$close)),Add(Sub($high,$low),1e-06))",
+     "mining_ric": 0.002330545801669359,
+     "test_ric": 0.0008830936276353896
+    },
+    {
+     "name": "Div(TsStd($close,10),$close)",
+     "mining_ric": -0.014151879586279392,
+     "test_ric": -0.08848363906145096
+    },
+    {
+     "name": "Div(TsMean(GetGreater(Sub($high,$low),GetGreater(Abs(Sub($high,Ref($close,1))),Abs(Sub($low,Ref($close,1))))),10),$close)",
+     "mining_ric": -0.03934305161237717,
+     "test_ric": -0.13419513404369354
+    },
+    {
+     "name": "Sub(TsMean(Greater($close,Ref($close,1)),10),TsMean(Less($close,Ref($close,1)),10))",
+     "mining_ric": -0.0007546219858340919,
+     "test_ric": -0.09153009206056595
+    },
+    {
+     "name": "TsMean(Less($close,Ref($close,1)),10)",
+     "mining_ric": 0.011154349893331528,
+     "test_ric": -0.062234066426754
+    },
+    {
+     "name": "TsMean(Greater($close,Ref($close,1)),10)",
+     "mining_ric": 0.010968483053147793,
+     "test_ric": -0.06260309368371964
+    },
+    {
+     "name": "Div(TsMean($close,10),$close)",
+     "mining_ric": 0.01912570185959339,
+     "test_ric": 0.008955245837569237
+    },
+    {
+     "name": "Div(TsMax($high,10),$close)",
+     "mining_ric": -0.014304181560873985,
+     "test_ric": -0.060799792408943176
+    },
+    {
+     "name": "TsRank($close,10)",
+     "mining_ric": 0.014405477792024612,
+     "test_ric": 0.006430207751691341
+    },
+    {
+     "name": "Div(Sub($close,TsMin($low,10)),Add(Sub(TsMax($high,10),TsMin($low,10)),1e-06))",
+     "mining_ric": -0.003127537202090025,
+     "test_ric": -0.0004729379143100232
+    },
+    {
+     "name": "Div(Sub(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10)),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+     "mining_ric": -0.0119729433208704,
+     "test_ric": -0.01581435650587082
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub(Ref($close,1),$close),0.0),10),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+     "mining_ric": 0.01196519285440445,
+     "test_ric": 0.015796175226569176
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub($close,Ref($close,1)),0.0),10),Add(TsSum(Abs(Sub($close,Ref($close,1))),10),1e-06))",
+     "mining_ric": -0.011979891918599606,
+     "test_ric": -0.0158239733427763
+    },
+    {
+     "name": "Div(TsStd(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),10),Add(TsMean(Mul(Abs(Sub(Div($close,Ref($close,1)),1.0)),$volume),10),1e-06))",
+     "mining_ric": -0.009004902094602585,
+     "test_ric": -0.004317432176321745
+    },
+    {
+     "name": "Div(TsMean($volume,10),Add($volume,1e-06))",
+     "mining_ric": -0.0007269888883456588,
+     "test_ric": -0.004987265914678574
+    },
+    {
+     "name": "Div(TsStd($volume,10),Add($volume,1e-06))",
+     "mining_ric": -0.012017184868454933,
+     "test_ric": -0.016236407682299614
+    },
+    {
+     "name": "Div(Sub(TsSum(GetGreater(Sub($volume,Ref($volume,1)),0.0),10),TsSum(GetGreater(Sub(Ref($volume,1),$volume),0.0),10)),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+     "mining_ric": -0.0019362744642421603,
+     "test_ric": 0.003000930417329073
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub($volume,Ref($volume,1)),0.0),10),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+     "mining_ric": -0.0019362260354682803,
+     "test_ric": 0.0030009818729013205
+    },
+    {
+     "name": "Div(TsSum(GetGreater(Sub(Ref($volume,1),$volume),0.0),10),Add(TsSum(Abs(Sub($volume,Ref($volume,1))),10),1e-06))",
+     "mining_ric": 0.0019362649181857705,
+     "test_ric": -0.0030010417103767395
+    },
+    {
+     "name": "TsCorr(Div($close,Ref($close,1)),Log(Add(Div($volume,Ref($volume,1)),1.0)),10)",
+     "mining_ric": -0.04390127211809158,
+     "test_ric": -0.0339810773730278
+    },
+    {
+     "name": "TsCorr($close,Log(Add($volume,1.0)),10)",
+     "mining_ric": -0.05605398863554001,
+     "test_ric": -0.037120312452316284
+    }
+   ]
+  }
+ },
+ "seconds": 3907.340833425522
+}

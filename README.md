@@ -12,7 +12,7 @@ the toolkit that runs these checks on the factor pools of any method. It makes n
 
 | Folder | Content |
 |---|---|
-| `toolkit/` | The `alphacheck` package, its README, the manifests of the 16 configurations of the paper (`examples/`) and the audit report of each (`reports/`) |
+| `toolkit/` | The `alphacheck` package, its README, the manifests of the 16 configurations of the paper (`examples/`) and the audit report of each (`reports/`); also the audit of an outside pool, Qlib's Alpha158 (`examples/external_alpha158_csi300.json`, values from `scripts/export_alpha158_values.py`) |
 | `eval/` | The evaluator used for every number in the paper (`fast_eval.py`), the backtest and the scripts that score a pool or a file of factor values |
 | `pools/` | For every run of AlphaPROBE and of the naive loop: the factor pool after each iteration (`pool_1.json` to `pool_20.json`) and the log of the model calls (`llm_usage.jsonl`: model, tokens, time) |
 | `results/` | The evaluation and backtest result of every run; for QuantaAlpha and AlphaAgent also the factor lists and the call logs |

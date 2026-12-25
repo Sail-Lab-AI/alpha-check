@@ -124,7 +124,7 @@ def tex(out):
     # main CSI300 table
     sd = json.load(open(R + 'analysis/seed_pool/seed_csi300.fast_eval.json')); sb = json.load(open(R + 'analysis/seed_pool/seed_csi300.paper_backtest.json'))['net']
     L = [f"Seed pool, no calls & -- & 1 & {sd['test']['ic']*100:.2f} & {sd['test']['ric']*100:.2f} & {sd['test']['ic']*100:.2f} & {sb['ar']*100:.2f} & {sb['mdd']*100:.1f} & {sb['sr']:.2f} \\\\"]
-    for meth, mname in [(AP, 'AlphaPROBE'), (NV, 'Naive loop'), ('qa', 'QuantaAlpha'), ('aa', 'AlphaAgent')]:
+    for meth, mname in [(AP, 'AlphaPROBE'), ('qa', 'QuantaAlpha'), ('aa', 'AlphaAgent'), (NV, 'Naive loop')]:
         L.append('\\midrule')
         for mod, modname in MODELS:
             k = ('csi300', meth, mod)

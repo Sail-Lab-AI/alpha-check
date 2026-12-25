@@ -1,0 +1,44 @@
+{
+ "market": "csi300",
+ "qlib_path": "../../data/qlib/cn_data",
+ "metric": "ic",
+ "label_days": 20,
+ "order_shuffles": 20,
+ "seed": 0,
+ "periods": {
+  "mining_start": "2010-01-01",
+  "valid_start": "2021-01-01",
+  "valid_end": "2022-06-30",
+  "test_start": "2022-07-01",
+  "test_end": "2025-06-30",
+  "later_end": "2026-10-28"
+ },
+ "seed_pool": "../../analysis/seed_pool/pool_seed_w10.json",
+ "prices": {
+  "claude-fable-5-2": [
+   8,
+   40
+  ],
+  "claude-opus-5-5": [
+   4,
+   20
+  ],
+  "claude-haiku-5-5": [
+   0.1,
+   0.5
+  ],
+  "deepseek/deepseek-chat-v3.1": [
+   0.25,
+   0.95
+  ]
+ },
+ "method": {
+  "name": "Alpha158",
+  "runs": [
+   {
+    "pool": "../../analysis/external/alpha158_csi300.values.npz"
+   }
+  ]
+ },
+ "later_device": "cpu"
+}
