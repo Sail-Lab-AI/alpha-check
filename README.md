@@ -1,6 +1,6 @@
 # AlphaCheck
 
-> We want to make the evaluation of alpha mining fairer. — [Sail Lab](https://sail-lab.ai)
+> “We want to make the evaluation of alpha mining fairer.” — [Sail Lab](https://sail-lab.ai)
 
 Code and data for the paper **"AlphaCheck: What Standard Evaluations Miss in LLM-Based Alpha Mining"**.
 
