@@ -1,5 +1,7 @@
 # AlphaCheck
 
+> We want to make the evaluation of alpha mining fairer. — [Sail Lab](https://sail-lab.ai)
+
 Code and data for the paper **"AlphaCheck: What Standard Evaluations Miss in LLM-Based Alpha Mining"**.
 
 The paper re-evaluates three LLM-based alpha-mining frameworks (AlphaPROBE, QuantaAlpha, AlphaAgent) against a
@@ -45,3 +47,7 @@ Paths that pointed into our working copy were replaced by `/path/to/...`; set th
 
 MIT, see `LICENSE`. The patches modify code of the three frameworks, which remains under the terms of its
 authors.
+
+## Contact
+
+Zhao (Joe) Wang, Sail Lab: joe@sail-lab.ai
